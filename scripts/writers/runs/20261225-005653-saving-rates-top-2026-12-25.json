@@ -1,0 +1,105 @@
+{
+  "slug": "saving-rates-top-2026-12-25",
+  "section": "schedule",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-25/03-saving-rates-top-2026-12-25.json",
+  "started_at": "2026-12-25T00:55:00+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.79,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/saving-rates-top-2026-12-25/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.03,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1593자로 schedule 최소 기준 2200자에 모자랍니다(FAQ 제외·공백 포함).",
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.9,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1899자로 schedule 최소 기준 2200자에 모자랍니다(FAQ 제외·공백 포함)."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.01,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "본문 분량이 1520자로 schedule 최소 기준 2200자에 모자랍니다(FAQ 제외·공백 포함).",
+    "AI 상투 문구 감지: '제공합니다'"
+  ],
+  "draft": {
+    "title": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10%",
+    "description": "금융감독원 금융상품한눈에에서 2026-12-25 조회한 은행권 적금 182개 금리 옵션 중 최고금리 상위 8개의 기본금리·우대조건을 정리했습니다.",
+    "chars": 2225
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 3165,
+    "paragraphs": 68,
+    "sentences": 92,
+    "avg_sentence_len": 32.6,
+    "long_sentences_over_80": 4,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10%",
+    "description": "금융감독원 금융상품한눈에에서 2026-12-25 조회한 은행권 적금 182개 금리 옵션 중 최고금리 상위 8개의 기본금리·우대금리와 우대조건을 정리했습니다.",
+    "chars": 3165
+  },
+  "written": "content/schedule/saving-rates-top-2026-12-25.md",
+  "cover_image": "/assets/images/posts/saving-rates-top-2026-12-25/cover.jpg",
+  "finished_at": "2026-12-25T00:56:53+09:00"
+}

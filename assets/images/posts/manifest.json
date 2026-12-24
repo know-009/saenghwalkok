@@ -561,6 +561,42 @@
       "generated_at": "2026-12-24",
       "url": "/assets/images/posts/mohw-weekly-briefing-2026-12-24/diagram-1.svg"
     },
+    "/assets/images/posts/saving-rates-top-2026-12-25/cover.jpg": {
+      "slug": "saving-rates-top-2026-12-25",
+      "section": "schedule",
+      "kind": "cover-photo",
+      "requested_type": "photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10% 대표 이미지",
+      "caption": "",
+      "credit": "사진: William Tracy / Wikimedia Commons (Public domain)",
+      "credit_url": "https://commons.wikimedia.org/wiki/File:School_age_children_learn_to_save_(4195436).jpg",
+      "license": "Public domain",
+      "license_url": "",
+      "source": "Wikimedia Commons",
+      "source_title": "File:School age children learn to save (4195436).jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:School_age_children_learn_to_save_(4195436).jpg",
+      "artist": "William Tracy",
+      "fetched_at": "2026-12-25",
+      "url": "/assets/images/posts/saving-rates-top-2026-12-25/cover.jpg"
+    },
+    "/assets/images/posts/saving-rates-top-2026-12-25/diagram-1.svg": {
+      "slug": "saving-rates-top-2026-12-25",
+      "section": "schedule",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10% 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-25",
+      "url": "/assets/images/posts/saving-rates-top-2026-12-25/diagram-1.svg"
+    },
     "/assets/images/posts/winter-energy-support-2026/cover.jpg": {
       "slug": "winter-energy-support-2026",
       "section": "subsidy",
@@ -742,6 +778,15 @@
       "diagram": "/assets/images/posts/mohw-weekly-briefing-2026-12-24/diagram-1.svg",
       "diagram_type": "list",
       "diagram_alt": "제6기 상급종합병원 47개소 지정, 검체검사 제도 개편 등 보건복지부 소식 도표"
+    },
+    "saving-rates-top-2026-12-25": {
+      "section": "schedule",
+      "cover": "/assets/images/posts/saving-rates-top-2026-12-25/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10% 대표 이미지",
+      "diagram": "/assets/images/posts/saving-rates-top-2026-12-25/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10% 핵심 요약 도표"
     },
     "winter-energy-support-2026": {
       "section": "subsidy",

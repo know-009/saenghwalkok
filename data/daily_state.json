@@ -1,7 +1,17 @@
 {
   "version": 1,
-  "updated_at": "2026-12-25T00:40:59+09:00",
-  "published": {},
+  "updated_at": "2026-12-25T00:57:05+09:00",
+  "published": {
+    "saving-rates-top-2026-12-25": {
+      "section": "schedule",
+      "bucket": "schedule",
+      "title": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10%",
+      "url": "/schedule/saving-rates-top-2026-12-25/",
+      "date": "2026-12-25",
+      "topic_key": "saving-rates:2026-12-25",
+      "published_at": "2026-12-25T00:57:05+09:00"
+    }
+  },
   "topic_keys": {
     "subsidy:14dfa44d6c44dc2a": "seed:2026-12-24:subsidy-digest-2026-12-24",
     "deposit-rates:2026-12-24": "seed:2026-12-24:deposit-rates-top-2026-12-24",
@@ -10,7 +20,21 @@
     "dart:c9342c789f42b8b1": "seed:2026-12-24:dart-disclosures-2026-12-24",
     "policy:5508bc1f0d2edc47": "seed:2026-12-24:policy-digest-2026-12-24",
     "mohw:d19f209ba56d4cb8": "seed:2026-12-24:mohw-briefing-2026-12-24",
-    "fortune:2026-12-24": "seed:2026-12-24:daily-fortune-2026-12-24"
+    "fortune:2026-12-24": "seed:2026-12-24:daily-fortune-2026-12-24",
+    "saving-rates:2026-12-25": "saving-rates-top-2026-12-25"
   },
-  "failures": {}
+  "failures": {
+    "daily-fortune-2026-12-25": {
+      "date": "2026-12-25",
+      "section": "fortune",
+      "reason": "H2 사이 글자 수 중앙값이 530자입니다. 150~450자 범위로 맞춰 주세요.",
+      "at": "2026-12-25T00:57:05+09:00"
+    },
+    "deposit-rates-top-2026-12-25": {
+      "date": "2026-12-25",
+      "section": "schedule",
+      "reason": "AI 상투 문구 감지: '따라서'",
+      "at": "2026-12-25T00:57:05+09:00"
+    }
+  }
 }

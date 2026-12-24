@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m2-3",
   "global_hash": "f7b1bf907b9b1b84d056744ea64b80c3",
-  "updated_at": "2026-12-24T23:59:06+09:00",
+  "updated_at": "2026-12-25T00:56:53+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -128,9 +128,9 @@
       "url": "/",
       "type": "index",
       "indexable": true,
-      "lastmod": "2026-12-24",
+      "lastmod": "2026-12-25",
       "title": "생활콕",
-      "fingerprint": "636bf9ae997a9b6f99858196756ccd6b"
+      "fingerprint": "00e5d229cfc69088317c59507d4961eb"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -146,7 +146,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 12월 24일 정기예금 금리 비교 — SC제일·전북·부산은행 상위권",
-      "fingerprint": "7d879728f689da560c5e990b05647ba8"
+      "fingerprint": "c04d216259e0e962ddebf248b29d5d0a"
     },
     "schedule/2026-saving-rates-top/index.html": {
       "url": "/schedule/2026-saving-rates-top/",
@@ -154,7 +154,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 12월 적금 금리 상위 — 토스뱅크·케이뱅크·카카오뱅크",
-      "fingerprint": "2341745eae544f186ceca7c4e8d9fe49"
+      "fingerprint": "d5df04594f82e714a2ea89b97a7d4717"
     },
     "schedule/2027-january-ipo-schedule/index.html": {
       "url": "/schedule/2027-january-ipo-schedule/",
@@ -162,15 +162,23 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 1월 공모주 청약 일정 9종목 — 희망 공모가·주간사 정리",
-      "fingerprint": "3dc378b2f764a15ecf011f54ca5d65a6"
+      "fingerprint": "e284e1f838e438d5426a726be2edd0a8"
     },
     "schedule/index.html": {
       "url": "/schedule/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2026-12-24",
+      "lastmod": "2026-12-25",
       "title": "금융·일정",
-      "fingerprint": "eb69ef9054a56b444677bedb764db2f0"
+      "fingerprint": "164c4edc9b9473ab682285e3d7f20f6e"
+    },
+    "schedule/saving-rates-top-2026-12-25/index.html": {
+      "url": "/schedule/saving-rates-top-2026-12-25/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-25",
+      "title": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10%",
+      "fingerprint": "67a34e0a076baaa5308d6da4379b02e0"
     },
     "subsidy/birth-childcare-support-2026/index.html": {
       "url": "/subsidy/birth-childcare-support-2026/",
