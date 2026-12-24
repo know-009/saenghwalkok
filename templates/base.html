@@ -36,11 +36,13 @@
   <div class="container header-inner">
     <a class="logo" href="/" aria-label="{{site_name}} 홈"><span class="logo-mark" aria-hidden="true">콕</span><span class="logo-text">{{site_name}}</span></a>
     <p class="tagline">{{short_tagline}}</p>
+    <button type="button" class="header-search" data-search-open aria-label="사이트 내 검색 열기"><span aria-hidden="true">🔍</span><span class="header-search-text">검색</span></button>
   </div>
   <nav class="site-nav" aria-label="주요 메뉴">
     <div class="container nav-inner">{{nav}}</div>
   </nav>
 </header>
+<div class="read-progress" aria-hidden="true"></div>
 <main id="main" class="container">
 {{content}}
 </main>
@@ -58,5 +60,20 @@
     <p class="footer-copy">© {{copyright_year}} {{site_name}} · <a href="/sitemap.xml">사이트맵</a> · <a href="/llms.txt">llms.txt</a></p>
   </div>
 </footer>
+<button type="button" class="to-top" data-to-top aria-label="맨 위로 이동" hidden>↑</button>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-title" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-dialog">
+    <div class="search-head">
+      <h2 id="search-title">생활콕 검색</h2>
+      <button type="button" class="search-close" data-search-close aria-label="검색 닫기">✕</button>
+    </div>
+    <label class="visually-hidden" for="search-input">검색어</label>
+    <input id="search-input" class="input search-input" type="search" placeholder="예: 연봉, 설날, 사주, 자동차세" autocomplete="off" enterkeyhint="search">
+    <p class="search-hint">글·무료 도구·운세를 한 번에 찾습니다.</p>
+    <ul class="search-results" id="search-results" aria-live="polite"></ul>
+  </div>
+</div>
+<script defer src="/assets/app.js"></script>
 </body>
 </html>

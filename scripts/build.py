@@ -34,7 +34,7 @@ import validate_post  # noqa: E402
 import tool_pages  # noqa: E402
 from media import manifest as media_manifest  # noqa: E402
 
-ENGINE_VERSION = "m2-3"
+ENGINE_VERSION = "m2-4"
 KST = timezone(timedelta(hours=9))
 SECTION_ORDER = ["calendar", "subsidy", "trend", "schedule", "fortune", "tools"]
 POLICY_ORDER = ["about", "privacy", "terms", "disclaimer", "contact"]
@@ -152,7 +152,8 @@ def collect_policy_pages(root: Path) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def nav_html(site: dict, active: str | None) -> str:
-    items = [f'<a class="nav-pill{" active" if active == "home" else ""}" href="/">홈</a>']
+    # 홈은 좌측 로고 링크가 담당한다 — 모바일 한 줄 메뉴(6개 주제)에 공간을 내준다.
+    items: list[str] = []
     for key in SECTION_ORDER:
         s = site["sections"][key]
         cls = ' class="nav-pill active"' if active == key else ' class="nav-pill"'
@@ -354,6 +355,136 @@ def split_faq(body: str) -> tuple[str, list[dict]]:
     return "\n".join(rest), [it for it in items if it["q"] and it["a"]]
 
 
+def add_toc(body_html: str) -> tuple[str, str]:
+    """본문 h2 헤딩에 앵커 id를 붙이고 목차(TOC) HTML을 만든다.
+
+    헤딩이 3개 이상인 글에만 목차를 표시한다. 정적 HTML로 렌더링하므로
+    JS가 없어도 목차 링크가 동작하고, /assets/app.js가 현재 위치 하이라이트를 얹는다.
+    """
+    headings = re.findall(r"<h2>(.*?)</h2>", body_html, flags=re.S)
+    if len(headings) < 3:
+        return body_html, ""
+    items: list[tuple[str, str]] = []
+
+    def repl(m: re.Match) -> str:
+        inner = m.group(1)
+        plain = re.sub(r"<[^>]+>", "", inner).strip()
+        hid = f"sec-{len(items) + 1}"
+        items.append((hid, plain))
+        return f'<h2 id="{hid}">{inner}</h2>'
+
+    new_html = re.sub(r"<h2>(.*?)</h2>", repl, body_html, flags=re.S)
+    lis = "".join(f'<li><a href="#{hid}">{plain}</a></li>' for hid, plain in items)
+    toc = (
+        '<nav class="toc" aria-label="이 글의 목차">'
+        '<p class="toc-title">이 글의 목차</p>'
+        f'<ol>{lis}</ol></nav>'
+    )
+    return new_html, toc
+
+
+# 글 주제와 무료 도구를 잇는 키워드(제목·설명·본문에 나오면 관련 도구로 추천).
+TOOL_KEYWORDS = {
+    "/tools/salary-calc/": ("연봉", "실수령", "최저임금", "급여", "시급", "소득세"),
+    "/tools/deposit-calc/": ("예금", "적금", "금리", "이자", "저축", "예적금"),
+    "/tools/severance-calc/": ("퇴직금", "퇴직"),
+    "/tools/weekly-allowance/": ("주휴", "알바", "아르바이트", "최저임금"),
+    "/tools/broker-fee-calc/": ("부동산", "중개", "전세", "월세", "매매"),
+    "/tools/car-tax-calc/": ("자동차세", "자동차", "연납", "차량"),
+    "/tools/holiday-calc/": ("공휴일", "연차", "연휴", "휴일", "설날", "추석", "달력"),
+    "/fortune/saju/": ("사주", "삼재", "만세력", "띠별"),
+    "/fortune/daily/": ("운세", "일진", "띠별"),
+    "/fortune/dream/": ("꿈", "꿈해몽"),
+}
+TOOL_POPULAR = ("/tools/salary-calc/", "/tools/deposit-calc/", "/tools/holiday-calc/")
+
+
+def tool_cards_html(tools: list[dict]) -> str:
+    cards = []
+    for t in tools:
+        cards.append(
+            f'<a class="card" href="{esc(t["href"])}">'
+            f'<span class="badge">{esc(t.get("status", "무료 도구"))}</span>'
+            f'<span class="card-title">{esc(t["name"])}</span>'
+            f'<span class="card-desc">{esc(t["desc"])}</span></a>'
+        )
+    return "".join(cards)
+
+
+def pick_related_tools(post: dict, site: dict, limit: int = 3) -> list[dict]:
+    by_href = {t.get("href"): t for t in (site.get("tools") or []) if t.get("href")}
+    text = " ".join([post.get("title", ""), post.get("description", ""), (post.get("body") or "")[:6000]])
+    scored: list[tuple[int, str]] = []
+    for href, kws in TOOL_KEYWORDS.items():
+        if href not in by_href:
+            continue
+        score = sum(text.count(k) for k in kws)
+        if score:
+            scored.append((score, href))
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    picks: list[dict] = []
+    seen: set[str] = set()
+    for score, href in scored:
+        if len(picks) >= limit or score < 2:
+            break
+        picks.append(by_href[href])
+        seen.add(href)
+    for href in TOOL_POPULAR:
+        if len(picks) >= limit:
+            break
+        if href in by_href and href not in seen:
+            picks.append(by_href[href])
+            seen.add(href)
+    return picks
+
+
+TOOL_GROUPS = {
+    "money": ("/tools/salary-calc/", "/tools/deposit-calc/", "/tools/severance-calc/", "/tools/weekly-allowance/",
+              "/tools/broker-fee-calc/", "/tools/car-tax-calc/", "/tools/holiday-calc/"),
+    "fortune": ("/fortune/saju/", "/fortune/daily/", "/fortune/dream/"),
+}
+
+
+def pick_tool_related(current_url: str, site: dict, limit: int = 4) -> list[dict]:
+    """도구 페이지의 '다른 무료 도구' 카드 — 같은 분류를 먼저, 그다음 다른 분류."""
+    tools = [t for t in (site.get("tools") or []) if t.get("href") and t.get("href") != current_url]
+    by_href = {t["href"]: t for t in tools}
+    group = next((g for g in TOOL_GROUPS.values() if current_url in g), ())
+    picks: list[dict] = []
+    for href in group:
+        if href in by_href and len(picks) < limit:
+            picks.append(by_href[href])
+    for t in tools:
+        if len(picks) >= limit:
+            break
+        if t not in picks:
+            picks.append(t)
+    return picks
+
+
+def related_tools_section(tools: list[dict], heading: str = "함께 쓰면 좋은 무료 도구") -> str:
+    if not tools:
+        return ""
+    return (
+        '<section class="block related-tools" aria-labelledby="related-tools-heading">'
+        f'<div class="block-head"><h2 id="related-tools-heading">{esc(heading)}</h2>'
+        '<a class="more" href="/tools/">도구 전체 보기</a></div>'
+        f'<div class="card-grid tools-grid">{tool_cards_html(tools)}</div></section>'
+    )
+
+
+def author_box_html(site: dict) -> str:
+    operator = site.get("operator") or site.get("name", "")
+    return (
+        '<aside class="author-box" aria-label="작성·검수 정보">'
+        '<span class="author-mark" aria-hidden="true">콕</span>'
+        '<div><p class="author-name">작성·검수 ' + esc(operator) + '</p>'
+        '<p class="author-desc">정부·공공기관의 공식 발표와 고시, 공공데이터를 확인해 정리합니다. '
+        '자료 확인일과 재검토일은 글 상단에 적고, 내용이 바뀌면 수정일을 갱신합니다. '
+        '<a href="/about/">편집 원칙</a> · <a href="/contact/">문의</a></p></div></aside>'
+    )
+
+
 def summary_box_html(front: dict) -> str:
     items = front.get("summary")
     if not isinstance(items, list) or not items:
@@ -451,12 +582,15 @@ def quick_tool_cards(site: dict) -> str:
     ]
     by_href = {t.get("href"): t for t in (site.get("tools") or []) if t.get("href")}
     cards = []
+    rank = 0
     for href in order:
         t = by_href.get(href)
         if not t:
             continue
+        rank += 1
         cards.append(
-            f'<a class="card" href="{esc(href)}">'
+            f'<a class="card card--ranked" href="{esc(href)}">'
+            f'<span class="rank"><span class="rank-label">인기</span>{rank}</span>'
             f'<span class="badge">{esc(t.get("status", "무료 도구"))}</span>'
             f'<span class="card-title">{esc(t["name"])}</span>'
             f'<span class="card-desc">{esc(t["desc"])}</span></a>'
@@ -501,6 +635,7 @@ def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: 
     images = (media or {}).get("images") or {}
     body_without_faq, faq_items = split_faq(post["body"])
     body_html = render_markdown(body_without_faq, images)
+    body_html, toc_html = add_toc(body_html)
     cover_html = cover_figure_html(front, images)
     canonical = base_url + post["url"]
 
@@ -581,9 +716,12 @@ def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: 
         "fact_meta": fact_meta,
         "cover_image": cover_html,
         "summary_box": summary_box,
+        "toc": toc_html,
         "body_html": body_html,
         "source_box": source_box,
         "faq_box": faq_box,
+        "related_tools": related_tools_section(pick_related_tools(post, site)),
+        "author_box": author_box_html(site),
         "related_posts": related_posts,
     })
     ld_scripts = [jsonld_script(ld), jsonld_script(breadcrumb)]
@@ -656,6 +794,26 @@ def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx
     indexable = len(posts) > 0 or section == "fortune" or (section == "tools" and bool(ready_tools))
 
     parts = []
+    hub_faq = [f for f in (sec.get("faq") or []) if isinstance(f, dict) and f.get("q") and f.get("a")]
+    if sec.get("intro"):
+        parts.append(f'<section class="hub-intro" aria-label="{esc(sec["title"])} 소개"><p>{esc(sec["intro"])}</p></section>')
+    hub_tool_map = {
+        "calendar": ("/tools/holiday-calc/", "/tools/salary-calc/", "/tools/car-tax-calc/"),
+        "subsidy": ("/tools/salary-calc/", "/tools/weekly-allowance/", "/tools/severance-calc/"),
+        "trend": ("/tools/deposit-calc/", "/tools/broker-fee-calc/", "/tools/salary-calc/"),
+        "schedule": ("/tools/deposit-calc/", "/tools/holiday-calc/", "/tools/car-tax-calc/"),
+        "fortune": ("/fortune/daily/", "/fortune/saju/", "/fortune/dream/"),
+    }
+    if section in hub_tool_map:
+        by_href = {t.get("href"): t for t in (site.get("tools") or []) if t.get("href")}
+        picks = [by_href[h] for h in hub_tool_map[section] if h in by_href]
+        if picks:
+            parts.append(
+                '<section class="block" aria-labelledby="hub-tools-heading">'
+                '<div class="block-head"><h2 id="hub-tools-heading">함께 쓰면 좋은 도구</h2>'
+                '<a class="more" href="/tools/">도구 전체 보기</a></div>'
+                f'<div class="card-grid tools-grid">{tool_cards_html(picks)}</div></section>'
+            )
     if section == "tools":
         if ready_tools:
             cards = []
@@ -680,7 +838,8 @@ def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx
                     f'<span class="card-desc">{esc(t["desc"])}</span></div>'
                 )
             parts.append(f'<section class="block" aria-labelledby="tools-wait-heading"><div class="block-head"><h2 id="tools-wait-heading">제공 예정 도구</h2></div><div class="card-grid tools-grid">{"".join(cards)}</div></section>')
-        parts.append(f'<section class="block"><div class="block-head"><h2>도구 가이드</h2></div>{post_list_html(posts, site)}</section>')
+        if posts:
+            parts.append(f'<section class="block"><div class="block-head"><h2>도구 가이드</h2></div>{post_list_html(posts, site)}</section>')
     elif section == "fortune":
         cards = []
         for t in tool_pages.FORTUNE_TOOL_CARDS:
@@ -696,7 +855,18 @@ def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx
         else:
             parts.append(post_list_html(posts, site))
     else:
-        parts.append(post_list_html(posts, site))
+        parts.append(f'<section class="block" aria-labelledby="hub-posts-heading"><div class="block-head"><h2 id="hub-posts-heading">{esc(sec["title"])} 글 목록</h2>'
+                     f'<span class="more">글 {len(posts)}개</span></div>{post_list_html(posts, site)}</section>')
+    if hub_faq:
+        faq_blocks = "".join(
+            f'<details><summary><span class="faq-num">Q{i}.</span> {esc(f["q"])}</summary>'
+            f'<div class="faq-answer"><p>{esc(f["a"])}</p></div></details>'
+            for i, f in enumerate(hub_faq, 1)
+        )
+        parts.append(
+            '<section class="faq-box" aria-labelledby="hub-faq-heading">'
+            f'<h2 id="hub-faq-heading">{esc(sec["title"])} 자주 묻는 질문</h2>{faq_blocks}</section>'
+        )
 
     content = render_tpl(templates["hub.html"], {
         "section_title": esc(sec["title"]),
@@ -712,6 +882,9 @@ def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx
         "inLanguage": "ko-KR",
         "isPartOf": {"@type": "WebSite", "name": site["name"], "url": base_url + "/"},
     }
+    ld_scripts = [jsonld_script(ld)]
+    if hub_faq:
+        ld_scripts.append(jsonld_script(faq_page_ld([{"q": f["q"], "a": f["a"]} for f in hub_faq])))
     page_ctx = dict(ctx)
     page_ctx.update({
         "title": f'{esc(sec["title"])} | {esc(site["name"])}',
@@ -719,7 +892,7 @@ def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx
         "canonical": esc(canonical),
         "robots": "index,follow" if indexable else "noindex,follow",
         "og_type": "website",
-        "jsonld": jsonld_script(ld),
+        "jsonld": "\n".join(ld_scripts),
         "content": content,
     })
     return render_tpl(templates["base.html"], page_ctx)
@@ -805,6 +978,9 @@ def render_tool_page(tool: dict, site: dict, templates: dict, ctx: dict) -> str:
         "tool_result_extra": tool.get("result_extra", ""),
         "tool_note": esc(tool["note"]),
         "tool_extra": tool["extra"],
+        "related_tools": related_tools_section(
+            pick_tool_related(tool["url"], site, limit=4), heading="다른 무료 도구"
+        ),
         "tool_meta": tool.get("meta", ""),
         "tool_default_result": esc(tool.get("default_result", "—")),
         "tool_default_sub": esc(tool.get("default_sub", "")),
@@ -843,9 +1019,30 @@ def render_tool_page(tool: dict, site: dict, templates: dict, ctx: dict) -> str:
     return render_tpl(templates["base.html"], page_ctx)
 
 
-def render_404(site: dict, templates: dict, ctx: dict) -> str:
+def render_404(site: dict, templates: dict, ctx: dict, posts: list[dict] | None = None) -> str:
     base_url = site["base_url"].rstrip("/")
-    content = templates["404.html"]
+    links = (
+        '<nav class="error-links" aria-label="자주 찾는 페이지">'
+        '<a class="btn btn-primary" href="/">홈으로</a>'
+        '<a class="btn btn-ghost" href="/tools/">무료 도구</a>'
+        '<a class="btn btn-ghost" href="/fortune/">운세·꿈해몽</a>'
+        '<a class="btn btn-ghost" href="/calendar/">생활 캘린더</a>'
+        '</nav>'
+    )
+    recent_html = ""
+    if posts:
+        items = "".join(
+            f'<li class="post-item"><a class="post-link" href="{esc(p["url"])}">'
+            f'<p class="post-item-title">{esc(p["title"])}</p>'
+            f'<p class="post-item-meta">{esc(p["updated"] or p["date"])}</p></a></li>'
+            for p in posts[:4]
+        )
+        recent_html = (
+            '<section class="block error-recent" aria-labelledby="error-recent-heading">'
+            '<div class="block-head"><h2 id="error-recent-heading">최신 글</h2></div>'
+            f'<ul class="post-list">{items}</ul></section>'
+        )
+    content = templates["404.html"].replace("{{error_links}}", links).replace("{{error_recent}}", recent_html)
     page_ctx = dict(ctx)
     page_ctx.update({
         "title": f'페이지를 찾을 수 없습니다 | {esc(site["name"])}',
@@ -862,6 +1059,31 @@ def render_404(site: dict, templates: dict, ctx: dict) -> str:
 # ---------------------------------------------------------------------------
 # 사이트맵·robots·llms.txt
 # ---------------------------------------------------------------------------
+
+def build_search_index(posts: list[dict], tool_pages_list: list[dict], site: dict, policy_pages: list[dict]) -> str:
+    """사이트 내 클라이언트 검색용 경량 인덱스(/search-index.json).
+
+    글·도구·카테고리 허브·안내 페이지의 제목/주소/설명/키워드만 담는다(본문 전문 제외¹).
+    /assets/app.js가 이 파일을 필요할 때 한 번만 읽어 필터링한다.
+    """
+    items: list[dict] = []
+    sections = site.get("sections") or {}
+    for key, sec in sections.items():
+        items.append({"t": sec.get("title", key), "u": f"/{key}/", "c": "카테고리",
+                      "d": sec.get("desc", ""), "k": sec.get("nav", "") + " " + (sec.get("title") or "")})
+    for p in posts:
+        sec = sections.get(p["section"], {})
+        summary = p["front"].get("summary") or []
+        kws = " ".join([str(x) for x in summary]) if isinstance(summary, list) else ""
+        items.append({"t": p["title"], "u": p["url"], "c": sec.get("title", p["section"]),
+                      "d": p["description"], "k": kws, "v": p["updated"] or p["date"]})
+    for tool in tool_pages_list:
+        items.append({"t": tool["title"], "u": tool["url"], "c": "무료 도구",
+                      "d": tool["desc"], "k": tool.get("eyebrow", "")})
+    for pg in policy_pages:
+        items.append({"t": pg["title"], "u": pg["url"], "c": "안내", "d": pg["description"], "k": ""})
+    return json.dumps({"version": 1, "items": items}, ensure_ascii=False, separators=(",", ":"))
+
 
 def build_sitemap(site: dict, pages: dict) -> str:
     base_url = site["base_url"].rstrip("/")
@@ -1041,7 +1263,7 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
 
     ctx404 = base_ctx(site, templates, None)
     add("404.html", "/404.html", "404", False, site.get("launch_date", ""), "페이지를 찾을 수 없습니다",
-        "404", lambda: render_404(site, templates, ctx404))
+        "404|" + stable_post_meta(posts[:4]), lambda: render_404(site, templates, ctx404, posts))
 
     built = 0
     skipped = 0
@@ -1097,6 +1319,7 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
         "robots.txt": build_robots(site),
         "sitemap.xml": build_sitemap(site, new_pages),
         "llms.txt": build_llms_txt(site, posts, constants, new_pages),
+        "search-index.json": build_search_index(posts, tool_pages.get_tool_pages(), site, policy_pages),
     }
     client_raw = (site.get("adsense_client") or "").strip()
     if client_raw.startswith("ca-pub-"):

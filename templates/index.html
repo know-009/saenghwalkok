@@ -2,6 +2,11 @@
   <p class="eyebrow">{{year}}년 생활정보 허브</p>
   <h1>{{site_name}} — {{tagline}}</h1>
   <p class="lead">{{site_lead}}</p>
+  <button type="button" class="hero-search" data-search-open>
+    <span class="hero-search-icon" aria-hidden="true">🔍</span>
+    <span class="hero-search-text">계산기·지원금·운세·꿈해몽 검색</span>
+    <span class="hero-search-key" aria-hidden="true">검색</span>
+  </button>
   <div class="hero-actions">
     <a class="btn btn-primary" href="/calendar/">월별 생활정보 보기</a>
     <a class="btn btn-ghost" href="/tools/">무료 도구 둘러보기</a>
@@ -12,7 +17,7 @@
 
 <section class="block" aria-labelledby="quick-heading">
   <div class="block-head">
-    <h2 id="quick-heading">지금 많이 찾는</h2>
+    <h2 id="quick-heading">지금 많이 찾는 도구</h2>
     <a class="more" href="/tools/">전체 보기</a>
   </div>
   <div class="card-grid tools-grid">{{quick_cards}}</div>

@@ -2,8 +2,13 @@
   <p class="eyebrow">404</p>
   <h1>찾으시는 페이지가 없습니다</h1>
   <p class="lead">주소가 바뀌었거나 삭제된 페이지입니다. 아래 링크에서 원하시는 정보를 찾아보세요.</p>
-  <div class="hero-actions">
-    <a class="btn btn-primary" href="/">홈으로 가기</a>
-    <a class="btn btn-ghost" href="/calendar/">생활정보 캘린더</a>
+  {{error_links}}
+  <div class="error-search">
+    <button type="button" class="hero-search" data-search-open>
+      <span class="hero-search-icon" aria-hidden="true">🔍</span>
+      <span class="hero-search-text">찾으시는 글·도구를 검색해 보세요</span>
+      <span class="hero-search-key" aria-hidden="true">검색</span>
+    </button>
   </div>
 </section>
+{{error_recent}}
