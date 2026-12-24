@@ -60,6 +60,8 @@ cover_image: /assets/images/posts/2027-lunar-holidays-seollal/cover.jpg
 음력 날짜를 양력으로 바꿀 때는 한국천문연구원이 공개한 음양력 정보가 기준이 됩니다.
 책이나 달력마다 날짜가 다르게 보이면 이 자료를 기준으로 대조해 보시기 바랍니다.
 
+![음력 명절 아침의 차분한 풍경을 담은 베란다 뷰](/assets/images/posts/2027-lunar-holidays-seollal/photo-1.jpg "음력과 양력의 차이를 이해하면 명절 일정을 세우기 수월합니다.")
+
 ## 4. 설 연휴와 대체공휴일은 언제 확정되나
 
 2027년 설날 당일은 토요일이고 대보름도 토요일입니다.
@@ -76,6 +78,8 @@ cover_image: /assets/images/posts/2027-lunar-holidays-seollal/cover.jpg
 
 설 연휴 뒤인 3월 1일도 2027년 공휴일 지정 여부를 함께 확인해야 합니다.
 공휴일이 겹치거나 주말에 닿는 경우 대체공휴일 여부도 공고에서 확인하시기 바랍니다.
+
+![고즈넉한 한옥 처마와 겨울 하늘의 조화](/assets/images/posts/2027-lunar-holidays-seollal/photo-2.jpg "대보름과 세시 풍습을 확인하며 한 해의 계획을 점검해 보세요.")
 
 ## 5. 명절 준비 일정은 이렇게 세웁니다
 

@@ -10,7 +10,7 @@ summary:
   - "다음: 생활콕 무료 운세·사주·꿈해몽 도구에서 직접 확인해 보세요"
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
-cover_image: /assets/images/posts/iljin-saju-tool-guide/cover.png
+cover_image: /assets/images/posts/iljin-saju-tool-guide/cover.jpg
 ---
 
 ## 1. 일진과 사주의 기본 개념
@@ -55,6 +55,8 @@ cover_image: /assets/images/posts/iljin-saju-tool-guide/cover.png
 
 만세력은 이 절기 정보를 날짜별로 정리한 표예요.
 생활콕 사주 도구도 이 기준표를 바탕으로 기둥을 계산해요.
+
+![화분이 놓인 차분한 분위기의 우드 톤 책상 풍경](/assets/images/posts/iljin-saju-tool-guide/photo-1.jpg "사주와 운세 도구를 활용하기 좋은 깔끔한 책상 풍경입니다.")
 
 ## 3. 생활콕 무료 운세 도구 3종 비교
 

@@ -14,12 +14,16 @@
 """
 from __future__ import annotations
 
+import hashlib
 import html as _html
 import json
+import math
 import re
 import statistics
 import sys
 from pathlib import Path
+
+from PIL import Image, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
@@ -33,14 +37,27 @@ SECTIONS = ("calendar", "subsidy", "trend", "schedule", "fortune", "tools")
 # 운세·꿈해몽은 계산 데이터(로컬 계산)로 검증하므로 공식 출처 URL 요구에서 제외한다.
 SOURCE_EXEMPT_SECTIONS = {"fortune"}
 
-# ── 이미지 규칙(2026-12-24) — 글마다 대표 이미지 1장 + 본문 이미지 1장 이상(최소 2장) ──
+# ── 이미지 규칙(2026-12-25 v2) — 글마다 AI 맞춤 실제 사진 2~3장(대표 포함) + SVG 도표 1장 ──
+#  * 실제 사진(SVG 도표 제외) 최소 2장 · 최대 3장(대표 1 + 본문 1~2)
+#  * SVG 인포그래픽 도표 정확히 1장
+#  * 서로 다른 글에 같은 이미지 파일(SHA-256)·같은 외부 사진 출처가 중복되면 실패
+#  * AI 생성 이미지는 품질(엔트로피·표준편차)과 Gemini 비전 주제 검수 기록이 있어야 함
+#  * 외부 사진은 수동 지정 + Gemini 주제 검수(topic_check=pass)만 허용(무검수 검색 금지)
 MEDIA_MIN_IMAGES = 2
+MEDIA_MAX_IMAGES = 3
 MEDIA_MIN_BODY_IMAGES = 1
+DIAGRAM_REQUIRED = 1
 IMAGE_MIN_ALT = 5
 POST_IMAGE_PREFIX = "/assets/images/posts/"
 MEDIA_MANIFEST_REL = Path("assets") / "images" / "posts" / "manifest.json"
 IMAGE_LINE_RE = re.compile(r'^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$', re.M)
 RAW_IMAGE_TAG_RE = re.compile(r"<\s*(?:img|figure)\b", re.I)
+GEN_MIN_FILE_BYTES = 12_000
+GEN_MIN_ENTROPY = 5.0
+GEN_MIN_STDDEV = 15.0
+EXTERNAL_IMAGE_SOURCES = ("Wikimedia Commons", "Openverse")
+_SHA_CACHE: dict[tuple, str] = {}
+_QUALITY_CACHE: dict[tuple, dict] = {}
 
 # ── 벤치마크 v1.1 규칙(2026-12-24) ────────────────────────────────────────
 # 카테고리별 단일 존댓말 톤: 제도·세금·계산=합니다체 / 트렌드·운세=해요체
@@ -227,7 +244,9 @@ def sentence_metrics(body: str) -> tuple[float, int]:
 
 
 def h2_median_chars(content_body: str) -> float:
-    parts = re.split(r"^##\s+.+$", content_body, flags=re.M)
+    # 이미지 지시줄(사진·도표)은 사이트가 자동 삽입하므로 H2 간 분량 계산에서는 뺀다(alt·캡션 글자가 섞이지 않게).
+    body = "\n".join(ln for ln in content_body.split("\n") if not IMAGE_LINE_RE.match(ln.strip()))
+    parts = re.split(r"^##\s+.+$", body, flags=re.M)
     segs = parts[1:] if len(parts) > 1 else []
     lens = [len(_html_to_text(render_markdown(s))) for s in segs]
     lens = [n for n in lens if n > 0]
@@ -306,11 +325,107 @@ def load_media_manifest(root: Path | str | None = None) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def _file_sha256(path: Path) -> str:
+    st = path.stat()
+    key = (str(path), st.st_size, st.st_mtime_ns)
+    if key not in _SHA_CACHE:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 16), b""):
+                h.update(chunk)
+        _SHA_CACHE[key] = h.hexdigest()
+    return _SHA_CACHE[key]
+
+
+def _image_quality(path: Path) -> dict:
+    """픽셀 엔트로피·밝기 표준편차 — 단색·깨진 이미지 판별(생성 이미지 품질 재검사용)."""
+    st = path.stat()
+    key = (str(path), st.st_size, st.st_mtime_ns)
+    if key in _QUALITY_CACHE:
+        return _QUALITY_CACHE[key]
+    try:
+        with Image.open(path) as im:
+            g = im.convert("L")
+            w, h = im.size
+        g.thumbnail((256, 256))
+        hist = g.histogram()
+        total = sum(hist) or 1
+        entropy = -sum((c / total) * math.log2(c / total) for c in hist if c)
+        stat = ImageStat.Stat(g)
+        stddev = float(stat.stddev[0])
+        mean = float(stat.mean[0])
+        out = {"ok": bool(entropy >= GEN_MIN_ENTROPY and stddev >= GEN_MIN_STDDEV and 12 <= mean <= 246),
+               "entropy": round(entropy, 2), "stddev": round(stddev, 1), "width": int(w), "height": int(h)}
+    except Exception:  # noqa: BLE001 — 열 수 없는 파일은 품질 실패
+        out = {"ok": False, "entropy": 0.0, "stddev": 0.0, "width": 0, "height": 0}
+    _QUALITY_CACHE[key] = out
+    return out
+
+
+def _post_image_urls(meta: dict) -> list[str]:
+    urls: list[str] = []
+    if meta.get("cover"):
+        urls.append(meta["cover"])
+    urls.extend(u for u in (meta.get("photos") or []) if u)
+    if meta.get("diagram"):
+        urls.append(meta["diagram"])
+    return urls
+
+
+def media_duplicate_errors(manifest: dict, base: Path, own_urls: list[str]) -> list[str]:
+    """manifest.json 기준으로 서로 다른 글에 같은 이미지 파일(SHA-256)·같은 외부 출처가 쓰였는지 검사."""
+    errors: list[str] = []
+    images = manifest.get("images") or {}
+    posts = manifest.get("posts") or {}
+    sha_posts: dict[str, set] = {}
+    ext_posts: dict[tuple, set] = {}
+
+    def external_keys(meta: dict) -> list[tuple]:
+        src = str(meta.get("source") or "")
+        if src in ("", "generated", "ai-generated"):
+            return []
+        keys = []
+        for key in ("source_title", "source_url", "credit_url"):
+            v = str(meta.get(key) or "").strip()
+            if v:
+                keys.append((key, v))
+        return keys
+
+    for slug, pm in posts.items():
+        for url in _post_image_urls(pm or {}):
+            fp = base / str(url).lstrip("/")
+            if not fp.is_file():
+                continue
+            sha_posts.setdefault(_file_sha256(fp), set()).add(slug)
+            for k in external_keys(images.get(url) or {}):
+                ext_posts.setdefault(k, set()).add(slug)
+
+    seen_sha: set[str] = set()
+    seen_ext: set[tuple] = set()
+    for url in own_urls:
+        fp = base / str(url).lstrip("/")
+        if fp.is_file():
+            sha = _file_sha256(fp)
+            if len(sha_posts.get(sha, set())) > 1 and sha not in seen_sha:
+                seen_sha.add(sha)
+                errors.append(
+                    f"다른 글과 동일한 이미지 파일이 중복 사용됐습니다(SHA-256 {sha[:12]}…): {url}"
+                )
+        for k in external_keys(images.get(url) or {}):
+            if len(ext_posts.get(k, set())) > 1 and k not in seen_ext:
+                seen_ext.add(k)
+                errors.append(
+                    f"다른 글과 동일한 외부 이미지 출처가 중복 사용됐습니다({k[0]}: {k[1]}): {url}"
+                )
+    return errors
+
+
 def media_errors(front: dict, body: str, root: Path | str | None = None) -> list[str]:
-    """이미지 최소 개수·alt·로컬 파일 존재·매니페스트(CLS용 width/height) 검증."""
+    """이미지 게이트: 실제 사진 2~3장(대표 포함, SVG 제외) + 도표 1장, alt·파일·매니페스트·품질·검수·중복."""
     base = Path(root or ROOT)
     errors: list[str] = []
-    images = (load_media_manifest(base) or {}).get("images") or {}
+    manifest = load_media_manifest(base) or {}
+    images = manifest.get("images") or {}
 
     def check_url(url: str, label: str) -> None:
         if not url.startswith(POST_IMAGE_PREFIX):
@@ -339,25 +454,67 @@ def media_errors(front: dict, body: str, root: Path | str | None = None) -> list
         errors.append("본문에 원시 HTML 이미지 태그(<img>/<figure>)를 쓰지 말고 ![](경로) 이미지 줄을 쓰세요.")
 
     directives = list(IMAGE_LINE_RE.finditer(body))
-    counted = 0
+    body_real: list[str] = []
+    body_diagrams: list[str] = []
     for m in directives:
         alt, src = m.group(1).strip(), m.group(2)
-        counted += 1
         if len(alt) < IMAGE_MIN_ALT:
             errors.append(
                 f"본문 이미지 alt 텍스트가 비어 있거나 너무 짧습니다({len(alt)}자, 최소 {IMAGE_MIN_ALT}자): {src}"
             )
         check_url(src, "본문 이미지")
+        if src.lower().endswith(".svg"):
+            body_diagrams.append(src)
+        else:
+            body_real.append(src)
 
-    total = (1 if cover else 0) + counted
-    if counted < MEDIA_MIN_BODY_IMAGES:
+    real_total = (1 if cover else 0) + len(body_real)
+    if len(body_real) < MEDIA_MIN_BODY_IMAGES:
         errors.append(
-            f"본문 중간 이미지(도표·사진)가 최소 {MEDIA_MIN_BODY_IMAGES}장 필요합니다(대표 이미지와 합쳐 최소 {MEDIA_MIN_IMAGES}장)."
+            f"본문 중간 이미지(실사·AI 사진, 도표 제외)가 최소 {MEDIA_MIN_BODY_IMAGES}장 필요합니다"
+            f"(대표 이미지와 합쳐 최소 {MEDIA_MIN_IMAGES}장)."
         )
-    if total < MEDIA_MIN_IMAGES:
+    if real_total < MEDIA_MIN_IMAGES:
         errors.append(
-            f"글 이미지가 {total}장입니다. 대표 이미지 1장 + 본문 이미지 1장 이상(최소 {MEDIA_MIN_IMAGES}장)이 필요합니다."
+            f"글 실제 이미지(대표 포함, SVG 도표 제외)가 {real_total}장입니다. "
+            f"최소 {MEDIA_MIN_IMAGES}장(2~3장)이 필요합니다."
         )
+    if real_total > MEDIA_MAX_IMAGES:
+        errors.append(
+            f"글 실제 이미지가 {real_total}장으로 최대 {MEDIA_MAX_IMAGES}장(2~3장)을 넘습니다."
+        )
+    if len(body_diagrams) != DIAGRAM_REQUIRED:
+        errors.append(
+            f"본문 도표(SVG 인포그래픽)가 {len(body_diagrams)}장입니다. 정확히 {DIAGRAM_REQUIRED}장이 필요합니다."
+        )
+
+    own_urls = ([cover] if cover else []) + body_real + body_diagrams
+    for url in own_urls:
+        fp = base / url.lstrip("/")
+        if not fp.is_file():
+            continue
+        meta = images.get(url) or {}
+        source = str(meta.get("source") or "")
+        if source == "ai-generated":
+            if fp.stat().st_size < GEN_MIN_FILE_BYTES:
+                errors.append(f"AI 생성 이미지 파일이 너무 작습니다({fp.stat().st_size:,}B): {url}")
+            q = _image_quality(fp)
+            if not q["ok"]:
+                errors.append(
+                    f"AI 생성 이미지가 단색/깨진 이미지로 보입니다(entropy={q['entropy']}, stddev={q['stddev']}): {url}"
+                )
+            rv = meta.get("ai_review")
+            if not isinstance(rv, dict) or not (rv.get("ok") or rv.get("skipped")):
+                errors.append(f"AI 생성 이미지의 Gemini 비전 주제 검수 기록이 없거나 부적합합니다: {url}")
+        elif url.lower().endswith(".svg"):
+            continue
+        elif source in EXTERNAL_IMAGE_SOURCES or str(meta.get("kind", "")).endswith("-photo"):
+            if meta.get("topic_check") != "pass":
+                errors.append(
+                    f"외부 사진은 Gemini 주제 검수(topic_check=pass)를 통과해야 합니다(무검수 외부 사진 금지): {url}"
+                )
+
+    errors.extend(media_duplicate_errors(manifest, base, own_urls))
     return errors
 
 

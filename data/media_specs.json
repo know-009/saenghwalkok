@@ -1,13 +1,8 @@
 {
   "version": 1,
-  "note": "생활콕 글별 이미지 큐레이션 스펙 — 대표 이미지(cover)와 본문 인포그래픽(diagram). cover.type=photo면 Wikimedia Commons CC0/PD 파일(file)을 쓰고 실패 시 자체 카드로 폴백한다. diagram.insert_before_h2는 FAQ를 뺀 ## 소제목 중 몇 번째 앞에 넣을지(1부터, 마지막+1은 FAQ 바로 앞)다.",
+  "note": "생활콕 글별 이미지 큐레이션 스펙 — 본문 인포그래픽(diagram)과 삽입 위치. 대표 이미지·본문 사진은 scripts/media/pipeline.py가 글 제목·요약·H2로 무료 AI 생성(2~3장)한다. 외부 실사 사진은 cover.file로 수동 지정한 경우에만 쓰고 Gemini 주제 검수(topic_check=pass)를 통과해야 하며 실패 시 AI 대표 이미지로 대체한다. diagram.insert_before_h2는 FAQ를 뺀 ## 소제목 중 몇 번째 앞에 넣을지(1부터, 마지막+1은 FAQ 바로 앞)다.",
   "posts": {
     "2027-lunar-holidays-seollal": {
-      "cover": {
-        "type": "photo",
-        "file": "File:Fireworks of Korean New year's day eve.jpg",
-        "alt": "한국 설날 전날 밤 다리 위에서 터진 불꽃놀이 사진"
-      },
       "diagram": {
         "type": "timeline",
         "title": "2027년 연초 명절 일정",
@@ -24,13 +19,6 @@
       }
     },
     "january-2027-calendar-minimum-wage": {
-      "cover": {
-        "type": "card",
-        "title": "2027년 1월 생활 캘린더",
-        "highlight": "최저임금 10,700원",
-        "highlight_label": "2027년 1월 1일부터 시행",
-        "alt": "2027년 1월 생활 캘린더 — 최저임금 10,700원 시행 표지 카드"
-      },
       "diagram": {
         "type": "timeline",
         "title": "2027년 1월 한눈에 보기",
@@ -79,13 +67,6 @@
       }
     },
     "2027-samjae-zodiac-guide": {
-      "cover": {
-        "type": "card",
-        "title": "2027년 삼재 띠와 계산법",
-        "highlight": "원숭이·쥐·용띠 날삼재",
-        "highlight_label": "2027년 정미년 기준",
-        "alt": "2027년 삼재 띠 — 원숭이·쥐·용띠 날삼재 표지 카드"
-      },
       "diagram": {
         "type": "steps",
         "title": "들삼재 → 울삼재 → 날삼재 3년 흐름",
@@ -102,11 +83,6 @@
       }
     },
     "dream-symbols-24": {
-      "cover": {
-        "type": "photo",
-        "file": "File:Full moon (52673285864).jpg",
-        "alt": "사막 위로 떠오르는 보름달 사진"
-      },
       "diagram": {
         "type": "grid",
         "title": "꿈해몽 7개 분류 · 24종 상징",
@@ -128,13 +104,6 @@
       }
     },
     "iljin-saju-tool-guide": {
-      "cover": {
-        "type": "card",
-        "title": "일진·사주·만세력 보는 법",
-        "highlight": "2026-12-24 임신일",
-        "highlight_label": "생활콕 무료 운세 도구 3종",
-        "alt": "일진·사주·만세력 보는 법 — 2026-12-24 임신일 표지 카드"
-      },
       "diagram": {
         "type": "cards",
         "title": "생활콕 무료 운세 도구 3종",
@@ -150,11 +119,6 @@
       }
     },
     "2026-deposit-rates-top": {
-      "cover": {
-        "type": "photo",
-        "file": "File:Spies tour company piggy bank.jpg",
-        "alt": "노란 돼지 저금통 사진"
-      },
       "diagram": {
         "type": "rank",
         "title": "12개월 정기예금 최고금리 상위 5",
@@ -224,7 +188,10 @@
       "cover": {
         "type": "photo",
         "file": "File:An infant sleeps in his father's arms after treatment by the ship's doctor aboard the USS BLUE RIDGE (LCC 19). The amphibious command ship rescued 35 refugeees who had spent eight d - DPLA - 0ace11f65a2d3430fe995ad77c39ed83.jpeg",
-        "centering": [0.5, 0.45],
+        "centering": [
+          0.5,
+          0.45
+        ],
         "alt": "아버지 품에 안겨 잠든 신생아 사진"
       },
       "diagram": {
@@ -285,13 +252,6 @@
       }
     },
     "2027-minimum-wage": {
-      "cover": {
-        "type": "card",
-        "title": "2027년 최저임금 확정",
-        "highlight": "10,700원",
-        "highlight_label": "시간급 · 월 환산액 2,236,300원",
-        "alt": "2027년 최저임금 10,700원 확정 표지 카드"
-      },
       "diagram": {
         "type": "stat",
         "title": "2027년 최저임금 한눈에",
@@ -307,11 +267,6 @@
       }
     },
     "deposit-calc-guide": {
-      "cover": {
-        "type": "photo",
-        "file": "File:Graphing calculator.JPG",
-        "alt": "책상 위 그래핑 계산기 사진"
-      },
       "diagram": {
         "type": "steps",
         "title": "예적금 이자 계산기 사용 순서",

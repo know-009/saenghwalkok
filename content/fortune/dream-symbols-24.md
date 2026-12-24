@@ -84,6 +84,8 @@ cover_image: /assets/images/posts/dream-symbols-24/cover.jpg
 머리카락은 생각과 고민, 변화를, 똥은 재물과 노력의 대가를 뜻해요.
 피는 재물과 감정, 건강 신호를 함께 담고 있어요.
 
+![맑은 연두빛 물이 담긴 하얀 사기그릇의 클로즈업 샷](/assets/images/posts/dream-symbols-24/photo-1.jpg "맑은 물이 담긴 그릇은 꿈해몽에서 깊은 내면과 감정을 상징합니다.")
+
 ## 4. 물품·음식·인물·장소 꿈 상징 해설
 
 물품과 음식, 인물, 장소는 일상과 가까운 상징이에요.

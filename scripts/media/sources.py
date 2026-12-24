@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """저작권 안전 실사 사진 소스 — API 키 없이 쓰는 공개 API만 사용한다.
 
-1) Wikimedia Commons (기본) — `insource:"Cc-zero"`, `insource:"PD-USGov"`, `insource:"PD-self"` 검색으로
-   CC0·Public Domain 파일만 고르고, extmetadata의 LicenseShortName을 다시 확인해 한 번 더 거른다.
-2) Openverse (선택) — CC0/PDM만. 익명 검색은 하루 10회 제한이라 429가 오면 조용히 건너뛴다.
-3) 둘 다 실패하거나 사진이 어울리지 않는 주제(사주·계산기 등)는 thumbs.py의 자체 생성 카드로 폴백한다.
-
-타 블로그·뉴스 사진 스크래핑은 하지 않는다. 다운로드는 후보의 공개 썸네일 URL만 사용한다.
+주의(2026-12-25): 무검수 자동 검색으로 1등 결과를 바로 넣는 방식은 폐지했다.
+  * 파이프라인(pipeline.py)은 이 모듈의 find_photo/search_commons로 자동 대표 사진을 고르지 않는다.
+  * 외부 실사 사진은 data/media_specs.json에 `file`로 수동 지정한 경우에만 fetch_commons_file로 확인하고,
+    내려받은 이미지를 Gemini 비전 주제 검수(topic_check=pass)와 중복 검사(manifest SHA-256·출처)를 통과해야 쓴다.
+    실패하면 AI 생성 대표 이미지로 대체한다(scripts/media/ai_image.py).
+  * 기본 라이선스 필터(CC0·Public Domain)는 수동 지정 사진 확인에도 그대로 적용된다.
 """
 from __future__ import annotations
 

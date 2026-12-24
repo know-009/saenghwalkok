@@ -73,6 +73,8 @@ cover_image: /assets/images/posts/winter-energy-support-2026/cover.jpg
 신청 뒤 사용처와 남은 금액은 에너지바우처 누리집에서 확인할 수 있습니다.
 문의처도 주민센터와 누리집 안내에서 함께 확인하시기 바랍니다.
 
+![미니멀한 공간의 라디에이터와 화분을 담은 난방비 절감 이미지](/assets/images/posts/winter-energy-support-2026/photo-1.jpg "꼼꼼한 에너지 지원 혜택으로 난방비 부담을 덜 수 있습니다.")
+
 ## 4. 사회적 배려대상자 도시가스요금 경감
 
 한국가스공사가 주관하는 도시가스요금 경감은 상시 신청할 수 있습니다.

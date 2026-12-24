@@ -55,11 +55,12 @@ def load_manifest(root: Path | str = ROOT) -> dict:
 def save_manifest(manifest: dict, root: Path | str = ROOT) -> Path:
     p = manifest_path(root)
     p.parent.mkdir(parents=True, exist_ok=True)
-    out = {
+    out = dict(manifest)  # external_rejected 같은 보조 키 보존
+    out.update({
         "schema": 1,
         "images": dict(sorted((manifest.get("images") or {}).items())),
         "posts": dict(sorted((manifest.get("posts") or {}).items())),
-    }
+    })
     p.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return p
 

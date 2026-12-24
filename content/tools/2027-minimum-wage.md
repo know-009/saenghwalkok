@@ -12,7 +12,7 @@ source_org: 고용노동부
 source_url: https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283564
 retrieved_at: 2026-12-24
 review_date: 2027-01-31
-cover_image: /assets/images/posts/2027-minimum-wage/cover.png
+cover_image: /assets/images/posts/2027-minimum-wage/cover.jpg
 ---
 
 ## 1. 2027년 최저임금, 얼마로 확정됐나
@@ -70,6 +70,8 @@ cover_image: /assets/images/posts/2027-minimum-wage/cover.png
 
 상여금이나 복리후생비 가운데 임금에 포함되는 항목이 있습니다.
 급여 명세서의 항목별 금액을 최저임금 산입 범위와 함께 확인해 보시기 바랍니다.
+
+![수첩 위에 놓인 파란색 볼펜](/assets/images/posts/2027-minimum-wage/photo-1.jpg "수첩과 펜을 활용해 최저임금 계산 기준을 정리하는 모습입니다.")
 
 ## 4. 급여명세서로 최저임금 확인하는 법
 

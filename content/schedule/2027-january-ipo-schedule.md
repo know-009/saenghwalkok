@@ -71,6 +71,8 @@ cover_image: /assets/images/posts/2027-january-ipo-schedule/cover.jpg
 청약 결과는 배정 공고와 계좌 입고 내역으로 확인할 수 있습니다.
 배정받지 못한 금액은 환불 일정에 맞춰 돌아옵니다.
 
+![차분하고 정돈된 은행 창구 내부의 모습으로 공모주 청약 절차를 준비하는 분위기](/assets/images/posts/2027-january-ipo-schedule/photo-1.jpg "청약 절차를 숙지하고 DART 공시를 꼼꼼히 확인하세요.")
+
 ## 4. 일정이 겹치는 청약일과 확인할 점
 
 같은 날 청약이 겹치는 종목이 있어 자금 계획을 세밀하게 짜야 합니다.

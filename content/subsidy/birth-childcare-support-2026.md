@@ -81,6 +81,8 @@ cover_image: /assets/images/posts/birth-childcare-support-2026/cover.jpg
 이용을 원하는 시기에 맞춰 승인과 예약을 진행해야 합니다.
 조리원 퇴소 직후 이용을 원한다면 일정을 미리 알려 주시기 바랍니다.
 
+![아기자기한 아기 용품과 따뜻한 햇살이 비치는 차분한 실내 풍경](/assets/images/posts/birth-childcare-support-2026/photo-1.jpg "지원 대상과 금액, 신청 절차를 미리 파악하여 꼼꼼하게 혜택을 챙기세요.")
+
 ## 4. 신청 절차와 준비할 것
 
 두 제도는 신청 창구와 준비 서류가 서로 다릅니다.

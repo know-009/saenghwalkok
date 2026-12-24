@@ -11,7 +11,7 @@ summary:
 source_org: 생활콕 사주·만세력 계산(lunar-python 1.5.0)
 retrieved_at: 2026-12-25
 review_date: 2026-12-26
-cover_image: /assets/images/posts/daily-fortune-2026-12-25/cover.png
+cover_image: /assets/images/posts/daily-fortune-2026-12-25/cover.jpg
 ---
 
 ## 2026년 12월 25일 오늘의 일진 개요
@@ -43,6 +43,8 @@ cover_image: /assets/images/posts/daily-fortune-2026-12-25/cover.png
 반면에 조심해야 할 점도 분명히 있어요. 도움을 당연하게 여기거나 주변에 고마움을 표현하지 않는 태도는 피해야 해요.
 
 흔들리는 결정을 내리거나 늦은 밤까지 무리하게 과로하는 일은 삼가세요. 마음의 방향을 하나로 좁히고 차분하게 하루를 보내는 편이 좋아요.
+
+![창가에 놓인 회색 화분의 초록색 반려식물](/assets/images/posts/daily-fortune-2026-12-25/photo-1.jpg "창가에 놓인 반려식물이 싱그러운 기운을 더해줍니다.")
 
 ## 12띠별 오늘의 운세 한눈에 보기
 

@@ -84,6 +84,8 @@ cover_image: /assets/images/posts/2026-deposit-rates-top/cover.jpg
 금리는 가입 당시 상황에 따라 수시로 변합니다.
 실제 가입 전에는 해당 은행의 공시와 약관을 다시 확인해야 합니다.
 
+![저축과 이자 수익을 나타내는 동전과 저금통의 모습](/assets/images/posts/2026-deposit-rates-top/photo-1.jpg "1년 동안 모아갈 목돈과 이자 수익을 미리 확인하세요.")
+
 ## 4. 1,000만원을 1년 맡기면 이자는
 
 금리가 높아도 세금을 떼면 받는 금액이 달라집니다.

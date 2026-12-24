@@ -65,6 +65,8 @@ cover_image: /assets/images/posts/bojogeum24-2026-benefits/cover.jpg
 - 전세보증금반환보증 보증료 지원: [정부24 보조금24 서비스 상세](https://www.gov.kr/portal/rcvfvrSvc/dtlEx/161300000103) 기준입니다. 해당 페이지 최종수정일은 2026-05-08이고 API 최종수정일은 2026-12-21입니다.
 - 햇살론유스: [정부24 보조금24 서비스 상세](https://www.gov.kr/portal/rcvfvrSvc/dtlEx/B55370100009) 기준입니다. 해당 페이지 최종수정일은 2026-12-17입니다.
 
+![책상 위 노트북과 화분, 스마트기기가 놓인 밝은 책상 풍경](/assets/images/posts/bojogeum24-2026-benefits/photo-1.jpg "주거와 생활 안정을 위한 다양한 지원 혜택을 꼼꼼히 확인하세요.")
+
 ## 4. 지원 제도별로 확인할 내용
 
 청년일자리도약장려금은 기업이 청년을 정규직으로 채용했을 때 지원됩니다.

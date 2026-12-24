@@ -64,7 +64,7 @@ python -m pytest -q               # 테스트 136개(이미지 파이프라인·
 python scripts/check_layout.py --zoom   # 320/375/1280 레이아웃·키보드·200%·도구 동작 검증(Playwright)
 python scripts/check_media.py     # 375×812에서 모든 글 이미지 로드(naturalWidth>0)·alt 검증 + 스크린샷
 
-# 이미지 파이프라인: 글별 대표 이미지(CC0/PD 사진 또는 자체 카드 1200×630) + 본문 SVG 도표
+# 이미지 파이프라인: 글별 AI 맞춤 사진 2~3장(대표 1200×630 + 본문 1024×576 1~2장) + SVG 도표 1장
 python scripts/media/pipeline.py --all          # content/ 모든 글에 생성·삽입(멱등)
 python scripts/media/pipeline.py --stats        # 적용 현황·용량
 python scripts/media/pipeline.py --og-default   # 사이트 기본 og 카드 생성
@@ -86,13 +86,15 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 
 ## 이미지 파이프라인 (scripts/media)
 
-모든 글은 **대표 이미지 1장 + 본문 인포그래픽 1장(최소 2장)**을 가진다. 무료·저작권 안전(CC0/Public Domain/직접 생성)만 사용하며 API 키·유료 API를 쓰지 않는다.
+모든 글은 **주제 맞춤 AI 실제 사진 2~3장(대표 1 + 본문 1~2) + SVG 도표 1장**을 가진다. 유료 API·카드 등록 없이 무료 경로만 쓰고, 생성마다 품질 검사와 Gemini 비전 주제 검수를 통과해야 한다.
 
-- **대표 이미지**: `assets/images/posts/{slug}/cover.jpg`(실사 사진) 또는 `cover.png`(자체 생성 카드 1200×630). 사진은 Wikimedia Commons에서 `insource:"Cc-zero"`·`"PD-USGov"` 등으로 검색 후 `LicenseShortName`이 CC0/Public Domain인 파일만 골라 내려받아 1200×630으로 크롭한다(출처·라이선스는 이미지 캡션과 매니페스트에 기록). 사진이 어울리지 않거나 검색이 실패하면 Pillow 카드로 폴백한다.
+- **대표 이미지**: `assets/images/posts/{slug}/cover.jpg`(1200×630) — 글 제목·설명·3줄 요약·H2 소제목으로 영문 프롬프트를 만들어 무료 AI로 생성한다(`scripts/media/ai_image.py`: Cloudflare Workers AI FLUX → Hugging Face FLUX.1-schnell Space → Pollinations 폴백, 앞이 실패하면 다음으로). 프롬프트에 `no text, no letters, no logos, no watermarks`를 붙이고, 글자 깨짐·주제 불일치가 나오면 검수 사유를 반영해 프롬프트를 다시 기획해 최대 4회 재생성한다. Pollinations 결과물의 우하단 워터마크 띠는 잘라낸다.
+- **본문 사진**: `photo-1.jpg`(·`photo-2.jpg`, 1024×576) — 본문 H2가 7개 이상이면 2장, 아니면 1장. 도표와 겹치지 않는 H2 앞에 자동 삽입한다.
+- **무검수 외부 사진 금지**: 예전 `SECTION_DEFAULT_QUERIES` 자동 Wikimedia 검색은 삭제했다. 외부 실사 사진은 `data/media_specs.json`에 `file`로 수동 지정한 경우에만 Wikimedia Commons(CC0/PD)에서 내려받고 Gemini 비전 주제 검수(`topic_check=pass`)를 통과해야 쓴다. 부적합하면 AI 대표 이미지로 대체한다.
 - **본문 인포그래픽**: `assets/images/posts/{slug}/diagram-1.svg` — viewBox 폭 400의 반응형 SVG(통계·절차·일정·금리 순위 막대·비교 카드·목록·분류 칩). 스펙은 `data/media_specs.json`, 자동 생성 글은 제목·3줄 요약으로 자동 스펙을 만든다.
-- **반영**: front matter `cover_image:` + 본문 `![alt](경로 "캡션.")` 한 줄을 멱등하게 삽입한다. 빌더가 `figure.post-cover`/`figure.post-figure`로 렌더하고 `og:image`·`twitter:card`·Article JSON-LD `image`를 대표 이미지로 연결한다. 크기·alt·출처는 `assets/images/posts/manifest.json`을 단일 기준으로 쓴다.
-- **검증**: `validate_post.py`가 최소 2장·`alt` 5자 이상·로컬 경로·파일 존재·매니페스트를 검사하고, `check_layout.py`·`check_media.py`가 375px에서 넘침 0·이미지 로드(`naturalWidth>0`)를 확인한다.
-- **글 생성기 연동**: `scripts/writers/generate.py`가 저장 전에 같은 파이프라인(`attach_media`)을 실행한다.
+- **반영**: front matter `cover_image:` + 본문 `![alt](경로 "캡션.")` 이미지 줄들을 멱등하게 삽입한다. 빌더가 `figure.post-cover`/`figure.post-figure`로 렌더하고 `og:image`·`twitter:card`·Article JSON-LD `image`를 대표 이미지로 연결한다. 크기·alt·생성 경로(provider/model/prompt)·품질(quality)·비전 검수(ai_review)·SHA-256은 `assets/images/posts/manifest.json`을 단일 기준으로 쓴다.
+- **검증 게이트**(`validate_post.py`): 실제 사진(대표 포함, SVG 도표 제외) 최소 2장~최대 3장 + 도표 1장, `alt` 5자 이상, 로컬 경로·파일 존재·매니페스트. AI 생성 이미지는 엔트로피·표준편차·파일 크기(단색·깨짐 차단)와 Gemini 비전 검수 기록 필수, 서로 다른 글에 같은 파일(SHA-256)·같은 외부 출처가 중복되면 실패. `check_layout.py`·`check_media.py`가 375px에서 넘침 0·이미지 로드(`naturalWidth>0`)를 확인한다.
+- **글 생성기 연동**: `scripts/writers/generate.py`가 저장 전에 같은 파이프라인(`attach_media`)을 실행한다. GitHub Actions에서는 `GEMINI_API_KEY`(기획·검수)와 선택 `CLOUDFLARE_AI_TOKEN`(Workers AI 우선)만 있으면 나머지는 키 없이도 동작한다.
 
 ## 3단계 — GitHub Actions 무인 일일 자동 발행
 

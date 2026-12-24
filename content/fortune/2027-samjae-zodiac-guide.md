@@ -10,7 +10,7 @@ summary:
   - "다음: 삼재는 전통 상징 참고용이므로 과도한 걱정은 내려놓아 보세요"
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
-cover_image: /assets/images/posts/2027-samjae-zodiac-guide/cover.png
+cover_image: /assets/images/posts/2027-samjae-zodiac-guide/cover.jpg
 ---
 
 ## 1. 삼재의 개념과 삼합 그룹
@@ -92,6 +92,8 @@ cover_image: /assets/images/posts/2027-samjae-zodiac-guide/cover.png
 
 출생 연도가 음력 설 전이라면 띠가 전 해로 바뀔 수 있어요.
 가족관계등록부의 출생일과 음력 설을 함께 확인해 보세요.
+
+![창가 책상 위에 놓인 찻잔과 접시](/assets/images/posts/2027-samjae-zodiac-guide/photo-1.jpg "창가에 놓인 찻잔이 차분한 분위기를 자아냅니다.")
 
 ## 5. 2027년 삼재 띠와 지난 삼재
 

@@ -12,7 +12,7 @@ source_org: 고용노동부
 source_url: https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283564
 retrieved_at: 2026-12-24
 review_date: 2027-01-31
-cover_image: /assets/images/posts/january-2027-calendar-minimum-wage/cover.png
+cover_image: /assets/images/posts/january-2027-calendar-minimum-wage/cover.jpg
 ---
 
 ## 1. 2027년 1월 한눈에 보기
@@ -80,6 +80,8 @@ cover_image: /assets/images/posts/january-2027-calendar-minimum-wage/cover.png
 
 검사를 받는 환자의 이용 절차는 크게 달라지지 않습니다.
 다만 검사 전 궁금한 점은 진료기관에 먼저 문의하시기 바랍니다.
+
+![고요한 아침 아파트 단지와 전통 처마가 어우러진 풍경](/assets/images/posts/january-2027-calendar-minimum-wage/photo-1.jpg "변화하는 제도를 바탕으로 1월의 주요 일정을 꼼꼼히 챙겨보세요.")
 
 ## 4. 국민연금기금 운용 계획 변경
 

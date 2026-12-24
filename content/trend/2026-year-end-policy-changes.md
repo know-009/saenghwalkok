@@ -52,6 +52,8 @@ cover_image: /assets/images/posts/2026-year-end-policy-changes/cover.jpg
 고용 의무를 채우면 부담금 자체가 줄어드는 만큼 장애인 채용 계획을 함께 세워 보세요.
 자세한 내용은 [기획예산처](https://www.korea.kr/news/policyNewsView.do?newsId=148978753) 보도자료에서 확인해 보세요.
 
+![연료 가격 및 부탄 부과금 면제 연장을 상징하는 따뜻한 난방 기구와 담요](/assets/images/posts/2026-year-end-policy-changes/photo-1.jpg "연료 가격 부담을 줄여주는 부탄 부과금 면제 연장 소식을 확인하세요.")
+
 ## 3. 서귀포 피해 납세자 세정지원
 
 국세청은 2026-12-24 제주 서귀포시 남원읍·성산읍·표선면을 세정지원한다고 밝혔어요.
@@ -85,6 +87,8 @@ cover_image: /assets/images/posts/2026-year-end-policy-changes/cover.jpg
 
 등록금 인상 한도는 [교육부](https://www.moe.go.kr) 보도자료에 함께 정리되어 있어요.
 학교별 자료는 각 대학 누리집 공지에서 확인해 보세요.
+
+![등록금 인상 한도와 세정 지원 등 경제 정책을 보여주는 책상 위 계산기와 노트북](/assets/images/posts/2026-year-end-policy-changes/photo-2.jpg "등록금 인상 한도와 세정 지원 등 일상 경제에 닿는 내용을 점검해 보세요.")
 
 ## 5. 철도 안전 시스템과 아동 디지털 잊힐 권리
 

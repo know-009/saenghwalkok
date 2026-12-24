@@ -88,6 +88,8 @@ cover_image: /assets/images/posts/saving-rates-top-2026-12-25/cover.jpg
 
 장기간 안정적으로 목돈을 불리기 좋은 구조입니다.
 
+![책상 위에 놓인 동전 더미와 저금통, 열쇠와 노트](/assets/images/posts/saving-rates-top-2026-12-25/photo-1.jpg "목돈 마련과 저축을 계획하는 금융 관련 블로그 이미지입니다.")
+
 ## 카카오뱅크와 경남은행 및 기타 상품 조건
 
 카카오뱅크 우리아이적금은 12개월 만기입니다.

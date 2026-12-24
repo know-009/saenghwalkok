@@ -79,6 +79,8 @@ cover_image: /assets/images/posts/mohw-weekly-briefing-2026-12-24/cover.jpg
 
 기금운용 변경 내용은 [보건복지부](https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027) 보도자료에서 원문을 확인할 수 있어요.
 
+![보건복지부 정책 공지와 국민연금 관련 소식을 확인할 수 있는 책상 위 풍경](/assets/images/posts/mohw-weekly-briefing-2026-12-24/photo-1.jpg "연말을 맞아 발표된 다양한 복지 혜택과 공지사항을 확인해 보세요.")
+
 ## 4. 그 밖의 주요 보건복지 소식
 
 내년도 장기요양보험료율이 0.9994%로 확정됐어요.
