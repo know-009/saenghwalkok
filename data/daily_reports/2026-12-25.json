@@ -1,77 +1,24 @@
 {
   "date": "2026-12-25",
-  "started_at": "2026-12-25T00:48:46+09:00",
+  "started_at": "2026-12-25T01:00:42+09:00",
   "status": "published",
-  "count_requested": 3,
-  "collect": {
-    "finlife": {
-      "status": "ok",
-      "deposit_status": "ok",
-      "deposit_count": 158,
-      "saving_status": "ok",
-      "saving_count": 182
-    },
-    "gov24": {
-      "status": "ok",
-      "http": 200,
-      "count": 1848,
-      "total_count": 10856,
-      "fetched_count": 10856,
-      "matched_count": 6844
-    },
-    "opendart": {
-      "status": "ok",
-      "http": 200,
-      "major_total": 264,
-      "offering_total": 621,
-      "ipo_matched": 2
-    },
-    "mohw_press": {
-      "status": "ok",
-      "http": 200,
-      "count": 30
-    },
-    "mohw_notice": {
-      "status": "ok",
-      "http": 200,
-      "count": 30
-    },
-    "korea_press": {
-      "status": "ok",
-      "http": 200,
-      "count": 20
-    },
-    "korea_policy": {
-      "status": "ok",
-      "http": 200,
-      "count": 10
-    },
-    "ipo38": {
-      "status": "ok",
-      "http": 200,
-      "count": 30
-    },
-    "google_trends": {
-      "status": "ok",
-      "http": 200,
-      "count": 4,
-      "raw_count": 10
-    },
-    "daum_trend": {
-      "status": "ok",
-      "http": 200,
-      "raw_count": 15
-    }
-  },
+  "count_requested": 1,
+  "collect": {},
   "candidates": {
     "total": 8,
-    "available": 3,
+    "available": 1,
     "skipped": [
       {
         "slug": "subsidy-digest-2026-12-25",
         "section": "subsidy",
         "reason": "topic_duplicate",
         "topic_key": "subsidy:14dfa44d6c44dc2a"
+      },
+      {
+        "slug": "saving-rates-top-2026-12-25",
+        "section": "schedule",
+        "reason": "slug_exists",
+        "topic_key": "saving-rates:2026-12-25"
       },
       {
         "slug": "ipo-upcoming-2026-12-25",
@@ -96,84 +43,56 @@
         "section": "trend",
         "reason": "topic_duplicate",
         "topic_key": "mohw:d19f209ba56d4cb8"
-      }
-    ],
-    "selected": [
+      },
       {
         "slug": "daily-fortune-2026-12-25",
         "section": "fortune",
-        "bucket": "fortune",
+        "reason": "slug_exists",
         "topic_key": "fortune:2026-12-25"
-      },
+      }
+    ],
+    "selected": [
       {
         "slug": "deposit-rates-top-2026-12-25",
         "section": "schedule",
         "bucket": "schedule",
         "topic_key": "deposit-rates:2026-12-25"
-      },
-      {
-        "slug": "saving-rates-top-2026-12-25",
-        "section": "schedule",
-        "bucket": "schedule",
-        "topic_key": "saving-rates:2026-12-25"
       }
     ],
     "errors": []
   },
   "articles": [
     {
-      "slug": "daily-fortune-2026-12-25",
-      "section": "fortune",
-      "bucket": "fortune",
-      "ok": false,
-      "status": "rejected",
-      "errors": [
-        "H2 사이 글자 수 중앙값이 530자입니다. 150~450자 범위로 맞춰 주세요."
-      ],
-      "topic_key": "fortune:2026-12-25"
-    },
-    {
       "slug": "deposit-rates-top-2026-12-25",
-      "section": "schedule",
-      "bucket": "schedule",
-      "ok": false,
-      "status": "rejected",
-      "errors": [
-        "AI 상투 문구 감지: '따라서'",
-        "AI 상투 문구 감지: '제공합니다'"
-      ],
-      "topic_key": "deposit-rates:2026-12-25"
-    },
-    {
-      "slug": "saving-rates-top-2026-12-25",
       "section": "schedule",
       "bucket": "schedule",
       "ok": true,
       "status": "published",
-      "title": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10%",
-      "chars": 3165,
-      "cover_image": "/assets/images/posts/saving-rates-top-2026-12-25/cover.jpg",
-      "topic_key": "saving-rates:2026-12-25"
+      "title": "2026년 12월 25일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
+      "chars": 3708,
+      "cover_image": "/assets/images/posts/deposit-rates-top-2026-12-25/cover.jpg",
+      "topic_key": "deposit-rates:2026-12-25"
     }
   ],
   "checks": {
     "build": {
       "rc": 0,
-      "tail": "[build] 완료: 전체 35페이지 · 생성 35 · 증분 스킵 0 · 삭제 0 · 정적파일 갱신 47 → /home/runner/work/saenghwalkok/saenghwalkok/public"
+      "skipped": true
     },
     "pytest": {
       "rc": 0,
-      "tail": "........................................................................ [ 48%]\n........................................................................ [ 97%]\n....                                                                     [100%]\n148 passed in 2.74s"
+      "skipped": true
     },
     "layout": {
       "rc": 0,
-      "tail": "{\n \"pages\": 35,\n \"stress_fixture\": true,\n \"viewports\": [\n  \"320x640\",\n  \"375x812\",\n  \"1280x900\"\n ],\n \"zoom200\": false,\n \"checks\": 108,\n \"table_checks\": {\n  \"tables\": 84,\n  \"cells\": 1882,\n  \"card_tables\": 48,\n  \"scroll_tables\": 36,\n  \"images\": 108\n },\n \"tool_checks\": 22,\n \"keyboard_tab_steps\": 8,\n \"keyboard_focus_path\": [\n  \"a.skip-link\",\n  \"a.logo\",\n  \"a.nav-pill active\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\"\n ],\n \"failures\": 0,\n \"details\": []\n}"
+      "skipped": true
     }
   },
   "published_count": 1,
   "published_slugs": [
-    "saving-rates-top-2026-12-25"
+    "deposit-rates-top-2026-12-25"
   ],
   "has_changes": true,
-  "finished_at": "2026-12-25T00:57:05+09:00"
+  "collect_note": "기존 수집 데이터 사용",
+  "finished_at": "2026-12-25T01:02:06+09:00"
 }

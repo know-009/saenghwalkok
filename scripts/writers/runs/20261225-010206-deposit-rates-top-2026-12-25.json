@@ -1,0 +1,121 @@
+{
+  "slug": "deposit-rates-top-2026-12-25",
+  "section": "schedule",
+  "plan": "/workspace/work/saenghwalkok/scripts/writers/plans/2026-12-25/01-deposit-rates-top-2026-12-25.json",
+  "started_at": "2026-12-25T01:00:43+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.52,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/deposit-rates-top-2026-12-25/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.09,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1560자로 schedule 최소 기준 2200자에 모자랍니다(FAQ 제외·공백 포함).",
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.68,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "본문 분량이 2079자로 schedule 최소 기준 2200자에 모자랍니다(FAQ 제외·공백 포함)."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.21,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "H2 사이 글자 수 중앙값이 529자입니다. 150~450자 범위로 맞춰 주세요."
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 8.69,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "본문 분량이 1560자로 schedule 최소 기준 2200자에 모자랍니다(FAQ 제외·공백 포함).",
+    "AI 상투 문구 감지: '제공합니다'"
+  ],
+  "draft": {
+    "title": "2026년 12월 25일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
+    "description": "금융감독원 금융상품한눈에에서 2026-12-25 조회한 은행권 정기예금 158개 금리 옵션 중 최고금리 상위 8개의 기본금리·우대조건을 정리했습니다.",
+    "chars": 2254
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 3708,
+    "paragraphs": 25,
+    "sentences": 86,
+    "avg_sentence_len": 41.7,
+    "long_sentences_over_80": 2,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 25일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
+    "description": "금융감독원 금융상품한눈에에서 2026-12-25 조회한 은행권 정기예금 158개 금리 옵션 중 최고금리 상위 8개의 기본금리와 우대조건을 확인합니다.",
+    "chars": 3708
+  },
+  "written": "content/schedule/deposit-rates-top-2026-12-25.md",
+  "cover_image": "/assets/images/posts/deposit-rates-top-2026-12-25/cover.jpg",
+  "finished_at": "2026-12-25T01:02:06+09:00"
+}

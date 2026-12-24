@@ -353,6 +353,38 @@
       "generated_at": "2026-12-24",
       "url": "/assets/images/posts/bojogeum24-2026-benefits/diagram-1.svg"
     },
+    "/assets/images/posts/daily-fortune-2026-12-25/cover.png": {
+      "slug": "daily-fortune-2026-12-25",
+      "section": "fortune",
+      "kind": "cover-card",
+      "requested_type": "card",
+      "width": 1200,
+      "height": 630,
+      "alt": "2026년 12월 25일 오늘의 일진·띠별 운세 — 癸酉일 대표 이미지",
+      "caption": "",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-25",
+      "url": "/assets/images/posts/daily-fortune-2026-12-25/cover.png"
+    },
+    "/assets/images/posts/daily-fortune-2026-12-25/diagram-1.svg": {
+      "slug": "daily-fortune-2026-12-25",
+      "section": "fortune",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "2026년 12월 25일 오늘의 일진·띠별 운세 — 癸酉일 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-25",
+      "url": "/assets/images/posts/daily-fortune-2026-12-25/diagram-1.svg"
+    },
     "/assets/images/posts/dart-weekly-disclosures-2026-12-24/cover.jpg": {
       "slug": "dart-weekly-disclosures-2026-12-24",
       "section": "trend",
@@ -424,6 +456,42 @@
       "source": "generated",
       "generated_at": "2026-12-24",
       "url": "/assets/images/posts/deposit-calc-guide/diagram-1.svg"
+    },
+    "/assets/images/posts/deposit-rates-top-2026-12-25/cover.jpg": {
+      "slug": "deposit-rates-top-2026-12-25",
+      "section": "schedule",
+      "kind": "cover-photo",
+      "requested_type": "photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "2026년 12월 25일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25% 대표 이미지",
+      "caption": "",
+      "credit": "사진: William Tracy / Wikimedia Commons (Public domain)",
+      "credit_url": "https://commons.wikimedia.org/wiki/File:School_age_children_learn_to_save_(4195436).jpg",
+      "license": "Public domain",
+      "license_url": "",
+      "source": "Wikimedia Commons",
+      "source_title": "File:School age children learn to save (4195436).jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:School_age_children_learn_to_save_(4195436).jpg",
+      "artist": "William Tracy",
+      "fetched_at": "2026-12-25",
+      "url": "/assets/images/posts/deposit-rates-top-2026-12-25/cover.jpg"
+    },
+    "/assets/images/posts/deposit-rates-top-2026-12-25/diagram-1.svg": {
+      "slug": "deposit-rates-top-2026-12-25",
+      "section": "schedule",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "2026년 12월 25일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25% 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-25",
+      "url": "/assets/images/posts/deposit-rates-top-2026-12-25/diagram-1.svg"
     },
     "/assets/images/posts/dream-symbols-24/cover.jpg": {
       "slug": "dream-symbols-24",
@@ -725,6 +793,15 @@
       "diagram_type": "stat",
       "diagram_alt": "보조금24 전체 서비스 10,856건, 중앙부처 2,560건, 상시 신청 6,492건 도표"
     },
+    "daily-fortune-2026-12-25": {
+      "section": "fortune",
+      "cover": "/assets/images/posts/daily-fortune-2026-12-25/cover.png",
+      "cover_type": "card",
+      "cover_alt": "2026년 12월 25일 오늘의 일진·띠별 운세 — 癸酉일 대표 이미지",
+      "diagram": "/assets/images/posts/daily-fortune-2026-12-25/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "2026년 12월 25일 오늘의 일진·띠별 운세 — 癸酉일 핵심 요약 도표"
+    },
     "dart-weekly-disclosures-2026-12-24": {
       "section": "trend",
       "cover": "/assets/images/posts/dart-weekly-disclosures-2026-12-24/cover.jpg",
@@ -742,6 +819,15 @@
       "diagram": "/assets/images/posts/deposit-calc-guide/diagram-1.svg",
       "diagram_type": "steps",
       "diagram_alt": "예적금 이자 계산기 사용 순서 4단계 도표"
+    },
+    "deposit-rates-top-2026-12-25": {
+      "section": "schedule",
+      "cover": "/assets/images/posts/deposit-rates-top-2026-12-25/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "2026년 12월 25일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25% 대표 이미지",
+      "diagram": "/assets/images/posts/deposit-rates-top-2026-12-25/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "2026년 12월 25일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25% 핵심 요약 도표"
     },
     "dream-symbols-24": {
       "section": "fortune",
