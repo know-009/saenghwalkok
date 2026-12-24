@@ -17,6 +17,9 @@
   6) 고정 샘플: 긴 제목·큰 숫자·넓은 표·긴 URL·도구 폼(tests/fixtures/layout_stress.html)을
      320px(WCAG 1.4.10 리플로우 = 1280px 화면 400% 확대와 동등)·375px·1280px에서 검사.
      * 200% 확대는 320px 리플로우 검사와 함께 `--zoom` 시 뷰포트 640×450 + page CSS zoom 2로 근사한다.
+  7) 반응형 표: 모든 표 셀이 (a) 뷰포트·스크롤 래퍼 밖으로 넘치거나 잘리지 않는지,
+     (b) data-label이 붙어 있는지, (c) 4열 이상은 모바일에서 카드형(table--cards → tr 블록)으로
+     바뀌는지, (d) 셀 글자가 2~3자씩 세로로 과도하게 쪼개지지 않는지(줄당 평균 글자 수) 검사.
 종료 코드: 위반 0이면 0, 하나라도 있으면 1.
 """
 from __future__ import annotations
@@ -100,6 +103,93 @@ KEYBOARD_JS = r"""
 }
 """
 
+TABLE_JS = r"""
+() => {
+  const vw = window.innerWidth;
+  const narrowLayout = vw <= 719;  // 모바일 구간(--bp-desktop 720px 미만)에서만 세로 쪼개짐을 검사
+  const issues = [];
+  let tables = 0, cells = 0, cardTables = 0, scrollTables = 0;
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const lineInfo = (el) => {
+    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!text) return { text, lines: 0, avg: 0 };
+    const tops = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !node.nodeValue.trim()) continue;
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width <= 0 || r.height <= 0) continue;
+        if (!tops.some((t) => Math.abs(t - r.top) < 2)) tops.push(r.top);
+      }
+    }
+    const lines = tops.length || 1;
+    return { text, lines, avg: text.length / lines };
+  };
+  const badSplit = (info) => info.text.length >= 5 && (
+    (info.lines >= 2 && info.avg < 3.5) || (info.lines >= 3 && info.avg < 5)
+  );
+  for (const table of document.querySelectorAll('.post-body table, .table-wrap table')) {
+    tables += 1;
+    const wrap = table.closest('.table-wrap');
+    const cols = parseInt(table.getAttribute('data-cols') || '0', 10);
+    const isCard = table.classList.contains('table--cards');
+    const cardMode = isCard && getComputedStyle(table).display === 'block';
+    const wrapCs = wrap ? getComputedStyle(wrap) : null;
+    const scrollsX = !!wrapCs && (wrapCs.overflowX === 'auto' || wrapCs.overflowX === 'scroll');
+    if (wrap) {
+      if (wrap.scrollWidth > wrap.clientWidth + 2 && getComputedStyle(wrap).overflowX === 'visible') {
+        issues.push({ type: 'wrap-overflow-clipped', scrollWidth: wrap.scrollWidth, clientWidth: wrap.clientWidth, cols });
+      }
+    }
+    if (cols >= 4 && !isCard) issues.push({ type: 'missing-card-class', cols });
+    if (isCard) cardTables += 1; else scrollTables += 1;
+    if (cardMode) {
+      for (const tr of table.querySelectorAll('tbody tr')) {
+        if (!visible(tr)) continue;
+        if (getComputedStyle(tr).display !== 'block') issues.push({ type: 'row-not-block', cols });
+        const rr = tr.getBoundingClientRect();
+        if (rr.right > vw + 1 || rr.left < -1) {
+          issues.push({ type: 'card-outside-viewport', left: Math.round(rr.left), right: Math.round(rr.right), vw });
+        }
+      }
+    }
+    for (const cell of table.querySelectorAll('tbody td')) {
+      if (!visible(cell)) continue;
+      cells += 1;
+      const label = cell.getAttribute('data-label');
+      if (!label) issues.push({ type: 'missing-data-label', text: (cell.textContent || '').trim().slice(0, 20) });
+      const r = cell.getBoundingClientRect();
+      // 2~3열 가로 스크롤 표는 래퍼 안에서 옆으로 밀려 보이는 셀이 정상이므로 뷰포트 이탈로 보지 않는다.
+      if ((cardMode || !scrollsX) && (r.right > vw + 1 || r.left < -1)) {
+        issues.push({ type: 'cell-outside-viewport', left: Math.round(r.left), right: Math.round(r.right), vw, label });
+      }
+      if (cell.scrollWidth > cell.clientWidth + 2) {
+        issues.push({ type: 'cell-overflow', scrollWidth: cell.scrollWidth, clientWidth: cell.clientWidth, label });
+      }
+      const info = lineInfo(cell);
+      if (narrowLayout && badSplit(info)) {
+        issues.push({ type: 'narrow-wrap', label, lines: info.lines, avg: Math.round(info.avg * 10) / 10, text: info.text.slice(0, 30) });
+      }
+    }
+    for (const cell of table.querySelectorAll('thead th')) {
+      if (!visible(cell)) continue;
+      cells += 1;
+      const info = lineInfo(cell);
+      if (narrowLayout && badSplit(info)) {
+        issues.push({ type: 'narrow-wrap-th', text: info.text.slice(0, 30), lines: info.lines, avg: Math.round(info.avg * 10) / 10 });
+      }
+    }
+  }
+  return { tables, cells, cardTables, scrollTables, issues };
+}
+"""
+
 
 def collect_pages(public: Path) -> list[str]:
     urls = ["/"]
@@ -126,7 +216,18 @@ def serve(directory: Path):
     return server
 
 
-def check_page(page, base: str, url: str, vp_name: str, label: str, shots: str | None, failures: list, kind: str) -> None:
+def check_tables(page, vp_name: str, label: str, kind: str, failures: list, stats: dict) -> None:
+    res = page.evaluate(TABLE_JS)
+    stats["tables"] = stats.get("tables", 0) + res["tables"]
+    stats["cells"] = stats.get("cells", 0) + res["cells"]
+    stats["card_tables"] = stats.get("card_tables", 0) + res["cardTables"]
+    stats["scroll_tables"] = stats.get("scroll_tables", 0) + res["scrollTables"]
+    for issue in res["issues"]:
+        failures.append({"kind": "table", "viewport": vp_name, "url": label, "source": kind, **issue})
+
+
+def check_page(page, base: str, url: str, vp_name: str, label: str, shots: str | None, failures: list, kind: str,
+               table_stats: dict | None = None) -> None:
     page.goto(base + url, wait_until="load")
     res = page.evaluate(CHECK_JS)
     bad = res["rootOverflow"] > 1 or res["overflow"] or res["clipped"]
@@ -134,6 +235,8 @@ def check_page(page, base: str, url: str, vp_name: str, label: str, shots: str |
         bad = True
     if bad:
         failures.append({"kind": kind, "viewport": vp_name, "url": label, **res})
+    if table_stats is not None:
+        check_tables(page, vp_name, label, kind, failures, table_stats)
     if shots:
         Path(shots).mkdir(parents=True, exist_ok=True)
         safe = label.strip("/").replace("/", "_").replace(".", "_") or "home"
@@ -263,6 +366,7 @@ def main(argv=None) -> int:
 
     failures: list[dict] = []
     keyboard: list[dict] = []
+    table_stats: dict = {"tables": 0, "cells": 0, "card_tables": 0, "scroll_tables": 0}
     checked = 0
     tool_checks = 0
     try:
@@ -272,10 +376,10 @@ def main(argv=None) -> int:
                 ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
                 page = ctx.new_page()
                 for url in pages:
-                    check_page(page, base, url, vp_name, url, args.shots, failures, "page")
+                    check_page(page, base, url, vp_name, url, args.shots, failures, "page", table_stats)
                     checked += 1
                 if stress_base:
-                    check_page(page, stress_base, "/", vp_name, "stress", args.shots, failures, "stress")
+                    check_page(page, stress_base, "/", vp_name, "stress", args.shots, failures, "stress", table_stats)
                     checked += 1
                 if vp_name == "mobile":
                     # 키보드만으로 이동(홈): Tab 8회, 포커스 외곽선 확인
@@ -305,6 +409,7 @@ def main(argv=None) -> int:
                     checked += 1
                     if res["rootOverflow"] > 1 or res["overflow"] or res["clipped"]:
                         failures.append({"kind": "zoom200", "viewport": "200%", "url": url, **res})
+                    check_tables(page, "200%", url, "zoom200", failures, table_stats)
                 if stress_base:
                     page.goto(stress_base + "/", wait_until="load")
                     page.evaluate("document.documentElement.style.zoom = '2'")
@@ -312,6 +417,7 @@ def main(argv=None) -> int:
                     checked += 1
                     if res["rootOverflow"] > 1 or res["overflow"] or res["clipped"]:
                         failures.append({"kind": "zoom200", "viewport": "200%", "url": "stress", **res})
+                    check_tables(page, "200%", "stress", "zoom200", failures, table_stats)
                 ctx.close()
             # 도구 실제 입력·계산 동작 검증(모바일 375)
             if (public / "tools/deposit-calc/index.html").is_file():
@@ -329,6 +435,7 @@ def main(argv=None) -> int:
         "viewports": [f"{w}x{h}" for w, h in VIEWPORTS.values()],
         "zoom200": bool(args.zoom),
         "checks": checked,
+        "table_checks": table_stats,
         "tool_checks": tool_checks,
         "keyboard_tab_steps": len(keyboard),
         "keyboard_focus_path": [f"{k.get('tag')}.{k.get('cls')}" for k in keyboard],

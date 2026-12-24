@@ -1,4 +1,4 @@
-/* 생활콕 — 디자인 시스템 v1.0 (docs/DESIGN_SYSTEM.md와 1:1 대응)
+/* 생활콕 — 디자인 시스템 v1.2 (docs/DESIGN_SYSTEM.md와 1:1 대응)
    - 외부 의존성 0, 모바일 375px 우선 정적 스타일
    - 색·간격·타이포·컴포넌트는 반드시 :root 토큰을 통해서만 사용한다. */
 :root {
@@ -368,13 +368,82 @@ main { display: block; padding-top: var(--space-5); padding-bottom: var(--space-
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
-.post-body table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.post-body table { width: 100%; border-collapse: collapse; font-size: 14.5px; word-break: keep-all; }
 .post-body th, .post-body td { padding: 9px 10px; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
 .post-body th { background: var(--color-bg-soft); font-weight: var(--weight-heavy); white-space: nowrap; }
 .post-body td:first-child { white-space: nowrap; }
 .post-body .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .post-body .center { text-align: center; }
 .post-body tr:last-child td { border-bottom: 0; }
+
+/* ── 반응형 표 (4열↑ 모바일 카드형 / 2~3열 최소 너비+가로 스크롤) ──
+   markdown_lite가 table에 data-cols·table--cards / table--scroll, td에 data-label을 붙인다. */
+/* 2~3열 가로 스크롤 표: 단어 단위 줄바꿈으로 2~3글자 세로 쪼개짐을 막는다 */
+.post-body table.table--scroll { width: 100%; }
+.post-body table.table--scroll th,
+.post-body table.table--scroll td { word-break: keep-all; overflow-wrap: anywhere; }
+.post-body table[data-cols="2"] { min-width: 300px; }
+.post-body table[data-cols="3"] { min-width: 420px; }
+.post-body table[data-cols="4"],
+.post-body table[data-cols="5"],
+.post-body table[data-cols="6"],
+.post-body table[data-cols="7"],
+.post-body table[data-cols="8"] { min-width: 600px; }
+.post-body .cell-value { min-width: 0; }
+
+@media (max-width: 719px) {
+  .table-wrap--cards {
+    overflow-x: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .post-body table.table--cards {
+    display: block; width: 100%; min-width: 0;
+    border-collapse: separate; font-size: var(--text-md);
+  }
+  .post-body .table--cards thead { display: none; }
+  .post-body .table--cards tbody { display: block; width: 100%; }
+  .post-body .table--cards tr {
+    display: block; width: 100%;
+    margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line); border-radius: var(--radius-lg);
+    background: #fff; box-shadow: var(--shadow-sm);
+  }
+  .post-body .table--cards tr:last-child { margin-bottom: 0; }
+  .post-body .table--cards td,
+  .post-body .table--cards td.num,
+  .post-body .table--cards td.center {
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3);
+    width: 100%; padding: 6px 0;
+    border-bottom: 1px dashed var(--color-line);
+    white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .post-body .table--cards tr:last-child td { border-bottom: 1px dashed var(--color-line); }
+  .post-body .table--cards td::before {
+    content: attr(data-label);
+    flex: 0 0 32%; max-width: 38%;
+    color: var(--color-muted);
+    font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 1.5;
+    text-align: left; white-space: normal; word-break: keep-all;
+  }
+  .post-body .table--cards td:last-child { border-bottom: 0; padding-bottom: 0; }
+  .post-body .table--cards td:first-child {
+    display: block;
+    margin: 0 0 var(--space-2); padding: 0 0 var(--space-2);
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-text); font-size: var(--text-lg); font-weight: var(--weight-heavy);
+    line-height: var(--leading-snug); letter-spacing: -0.01em; text-align: left;
+    white-space: normal;
+  }
+  .post-body .table--cards td:first-child::before {
+    display: block; flex: none; max-width: none; margin: 0 0 2px;
+    color: var(--color-primary-dark); font-size: var(--text-xs); font-weight: var(--weight-bold);
+  }
+  .post-body .table--cards td .cell-value { flex: 1 1 auto; min-width: 0; text-align: right; }
+  .post-body .table--cards td:first-child .cell-value { display: inline; text-align: left; }
+}
 
 /* ── Source Box · FAQ · Disclaimer · Related ─────────────── */
 .source-box, .faq-box, .disclaimer-note {

@@ -1,4 +1,4 @@
-# 생활콕 디자인 시스템 표준 (v1.0)
+# 생활콕 디자인 시스템 표준 (v1.2)
 
 > 적용 대상: `work/saenghwalkok` (https://saenghwalkok.pages.dev)
 > 기준일: 2026-12-24 · 차장 Gemini(`gemini-3-flash-preview`) 주도 설계 · 과장 Muse 검수(협업실 seq 493) 반영 · 딸랑이 부장 정리
@@ -268,14 +268,47 @@
 | `code` / `pre` | 인라인: bg-soft, 14px, `--radius-xs` / 블록: `#0f172a` 배경, `#e2e8f0` 글자, 패딩 12px, `--radius-md`, `overflow-x: auto` |
 | `hr` | 1px `--color-line`, 위아래 24px |
 | `.table-wrap` | `width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;`, 테두리 1px, `--radius-md`, 위아래 16px |
-| `table` | `width: 100%; border-collapse: collapse; 14.5px` |
+| `.table-wrap--cards` | 4열 이상 표 래퍼. 데스크톱은 `.table-wrap`과 같고, 모바일(≤719px)에서는 `overflow-x: visible; border: 0`로 풀어 카드 목록으로 보여 준다 |
+| `table` | `width: 100%; border-collapse: collapse; 14.5px; word-break: keep-all`, `data-cols="N"`으로 열 수를 항상 기록 |
+| `table.table--cards` | 4열 이상. 모바일(≤719px)에서 `display: block`으로 바뀌며 각 `tr`이 세로 카드 1장(`--radius-lg`, 1px `--color-line`, `--shadow-sm`)이 된다. `thead`는 숨기고 각 `td::before { content: attr(data-label) }`가 열 헤더를 대신 보여 준다 |
+| `table.table--scroll` | 2~3열. 모바일에서도 가로 표를 유지한다. `data-cols="2"` 이면 `min-width: 300px`, `data-cols="3"` 이면 `min-width: 420px`을 보장하고 넘치면 `.table-wrap` 안에서 부드럽게 가로 스크롤한다 |
 | `th` / `td` | 패딩 9px 10px, 아래 1px 선, 왼쪽 정렬, 위 정렬 |
 | `th` | bg-soft, 800, `white-space: nowrap` |
-| `td:first-child` | `white-space: nowrap` (표 첫 열 줄바꿈 정리, M1 확정) |
-| `td.num` / `th.num` | 오른쪽 정렬, nowrap |
+| `td:first-child` | 데스크톱: `white-space: nowrap` (표 첫 열 줄바꿈 정리, M1 확정). 카드형 모바일: 카드 상단 제목(`17px 800`, 아래 1px 구분선, `data-label`은 12px primary 라벨로 위에) |
+| `td::before` (카드형 모바일) | `content: attr(data-label)`, 왼쪽 32~38% 열(13px, muted), 값은 오른쪽 정렬·`overflow-wrap: anywhere`로 줄바꿈해 한 글자도 세로로 찢어지지 않는다 |
+| `td.num` / `th.num` | 오른쪽 정렬, nowrap (카드형 모바일에서는 값만 오른쪽 정렬·줄바꿈 허용) |
 | `td.center` / `th.center` | 가운데 정렬 |
+| `.cell-value` | `td` 안 값 래퍼. 카드형 모바일에서 라벨(`::before`)과 값을 flex로 정돈하기 위한 후크 |
 
-> 마크다운 표는 `scripts/markdown_lite.py`가 항상 `<div class="table-wrap"><table>…</table></div>`로 감싼다. HTML로 표를 직접 쓸 때도 `.table-wrap`을 빼먹지 않는다.
+> 마크다운 표는 `scripts/markdown_lite.py`가 항상 `.table-wrap`으로 감싸고, 열 수를 세어 `data-cols="N"`·클래스(`table--cards` 또는 `table--scroll`)를 자동으로 붙인다.
+> 각 `td`에는 해당 열 헤더 텍스트를 `data-label`로 자동 부여한다(헤더의 `**굵게**`·`` `코드` ``·링크는 평문화해서 속성에 넣는다). HTML로 표를 직접 쓸 때도 `.table-wrap`을 빼먹지 말고 같은 속성·클래스를 맞춘다.
+
+```html
+<!-- 4열 이상: 모바일 카드형 자동 전환 -->
+<div class="table-wrap table-wrap--cards">
+  <table class="table--cards" data-cols="5">
+    <thead><tr><th>제도명</th><th>소관 부처</th><th>지원 대상</th><th>주요 내용</th><th>신청 기한</th></tr></thead>
+    <tbody>
+      <tr>
+        <td data-label="제도명"><span class="cell-value">청년일자리도약장려금</span></td>
+        <td data-label="소관 부처"><span class="cell-value">고용노동부</span></td>
+        <td data-label="지원 대상"><span class="cell-value">청년 정규직 채용 기업</span></td>
+        <td data-label="주요 내용"><span class="cell-value">최대 720만원</span></td>
+        <td data-label="신청 기한"><span class="cell-value">2026-12-31까지</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 2~3열: 최소 너비 + 가로 스크롤 -->
+<div class="table-wrap"><table class="table--scroll" data-cols="2">…</table></div>
+```
+
+**반응형 표 규칙 (v1.2)**
+
+1. **4열 이상 → 모바일 자동 카드형**: `@media (max-width: 719px)`(디자인 토큰 `--bp-desktop: 720px`의 모바일 구간)에서 `table.table--cards`의 각 `tr`이 세로 카드 1장으로 바뀐다. 첫 번째 열은 카드 상단 제목으로 강조하고, 나머지 열은 `data-label`이 왼쪽·값이 오른쪽에 정돈된다. 데스크톱(≥720px)에서는 기존 가로 표 그대로다.
+2. **2~3열 → 최소 너비 + 가로 스크롤**: 모바일에서도 가로 표를 유지하되 2열 `min-width: 300px`, 3열 `min-width: 420px`로 셀을 보호하고, 넘치면 `.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }` 안에서만 가로 스크롤한다. 셀에는 `word-break: keep-all`을 적용해 2~3글자씩 세로로 쪼개지지 않게 한다.
+3. **검증**: `scripts/check_layout.py`가 모든 뷰포트에서 표 셀의 뷰포트 이탈·`scrollWidth` 넘침·`data-label` 누락·4열↑ 카드 클래스 누락을 검사하고, 모바일에서는 카드형 `tr`이 블록인지와 줄당 평균 글자 수(2줄 3.5자 미만, 3줄 5자 미만 = 과도한 세로 쪼개짐)를 확인한다.
 
 ### 3.9 출처·면책·FAQ·관련 글
 
@@ -379,7 +412,8 @@
 | 200% 확대 (`--zoom`: 640×450 + CSS zoom 2) | 넘침·잘림 0 |
 | 데스크톱 `1280×900` | 넘침 0, `.container` 폭 ≤ 800px(760 + 좌우 패딩 20) 가운데 정렬 |
 | 키보드만 이동 | 홈에서 Tab 연속 8회: 포커스가 body로 잃지 않고 모든 요소에 `:focus-visible` 외곽선 표시 |
-| 고정 샘플 | 긴 제목(40자+), 큰 숫자(자리수 15자리+), 넓은 표(8열), 긴 URL·영문 토큰(100자+), 도구 폼·결과 카드 3종, 배지 4종, 배너 4종, 콜아웃 3종 |
+| 고정 샘플 | 긴 제목(40자+), 큰 숫자(자리수 15자리+), 넓은 표(8열 카드형·3열 가로 스크롤), 긴 URL·영문 토큰(100자+), 도구 폼·결과 카드 3종, 배지 4종, 배너 4종, 콜아웃 3종 |
+| 표 셀 (반응형 표) | 모든 뷰포트에서 표 셀 뷰포트 이탈·`scrollWidth` 넘침 0, `data-label` 누락 0, 4열↑은 `table--cards`(모바일에서 `tr` 블록 카드), 2~3열은 최소 너비(300/420px)+`.table-wrap` 가로 스크롤, 세로 쪼개짐(2줄 평균 3.5자 미만·3줄 평균 5자 미만) 0 |
 
 1. `document.documentElement.scrollWidth <= 뷰포트 폭` (가로 스크롤 0, 허용 오차 1px)
 2. 모든 요소의 `getBoundingClientRect()`가 `[0, 뷰포트 폭]` 밖으로 나가지 않음(`.skip-link`, `.visually-hidden`은 의도적 화면 밖 배치라 제외)
@@ -394,7 +428,8 @@
 | `width: 300px` 같은 고정 px 폭 | 375px에서 즉시 넘침 | `width: 100%; max-width: 100%`, Grid `minmax(0, 1fr)` |
 | 긴 텍스트에 `white-space: nowrap` | 줄바꿈이 막혀 화면 밖으로 밀림 | 기본 `keep-all` 상속. 표 헤더·숫자 등 짧은 항목에만 nowrap |
 | `100vw` 사용 | 스크롤바 폭 포함으로 가로 스크롤 유발 | `width: 100%` |
-| 표를 `.table-wrap` 없이 출력 | 넓은 표가 페이지 전체를 밀어냄 | 항상 `.table-wrap`으로 감싸 가로 스크롤 |
+| 표를 `.table-wrap` 없이 출력 | 넓은 표가 페이지 전체를 밀어냄 | 항상 `.table-wrap`으로 감싸 `data-cols`·`data-label`을 붙인다(마크다운은 자동) |
+| 4열 이상 표를 좁은 화면에 그대로 우겨 넣기 | 셀 글자가 2~3자씩 세로로 찢어져 읽을 수 없다 | `table--cards`로 모바일 자동 카드형 전환(마크다운 표는 자동) |
 | `position: absolute` 장식·음수 마진 | 겹침·넘침 원인 추적 어려움 | flex/grid 정상 흐름. 접근성 유틸 `.visually-hidden`만 예외 |
 | 폼 입력 `font-size < 16px` | iOS에서 포커스 시 자동 확대 | 입력 필드 16px 고정 |
 | 터치 대상 44px 미만 | 오터치 | `.btn` `min-height: var(--tap-min)` |
@@ -444,7 +479,8 @@
 - [ ] front matter 필수: `title`, `description`, `date`, `updated`, `year`. YMYL 섹션(`calendar·subsidy·trend·schedule·tools`)은 `source_org`, `source_url`(https), `retrieved_at`, `review_date` 추가.
 - [ ] 본문: `##` 소제목 + 표(`|`) 또는 목록 중 하나 이상. `draft: true`로 두면 빌드에서 빠지고 검증에서 걸린다(발행 전 삭제).
 - [ ] 공식 확인값만 사용. `data/yearly_constants.json`의 `confirmed` 값과 다르거나 `previous` 전년도 값이면 `validate_post.py`가 빌드를 멈춘다. `unconfirmed`는 `"확인 필요"`로만 쓴다.
-- [ ] 마크다운 `>` 인용은 요약·포인트, `##` H2는 자동으로 왼쪽 파란 선이 붙는다. 표는 자동으로 `.table-wrap`에 감싸진다.
+- [ ] 마크다운 `>` 인용은 요약·포인트, `##` H2는 자동으로 왼쪽 파란 선이 붙는다. 표는 자동으로 `.table-wrap`에 감싸지고, 4열 이상은 `table--cards`(모바일 카드형)·2~3열은 `table--scroll`(최소 너비+가로 스크롤)로 렌더링된다.
+- [ ] 표 셀에 `data-label`이 붙었는지, 모바일 375px에서 4열↑ 표가 카드형으로 보이는지 확인한다.
 - [ ] `python3 scripts/validate_post.py` 통과 후 `build.py`.
 
 ### 6.3 새 카테고리(섹션) 추가
@@ -510,3 +546,4 @@ python3 scripts/check_layout.py --shots /tmp/shots   # 화면 캡처 저장(선�
 | :--- | :--- | :--- |
 | v1.0 | 2026-12-24 | 차장 Gemini 주도로 초안 설계 → 토큰(`--color-*` 등) 체계·컴포넌트 12종·375px 0-overflow 규칙·체크리스트·`tool.html` 확정. 기존 M1 시각 아이덴티티(#1d4ed8, 760px, radius 14px) 유지, 기존 클래스는 별칭/병행으로 호환. 과장 Muse 검수(seq 493) 6개 반영: 대비 규칙·계산기 접근성(`aria-invalid`/`aria-describedby`/`inputmode`/`tabular-nums`/계산 완료 시점 `aria-live`)·CLS 확장(`aspect-ratio`·`color-scheme: light`·승인 전 빈 공간 0)·한국어 본문 수치·`z-index`/모션/브레이크포인트 토큰·`320px`·200%·키보드·고정 샘플 검증 |
 | v1.1 | 2026-12-24 | 벤치마크 P0 반영: `.summary-box`(H1 아래 3줄 핵심 요약)·`.post-meta .fact-meta`(기준일·재검토일·발행기관)·`.faq-box` 아코디언+`FAQPage` JSON-LD·`.tool-summary`(첫 화면 기본값 결과 카드)+`.tool-meta`(기준일·공식 출처). 홈 ‘지금 많이 찾는’ 빠른 진입 카드. 새 색·px 하드코딩 없음(기존 토큰 재사용) |
+| v1.2 | 2026-12-24 | **반응형 표 템플릿**: `markdown_lite.py`가 표 열 수(`data-cols`)·열 헤더(`data-label`)·클래스(`table--cards`/`table--scroll`)를 자동 부여. 4열 이상은 모바일(≤719px)에서 행이 세로 카드로 전환(첫 열 제목 강조, 나머지 `data-label`+값), 2~3열은 최소 너비(300/420px)+`.table-wrap` 가로 스크롤. `check_layout.py` 표 셀 검증·고정 샘플·테스트 추가 |

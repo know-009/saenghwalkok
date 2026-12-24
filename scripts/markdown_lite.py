@@ -106,20 +106,39 @@ def _split_row(line: str) -> list[str]:
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
+# 4열 이상 표는 모바일(≤719px)에서 카드형으로 전환하고, 2~3열은 가로 스크롤 표를 유지한다.
+CARD_TABLE_MIN_COLS = 4
+
+
+def _plain_text(text: str) -> str:
+    """표 헤더 셀의 인라인 마크다운 기호를 걷어내 data-label용 평문으로 만든다."""
+    s = _LINK_RE.sub(r"\1", text)
+    s = re.sub(r"`([^`]+)`", r"\1", s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
+    s = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"\1", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def _render_table(header: list[str], aligns: list[str], rows: list[list[str]]) -> str:
     def cls(a: str) -> str:
         return ' class="num"' if a == "right" else (' class="center"' if a == "center" else "")
+
+    cols = len(header)
+    is_card = cols >= CARD_TABLE_MIN_COLS
+    labels = [html.escape(_plain_text(c), quote=True) for c in header]
 
     head = "".join(f"<th{cls(a)}>{_inline(c)}</th>" for c, a in zip(header, aligns))
     body_rows = []
     for row in rows:
         cells = "".join(
-            f"<td{cls(a)}>{_inline(c)}</td>"
-            for c, a in zip(row + [""] * (len(header) - len(row)), aligns)
+            f'<td{cls(a)} data-label="{labels[i]}"><span class="cell-value">{_inline(c)}</span></td>'
+            for i, (c, a) in enumerate(zip(row + [""] * (cols - len(row)), aligns))
         )
         body_rows.append(f"<tr>{cells}</tr>")
+    wrap_cls = "table-wrap table-wrap--cards" if is_card else "table-wrap"
+    table_cls = "table--cards" if is_card else "table--scroll"
     return (
-        '<div class="table-wrap"><table><thead><tr>'
+        f'<div class="{wrap_cls}"><table class="{table_cls}" data-cols="{cols}"><thead><tr>'
         + head
         + "</tr></thead><tbody>"
         + "".join(body_rows)

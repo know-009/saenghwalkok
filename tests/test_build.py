@@ -268,6 +268,17 @@ def test_home_has_quick_tool_entry(site_root):
     assert 'href="/fortune/daily/"' in home and 'href="/fortune/dream/"' in home
 
 
+def test_bojogeum24_table_uses_responsive_card_template(site_root):
+    """5열 표는 모바일 카드형 템플릿(data-cols·data-label·table--cards)으로 렌더링된다."""
+    site_build.build(site_root)
+    html = (site_root / "public/subsidy/bojogeum24-2026-benefits/index.html").read_text(encoding="utf-8")
+    assert '<div class="table-wrap table-wrap--cards"><table class="table--cards" data-cols="5">' in html
+    for label in ("제도명", "소관 부처", "지원 대상", "주요 내용", "신청 기한"):
+        assert f'data-label="{label}"' in html, label
+    assert html.count('data-label="제도명"') == 5  # 본문 행 5개
+    assert '<td data-label="제도명"><span class="cell-value">청년일자리도약장려금</span></td>' in html
+
+
 def test_tool_pages_have_meta_and_default_result(site_root):
     site_build.build(site_root)
     deposit = (site_root / "public/tools/deposit-calc/index.html").read_text(encoding="utf-8")

@@ -64,14 +64,25 @@
       <aside class="callout callout--warn"><strong class="callout-title">⚠️ 주의사항</strong><p>콜아웃 주의 변형입니다.</p></aside>
       <aside class="callout callout--danger"><strong class="callout-title">⛔ 위험</strong><p>콜아웃 위험 변형입니다.</p></aside>
 
-      <h2>넓은 표 테스트</h2>
-      <div class="table-wrap">
-        <table>
+      <h2>넓은 표 테스트 (4열↑ 모바일 카드형)</h2>
+      <div class="table-wrap table-wrap--cards">
+        <table class="table--cards" data-cols="8">
           <thead><tr><th>구분</th><th>항목</th><th>2026년</th><th>2027년</th><th class="num">증감액</th><th class="num">증감률</th><th>적용 시기</th><th>비고</th></tr></thead>
           <tbody>
-            <tr><td>최저임금</td><td>시간급</td><td class="num">10,320원</td><td class="num">10,700원</td><td class="num">380원</td><td class="num">3.68%</td><td>2027-01-01</td><td>모든 사업장 동일 적용</td></tr>
-            <tr><td>최저임금</td><td>월 환산액</td><td class="num">2,156,880원</td><td class="num">2,236,300원</td><td class="num">79,420원</td><td class="num">3.68%</td><td>2027-01-01</td><td>주 40시간·209시간 기준</td></tr>
-            <tr><td>장기</td><td>매우 긴 숫자열</td><td class="num">123,456,789,012,345원</td><td class="num">987,654,321,098,765원</td><td class="num">864,197,532,086,420원</td><td class="num">700.00%</td><td>2027-12-31</td><td>셀 overflow 테스트</td></tr>
+            <tr><td data-label="구분"><span class="cell-value">최저임금</span></td><td data-label="항목"><span class="cell-value">시간급</span></td><td class="num" data-label="2026년"><span class="cell-value">10,320원</span></td><td class="num" data-label="2027년"><span class="cell-value">10,700원</span></td><td class="num" data-label="증감액"><span class="cell-value">380원</span></td><td class="num" data-label="증감률"><span class="cell-value">3.68%</span></td><td data-label="적용 시기"><span class="cell-value">2027-01-01</span></td><td data-label="비고"><span class="cell-value">모든 사업장 동일 적용</span></td></tr>
+            <tr><td data-label="구분"><span class="cell-value">최저임금</span></td><td data-label="항목"><span class="cell-value">월 환산액</span></td><td class="num" data-label="2026년"><span class="cell-value">2,156,880원</span></td><td class="num" data-label="2027년"><span class="cell-value">2,236,300원</span></td><td class="num" data-label="증감액"><span class="cell-value">79,420원</span></td><td class="num" data-label="증감률"><span class="cell-value">3.68%</span></td><td data-label="적용 시기"><span class="cell-value">2027-01-01</span></td><td data-label="비고"><span class="cell-value">주 40시간·209시간 기준</span></td></tr>
+            <tr><td data-label="구분"><span class="cell-value">장기</span></td><td data-label="항목"><span class="cell-value">매우 긴 숫자열</span></td><td class="num" data-label="2026년"><span class="cell-value">123,456,789,012,345원</span></td><td class="num" data-label="2027년"><span class="cell-value">987,654,321,098,765원</span></td><td class="num" data-label="증감액"><span class="cell-value">864,197,532,086,420원</span></td><td class="num" data-label="증감률"><span class="cell-value">700.00%</span></td><td data-label="적용 시기"><span class="cell-value">2027-12-31</span></td><td data-label="비고"><span class="cell-value">셀 overflow 테스트</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>짧은 표 테스트 (2~3열 가로 스크롤)</h2>
+      <div class="table-wrap">
+        <table class="table--scroll" data-cols="3">
+          <thead><tr><th>구분</th><th class="num">2026년</th><th class="num">2027년</th></tr></thead>
+          <tbody>
+            <tr><td data-label="구분"><span class="cell-value">최저임금 시간급</span></td><td class="num" data-label="2026년"><span class="cell-value">10,320원</span></td><td class="num" data-label="2027년"><span class="cell-value">10,700원</span></td></tr>
+            <tr><td data-label="구분"><span class="cell-value">최저임금 월 환산액</span></td><td class="num" data-label="2026년"><span class="cell-value">2,156,880원</span></td><td class="num" data-label="2027년"><span class="cell-value">2,236,300원</span></td></tr>
           </tbody>
         </table>
       </div>

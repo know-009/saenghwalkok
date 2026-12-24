@@ -37,7 +37,7 @@ REQUIRED_CLASSES = [
     ".info-banner", ".info-banner--fact", ".info-banner--notice", ".info-banner--warn", ".info-banner--danger",
     ".callout", ".callout--tip", ".callout--warn", ".callout--danger", ".callout-title",
     ".card", ".card-title", ".card-desc", ".badge", ".badge-wait",
-    ".post-list", ".post-item", ".table-wrap", ".source-box", ".faq-box", ".disclaimer-note", ".related",
+    ".post-list", ".post-item", ".table-wrap", ".table-wrap--cards", ".table--cards", ".table--scroll", ".cell-value", ".source-box", ".faq-box", ".disclaimer-note", ".related",
     ".tool-panel", ".tool-title", ".field", ".input", ".select", ".textarea", ".hint", ".error",
     ".check-field", ".tool-actions", ".result-card", ".result-label", ".result-value", ".result-sub",
     ".result-row", ".tool-note", ".ad-slot", ".site-footer",
@@ -110,6 +110,19 @@ def test_templates_use_standard_components_and_no_external_assets():
     assert "skip-link" in base and 'href="/assets/style.css"' in base
 
 
+def test_css_has_responsive_table_rules():
+    """반응형 표 템플릿: 4열↑ 모바일 카드형, 2~3열 최소 너비+가로 스크롤."""
+    assert "@media (max-width: 719px)" in CSS
+    assert "table--cards" in CSS and "attr(data-label)" in CSS
+    assert re.search(r'table\[data-cols="2"\]\s*\{[^}]*min-width:', CSS, re.S)
+    assert re.search(r'table\[data-cols="3"\]\s*\{[^}]*min-width:', CSS, re.S)
+    assert ".table-wrap {" in CSS and "overflow-x: auto" in CSS and "-webkit-overflow-scrolling: touch" in CSS
+    assert re.search(r"table--cards thead\s*\{\s*display:\s*none", CSS)
+    # 문서와 고정 샘플에도 반응형 표 규칙이 있다.
+    for needle in ("table--cards", "data-label", "data-cols", "반응형 표"):
+        assert needle in DOC, f"DESIGN_SYSTEM.md 누락: {needle}"
+
+
 def test_templates_are_listed_for_incremental_hash():
     # 새 템플릿을 추가했으면 build.TEMPLATE_FILES에 등록돼 있어야 증분 빌드가 갱신을 감지한다.
     assert "tool.html" in site_build.TEMPLATE_FILES
@@ -136,7 +149,8 @@ def test_doc_mentions_fixture_and_accessibility_rules():
     fixture = REPO / "tests" / "fixtures" / "layout_stress.html"
     assert fixture.is_file()
     text = fixture.read_text(encoding="utf-8")
-    for needle in ("table-wrap", "result-card", "tool-panel", "info-banner--warn", "callout--danger",
+    for needle in ("table-wrap", "table--cards", "data-label", "data-cols", "result-card", "tool-panel",
+                   "info-banner--warn", "callout--danger",
                    "https://", "123,456,789,012,345"):
         assert needle in text, f"고정 샘플 누락: {needle}"
 
