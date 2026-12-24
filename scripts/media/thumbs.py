@@ -134,7 +134,7 @@ def _fit_single(draw: ImageDraw.ImageDraw, text: str, max_width: float, start: i
 
 def render_card(*, title: str, badge: str, highlight: str | None = None,
                 highlight_label: str | None = None, subtitle: str | None = None,
-                footer: str = "saenghwalkok.pages.dev", brand: str = "생활콕") -> Image.Image:
+                footer: str = "koktip.com", brand: str = "생활콕") -> Image.Image:
     """1200×630 대표 카드 이미지를 그려 PIL.Image로 돌려준다."""
     img = Image.new("RGB", (W, H), C_BG)
     d = ImageDraw.Draw(img)
@@ -217,6 +217,6 @@ def save_card(img: Image.Image, path: Path, *, as_png: bool = True) -> Path:
 
 def render_og_default(*, site_name: str = "생활콕", tagline: str = "생활·알뜰·세금·경제 정보를 콕 집어 드립니다",
                       subtitle: str = "지원금 · 생활 캘린더 · 금융 일정 · 운세 · 무료 도구",
-                      footer: str = "saenghwalkok.pages.dev") -> Image.Image:
+                      footer: str = "koktip.com") -> Image.Image:
     return render_card(title=tagline, badge=f"{site_name} · 대한민국 생활정보 블로그", subtitle=subtitle,
                        footer=footer, brand=site_name)

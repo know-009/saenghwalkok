@@ -18,7 +18,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-USER_AGENT = "SaenghwalkokMediaBot/1.0 (https://saenghwalkok.pages.dev; rhrms789@gmail.com)"
+USER_AGENT = "SaenghwalkokMediaBot/1.0 (https://koktip.com; rhrms789@gmail.com)"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 OPENVERSE_API = "https://api.openverse.org/v1/images/"
 

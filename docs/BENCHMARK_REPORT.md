@@ -1,6 +1,6 @@
 # 🔍 고트래픽 한국어 블로그 실측 벤치마크 보고서 (2026-12-24)
 
-> 대상: 생활콕(`work/saenghwalkok`, https://saenghwalkok.pages.dev)
+> 대상: 생활콕(`work/saenghwalkok`, https://koktip.com)
 > 상태: **조사·회의·반영 초안 완료 — 이 벤치마크 작업은 생활콕 템플릿·스크립트·배포본을 수정하지 않았다(새 문서 `docs/BENCHMARK_REPORT.md`만 추가). 사용자 "적용해" 승인 대기.**
 > 참고: 조사 중 같은 워크스페이스에서 병렬 M2 작업이 콘텐츠 14편·`docs/WRITING_GUIDE.md` v1.0·일부 스크립트를 21:14~21:34에 추가했다. 이 보고서는 그 상태를 전제로 §7.1에서 정합성을 맞췄다.
 > 작성: 딸랑이 부장 (배경 조사 subagent) · 측정일 2026-12-24 KST

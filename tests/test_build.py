@@ -62,7 +62,7 @@ def test_full_build_outputs(site_root):
     assert "생활콕" in home
     assert 'href="/calendar/"' in home
     assert 'href="/tools/"' in home
-    assert 'rel="canonical" href="https://saenghwalkok.pages.dev/"' in home
+    assert 'rel="canonical" href="https://koktip.com/"' in home
     assert "10,700" in home  # 확정 정보 스트립
 
     article = (out / "tools/2027-minimum-wage/index.html").read_text(encoding="utf-8")
@@ -72,14 +72,14 @@ def test_full_build_outputs(site_root):
     assert "공식 출처" in article
 
     robots = (out / "robots.txt").read_text(encoding="utf-8")
-    assert "Sitemap: https://saenghwalkok.pages.dev/sitemap.xml" in robots
+    assert "Sitemap: https://koktip.com/sitemap.xml" in robots
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
-    assert "https://saenghwalkok.pages.dev/tools/2027-minimum-wage/" in sitemap
-    assert "https://saenghwalkok.pages.dev/about/" in sitemap
+    assert "https://koktip.com/tools/2027-minimum-wage/" in sitemap
+    assert "https://koktip.com/about/" in sitemap
     assert "/404.html" not in sitemap
-    assert "https://saenghwalkok.pages.dev/fortune/" in sitemap  # 콘텐츠·도구를 갖춘 허브는 색인
-    assert "https://saenghwalkok.pages.dev/fortune/saju/" in sitemap
-    assert "https://saenghwalkok.pages.dev/tools/deposit-calc/" in sitemap
+    assert "https://koktip.com/fortune/" in sitemap  # 콘텐츠·도구를 갖춘 허브는 색인
+    assert "https://koktip.com/fortune/saju/" in sitemap
+    assert "https://koktip.com/tools/deposit-calc/" in sitemap
     llms = (out / "llms.txt").read_text(encoding="utf-8")
     assert "# 생활콕" in llms and "## 주요 섹션" in llms and "10,700원" in llms
     assert "## 무료 도구" in llms and "/fortune/saju/" in llms and "/tools/deposit-calc/" in llms
@@ -115,7 +115,7 @@ def test_empty_hub_is_noindex(site_root):
     assert 'content="noindex,follow"' in calendar
     assert "첫 글을 준비하고 있습니다" in calendar
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
-    assert "https://saenghwalkok.pages.dev/calendar/" not in sitemap
+    assert "https://koktip.com/calendar/" not in sitemap
     fortune = (out / "fortune/index.html").read_text(encoding="utf-8")
     assert 'content="index,follow"' in fortune  # 도구·콘텐츠를 갖춘 운세 허브
     tools = (out / "tools/index.html").read_text(encoding="utf-8")
@@ -207,7 +207,7 @@ def test_deleted_post_is_removed(site_root):
     assert not (out / "tools/2027-minimum-wage/index.html").exists()
     assert not (out / "tools/2027-minimum-wage").exists()
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
-    assert "https://saenghwalkok.pages.dev/tools/2027-minimum-wage/" not in sitemap
+    assert "https://koktip.com/tools/2027-minimum-wage/" not in sitemap
     # 도구 페이지가 남아 있으므로 도구 허브는 계속 색인된다
     tools = (out / "tools/index.html").read_text(encoding="utf-8")
     assert 'content="index,follow"' in tools

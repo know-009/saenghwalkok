@@ -1,6 +1,6 @@
 # 생활콕 디자인 시스템 표준 (v1.3)
 
-> 적용 대상: `work/saenghwalkok` (https://saenghwalkok.pages.dev)
+> 적용 대상: `work/saenghwalkok` (https://koktip.com)
 > 기준일: 2026-12-24 · 차장 Gemini(`gemini-3-flash-preview`) 주도 설계 · 과장 Muse 검수(협업실 seq 493) 반영 · 딸랑이 부장 정리
 > 대응 파일: `assets/style.css`(토큰·컴포넌트), `templates/*.html`(템플릿), `scripts/build.py`(마크다운·클래스 출력), `scripts/check_layout.py`(Playwright 검증), `tests/fixtures/layout_stress.html`(고정 샘플), `tests/test_design_system.py`(표준 회귀 테스트)
 
@@ -564,7 +564,7 @@ python3 scripts/check_layout.py --shots /tmp/shots   # 화면 캡처 저장(선�
 - 결과 JSON 예: `{"pages": 14, "stress_fixture": true, "checks": 45, "keyboard_tab_steps": 8, "failures": 0}` — `failures`가 0이어야 통과(종료 코드 0).
 - 수정 후 순서: `validate_post.py` → `build.py --full` → `pytest` → `check_layout.py --zoom` → 배포.
 
-배포 후 확인: `https://saenghwalkok.pages.dev/` 홈, `/tools/2027-minimum-wage/`, `/contact/`, 빈 허브(`/fortune/`) HTTP 200 및 `noindex,follow`.
+배포 후 확인: `https://koktip.com/` 홈, `/tools/2027-minimum-wage/`, `/contact/`, 빈 허브(`/fortune/`) HTTP 200 및 `noindex,follow`.
 
 ---
 

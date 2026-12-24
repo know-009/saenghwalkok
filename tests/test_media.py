@@ -426,13 +426,13 @@ def test_build_renders_cover_figure_diagram_and_og_image(site_root):
     assert 'src="/assets/images/posts/2027-minimum-wage/diagram-1.svg"' in html
     assert 'src="/assets/images/posts/2027-minimum-wage/photo-1.jpg"' in html
     assert 'loading="lazy"' in html and "aspect-ratio: 400 /" in html
-    assert 'property="og:image" content="https://saenghwalkok.pages.dev/assets/images/posts/2027-minimum-wage/cover.jpg"' in html
+    assert 'property="og:image" content="https://koktip.com/assets/images/posts/2027-minimum-wage/cover.jpg"' in html
     assert 'property="og:image:width" content="1200"' in html
     assert 'name="twitter:card" content="summary_large_image"' in html
-    assert '"image":["https://saenghwalkok.pages.dev/assets/images/posts/2027-minimum-wage/cover.jpg"]' in html
+    assert '"image":["https://koktip.com/assets/images/posts/2027-minimum-wage/cover.jpg"]' in html
     # 홈은 사이트 기본 og 카드
     home = (site_root / "public" / "index.html").read_text(encoding="utf-8")
-    assert 'property="og:image" content="https://saenghwalkok.pages.dev/assets/images/og-default.png"' in home
+    assert 'property="og:image" content="https://koktip.com/assets/images/og-default.png"' in home
     # 검수 통과한 외부 사진 글에는 출처 캡션
     photo_html = (site_root / "public" / "schedule" / "2026-saving-rates-top" / "index.html").read_text(encoding="utf-8")
     if (site_root / "assets/images/posts/2026-saving-rates-top/cover.jpg").is_file() and \

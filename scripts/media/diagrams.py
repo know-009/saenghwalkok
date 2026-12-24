@@ -361,7 +361,7 @@ def build_svg(diagram: dict, section_label: str = "") -> tuple[str, int, int]:
 
     y += 12
     out.append(f'<line x1="{PAD}" y1="{y:.1f}" x2="{W - PAD}" y2="{y:.1f}" stroke="{C["line"]}" stroke-width="1"/>')
-    out.append(_t(W - PAD, y + 17, "생활콕 · saenghwalkok.pages.dev", 11.5, C["muted"], 400, "end"))
+    out.append(_t(W - PAD, y + 17, "생활콕 · koktip.com", 11.5, C["muted"], 400, "end"))
     y += 28
     height = int(math.ceil(y))
 

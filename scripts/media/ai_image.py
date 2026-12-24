@@ -291,7 +291,7 @@ def _pollinations_generate(prompt: str, width: int, height: int, seed: int, time
     last = "Pollinations 실패"
     for attempt in range(4):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://saenghwalkok.pages.dev/"})
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://koktip.com/"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read(), "flux (Pollinations)"
         except urllib.error.HTTPError as e:

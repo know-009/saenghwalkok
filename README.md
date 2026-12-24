@@ -3,7 +3,7 @@
 생활·알뜰·세금·경제 정보를 "콕" 집어 주는 대한민국 생활정보 블로그의 정적 사이트입니다.
 빌드 도구 없이 **순수 Python**으로 정적 HTML을 만들고, **Cloudflare Pages**(무료)에 배포합니다. 유지비 0원.
 
-- 운영 주소: https://saenghwalkok.pages.dev
+- 운영 주소: https://koktip.com (Cloudflare Pages 프로젝트 `saenghwalkok`)
 - GitHub: https://github.com/know-009/saenghwalkok (저장소 생성 대기)
 - 현재 단계: **M2 — 무료 도구·수집 파이프라인·초기 콘텐츠 구축**
 
