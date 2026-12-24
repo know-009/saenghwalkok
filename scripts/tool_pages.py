@@ -990,6 +990,509 @@ _DEPOSIT_EXTRA = """
 </section>
 """
 
+# ---------------------------------------------------------------------------
+# 5) 퇴직금 계산기
+# ---------------------------------------------------------------------------
+_CALC_COMMON_JS = r"""
+function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+function numVal(id) {
+  const raw = (document.getElementById(id).value || '').trim().replace(/,/g, '');
+  if (raw === '') return NaN;
+  if (!/^\d+(\.\d+)?$/.test(raw)) return NaN;
+  return Number(raw);
+}
+function addRowTo(box, label, value) {
+  const row = document.createElement('div');
+  row.className = 'result-row';
+  const l = document.createElement('span'); l.className = 'result-row-label'; l.textContent = label;
+  const v = document.createElement('span'); v.className = 'result-row-value'; v.textContent = value;
+  row.appendChild(l); row.appendChild(v);
+  box.appendChild(row);
+}
+"""
+
+_SEVERANCE_JS = _COMMON_JS + _CALC_COMMON_JS + r"""
+const form = document.getElementById('tool-form');
+const resultCard = document.getElementById('tool-result');
+const resultValue = document.getElementById('tool-result-value');
+const resultSub = document.getElementById('tool-result-sub');
+const rowsBox = document.getElementById('severance-rows');
+const summaryBox = document.getElementById('tool-summary');
+const DEFAULT_SUMMARY = summaryBox
+  ? { value: document.getElementById('tool-summary-value').textContent, sub: document.getElementById('tool-summary-sub').textContent }
+  : null;
+function addRow(label, value) { addRowTo(rowsBox, label, value); }
+function parseYmd(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((v || '').trim());
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+  const ms = Date.UTC(y, mo - 1, da);
+  const d = new Date(ms);
+  if (d.getUTCFullYear() !== y || d.getUTCMonth() !== mo - 1 || d.getUTCDate() !== da) return null;
+  return { y: y, m: mo, d: da, ms: ms };
+}
+function threeMonthStart(y, mo, da) {
+  let ny = y, nm = mo - 3;
+  if (nm <= 0) { nm += 12; ny -= 1; }
+  const last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  return Date.UTC(ny, nm - 1, Math.min(da, last));
+}
+form.addEventListener('input', function (e) {
+  if (e.target.id === 'three-month-pay' || e.target.id === 'annual-bonus' || e.target.id === 'annual-leave-pay' || e.target.id === 'daily-ordinary') {
+    setFieldError(e.target.id, false);
+  }
+});
+form.addEventListener('change', function (e) {
+  if (e.target.id === 'join-date' || e.target.id === 'leave-date') setFieldError(e.target.id, false);
+});
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  let ok = true;
+  const join = parseYmd(document.getElementById('join-date').value);
+  if (!join || join.y < 1990 || join.y > 2050) ok = setFieldError('join-date', true, '1990~2050년 사이의 입사일을 입력해 주세요.') && ok;
+  else setFieldError('join-date', false);
+  const leave = parseYmd(document.getElementById('leave-date').value);
+  if (!leave || leave.y < 1990 || leave.y > 2050) ok = setFieldError('leave-date', true, '1990~2050년 사이의 퇴직일을 입력해 주세요.') && ok;
+  else setFieldError('leave-date', false);
+  if (join && leave && leave.ms <= join.ms) {
+    ok = setFieldError('leave-date', true, '퇴직일은 입사일보다 뒤여야 합니다.') && ok;
+  }
+  const pay = numVal('three-month-pay');
+  if (!Number.isFinite(pay) || pay <= 0 || pay > 10000000000) ok = setFieldError('three-month-pay', true, '0보다 크고 100억 원 이하인 금액을 입력해 주세요.') && ok;
+  else setFieldError('three-month-pay', false);
+  const bonus = numVal('annual-bonus');
+  if (!Number.isFinite(bonus) || bonus < 0 || bonus > 10000000000) ok = setFieldError('annual-bonus', true, '0~100억 원 사이의 금액을 입력해 주세요. (없으면 0)') && ok;
+  else setFieldError('annual-bonus', false);
+  const leavePay = numVal('annual-leave-pay');
+  if (!Number.isFinite(leavePay) || leavePay < 0 || leavePay > 10000000000) ok = setFieldError('annual-leave-pay', true, '0~100억 원 사이의 금액을 입력해 주세요. (없으면 0)') && ok;
+  else setFieldError('annual-leave-pay', false);
+  const rawOrd = (document.getElementById('daily-ordinary').value || '').trim().replace(/,/g, '');
+  let ordinary = 0;
+  if (rawOrd !== '') {
+    ordinary = /^\d+(\.\d+)?$/.test(rawOrd) ? Number(rawOrd) : NaN;
+    if (!Number.isFinite(ordinary) || ordinary <= 0 || ordinary > 100000000) ok = setFieldError('daily-ordinary', true, '1원 이상 1억 원 이하로 입력하거나, 모르면 비워 두세요.') && ok;
+    else setFieldError('daily-ordinary', false);
+  } else setFieldError('daily-ordinary', false);
+  if (!ok) { resultCard.hidden = true; return; }
+  const days = Math.round((leave.ms - join.ms) / 86400000);
+  rowsBox.textContent = '';
+  if (days < 365) {
+    resultValue.textContent = won(0);
+    resultSub.textContent = '계속근로기간 ' + days.toLocaleString('ko-KR') + '일(1년 미만) — 법정 퇴직금 지급 대상이 아닙니다.';
+    setSummary(resultValue.textContent, resultSub.textContent);
+    addRow('재직일수', days.toLocaleString('ko-KR') + '일 (1년 미만)');
+    addRow('법정 퇴직금', '0원 (계속근로 1년 미만)');
+    resultCard.hidden = false;
+    return;
+  }
+  const startMs = threeMonthStart(leave.y, leave.m, leave.d);
+  const periodDays = Math.round((leave.ms - startMs) / 86400000);
+  const bonusAdd = bonus * 3 / 12;
+  const leaveAdd = leavePay * 3 / 12;
+  const wageTotal = pay + bonusAdd + leaveAdd;
+  const avgDaily = wageTotal / periodDays;
+  const applied = ordinary > avgDaily ? ordinary : avgDaily;
+  const severance = applied * 30 * (days / 365);
+  addRow('재직일수', days.toLocaleString('ko-KR') + '일 (약 ' + (days / 365).toFixed(1) + '년)');
+  addRow('평균임금 산정 3개월 일수', periodDays.toLocaleString('ko-KR') + '일');
+  addRow('퇴직 전 3개월 임금총액', won(pay));
+  addRow('상여금 가산액 (×3/12)', '+' + won(bonusAdd));
+  addRow('연차수당 가산액 (×3/12)', '+' + won(leaveAdd));
+  addRow('평균임금 산정 임금총액', won(wageTotal));
+  addRow('1일 평균임금', won(avgDaily));
+  addRow('1일 통상임금', ordinary > 0 ? won(ordinary) : '미입력 (평균임금 적용)');
+  addRow('적용 1일 임금', won(applied) + (ordinary > avgDaily ? ' (통상임금 적용)' : ' (평균임금 적용)'));
+  resultValue.textContent = won(severance);
+  resultSub.textContent = '세전 기준 · ' + days.toLocaleString('ko-KR') + '일 재직 · 1일 평균임금 ' + won(avgDaily) + ' × 30일 × (' + days.toLocaleString('ko-KR') + '일 ÷ 365)';
+  setSummary(resultValue.textContent, resultSub.textContent);
+  resultCard.hidden = false;
+});
+form.addEventListener('reset', function () {
+  setTimeout(function () {
+    ['join-date','leave-date','three-month-pay','annual-bonus','annual-leave-pay','daily-ordinary'].forEach(function (id) { setFieldError(id, false); });
+    resultCard.hidden = true;
+    rowsBox.textContent = '';
+    if (DEFAULT_SUMMARY) setSummary(DEFAULT_SUMMARY.value, DEFAULT_SUMMARY.sub);
+  }, 0);
+});
+"""
+
+_SEVERANCE_FIELDS = """
+    <div class="field">
+      <label for="join-date">입사일</label>
+      <input class="input" id="join-date" name="join-date" type="date" autocomplete="off" min="1990-01-01" max="2050-12-31" value="2020-01-01" aria-describedby="join-date-hint join-date-error" aria-invalid="false" required>
+      <p class="hint" id="join-date-hint">근로계약을 시작한 날(입사일)입니다. 1990~2050년.</p>
+      <p class="error" id="join-date-error" hidden>1990~2050년 사이의 입사일을 입력해 주세요.</p>
+    </div>
+    <div class="field">
+      <label for="leave-date">퇴직일</label>
+      <input class="input" id="leave-date" name="leave-date" type="date" autocomplete="off" min="1990-01-01" max="2050-12-31" value="2027-01-01" aria-describedby="leave-date-hint leave-date-error" aria-invalid="false" required>
+      <p class="hint" id="leave-date-hint">마지막으로 근무한 날의 다음 날을 입력하세요. (고용노동부 퇴직금 계산기 기준)</p>
+      <p class="error" id="leave-date-error" hidden>1990~2050년 사이의 퇴직일을 입력해 주세요.</p>
+    </div>
+    <div class="field">
+      <label for="three-month-pay">퇴직 전 3개월 임금 총액(세전)</label>
+      <input class="input" id="three-month-pay" name="three-month-pay" type="number" inputmode="numeric" autocomplete="off" min="1" max="10000000000" step="10000" value="9000000" placeholder="예: 9000000" aria-describedby="three-month-pay-hint three-month-pay-error" aria-invalid="false">
+      <p class="hint" id="three-month-pay-hint">기본급·각종 수당 등 퇴직 전 3개월 동안 지급된 임금 총액(세전)입니다. 최대 100억 원.</p>
+      <p class="error" id="three-month-pay-error" hidden>0보다 크고 100억 원 이하인 금액을 입력해 주세요.</p>
+    </div>
+    <div class="field">
+      <label for="annual-bonus">최근 1년간 상여금 총액 (없으면 0)</label>
+      <input class="input" id="annual-bonus" name="annual-bonus" type="number" inputmode="numeric" autocomplete="off" min="0" max="10000000000" step="10000" value="4000000" placeholder="예: 4000000" aria-describedby="annual-bonus-hint annual-bonus-error" aria-invalid="false">
+      <p class="hint" id="annual-bonus-hint">퇴직일 이전 12개월 동안 지급받은 정기상여금 전액. 3개월분(×3/12)을 평균임금에 더합니다.</p>
+      <p class="error" id="annual-bonus-error" hidden>0~100억 원 사이의 금액을 입력해 주세요.</p>
+    </div>
+    <div class="field">
+      <label for="annual-leave-pay">최근 1년간 연차수당 총액 (없으면 0)</label>
+      <input class="input" id="annual-leave-pay" name="annual-leave-pay" type="number" inputmode="numeric" autocomplete="off" min="0" max="10000000000" step="10000" value="1200000" placeholder="예: 1200000" aria-describedby="annual-leave-pay-hint annual-leave-pay-error" aria-invalid="false">
+      <p class="hint" id="annual-leave-pay-hint">퇴직 전 1년 사이 발생한 미사용 연차휴가 수당 총액. 3개월분(×3/12)을 평균임금에 더합니다.</p>
+      <p class="error" id="annual-leave-pay-error" hidden>0~100억 원 사이의 금액을 입력해 주세요.</p>
+    </div>
+    <div class="field">
+      <label for="daily-ordinary">1일 통상임금 (모르면 비움)</label>
+      <input class="input" id="daily-ordinary" name="daily-ordinary" type="number" inputmode="numeric" autocomplete="off" min="1" max="100000000" step="100" value="" placeholder="예: 120000" aria-describedby="daily-ordinary-hint daily-ordinary-error" aria-invalid="false">
+      <p class="hint" id="daily-ordinary-hint">1일 통상임금이 1일 평균임금보다 크면 통상임금으로 계산합니다. 모르면 비워 두세요.</p>
+      <p class="error" id="daily-ordinary-error" hidden>1원 이상 1억 원 이하로 입력하거나, 모르면 비워 두세요.</p>
+    </div>
+"""
+
+_SEVERANCE_EXTRA = """
+<section class="block" aria-labelledby="severance-guide-heading">
+  <div class="block-head"><h2 id="severance-guide-heading">퇴직금 계산 기준</h2></div>
+  <p>입사일·퇴직일과 임금 자료를 넣으면 고용노동부 방식으로 세전 법정 퇴직금을 계산합니다. 입력값은 서버로 전송·저장되지 않고 브라우저에서만 계산됩니다.</p>
+  <ul>
+    <li><strong>지급 대상</strong>: 4주간을 평균해 1주 소정근로시간이 15시간 이상이고, 1년 이상 계속근로한 뒤 퇴직한 근로자입니다(근로자퇴직급여 보장법 제4조·제8조).</li>
+    <li><strong>평균임금</strong>: 퇴직일 이전 3개월 동안 지급된 임금총액을 그 3개월의 총일수로 나눈 금액입니다(근로기준법 제2조 제1항 제6호).</li>
+    <li><strong>상여금·연차수당</strong>: 퇴직일 이전 12개월 동안 지급받은 상여금 전액과 미사용 연차수당은 3개월분(×3/12)을 더해 평균임금에 산입합니다(고용노동부 예규·행정해석).</li>
+    <li><strong>퇴직금 공식</strong>: 1일 평균임금 × 30일 × (계속근로일수 ÷ 365). 1일 평균임금이 1일 통상임금보다 적으면 통상임금을 적용합니다(근로기준법 제2조 제2항).</li>
+    <li><strong>퇴직일</strong>: 마지막으로 근무한 날의 다음 날 기준이며, 사용자는 지급 사유가 발생한 날부터 14일 이내에 퇴직금을 지급해야 합니다(같은 법 제9조).</li>
+    <li><strong>참고</strong>: 육아휴직 등 평균임금 산정에서 제외되는 기간, 회사 내규, 통상임금·수당 산입 범위에 따라 실제 금액은 달라질 수 있습니다. 근무기간 중 퇴직금 중간정산을 받았다면 그 이후 기간만 따로 계산해야 합니다.</li>
+  </ul>
+</section>
+<section class="block" aria-labelledby="severance-related-heading">
+  <div class="block-head"><h2 id="severance-related-heading">같이 보면 좋은 정보</h2></div>
+  <p><a href="/tools/weekly-allowance/">주휴수당 계산기</a>로 주휴수당을 확인하고, <a href="/tools/2027-minimum-wage/">2027년 최저임금 10,700원 기준</a>과 <a href="/tools/">다른 무료 도구</a>도 함께 보세요.</p>
+</section>
+"""
+
+
+# ---------------------------------------------------------------------------
+# 6) 주휴수당 계산기
+# ---------------------------------------------------------------------------
+_WEEKLY_JS = _COMMON_JS + _CALC_COMMON_JS + r"""
+const MIN_WAGE_2027 = 10700;
+const form = document.getElementById('tool-form');
+const resultCard = document.getElementById('tool-result');
+const resultValue = document.getElementById('tool-result-value');
+const resultSub = document.getElementById('tool-result-sub');
+const rowsBox = document.getElementById('weekly-rows');
+const summaryBox = document.getElementById('tool-summary');
+const DEFAULT_SUMMARY = summaryBox
+  ? { value: document.getElementById('tool-summary-value').textContent, sub: document.getElementById('tool-summary-sub').textContent }
+  : null;
+function addRow(label, value) { addRowTo(rowsBox, label, value); }
+function attendance() {
+  const c = form.querySelector('input[name="attendance"]:checked');
+  return c ? c.value : 'present';
+}
+form.addEventListener('input', function (e) {
+  if (e.target.id === 'wage' || e.target.id === 'hours') setFieldError(e.target.id, false);
+});
+form.addEventListener('change', function (e) {
+  if (e.target.name === 'attendance') { /* 라디오 변경 시 오류 없음 */ }
+});
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  let ok = true;
+  const wage = numVal('wage');
+  if (!Number.isFinite(wage) || wage < 1 || wage > 1000000) ok = setFieldError('wage', true, '1원 이상 100만 원 이하의 시급을 입력해 주세요.') && ok;
+  else setFieldError('wage', false);
+  const hours = numVal('hours');
+  if (!Number.isFinite(hours) || hours < 1 || hours > 68) ok = setFieldError('hours', true, '1~68시간 사이의 주 소정근로시간을 입력해 주세요.') && ok;
+  else setFieldError('hours', false);
+  if (!ok) { resultCard.hidden = true; return; }
+  const attended = attendance() === 'present';
+  rowsBox.textContent = '';
+  let eligible = true, reason = '';
+  if (hours < 15) { eligible = false; reason = '4주 평균 1주 소정근로시간 15시간 미만'; }
+  else if (!attended) { eligible = false; reason = '소정근로일 결근'; }
+  const holidayHours = eligible ? Math.min(8, hours / 40 * 8) : 0;
+  const hh = (Math.round(holidayHours * 100) / 100).toLocaleString('ko-KR');
+  addRow('1주 소정근로시간', hours.toLocaleString('ko-KR') + '시간');
+  addRow('개근 여부', attended ? '소정근로일 모두 출근(개근)' : '결근 있음');
+  if (!eligible) {
+    addRow('주휴수당', '0원 (' + reason + ')');
+    addRow('지급 조건', '4주 평균 1주 소정근로 15시간 이상 + 소정근로일 개근');
+    resultValue.textContent = won(0);
+    resultSub.textContent = '주휴수당 지급 대상이 아닙니다 — ' + reason + '.';
+    setSummary(resultValue.textContent, resultSub.textContent);
+    resultCard.hidden = false;
+    return;
+  }
+  const weekly = Math.round(holidayHours * wage);
+  const weeklyWork = Math.round(hours * wage);
+  const weeklyTotal = weeklyWork + weekly;
+  const monthly = Math.round(weekly * 365 / 12 / 7);
+  addRow('주휴시간', hh + '시간 (주 소정근로시간 ÷ 5, 최대 8시간)');
+  addRow('주휴수당 (주당)', won(weekly));
+  addRow('주급 합계 (소정근로 + 주휴)', won(weeklyTotal) + ' (' + won(weeklyWork) + ' + ' + won(weekly) + ')');
+  addRow('월 환산 주휴수당 (약 4.345주)', won(monthly));
+  if (wage < MIN_WAGE_2027) addRow('2027년 최저임금 확인', '입력 시급 ' + won(wage) + '은 2027년 최저임금 10,700원보다 낮습니다.');
+  else addRow('2027년 최저임금 확인', '2027년 최저임금 10,700원 이상');
+  resultValue.textContent = won(weekly);
+  resultSub.textContent = '주 ' + hours.toLocaleString('ko-KR') + '시간 · 개근 · 시급 ' + won(wage) + ' · 주휴 ' + hh + '시간 · 2027년 최저임금 기준';
+  setSummary(resultValue.textContent, resultSub.textContent);
+  resultCard.hidden = false;
+});
+form.addEventListener('reset', function () {
+  setTimeout(function () {
+    ['wage','hours'].forEach(function (id) { setFieldError(id, false); });
+    resultCard.hidden = true;
+    rowsBox.textContent = '';
+    if (DEFAULT_SUMMARY) setSummary(DEFAULT_SUMMARY.value, DEFAULT_SUMMARY.sub);
+  }, 0);
+});
+"""
+
+_WEEKLY_FIELDS = """
+    <div class="field">
+      <label for="wage">시급(원)</label>
+      <input class="input" id="wage" name="wage" type="number" inputmode="numeric" autocomplete="off" min="1" max="1000000" step="10" value="10700" placeholder="예: 10700" aria-describedby="wage-hint wage-error" aria-invalid="false" required>
+      <p class="hint" id="wage-hint">2027년 최저임금 시간급은 10,700원입니다. 입력한 시급이 최저임금 이상인지도 결과에서 확인해 줍니다.</p>
+      <p class="error" id="wage-error" hidden>1원 이상 100만 원 이하의 시급을 입력해 주세요.</p>
+    </div>
+    <div class="field">
+      <label for="hours">1주 소정근로시간(시간)</label>
+      <input class="input" id="hours" name="hours" type="number" inputmode="decimal" autocomplete="off" min="1" max="68" step="0.5" value="40" placeholder="예: 40" aria-describedby="hours-hint hours-error" aria-invalid="false" required>
+      <p class="hint" id="hours-hint">근로계약에서 정한 1주 소정근로시간(휴게시간 제외). 40시간을 넘으면 주휴시간은 최대 8시간입니다.</p>
+      <p class="error" id="hours-error" hidden>1~68시간 사이의 주 소정근로시간을 입력해 주세요.</p>
+    </div>
+    <fieldset class="field">
+      <legend class="field-label">소정근로일 개근 여부</legend>
+      <label class="check-field" for="attendance-present"><input type="radio" id="attendance-present" name="attendance" value="present" checked> 개근함 (소정근로일 모두 출근)</label>
+      <label class="check-field" for="attendance-absent"><input type="radio" id="attendance-absent" name="attendance" value="absent"> 결근이 있었음</label>
+    </fieldset>
+"""
+
+_WEEKLY_EXTRA = """
+<section class="block" aria-labelledby="weekly-guide-heading">
+  <div class="block-head"><h2 id="weekly-guide-heading">주휴수당 계산 기준</h2></div>
+  <p>시급과 1주 소정근로시간을 넣으면 주휴시간·주당 주휴수당·주급 합계·월 환산 주휴수당을 계산합니다. 입력값은 서버로 전송·저장되지 않고 브라우저에서만 계산됩니다.</p>
+  <ul>
+    <li><strong>지급 조건</strong>: 4주간을 평균해 1주 소정근로시간이 15시간 이상이고, 1주간의 소정근로일을 개근한 근로자에게 유급 주휴일과 주휴수당이 발생합니다(근로기준법 제55조·같은 법 시행령 제30조).</li>
+    <li><strong>주휴시간</strong>: 주 40시간 미만이면 「주 소정근로시간 ÷ 40 × 8시간」, 40시간 이상이면 최대 8시간입니다. (예: 주 20시간 → 4시간)</li>
+    <li><strong>주휴수당</strong>: 주휴시간 × 시급. 2027년 최저임금(시간급 10,700원)을 기본값으로 두고, 최저임금 미만 시급은 결과에서 경고합니다.</li>
+    <li><strong>월 환산</strong>: 주당 주휴수당 × 365 ÷ 12 ÷ 7(약 4.345주)로 계산한 참고값입니다.</li>
+    <li><strong>적용 범위</strong>: 주휴 규정은 5인 미만 사업장에도 적용됩니다. 다만 근무일·근무시간이 일정하지 않은 형태에서는 실제 주휴수당이 달라질 수 있습니다.</li>
+    <li><strong>참고</strong>: 지각·조퇴·휴가는 결근으로 보지 않습니다. 최종 지급액은 근로계약서와 급여 명세서, 고용노동부 상담(1350)으로 확인해 보시기 바랍니다.</li>
+  </ul>
+</section>
+<section class="block" aria-labelledby="weekly-related-heading">
+  <div class="block-head"><h2 id="weekly-related-heading">같이 보면 좋은 정보</h2></div>
+  <p><a href="/tools/2027-minimum-wage/">2027년 최저임금 10,700원 확정</a> 글에서 월 환산 2,236,300원 계산 기준을 확인하고, <a href="/tools/severance-calc/">퇴직금 계산기</a>와 <a href="/tools/">다른 무료 도구</a>도 써 보세요.</p>
+</section>
+"""
+
+
+# ---------------------------------------------------------------------------
+# 7) 부동산 중개보수 계산기
+# ---------------------------------------------------------------------------
+_BROKER_JS = _COMMON_JS + _CALC_COMMON_JS + r"""
+const SALE_RATES = [
+  { max: 50000000, rate: 0.6, cap: 250000, label: '5천만 원 미만' },
+  { max: 200000000, rate: 0.5, cap: 800000, label: '5천만 원 이상 2억 원 미만' },
+  { max: 900000000, rate: 0.4, cap: null, label: '2억 원 이상 9억 원 미만' },
+  { max: 1200000000, rate: 0.5, cap: null, label: '9억 원 이상 12억 원 미만' },
+  { max: 1500000000, rate: 0.6, cap: null, label: '12억 원 이상 15억 원 미만' },
+  { max: Infinity, rate: 0.7, cap: null, label: '15억 원 이상' }
+];
+const LEASE_RATES = [
+  { max: 50000000, rate: 0.5, cap: 200000, label: '5천만 원 미만' },
+  { max: 100000000, rate: 0.4, cap: 300000, label: '5천만 원 이상 1억 원 미만' },
+  { max: 600000000, rate: 0.3, cap: null, label: '1억 원 이상 6억 원 미만' },
+  { max: 1200000000, rate: 0.4, cap: null, label: '6억 원 이상 12억 원 미만' },
+  { max: 1500000000, rate: 0.5, cap: null, label: '12억 원 이상 15억 원 미만' },
+  { max: Infinity, rate: 0.6, cap: null, label: '15억 원 이상' }
+];
+const DEAL_NAMES = { sale: '매매·교환', lease: '임대차(전세)', monthly: '임대차(월세)' };
+const form = document.getElementById('tool-form');
+const resultCard = document.getElementById('tool-result');
+const resultValue = document.getElementById('tool-result-value');
+const resultSub = document.getElementById('tool-result-sub');
+const rowsBox = document.getElementById('broker-rows');
+const summaryBox = document.getElementById('tool-summary');
+const DEFAULT_SUMMARY = summaryBox
+  ? { value: document.getElementById('tool-summary-value').textContent, sub: document.getElementById('tool-summary-sub').textContent }
+  : null;
+function addRow(label, value) { addRowTo(rowsBox, label, value); }
+function dealType() {
+  const c = form.querySelector('input[name="deal"]:checked');
+  return c ? c.value : 'sale';
+}
+function syncDeal() {
+  const d = dealType();
+  document.getElementById('deal-amount-field').hidden = d === 'monthly';
+  document.getElementById('monthly-fields').hidden = d !== 'monthly';
+}
+function bracketOf(amount, table) {
+  for (let i = 0; i < table.length; i++) {
+    if (amount < table[i].max) return table[i];
+  }
+  return table[table.length - 1];
+}
+form.addEventListener('change', function (e) {
+  if (e.target.name === 'deal') {
+    syncDeal();
+    ['deal-amount', 'deposit', 'rent'].forEach(function (id) { setFieldError(id, false); });
+  }
+});
+form.addEventListener('input', function (e) {
+  if (e.target.id === 'deal-amount' || e.target.id === 'deposit' || e.target.id === 'rent') setFieldError(e.target.id, false);
+});
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  const d = dealType();
+  let ok = true;
+  let amount = 0, amountNote = '';
+  if (d === 'monthly') {
+    const dep = numVal('deposit');
+    const rent = numVal('rent');
+    if (!Number.isFinite(dep) || dep < 0 || dep > 1000000000000) ok = setFieldError('deposit', true, '0~1조 원 사이의 보증금을 입력해 주세요.') && ok;
+    else setFieldError('deposit', false);
+    if (!Number.isFinite(rent) || rent <= 0 || rent > 1000000000) ok = setFieldError('rent', true, '0보다 크고 10억 원 이하의 월세를 입력해 주세요.') && ok;
+    else setFieldError('rent', false);
+    if (!ok) { resultCard.hidden = true; return; }
+    amount = dep + rent * 100;
+    amountNote = '보증금 ' + won(dep) + ' + 월세 ' + won(rent) + ' × 100';
+    if (amount < 50000000) {
+      amount = dep + rent * 70;
+      amountNote = '보증금 ' + won(dep) + ' + 월세 ' + won(rent) + ' × 70 (5천만 원 미만 재산정)';
+    }
+    setFieldError('deal-amount', false);
+  } else {
+    const raw = numVal('deal-amount');
+    if (!Number.isFinite(raw) || raw <= 0 || raw > 1000000000000) ok = setFieldError('deal-amount', true, '0보다 크고 1조 원 이하의 거래금액을 입력해 주세요.') && ok;
+    else setFieldError('deal-amount', false);
+    setFieldError('deposit', false); setFieldError('rent', false);
+    if (!ok) { resultCard.hidden = true; return; }
+    amount = raw;
+  }
+  const table = d === 'sale' ? SALE_RATES : LEASE_RATES;
+  const br = bracketOf(amount, table);
+  let fee = Math.round(amount * br.rate / 100);
+  let capped = false;
+  if (br.cap != null && fee > br.cap) { fee = br.cap; capped = true; }
+  const vat = Math.round(fee * 0.1);
+  const total = fee + vat;
+  rowsBox.textContent = '';
+  addRow('거래 유형', DEAL_NAMES[d]);
+  addRow('중개보수 산정 거래금액', won(amount) + (d === 'monthly' ? ' (' + amountNote + ')' : ''));
+  addRow('적용 구간·상한요율', br.label + ' · ' + br.rate + '%');
+  addRow('한도액', br.cap != null ? won(br.cap) + (capped ? ' (한도액 적용)' : ' (한도액 미적용)') : '해당 없음');
+  addRow('중개보수 상한 (공급가액)', won(fee));
+  addRow('부가가치세 (10%)', won(vat));
+  addRow('합계 (부가가치세 포함)', won(total));
+  resultValue.textContent = won(total);
+  resultSub.textContent = DEAL_NAMES[d] + ' · 거래금액 ' + won(amount) + ' · 상한요율 ' + br.rate + '%' + (capped ? ' · 한도액 적용' : '') + ' · 부가가치세 별도';
+  setSummary(resultValue.textContent, resultSub.textContent);
+  resultCard.hidden = false;
+});
+form.addEventListener('reset', function () {
+  setTimeout(function () {
+    ['deal-amount','deposit','rent'].forEach(function (id) { setFieldError(id, false); });
+    resultCard.hidden = true;
+    rowsBox.textContent = '';
+    syncDeal();
+    if (DEFAULT_SUMMARY) setSummary(DEFAULT_SUMMARY.value, DEFAULT_SUMMARY.sub);
+  }, 0);
+});
+syncDeal();
+"""
+
+_BROKER_FIELDS = """
+    <fieldset class="field">
+      <legend class="field-label">거래 유형</legend>
+      <label class="check-field" for="deal-sale"><input type="radio" id="deal-sale" name="deal" value="sale" checked> 주택 매매·교환</label>
+      <label class="check-field" for="deal-lease"><input type="radio" id="deal-lease" name="deal" value="lease"> 주택 임대차 (전세)</label>
+      <label class="check-field" for="deal-monthly"><input type="radio" id="deal-monthly" name="deal" value="monthly"> 주택 임대차 (월세)</label>
+    </fieldset>
+    <div class="field" id="deal-amount-field">
+      <label for="deal-amount">거래금액(매매가 또는 전세보증금, 원)</label>
+      <input class="input" id="deal-amount" name="deal-amount" type="number" inputmode="numeric" autocomplete="off" min="1" max="1000000000000" step="1000000" value="800000000" placeholder="예: 800000000" aria-describedby="deal-amount-hint deal-amount-error" aria-invalid="false">
+      <p class="hint" id="deal-amount-hint">매매가 또는 전세보증금을 원 단위로 입력하세요. 최대 1조 원</p>
+      <p class="error" id="deal-amount-error" hidden>0보다 크고 1조 원 이하의 거래금액을 입력해 주세요.</p>
+    </div>
+    <div id="monthly-fields" hidden>
+      <div class="field">
+        <label for="deposit">보증금(원)</label>
+        <input class="input" id="deposit" name="deposit" type="number" inputmode="numeric" autocomplete="off" min="0" max="1000000000000" step="1000000" value="100000000" placeholder="예: 100000000" aria-describedby="deposit-hint deposit-error" aria-invalid="false">
+        <p class="hint" id="deposit-hint">월세 계약의 보증금입니다. 보증금이 없으면 0을 입력하세요.</p>
+        <p class="error" id="deposit-error" hidden>0~1조 원 사이의 보증금을 입력해 주세요.</p>
+      </div>
+      <div class="field">
+        <label for="rent">월세(원)</label>
+        <input class="input" id="rent" name="rent" type="number" inputmode="numeric" autocomplete="off" min="1" max="1000000000" step="10000" value="500000" placeholder="예: 500000" aria-describedby="rent-hint rent-error" aria-invalid="false">
+        <p class="hint" id="rent-hint">월 단위 차임(월세)입니다. 거래금액은 보증금 + (월세 × 100), 5천만 원 미만이면 보증금 + (월세 × 70)으로 계산합니다.</p>
+        <p class="error" id="rent-error" hidden>0보다 크고 10억 원 이하의 월세를 입력해 주세요.</p>
+      </div>
+    </div>
+"""
+
+_BROKER_RATE_ROWS = [
+    ("매매·교환", [
+        ("5천만 원 미만", "0.6% (한도 25만 원)"),
+        ("5천만 원 이상 2억 원 미만", "0.5% (한도 80만 원)"),
+        ("2억 원 이상 9억 원 미만", "0.4%"),
+        ("9억 원 이상 12억 원 미만", "0.5%"),
+        ("12억 원 이상 15억 원 미만", "0.6%"),
+        ("15억 원 이상", "0.7%"),
+    ]),
+    ("임대차 등", [
+        ("5천만 원 미만", "0.5% (한도 20만 원)"),
+        ("5천만 원 이상 1억 원 미만", "0.4% (한도 30만 원)"),
+        ("1억 원 이상 6억 원 미만", "0.3%"),
+        ("6억 원 이상 12억 원 미만", "0.4%"),
+        ("12억 원 이상 15억 원 미만", "0.5%"),
+        ("15억 원 이상", "0.6%"),
+    ]),
+]
+
+
+def _broker_rate_table() -> str:
+    blocks = []
+    for deal, rows in _BROKER_RATE_ROWS:
+        items = "".join(
+            f'<li><strong>{_esc(limit)}</strong>: {_esc(rate)}</li>' for limit, rate in rows
+        )
+        blocks.append(
+            '<div class="detail-block">'
+            f'<h3 class="detail-title">주택 {_esc(deal)} 상한요율</h3>'
+            f'<ul>{items}</ul></div>'
+        )
+    return "".join(blocks)
+
+
+def _broker_extra() -> str:
+    return """
+<section class="block" aria-labelledby="broker-guide-heading">
+  <div class="block-head"><h2 id="broker-guide-heading">부동산 중개보수 계산 기준</h2></div>
+  <p>주택 중개보수 상한요율표(공인중개사법 시행규칙 제20조·별표 1, 2021년 10월 19일 시행)로 중개보수 상한액과 부가가치세를 계산합니다. 입력값은 서버로 전송·저장되지 않고 브라우저에서만 계산됩니다.</p>
+  __RATE_TABLE__
+  <ul>
+    <li><strong>상한요율 이내에서 협의</strong>: 중개보수는 위 상한요율·한도액을 넘지 않는 범위에서 의뢰인과 공인중개사가 협의해 정합니다.</li>
+    <li><strong>한도액</strong>: 거래금액 × 상한요율이 한도액을 넘으면 한도액이 상한이 됩니다. (예: 매매 4,900만 원 → 0.6%는 294,000원이지만 한도액 25만 원)</li>
+    <li><strong>임대차 거래금액</strong>: 보증금이 있는 경우 「보증금 + (월 단위 차임 × 100)」, 이렇게 계산한 거래금액이 5천만 원 미만이면 「보증금 + (월 단위 차임 × 70)」으로 다시 산정합니다(같은 규칙 제20조 제5항).</li>
+    <li><strong>부가가치세</strong>: 중개보수에 대한 부가가치세는 별도입니다(과세사업자 기준 10%).</li>
+    <li><strong>주택 외</strong>: 상가·토지 등 주택 외 중개대상물은 거래금액의 0.9% 이내에서 협의로 정합니다. 오피스텔은 전용면적 85㎡ 이하 등 요건에 따라 별표 2의 요율(매매·교환 0.5%, 임대차 0.4%)이 적용됩니다.</li>
+    <li><strong>참고</strong>: 지자체 조례·개업공인중개사 안내에 따라 달라질 수 있으며, 실제 금액은 중개계약서와 요율표로 확인해 보시기 바랍니다.</li>
+  </ul>
+</section>
+<section class="block" aria-labelledby="broker-related-heading">
+  <div class="block-head"><h2 id="broker-related-heading">같이 보면 좋은 정보</h2></div>
+  <p><a href="/tools/deposit-calc/">예적금 이자 계산기</a>와 <a href="/tools/severance-calc/">퇴직금 계산기</a>, <a href="/tools/">다른 무료 도구</a>도 함께 확인해 보세요.</p>
+</section>
+""".replace("__RATE_TABLE__", _broker_rate_table())
+
 
 def _dream_data():
     data = json.loads((ROOT / "data" / "dream_keywords.json").read_text(encoding="utf-8"))
@@ -1106,6 +1609,72 @@ def get_tool_pages() -> list[dict]:
             "fields": _DEPOSIT_FIELDS,
             "extra": _DEPOSIT_EXTRA + "\n<script>\n" + _DEPOSIT_JS + "\n</script>",
             "lastmod": TODAY,
+            "jsonld_type": "WebApplication",
+        },
+        {
+            "slug": "tools/severance-calc",
+            "url": "/tools/severance-calc/",
+            "title": "퇴직금 계산기 — 평균임금·상여금·연차수당 반영",
+            "desc": "입사일·퇴직일과 최근 3개월 임금총액, 상여금, 연차수당, 통상임금을 넣어 고용노동부 방식으로 세전 법정 퇴직금을 계산합니다.",
+            "eyebrow": "무료 도구",
+            "section_url": "/tools/",
+            "section_title": "무료 도구",
+            "submit": "퇴직금 계산하기",
+            "reset": "초기화",
+            "result_label": "예상 퇴직금 (세전)",
+            "result_sub": "세전 기준 · 퇴직금 = 1일 평균임금 × 30일 × (계속근로일수 ÷ 365)",
+            "result_extra": '<div id="severance-rows"></div>',
+            "note": "고용노동부 퇴직금 계산 방식(평균임금 × 30일 × 계속근로일수 ÷ 365)을 따른 참고용 계산입니다. 실제 퇴직금은 회사 내규, 평균임금 산정 제외 기간(육아휴직 등), 수당 산입 범위에 따라 달라질 수 있습니다. 입력값은 서버로 전송·저장되지 않습니다.",
+            "meta": '<span>기준일 2026.12.25</span><span>계산 기준: 근로기준법 제2조 · 근로자퇴직급여 보장법 제8조</span><span>공식 출처: <a href="https://www.moel.go.kr/retirementpayCal.do" target="_blank" rel="noopener noreferrer nofollow">고용노동부 퇴직금 계산기</a></span>',
+            "default_result": "23,529,273원",
+            "default_sub": "세전 기준 · 2,557일 재직 · 기본값 2020-01-01 ~ 2027-01-01 · 3개월 임금 9,000,000원",
+            "fields": _SEVERANCE_FIELDS,
+            "extra": _SEVERANCE_EXTRA + "\n<script>\n" + _SEVERANCE_JS + "\n</script>",
+            "lastmod": "2026-12-25",
+            "jsonld_type": "WebApplication",
+        },
+        {
+            "slug": "tools/weekly-allowance",
+            "url": "/tools/weekly-allowance/",
+            "title": "주휴수당 계산기 — 2027년 최저임금 10,700원 기준",
+            "desc": "시급과 1주 소정근로시간, 개근 여부를 넣어 주휴시간·주당 주휴수당·주급 합계·월 환산 주휴수당을 계산합니다. 2027년 최저임금 10,700원 기준.",
+            "eyebrow": "무료 도구",
+            "section_url": "/tools/",
+            "section_title": "무료 도구",
+            "submit": "주휴수당 계산하기",
+            "reset": "초기화",
+            "result_label": "주휴수당 (주당)",
+            "result_sub": "2027년 최저임금 10,700원 · 주 40시간 · 개근 기준",
+            "result_extra": '<div id="weekly-rows"></div>',
+            "note": "주휴수당은 4주 평균 1주 소정근로시간이 15시간 이상이고 소정근로일을 개근한 근로자에게 지급됩니다(근로기준법 제55조·시행령 제30조). 근무 형태에 따라 실제 주휴수당은 달라질 수 있습니다. 입력값은 서버로 전송·저장되지 않습니다.",
+            "meta": '<span>기준일 2026.12.25</span><span>계산 기준: 2027년 최저임금 시간급 10,700원 · 근로기준법 제55조</span><span>공식 출처: <a href="https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283564" target="_blank" rel="noopener noreferrer nofollow">고용노동부 최저임금 고시</a> · <a href="https://www.moel.go.kr" target="_blank" rel="noopener noreferrer nofollow">고용노동부</a></span>',
+            "default_result": "85,600원",
+            "default_sub": "2027년 최저임금 10,700원 · 주 40시간 · 개근 기준 · 주휴시간 8시간",
+            "fields": _WEEKLY_FIELDS,
+            "extra": _WEEKLY_EXTRA + "\n<script>\n" + _WEEKLY_JS + "\n</script>",
+            "lastmod": "2026-12-25",
+            "jsonld_type": "WebApplication",
+        },
+        {
+            "slug": "tools/broker-fee-calc",
+            "url": "/tools/broker-fee-calc/",
+            "title": "부동산 중개보수 계산기 — 매매·전세·월세 상한요율",
+            "desc": "주택 매매·전세·월세 거래금액을 넣어 공인중개사법 시행규칙상 중개보수 상한액과 부가가치세를 계산합니다.",
+            "eyebrow": "무료 도구",
+            "section_url": "/tools/",
+            "section_title": "무료 도구",
+            "submit": "중개보수 계산하기",
+            "reset": "초기화",
+            "result_label": "중개보수 상한 (부가가치세 포함)",
+            "result_sub": "매매·교환 · 거래금액 800,000,000원 · 상한요율 0.4% · 부가가치세 별도",
+            "result_extra": '<div id="broker-rows"></div>',
+            "note": "공인중개사법 시행규칙 제20조·별표 1(2021.10.19 시행)의 주택 중개보수 상한요율과 한도액을 적용한 참고용 계산입니다. 중개보수는 상한 이내에서 협의로 정하며, 부가가치세는 별도입니다. 입력값은 서버로 전송·저장되지 않습니다.",
+            "meta": '<span>기준일 2026.12.25</span><span>계산 기준: 공인중개사법 시행규칙 제20조 · 별표 1 (2021.10.19 시행)</span><span>공식 출처: <a href="https://www.law.go.kr" target="_blank" rel="noopener noreferrer nofollow">법제처 국가법령정보센터</a></span>',
+            "default_result": "3,520,000원",
+            "default_sub": "매매·교환 · 거래금액 800,000,000원 · 상한요율 0.4% · 부가가치세 별도",
+            "fields": _BROKER_FIELDS,
+            "extra": _broker_extra() + "\n<script>\n" + _BROKER_JS + "\n</script>",
+            "lastmod": "2026-12-25",
             "jsonld_type": "WebApplication",
         },
     ]

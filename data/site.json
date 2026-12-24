@@ -54,7 +54,7 @@
     "tools": {
       "title": "무료 도구",
       "nav": "도구",
-      "desc": "사주·만세력, 실수령액, 자동차세 연납, 공휴일·연차 계산기를 무료로 씁니다."
+      "desc": "사주·만세력, 예적금 이자, 퇴직금, 주휴수당, 부동산 중개보수 계산기를 무료로 씁니다."
     }
   },
   "tools": [
@@ -71,6 +71,27 @@
       "desc": "원금·월 납입액·기간·금리·과세유형으로 세후 이자와 만기 수령액을 계산합니다.",
       "status": "무료 도구",
       "href": "/tools/deposit-calc/"
+    },
+    {
+      "slug": "severance-calc",
+      "name": "퇴직금 계산기",
+      "desc": "입사일·퇴직일과 최근 3개월 임금·상여금·연차수당으로 법정 퇴직금(세전)을 계산합니다.",
+      "status": "무료 도구",
+      "href": "/tools/severance-calc/"
+    },
+    {
+      "slug": "weekly-allowance",
+      "name": "주휴수당 계산기",
+      "desc": "시급과 1주 소정근로시간으로 주휴시간·주휴수당·월 환산액을 계산합니다. 2027년 최저임금 10,700원 기준.",
+      "status": "무료 도구",
+      "href": "/tools/weekly-allowance/"
+    },
+    {
+      "slug": "broker-fee-calc",
+      "name": "부동산 중개보수 계산기",
+      "desc": "매매·전세·월세 거래금액으로 법정 중개보수 상한과 부가가치세를 계산합니다.",
+      "status": "무료 도구",
+      "href": "/tools/broker-fee-calc/"
     },
     {
       "slug": "daily-fortune",
