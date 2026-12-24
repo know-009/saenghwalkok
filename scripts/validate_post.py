@@ -41,8 +41,9 @@ SECTION_TONE = {
 }
 TONE_LABEL = {"hamnida": "합니다체", "haeyo": "해요체"}
 TONE_MINORITY_MAX = 0.15
-# 본문 분량(FAQ 제외·공백 포함, 공식 지침 v1.1 권장 목표 전 단계의 검증 하한)
-MIN_CHARS = {"calendar": 600, "subsidy": 800, "schedule": 900, "trend": 800, "tools": 800, "fortune": 800}
+# 본문 분량(FAQ 제외·공백 포함) — 벤치마크 v1.1 하한(2026-12-24 하향 해제 후 3,000자 기준으로 상향)
+# 정보·지원금·세금·달력·일정 2,200자 이상, 운세·계산기·도구 가이드 1,800자 이상
+MIN_CHARS = {"calendar": 2200, "subsidy": 2200, "schedule": 2200, "trend": 2200, "tools": 1800, "fortune": 1800}
 MAX_CHARS = 5000
 H2_MIN, H2_MAX = 4, 9
 H2_MEDIAN_RANGE = (150, 450)
