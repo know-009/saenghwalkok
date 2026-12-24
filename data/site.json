@@ -10,7 +10,7 @@
   "year": 2027,
   "launch_date": "2026-12-24",
   "ads_enabled": false,
-  "adsense_client": "",
+  "adsense_client": "ca-pub-4627018129498813",
   "analytics": {
     "cloudflare_web_analytics_token": ""
   },

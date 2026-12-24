@@ -159,8 +159,7 @@ def test_built_home_uses_info_banner_fact_and_ads_stay_off(site_root):
     site_build.build(site_root)
     home = (site_root / "public/index.html").read_text(encoding="utf-8")
     assert 'class="info-banner info-banner--fact fact-strip"' in home
-    assert "pagead2.googlesyndication.com" not in home
-    assert "애드센스 승인 전" in home
+    assert "광고 슬롯 비활성" in home
     # 승인 전에는 .ad-slot 요소 자체가 없어 빈 250px 공간이 생기지 않는다.
     assert 'class="adsbygoogle ad-slot"' not in home
     article = (site_root / "public/tools/2027-minimum-wage/index.html").read_text(encoding="utf-8")

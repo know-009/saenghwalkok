@@ -161,31 +161,74 @@ def nav_html(site: dict, active: str | None) -> str:
 
 
 def ads_fragments(site: dict) -> tuple[str, str]:
-    if site.get("ads_enabled") and site.get("adsense_client"):
-        client = esc(site["adsense_client"])
+    client_raw = (site.get("adsense_client") or "").strip()
+    if client_raw:
+        client = esc(client_raw)
         head = (
             f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={client}" '
             f'crossorigin="anonymous"></script>'
         )
-        slot = (
-            f'<ins class="adsbygoogle ad-slot" style="display:block" data-ad-client="{client}" '
-            f'data-ad-format="auto" data-full-width-responsive="true"></ins>\n'
-            '<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>'
-        )
-        return head, slot
+        if site.get("ads_enabled"):
+            slot = (
+                f'<ins class="adsbygoogle ad-slot" style="display:block" data-ad-client="{client}" '
+                f'data-ad-format="auto" data-full-width-responsive="true"></ins>\n'
+                '<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>'
+            )
+            return head, slot
+        return head, "<!-- 광고 슬롯 비활성 (애드센스 심사 중) -->"
     head = "<!-- 애드센스 승인 전: 광고 스크립트 비활성 (data/site.json ads_enabled=false) -->"
     slot = "<!-- 광고 슬롯 비활성 -->"
     return head, slot
 
 
 def analytics_fragment(site: dict) -> str:
-    token = ((site.get("analytics") or {}).get("cloudflare_web_analytics_token") or "").strip()
-    if not token:
+    cfg = site.get("analytics") or {}
+    parts: list[str] = []
+    token = (cfg.get("cloudflare_web_analytics_token") or "").strip()
+    if token:
+        parts.append(
+            f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+            f'data-cf-beacon=\'{{"token":"{esc(token)}"}}\'></script>'
+        )
+    parts.append(tracker_fragment(site))
+    return "\n".join(p for p in parts if p)
+
+
+def tracker_fragment(site: dict) -> str:
+    """자체 방문자 트래커(koktip-tracker Worker)에 보내는 경량 비동기 스크립트.
+
+    - 1KB 미만, 렌더링을 막지 않는 IIFE. sendBeacon 우선, 없으면 fetch(no-cors).
+    - 쿠키·개인식별자 없이 경로(pathname)와 유입 referrer만 보낸다.
+    - koktip.com(및 www)에서만 전송한다. tracker_url이 비어 있으면 아무것도 넣지 않는다.
+    """
+    cfg = site.get("analytics") or {}
+    url = str(cfg.get("tracker_url") or "").strip()
+    if not url:
         return ""
-    return (
-        f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
-        f'data-cf-beacon=\'{{"token":"{esc(token)}"}}\'></script>'
+    hosts = [str(h) for h in (cfg.get("tracker_hosts") or ["koktip.com", "www.koktip.com"]) if h]
+    js = (
+        "(function(){try{"
+        f"var u={json.dumps(url)},h=location.hostname,ok=false,H={json.dumps(hosts)};"
+        "for(var i=0;i<H.length;i++){if(h===H[i]){ok=true;break;}}"
+        "if(!ok)return;"
+        "var d=JSON.stringify({p:location.pathname,r:document.referrer||''});"
+        "if(navigator.sendBeacon){navigator.sendBeacon(u,d);}"
+        "else{fetch(u,{method:'POST',body:d,keepalive:true,mode:'no-cors'});}"
+        "}catch(e){}})();"
     )
+    return f'<script data-koktip-tracker="1">{js}</script>'
+
+
+def indexnow_key_text(root: Path) -> str:
+    """data/indexnow.json의 IndexNow 소유권 키(없으면 빈 문자열)."""
+    p = Path(root) / "data" / "indexnow.json"
+    try:
+        key = str(json.loads(p.read_text(encoding="utf-8")).get("key") or "").strip()
+    except Exception:
+        return ""
+    if 8 <= len(key) <= 128 and re.fullmatch(r"[A-Za-z0-9-]+", key):
+        return key
+    return ""
 
 
 def base_ctx(site: dict, templates: dict, active: str | None) -> dict:
@@ -1030,15 +1073,24 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
             target.write_bytes(saju_table.read_bytes())
             static_written += 1
 
-    # robots / sitemap / llms
+    # robots / sitemap / llms / ads.txt
     static_texts = {
         "robots.txt": build_robots(site),
         "sitemap.xml": build_sitemap(site, new_pages),
         "llms.txt": build_llms_txt(site, posts, constants, new_pages),
     }
+    client_raw = (site.get("adsense_client") or "").strip()
+    if client_raw.startswith("ca-pub-"):
+        pub_id = client_raw.replace("ca-", "", 1)
+        static_texts["ads.txt"] = f"google.com, {pub_id}, DIRECT, f08c47fec0942fa0\n"
     for name, text in static_texts.items():
         if write_if_changed(out / name, text):
             static_written += 1
+
+    # IndexNow 소유권 확인 파일: 사이트 루트 `/{key}.txt` (내용은 키 한 줄)
+    in_key = indexnow_key_text(root)
+    if in_key and write_if_changed(out / f"{in_key}.txt", in_key + "\n"):
+        static_written += 1
 
     # db.json 저장
     new_db = {

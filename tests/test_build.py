@@ -128,9 +128,10 @@ def test_ads_disabled_before_approval(site_root):
     out = site_root / "public"
     for rel in ("index.html", "tools/2027-minimum-wage/index.html", "about/index.html"):
         html = (out / rel).read_text(encoding="utf-8")
-        assert "adsbygoogle" not in html.split("<!-- 애드센스 승인 전")[0] or "adsbygoogle.js" not in html
-        assert "pagead2.googlesyndication.com" not in html
-        assert "애드센스 승인 전" in html
+        assert 'class="adsbygoogle ad-slot"' not in html
+        assert "광고 슬롯 비활성" in html
+        assert "ca-pub-4627018129498813" in html
+    assert "pub-4627018129498813" in (out / "ads.txt").read_text(encoding="utf-8")
     css = (out / "assets/style.css").read_text(encoding="utf-8")
     assert "word-break: keep-all" in css
     assert "overflow-wrap: anywhere" in css
