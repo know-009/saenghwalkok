@@ -1,0 +1,37 @@
+# 매일 06:30 KST 정각 발행 트리거 (오라클 2호기)
+
+GitHub 기본 `schedule` 크론은 수십 분씩 밀리고 정확한 시각을 보장하지 않는다.
+그래서 오라클 2호기(`ai-chat-1g`, `161.33.137.133`)의 user crontab이
+매일 **06:30:00 KST 정각**에 `workflow_dispatch`를 호출해 `daily-publish.yml`을 시작한다.
+
+## 구성 (오라클 2호기)
+
+| 항목 | 경로 / 값 |
+| --- | --- |
+| 트리거 스크립트 | `/opt/koktip-trigger/trigger.sh` (root:root, 755) |
+| 크론 (opc 사용자) | `CRON_TZ=Asia/Seoul` · `30 6 * * *` → 로그 append |
+| 실행 로그 | `/home/opc/koktip-trigger/trigger.log` |
+| 토큰 파일 | `/home/opc/.config/koktip-trigger/gh_pat` (600, opc만 읽음) |
+
+- 스크립트는 `curl` 한 번만 호출하는 1회성 스크립트다(상주 프로세스 없음, RAM 점유 0).
+- 호출 대상: `POST https://api.github.com/repos/know-009/saenghwalkok/actions/workflows/daily-publish.yml/dispatches` (`{"ref":"main"}`), 성공은 HTTP 204.
+- 토큰은 argv에 노출하지 않고 curl 설정을 표준입력으로 넘긴다. 로그에는 HTTP 코드·응답 본문만 남는다.
+
+## 토큰 (최소 권한 Fine-grained PAT)
+
+- 소유: `know-009` 계정, 저장소 접근은 `know-009/saenghwalkok` 하나만.
+- 권한: **Actions — Read and write** (Metadata는 자동 read-only). Contents/Workflows 권한은 주지 않는다.
+- 금고(keeplink vault) 이름: `KOKTIP_GH_PAT`. 값을 문서·로그·채팅에 남기지 않는다.
+
+## 확인 방법
+
+```bash
+# 오라클 2호기에서
+crontab -l
+TZ=Asia/Seoul date
+sudo ls -l /opt/koktip-trigger/trigger.sh
+tail -n 20 /home/opc/koktip-trigger/trigger.log
+```
+
+`trigger.log`에 `OK workflow_dispatch accepted (HTTP 204)`이 찍히면 정상 접수되고,
+GitHub Actions의 Daily Publish 실행 목록에 새 run이 나타난다.

@@ -425,8 +425,13 @@ def test_workflow_has_schedule_dispatch_concurrency_bot_commit_and_deploy():
     wf = REPO / ".github" / "workflows" / "daily-publish.yml"
     assert wf.is_file()
     text = wf.read_text(encoding="utf-8")
+    # GitHub 기본 schedule은 오라클 2호기 06:30 KST 정각 트리거(workflow_dispatch)로
+    # 대체 중이다. 남아 있는 동안에는 06:30 KST(=21:30 UTC) 크론 형식인지만 확인한다.
+    if "schedule:" in text:
+        assert "cron:" in text and "21 * * *" in text
+    else:
+        assert "cron:" not in text
     for needle in (
-        "schedule:", "cron:", "21 * * *",  # 06:30 KST = 21:30 UTC
         "workflow_dispatch:",
         "concurrency:", "cancel-in-progress: false",
         "permissions:", "contents: write",
