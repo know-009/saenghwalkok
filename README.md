@@ -18,17 +18,25 @@ data/
   yearly_constants.json # 연도별 공식 상수(팩트체크 기준 데이터)
   dream_keywords.json   # 꿈해몽 시드 키워드
   db.json               # 증분 빌드용 페이지 지문(fingerprint) 저장소
-templates/              # base · index · hub · article · page · 404 (순수 {{token}} 치환)
+templates/              # base · index · hub · article · page · tool · 404 (순수 {{token}} 치환)
 scripts/
   build.py              # 정적 빌드 엔진(증분 빌드)
   validate_post.py      # 발행 전 팩트체크·품질 검증 (우회 플래그 없음)
   saju.py               # 사주·만세력·삼재 계산 코어 (lunar-python 고정)
   markdown_lite.py      # 경량 마크다운 렌더러
+  check_layout.py       # Playwright 320/375/1280 레이아웃 검증(고정 샘플·키보드·확대)
   deploy_cloudflare.py  # Cloudflare Pages Direct Upload 배포
-assets/                 # style.css(모바일 375px 최적화), favicon.svg
+assets/                 # style.css(디자인 시스템 v1.0, 모바일 375px 최적화), favicon.svg
+docs/DESIGN_SYSTEM.md   # 디자인 시스템 표준(색·타이포·컴포넌트·금지 패턴·체크리스트)
 public/                 # 빌드 산출물 (.gitignore, 배포 대상)
-tests/                  # 사주 고정 벡터 · 팩트체크 · 빌드 테스트
+tests/                  # 사주 고정 벡터 · 팩트체크 · 빌드 · 디자인 시스템 회귀 테스트 (fixtures/layout_stress.html)
 ```
+
+## 디자인 시스템
+
+- 기준 문서: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — 색·타이포·간격 토큰, 컴포넌트 규격, 375px 0-overflow 원칙, 금지 패턴, 새 글·카테고리·계산기 체크리스트.
+- `assets/style.css`의 `:root` 토큰과 컴포넌트 클래스가 문서와 1:1 대응합니다. 새 스타일은 토큰과 기존 클래스를 먼저 재사용하세요.
+- 계산기 표준 레이아웃은 `templates/tool.html`을 사용합니다.
 
 ## 명령어
 
@@ -39,7 +47,8 @@ python scripts/validate_post.py   # 모든 글 팩트체크
 python scripts/build.py           # 증분 빌드 → public/
 python scripts/build.py --full    # 전체 재생성
 python scripts/build.py --clean   # public/ 비우고 전체 빌드
-python -m pytest -q               # 테스트 54개
+python -m pytest -q               # 테스트 63개(디자인 시스템 회귀 포함)
+python scripts/check_layout.py --zoom   # 320/375/1280 레이아웃·키보드·200% 검증(Playwright)
 ```
 
 배포(로컬 환경의 금고 토큰 사용, 토큰 값은 출력·파일 저장 금지):

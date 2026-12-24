@@ -32,11 +32,11 @@ if str(SCRIPTS_DIR) not in sys.path:
 from markdown_lite import parse_front_matter, render_markdown  # noqa: E402
 import validate_post  # noqa: E402
 
-ENGINE_VERSION = "m1-1"
+ENGINE_VERSION = "m1-2"
 KST = timezone(timedelta(hours=9))
 SECTION_ORDER = ["calendar", "subsidy", "trend", "schedule", "fortune", "tools"]
 POLICY_ORDER = ["about", "privacy", "terms", "disclaimer", "contact"]
-TEMPLATE_FILES = ["base.html", "index.html", "hub.html", "article.html", "page.html", "404.html"]
+TEMPLATE_FILES = ["base.html", "index.html", "hub.html", "article.html", "page.html", "tool.html", "404.html"]
 
 
 class BuildError(RuntimeError):
@@ -251,7 +251,7 @@ def confirmed_fact_strip(site: dict, constants: list[dict], posts: list[dict]) -
             link = f'<a href="{esc(p["url"])}">{esc(p["title"])}</a>'
             break
     return (
-        '<aside class="fact-strip" aria-label="확정 정보">'
+        '<aside class="info-banner info-banner--fact fact-strip" aria-label="확정 정보">'
         f'<p class="fact-label">{year}년 확정 정보</p>'
         f'<p>{year}년 최저임금 시간급 <strong>{hourly}</strong>{monthly} ({esc(h.get("source_org", ""))} 고시)</p>'
         f"<p>{link}</p></aside>"

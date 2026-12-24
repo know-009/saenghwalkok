@@ -1,0 +1,32 @@
+<nav class="breadcrumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/tools/">무료 도구</a><span aria-hidden="true">›</span><span aria-current="page">{{tool_title}}</span></nav>
+<header class="page-head">
+  <p class="eyebrow">무료 도구</p>
+  <h1>{{tool_title}}</h1>
+  <p class="lead">{{tool_desc}}</p>
+</header>
+<section class="tool-panel" aria-labelledby="tool-title">
+  <h2 class="tool-title" id="tool-title">{{tool_title}}</h2>
+  <p class="tool-desc">{{tool_desc}}</p>
+  <!-- tool_fields 예시(복사해서 사용):
+  <div class="field">
+    <label for="hours">주 근무시간</label>
+    <input class="input" id="hours" name="hours" type="number" inputmode="numeric" autocomplete="off" min="0" max="68" step="1" placeholder="예: 40" aria-describedby="hours-hint hours-error" aria-invalid="false" required>
+    <p class="hint" id="hours-hint">주 소정근로 시간을 입력하세요. (최대 68시간)</p>
+    <p class="error" id="hours-error" hidden>0~68 사이의 숫자를 입력해 주세요.</p>
+  </div>
+  -->
+  <form id="tool-form" novalidate>
+    {{tool_fields}}
+    <div class="tool-actions">
+      <button type="submit" class="btn btn-primary btn-block">계산하기</button>
+      <button type="reset" class="btn btn-ghost">초기화</button>
+    </div>
+  </form>
+  <div class="result-card" id="tool-result" aria-live="polite" hidden>
+    <p class="result-label">계산 결과</p>
+    <p class="result-value" id="tool-result-value">—</p>
+    <p class="result-sub">{{tool_result_sub}}</p>
+  </div>
+  <div class="tool-note">{{tool_note}}</div>
+</section>
+{{tool_extra}}

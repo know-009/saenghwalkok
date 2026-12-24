@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
 <link rel="canonical" href="{{canonical}}">
@@ -23,7 +24,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
-<header class="site-header">
+<header class="site-header" role="banner">
   <div class="container header-inner">
     <a class="logo" href="/" aria-label="{{site_name}} 홈"><span class="logo-mark" aria-hidden="true">콕</span><span class="logo-text">{{site_name}}</span></a>
     <p class="tagline">{{short_tagline}}</p>
@@ -36,7 +37,7 @@
 {{content}}
 </main>
 {{ad_slot_footer}}
-<footer class="site-footer">
+<footer class="site-footer" role="contentinfo">
   <div class="container">
     <nav class="footer-links" aria-label="사이트 안내">
       <a href="/about/">소개</a>
