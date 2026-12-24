@@ -16,7 +16,8 @@ content/
 data/
   site.json             # 사이트 설정(이름·주소·메뉴·도구 목록·광고 스위치·문의처)
   yearly_constants.json # 연도별 공식 상수(팩트체크 기준 데이터)
-  dream_keywords.json   # 꿈해몽 시드 키워드(보편 상징 24종)
+  dream_keywords.json   # 꿈해몽 시드 키워드(보편 상징 24종, 상황별 세부 해몽·현실 조언 포함)
+  fortune_interpretations.json # 사주 오행·일간 10종·띠 성향·삼재, 일진 해설·띠별 등급 문구
   saju_table.json       # 1900~2050 일진·음력·사주 기준표(lunar-python 1.5.0 생성)
   collected/            # 수집기 실측 결과(YYYY-MM-DD.json, 키 값 없음)
   db.json               # 증분 빌드용 페이지 지문(fingerprint) 저장소
@@ -32,7 +33,7 @@ scripts/
   markdown_lite.py      # 경량 마크다운 렌더러
   check_layout.py       # Playwright 320/375/1280 레이아웃·도구 동작 검증
   deploy_cloudflare.py  # Cloudflare Pages Direct Upload 배포
-assets/                 # style.css(디자인 시스템 v1.0), favicon.svg
+assets/                 # style.css(디자인 시스템 v1.0), tool-detail.css(도구 상세 풀이), favicon.svg
 docs/DESIGN_SYSTEM.md   # 디자인 시스템 표준(색·타이포·컴포넌트·금지 패턴·체크리스트)
 docs/WRITING_GUIDE.md   # 고정 5단 뼈대·모바일 가독성·2단계 작성 표준
 public/                 # 빌드 산출물 (.gitignore, 배포 대상)
@@ -54,7 +55,7 @@ python scripts/validate_post.py   # 모든 글 팩트체크
 python scripts/build.py           # 증분 빌드 → public/
 python scripts/build.py --full    # 전체 재생성
 python scripts/build.py --clean   # public/ 비우고 전체 빌드
-python -m pytest -q               # 테스트 63개(디자인 시스템 회귀 포함)
+python -m pytest -q               # 테스트 114개(도구 상세 풀이·디자인 시스템 회귀 포함)
 python scripts/check_layout.py --zoom   # 320/375/1280 레이아웃·키보드·200%·도구 동작 검증(Playwright)
 
 # 수집기 실측(키는 환경변수로만. 값 출력·저장 금지)

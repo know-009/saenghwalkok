@@ -95,18 +95,12 @@ function setSummary(value, sub) {
 # 1) 오늘의 운세 / 띠별·일진 운세
 # ---------------------------------------------------------------------------
 _DAILY_JS = _COMMON_JS + r"""
+const INTERP = __INTERP__;
 const SAMHAP = [[8,0,4],[5,9,1],[2,6,10],[11,3,7]];
 const YUKHAP = [[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
 const HYEONG = [[2,5],[5,8],[8,2],[1,10],[10,7],[7,1],[0,3],[3,0],[4,4],[6,6],[9,9],[11,11]];
 const PA = [[0,9],[9,0],[3,6],[6,3],[4,1],[1,4],[7,10],[10,7],[2,11],[11,2],[5,8],[8,5]];
 const HAE = [[0,7],[7,0],[1,6],[6,1],[2,5],[5,2],[3,4],[4,3],[8,11],[11,8],[9,10],[10,9]];
-const LEVELS = {
-  2: ['길(吉)', '기운이 활짝 열리는 날입니다. 미뤄 둔 일을 진행하거나 먼저 연락해 보기 좋아요.'],
-  1: ['소길(小吉)', '작은 기회가 보이는 날입니다. 가벼운 약속이나 정리로 흐름을 이어 가기 좋아요.'],
-  0: ['보통', '평온한 흐름입니다. 일정은 무리 없이 진행되고, 중요한 결정은 한 번 더 점검해 보세요.'],
-  '-1': ['주의', '작은 마찰이 생길 수 있는 날입니다. 서두르기보다 확인과 여유를 두며 움직이세요.'],
-  '-2': ['신중', '변동이 큰 기운이 비치는 날입니다. 큰 계약·지출·감정적 결정은 하루 미뤄 보세요.']
-};
 function hasPair(list, a, b) {
   for (let i = 0; i < list.length; i++) {
     if ((list[i][0] === a && list[i][1] === b) || (list[i][0] === b && list[i][1] === a)) return true;
@@ -136,6 +130,66 @@ function setToday() {
   dateInput.max = TABLE ? TABLE.end : '2050-12-31';
   dateInput.min = TABLE ? TABLE.start : '1900-01-01';
 }
+function ganjiRelationKey(se, be) {
+  if (se === be) return '결집';
+  if (INTERP.generates[se] === be) return '발산';
+  if (INTERP.generates[be] === se) return '받침';
+  if (INTERP.controls[se] === be) return '주도';
+  return '제어';
+}
+function elemLabel(e) { return e + '(' + INTERP.elements[e].hanja + ')'; }
+function renderDailyGanji(dayGz) {
+  const box = document.getElementById('daily-ganji');
+  if (!box) return;
+  const stem = dayGz[0], branch = dayGz[1];
+  const sInfo = INTERP.stems[stem], bInfo = INTERP.branches[branch];
+  const se = sInfo.element, be = bInfo.element;
+  const rel = INTERP.ganji_relations[ganjiRelationKey(se, be)];
+  const acts = INTERP.day_stem_actions[se];
+  const em = INTERP.elements[se], bm = INTERP.elements[be];
+  box.innerHTML = ''
+    + '<div class="detail-block ganji-card">'
+    + '<h3 class="detail-title">오늘의 일진 한눈에 — ' + dayGz + '일</h3>'
+    + '<div class="keyword-list">'
+    + sInfo.keywords.map(function (k) { return '<span class="keyword-chip">' + k + '</span>'; }).join('')
+    + bInfo.keywords.map(function (k) { return '<span class="keyword-chip">' + k + '</span>'; }).join('')
+    + '</div>'
+    + '<dl class="detail-list">'
+    + '<div><dt>천간 ' + stem + '</dt><dd>' + sInfo.title + ' · ' + elemLabel(se) + ' ' + sInfo.polarity + '. ' + sInfo.summary + '</dd></div>'
+    + '<div><dt>지지 ' + branch + '</dt><dd>' + bInfo.hours + '의 기운 · ' + elemLabel(be) + '. ' + bInfo.summary + '</dd></div>'
+    + '</dl>'
+    + '<div class="callout callout--tip"><span class="callout-title">오늘의 분위기 · ' + rel.label + '</span><p>' + rel.mood + '</p></div>'
+    + '<dl class="detail-list">'
+    + '<div><dt>추천 행동</dt><dd>' + rel.do + ' ' + acts.do + '</dd></div>'
+    + '<div><dt>조심할 점</dt><dd>' + rel.avoid + ' ' + acts.avoid + '</dd></div>'
+    + '<div><dt>행운 요소</dt><dd>천간 ' + elemLabel(se) + ' 기준으로 색 ' + em.color + ', 숫자 ' + em.numbers + ', 방향 ' + em.direction + '을 참고해 보세요. 보조로 지지 ' + elemLabel(be) + '의 색 ' + bm.color + ', 숫자 ' + bm.numbers + ', 방향 ' + bm.direction + '도 함께 보면 좋습니다.</dd></div>'
+    + '</dl>'
+    + '</div>';
+}
+function renderZodiacCards(dayBranch) {
+  rowsBox.textContent = '';
+  const head = document.createElement('div');
+  head.className = 'daily-cards-head';
+  head.textContent = '12띠별 오늘의 운세 — 총운 · 일/학업 · 재물 · 대인';
+  rowsBox.appendChild(head);
+  for (let z = 0; z < 12; z++) {
+    const rel = relationOf(z, dayBranch);
+    const lv = INTERP.daily_levels[String(rel.score)];
+    const phrase = INTERP.relations[rel.label] || INTERP.relations['무난'];
+    const card = document.createElement('div');
+    card.className = 'result-row zodiac-card';
+    card.innerHTML = ''
+      + '<div class="zodiac-head"><span class="zodiac-name">' + ZODIAC_ORDER[z] + '띠 (' + BRANCH_HANJA[z] + ')</span>'
+      + '<span class="zodiac-badges"><span class="badge">' + rel.label + '</span><span class="badge ' + lv.badge + '">' + lv.label + '</span></span></div>'
+      + '<p class="zodiac-total"><strong>총운</strong>' + phrase + ' ' + lv.total + '</p>'
+      + '<dl class="zodiac-grid">'
+      + '<div><dt>일·학업</dt><dd>' + lv.study + '</dd></div>'
+      + '<div><dt>재물</dt><dd>' + lv.money + '</dd></div>'
+      + '<div><dt>대인</dt><dd>' + lv.people + '</dd></div>'
+      + '</dl>';
+    rowsBox.appendChild(card);
+  }
+}
 function runDaily(show) {
   const v = (dateInput.value || '').trim();
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
@@ -160,24 +214,8 @@ function runDaily(show) {
   resultValue.textContent = dayGz + '일';
   resultSub.textContent = '음력 ' + lunarYear + '-' + String(lm).padStart(2, '0') + '-' + String(ld).padStart(2, '0') + (leap ? ' (윤달)' : '') + ' · ' + yearGz + '년(' + yearZodiac + '띠) · ' + y + '.' + String(mo).padStart(2, '0') + '.' + String(da).padStart(2, '0');
   setSummary(resultValue.textContent, resultSub.textContent);
-  rowsBox.textContent = '';
-  for (let z = 0; z < 12; z++) {
-    const rel = relationOf(z, dayBranch);
-    const lv = LEVELS[String(rel.score)];
-    const row = document.createElement('div');
-    row.className = 'result-row';
-    const lab = document.createElement('span');
-    lab.className = 'result-row-label';
-    lab.textContent = ZODIAC_ORDER[z] + '띠 (' + BRANCH_HANJA[z] + ')';
-    const val = document.createElement('span');
-    val.className = 'result-row-value';
-    val.textContent = lv[0] + ' · ' + rel.label;
-    const desc = document.createElement('span');
-    desc.className = 'result-row-desc';
-    desc.textContent = lv[1];
-    row.appendChild(lab); row.appendChild(val); row.appendChild(desc);
-    rowsBox.appendChild(row);
-  }
+  renderDailyGanji(dayGz);
+  renderZodiacCards(dayBranch);
   if (show) resultCard.hidden = false;
   return true;
 }
@@ -215,6 +253,8 @@ _DAILY_EXTRA = """
   <div class="block-head"><h2 id="daily-guide-heading">오늘의 운세 보는 법</h2></div>
   <p>날짜를 고르면 그날의 <strong>일진(日辰)</strong>과 12띠별 흐름을 보여 줍니다. 일진은 60갑자가 하루마다 돌아가는 기준이고, 띠별 흐름은 그날의 일진 지지와 태어난 해 띠의 관계(삼합·육합·충·형·파·해)를 전통 상징으로 풀어낸 것입니다.</p>
   <ul>
+    <li><strong>일진 해설</strong>: 천간·지지의 오행 의미와 오늘의 분위기, 추천 행동·조심할 점, 행운의 색·숫자·방향을 함께 풀어 줍니다.</li>
+    <li><strong>띠별 카드</strong>: 12띠마다 총운·일/학업·재물·대인 조언을 카드로 정리합니다.</li>
     <li><strong>일진</strong>: 1900년 1월 1일부터 2050년 12월 31일까지 날짜별 60갑자를 계산해 표시합니다.</li>
     <li><strong>띠 기준</strong>: 음력 설을 기준으로 한 태어난 해의 띠입니다.</li>
     <li><strong>참고용</strong>: 운세는 재미와 참고를 위한 전통 상징 해석이며, 중요한 결정의 근거가 아닙니다.</li>
@@ -229,6 +269,7 @@ _DAILY_EXTRA = """
 # 2) 간편 사주·만세력·삼재
 # ---------------------------------------------------------------------------
 _SAJU_JS = _COMMON_JS + r"""
+const INTERP = __INTERP__;
 const SAMHAP = [[8,0,4],[5,9,1],[2,6,10],[11,3,7]];
 const SAMJAE_STAGES = ['들삼재', '울삼재', '날삼재'];
 const ELEMENTS = ['목(木)','목(木)','화(火)','화(火)','토(土)','토(土)','금(金)','금(金)','수(水)','수(水)'];
@@ -281,14 +322,10 @@ function samjaeInfo(z, ref) {
   for (let i = 0; i < SAMHAP.length; i++) if (SAMHAP[i].indexOf(z) >= 0) g = SAMHAP[i];
   if (!g) return null;
   const first = g[0];
-  const brs = [(first + 9) % 12, (first + 10) % 12, (first + 11) % 12];
-  const out = {};
-  for (let s = 0; s < 3; s++) {
-    const base = 4 + brs[s];
-    const k = Math.round((ref - base) / 12);
-    out[SAMJAE_STAGES[s]] = base + 12 * k;
-  }
-  return out;
+  const base = 4 + ((first + 9) % 12);
+  const k = Math.round((ref - base) / 12);
+  const deul = base + 12 * k;
+  return { '들삼재': deul, '울삼재': deul + 1, '날삼재': deul + 2 };
 }
 function findLunarIndex(t, ly, lm, leap, ld) {
   for (let i = 0; i < t.days; i++) {
@@ -309,6 +346,103 @@ function addRow(label, value) {
   const v = document.createElement('span'); v.className = 'result-row-value'; v.textContent = value;
   row.appendChild(l); row.appendChild(v);
   rowsBox.appendChild(row);
+}
+function stemElem(ch) { return INTERP.stems[ch].element; }
+function branchElem(ch) { return INTERP.branches[ch].element; }
+const ELEM_ORDER = ['목','화','토','금','수'];
+const ELEM_EN = { '목': 'mok', '화': 'hwa', '토': 'to', '금': 'geum', '수': 'su' };
+function elemLabel(e) { return e + '(' + INTERP.elements[e].hanja + ')'; }
+function generatingElem(e) {
+  let out = '';
+  ELEM_ORDER.forEach(function (k) { if (INTERP.generates[k] === e) out = k; });
+  return out;
+}
+function elementSectionHtml(pillarChars, hasHour) {
+  const counts = {};
+  ELEM_ORDER.forEach(function (e) { counts[e] = 0; });
+  pillarChars.forEach(function (item) { counts[item.elem]++; });
+  const total = pillarChars.length;
+  const vals = ELEM_ORDER.map(function (e) { return counts[e]; });
+  const max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
+  const strong = ELEM_ORDER.filter(function (e) { return counts[e] === max; });
+  const weak = ELEM_ORDER.filter(function (e) { return counts[e] === min; });
+  let bars = '';
+  ELEM_ORDER.forEach(function (e) {
+    const pct = total ? counts[e] / total * 100 : 0;
+    bars += '<div class="elem-row"><span class="elem-name">' + elemLabel(e) + '</span>'
+      + '<span class="elem-track"><span class="elem-fill elem-fill--' + ELEM_EN[e] + '" style="width:' + Math.round(pct) + '%"></span></span>'
+      + '<span class="elem-count">' + counts[e] + '개 · ' + (Math.round(pct * 10) / 10) + '%</span></div>';
+  });
+  let lead = '가장 강한 오행은 ' + strong.map(elemLabel).join('·') + ' ' + max + '개, 가장 적은 오행은 ' + weak.map(elemLabel).join('·') + ' ' + min + '개입니다.';
+  lead += hasHour ? ' (사주 8글자 기준)' : ' (출생 시각을 몰라 시주를 뺀 6글자 기준)';
+  const paras = [];
+  weak.forEach(function (e) {
+    const gen = generatingElem(e);
+    if (counts[e] === 0) {
+      paras.push('부족한 ' + elemLabel(e) + ' 오행은 ' + elemLabel(gen) + ' 기운에서 생겨납니다. ' + INTERP.elements[e].advice);
+    } else {
+      paras.push('상대적으로 약한 ' + elemLabel(e) + ' 오행은 ' + elemLabel(gen) + ' 기운으로 채워 주면 좋습니다. ' + INTERP.elements[e].advice);
+    }
+  });
+  if (max >= 3) {
+    const ctrl = INTERP.controls[strong[0]];
+    paras.push('강한 ' + strong.map(elemLabel).join('·') + ' 기운이 넘치므로, ' + elemLabel(ctrl) + ' 기운을 의식해 균형을 잡아 보세요. ' + INTERP.elements[ctrl].advice);
+  }
+  return '<div class="detail-block element-card"><h3 class="detail-title">오행(五行) 분포 <span class="detail-sub">' + total + '글자 기준</span></h3>'
+    + '<div class="elem-bars" role="img" aria-label="오행 분포 막대">' + bars + '</div>'
+    + '<p class="detail-lead">' + lead + '</p>'
+    + paras.map(function (t) { return '<p class="detail-text">' + t + '</p>'; }).join('')
+    + '</div>';
+}
+function stemSectionHtml(dayStem) {
+  const stem = STEMS[dayStem];
+  const info = INTERP.stems[stem];
+  const el = INTERP.elements[info.element];
+  return '<div class="detail-block stem-card"><h3 class="detail-title">일간(日干) 풀이 — ' + stem + el.hanja + ' · ' + info.title + '</h3>'
+    + '<div class="keyword-list">' + info.keywords.map(function (k) { return '<span class="keyword-chip">' + k + '</span>'; }).join('') + '</div>'
+    + '<p class="detail-lead">' + info.summary + '</p>'
+    + '<dl class="detail-list">'
+    + '<div><dt>강점</dt><dd>' + info.strengths + '</dd></div>'
+    + '<div><dt>대인·일 스타일</dt><dd>' + info.social + '</dd></div>'
+    + '<div><dt>주의할 점</dt><dd>' + info.caution + '</dd></div>'
+    + '<div><dt>보완 조언</dt><dd>' + el.advice + '</dd></div>'
+    + '</dl></div>';
+}
+function zodiacSectionHtml(zodiac, zb) {
+  const info = INTERP.zodiacs[zodiac];
+  return '<div class="detail-block zodiac-info-card"><h3 class="detail-title">' + zodiac + '띠(' + BRANCH_HANJA[zb] + ') 기본 성향</h3>'
+    + '<div class="keyword-list">' + info.keywords.map(function (k) { return '<span class="keyword-chip">' + k + '</span>'; }).join('') + '</div>'
+    + '<p class="detail-text">' + info.personality + '</p>'
+    + '<h4 class="detail-h4">2026년(병오년 · 말의 해) 흐름</h4><p class="detail-text">' + info.year2026 + '</p>'
+    + '<h4 class="detail-h4">2027년(정미년 · 양의 해) 흐름</h4><p class="detail-text">' + info.year2027 + '</p>'
+    + '</div>';
+}
+function samjaeSectionHtml(zb, refYear) {
+  const base = samjaeInfo(zb, refYear);
+  if (!base) return '';
+  let sj = base;
+  if (refYear > base['날삼재']) sj = { '들삼재': base['들삼재'] + 12, '울삼재': base['울삼재'] + 12, '날삼재': base['날삼재'] + 12 };
+  let stage = null;
+  SAMJAE_STAGES.forEach(function (st) { if (sj[st] === refYear) stage = st; });
+  const rows = SAMJAE_STAGES.map(function (st) {
+    const info = INTERP.samjae[st];
+    const current = sj[st] === refYear;
+    return '<div class="samjae-row' + (current ? ' is-current' : '') + '"><dt>' + st + ' · ' + sj[st] + '년' + (current ? ' (올해)' : '') + '</dt><dd>' + info.meaning + '</dd></div>';
+  }).join('');
+  let head, body = '';
+  if (stage) {
+    head = '<p class="detail-lead">' + refYear + '년은 ' + stage + '에 해당합니다.</p>';
+    body = '<div class="callout callout--warn"><span class="callout-title">' + stage + ' 마음가짐</span><p>' + INTERP.samjae[stage].mindset + '</p></div>';
+  } else if (refYear < sj['들삼재']) {
+    head = '<p class="detail-lead">' + refYear + '년은 삼재 기간이 아닙니다. 다음 삼재는 ' + sj['들삼재'] + '년(들삼재)부터 ' + sj['날삼재'] + '년(날삼재)까지입니다.</p>';
+  } else {
+    head = '<p class="detail-lead">' + refYear + '년은 삼재 기간이 아닙니다.</p>';
+  }
+  return '<div class="detail-block samjae-card"><h3 class="detail-title">삼재(三災) 안내 <span class="detail-sub">' + refYear + '년 기준</span></h3>'
+    + head + body
+    + '<dl class="detail-list samjae-list">' + rows + '</dl>'
+    + '<p class="detail-text">삼재는 전통 상징으로 풀이한 참고용 안내입니다. 지나친 걱정보다 평소의 건강과 관계, 재정 관리에 마음을 쓰면 충분합니다.</p>'
+    + '</div>';
 }
 function setErr(id, ok, msg) { return setFieldError(id, !ok, msg); }
 form.addEventListener('submit', function (e) {
@@ -382,19 +516,35 @@ form.addEventListener('submit', function (e) {
   addRow('띠', zodiac + '띠 (' + BRANCH_HANJA[zb] + ')');
   addRow('일간', STEMS[dayStem] + ' · ' + ELEMENTS[dayStem]);
   const refYear = Number(todayKst().slice(0, 4));
-  const sj = samjaeInfo(zb, refYear);
+  let sj = samjaeInfo(zb, refYear);
+  if (sj && refYear > sj['날삼재']) sj = { '들삼재': sj['들삼재'] + 12, '울삼재': sj['울삼재'] + 12, '날삼재': sj['날삼재'] + 12 };
   if (sj) {
     let stage = '';
-    SAMJAE_STAGES.forEach(function (st, i) { if (sj[st] === refYear) stage = st; });
-    addRow(refYear + '년 삼재', stage ? stage + ' 해당' : '해당 없음 (' + sj['들삼재'] + ' 들·' + sj['울삼재'] + ' 울·' + sj['날삼재'] + ' 날)');
+    SAMJAE_STAGES.forEach(function (st) { if (sj[st] === refYear) stage = st; });
+    addRow(refYear + '년 삼재', stage ? stage + ' 해당' : '해당 없음 (다음 삼재 ' + sj['들삼재'] + '~' + sj['날삼재'] + '년)');
   }
   if (hourKnown) addRow('출생 시각', String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0') + ' (시주 ' + TABLE.ganzhi[hp] + ')');
+  const pillarChars = [];
+  [yp, mp, dp].forEach(function (p) {
+    const gz = TABLE.ganzhi[p];
+    pillarChars.push({ ch: gz[0], elem: stemElem(gz[0]) }, { ch: gz[1], elem: branchElem(gz[1]) });
+  });
+  if (hp !== null) {
+    const gzh = TABLE.ganzhi[hp];
+    pillarChars.push({ ch: gzh[0], elem: stemElem(gzh[0]) }, { ch: gzh[1], elem: branchElem(gzh[1]) });
+  }
+  const detailBox = document.getElementById('saju-detail');
+  if (detailBox) {
+    detailBox.innerHTML = elementSectionHtml(pillarChars, hourKnown) + stemSectionHtml(dayStem) + zodiacSectionHtml(zodiac, zb) + samjaeSectionHtml(zb, refYear);
+  }
   resultCard.hidden = false;
 });
 form.addEventListener('reset', function () {
   setTimeout(function () {
     ['year','month','day','hour','minute'].forEach(function (id) { setFieldError(id, false); });
     syncCalendar(); syncHour(); resultCard.hidden = true;
+    const db = document.getElementById('saju-detail');
+    if (db) db.innerHTML = '';
     if (DEFAULT_SUMMARY) setSummary(DEFAULT_SUMMARY.value, DEFAULT_SUMMARY.sub);
   }, 0);
 });
@@ -469,9 +619,12 @@ _SAJU_EXTRA = """
   <div class="block-head"><h2 id="saju-guide-heading">사주·만세력 계산 기준</h2></div>
   <p>출생 연도·월·일·시로 사주 네 기둥(년주·월주·일주·시주)을 계산합니다. 연주와 월주는 <strong>절기(입춘 등)</strong> 기준이고, 띠는 음력 설 기준입니다. 1900~2050년 범위 밖의 날짜는 계산하지 않습니다.</p>
   <ul>
+    <li><strong>오행 분포</strong>: 사주 8글자(시각을 모르면 6글자)를 목·화·토·금·수로 나눠 막대와 비율로 보여 주고, 가장 강한 오행과 부족한 오행의 보완 조언을 함께 풀어 줍니다.</li>
+    <li><strong>일간 풀이</strong>: 태어난 날 천간(甲~癸)의 성격 키워드, 강점, 대인·일 스타일, 주의할 점을 상세히 설명합니다.</li>
+    <li><strong>띠 성향·흐름</strong>: 띠별 기본 성향과 2026~2027년 흐름 요약을 보여 줍니다.</li>
+    <li><strong>삼재 안내</strong>: 태어난 해 띠 기준으로 들삼재·울삼재·날삼재 3년을 계산해 현재 연도와 비교하고, 해당 시기의 의미와 마음가짐을 안내합니다.</li>
     <li>양력·음력 변환과 24절기 기준 사주 계산은 <code>lunar-python 1.5.0</code>으로 미리 만든 기준표를 브라우저에서 조회합니다.</li>
     <li>음력 날짜는 윤달(윤월) 여부를 반드시 함께 선택하세요. 해당 연도에 없는 윤달을 고르면 오류를 표시합니다.</li>
-    <li>삼재는 태어난 해 띠의 삼합 그룹을 기준으로 들삼재·울삼재·날삼재 3년을 계산해 현재 연도와 비교합니다.</li>
     <li><strong>23시(자시) 일주 전환 정책</strong>: 생활콕은 일주(日柱)가 자정(00:00)에 바뀌는 조자시설을 따릅니다. 그래서 23:00~23:59 출생은 일주를 출생일 그대로 두고, 시주(時柱)만 다음 날 일간(日干) 기준의 자시(子時)로 계산합니다. 이 기준은 사주 계산 엔진(lunar-python 1.5.0)의 sect=2 설정으로 고정했습니다.</li>
     <li>입력값은 서버로 전송되거나 저장되지 않고 브라우저 안에서만 계산됩니다.</li>
   </ul>
@@ -506,7 +659,33 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; });
 }
 function haystack(d) {
-  return (d.category + ' ' + d.keyword + ' ' + d.base_meaning + ' ' + (d.variations || []).join(' ')).toLowerCase();
+  const sits = (d.situations || []).map(function (s) { return s.title + ' ' + s.type + ' ' + s.meaning + ' ' + s.advice; }).join(' ');
+  return (d.category + ' ' + d.keyword + ' ' + d.base_meaning + ' ' + (d.summary || '') + ' ' + (d.advice || '') + ' ' + (d.variations || []).join(' ') + ' ' + sits).toLowerCase();
+}
+function typeBadge(t) {
+  const cls = t === '길몽' ? 'badge-success' : (t === '주의몽' ? 'badge-danger' : 'badge-wait');
+  return '<span class="badge ' + cls + '">' + esc(t) + '</span>';
+}
+function renderDreamItem(d, open) {
+  const sits = (d.situations || []).map(function (s) {
+    return '<li class="dream-situation">'
+      + '<p class="dream-sit-head">' + typeBadge(s.type) + ' <span class="dream-sit-title">' + esc(s.title) + '</span></p>'
+      + '<p class="dream-sit-meaning">' + esc(s.meaning) + '</p>'
+      + '<p class="dream-sit-advice"><strong>조언</strong> · ' + esc(s.advice) + '</p>'
+      + '</li>';
+  }).join('');
+  return '<li class="post-item dream-item">'
+    + '<details class="dream-acc"' + (open ? ' open' : '') + '>'
+    + '<summary class="dream-summary-bar">'
+    + '<span class="post-item-meta"><span class="badge">' + esc(d.category) + '</span> <span class="dream-count-badge">상황별 해몽 ' + (d.situations || []).length + '가지</span></span>'
+    + '<span class="post-item-title dream-title">' + esc(d.keyword) + ' 꿈</span>'
+    + '<span class="post-item-desc dream-summary-desc"><strong>상징 의미</strong> · ' + esc(d.base_meaning) + '</span>'
+    + '</summary>'
+    + '<div class="dream-body">'
+    + '<p class="dream-intro">' + esc(d.summary || '') + '</p>'
+    + '<ul class="dream-situations">' + sits + '</ul>'
+    + '<div class="callout callout--tip dream-advice"><span class="callout-title">현실 조언</span><p>' + esc(d.advice || '') + '</p></div>'
+    + '</div></details></li>';
 }
 function search() {
   const cat = catSel.value;
@@ -527,15 +706,7 @@ function search() {
     listBox.innerHTML = '<li class="post-item"><p class="post-item-title">검색 결과가 없습니다</p><p class="post-item-desc">다른 키워드(예: 돼지, 뱀, 이, 물)나 카테고리로 검색해 보세요. 보편 상징 24종을 수록하고 있습니다.</p></li>';
     return;
   }
-  listBox.innerHTML = out.map(function (d) {
-    const vars = (d.variations || []).map(function (v) { return '“' + esc(v) + '”'; }).join(' · ');
-    return '<li class="post-item">'
-      + '<p class="post-item-meta"><span class="badge">' + esc(d.category) + '</span></p>'
-      + '<h3 class="post-item-title">' + esc(d.keyword) + ' 꿈</h3>'
-      + '<p class="post-item-desc"><strong>상징 의미</strong>: ' + esc(d.base_meaning) + '</p>'
-      + '<p class="post-item-desc"><strong>상황 예시</strong>: ' + vars + '</p>'
-      + '</li>';
-  }).join('');
+  listBox.innerHTML = out.map(function (d) { return renderDreamItem(d, out.length <= 4); }).join('');
 }
 function schedule() {
   if (timer) clearTimeout(timer);
@@ -576,7 +747,7 @@ _DREAM_EXTRA = """
 </section>
 <section class="block" aria-labelledby="dream-guide-heading">
   <div class="block-head"><h2 id="dream-guide-heading">꿈해몽 검색기 안내</h2></div>
-  <p>꿈에서 자주 나타나는 보편 상징 24종을 동물·자연·신체·물품·음식·인물·장소로 나눠 정리했습니다. 상징 의미와 상황 예시(예: “돼지가 집에 들어오는 꿈”)를 함께 보여 주므로, 기억나는 장면을 키워드로 검색해 보세요.</p>
+  <p>꿈에서 자주 나타나는 보편 상징 24종을 동물·자연·신체·물품·음식·인물·장소로 나눠 정리했습니다. 각 상징마다 <strong>상황별 세부 해몽 3~4가지</strong>(길몽·주의몽·중립 구분)와 <strong>현실 조언</strong>을 아코디언으로 자세히 보여 주므로, 기억나는 장면을 키워드로 검색해 보세요.</p>
   <ul>
     <li>특정 꿈해몽 책이나 다른 사이트의 본문을 복사하지 않고, 널리 알려진 전통 상징을 생활콕이 직접 정리했습니다.</li>
     <li>검색어는 서버로 전송되지 않으며 브라우저 안에서만 필터링합니다.</li>
@@ -640,6 +811,39 @@ function addRow(label, value) {
   row.appendChild(l); row.appendChild(v);
   rowsBox.appendChild(row);
 }
+function renderCompare(deposited, interest, months, selected) {
+  const box = document.getElementById('deposit-compare');
+  if (!box) return;
+  const types = [
+    { key: '15.4', name: '일반과세', note: '이자소득세 14% + 지방소득세 1.4%' },
+    { key: '9.9', name: '세금우대', note: '소득세 9% + 지방소득세 0.9%' },
+    { key: '0', name: '비과세', note: 'ISA·비과세종합저축 등' }
+  ];
+  const rows = types.map(function (t) {
+    const r = Number(t.key);
+    const tx = Math.floor(interest * r / 100);
+    const after = interest - tx;
+    const tot = Math.round(deposited + after);
+    const sel = selected === t.key;
+    return '<tr' + (sel ? ' class="is-selected"' : '') + '>'
+      + '<td>' + t.name + ' ' + r + '%' + (sel ? '<span class="compare-badge">선택</span>' : '') + '<span class="compare-note-cell">' + t.note + '</span></td>'
+      + '<td data-label="세금">' + (tx === 0 ? won(0) : '-' + won(tx)) + '</td>'
+      + '<td data-label="세후 이자">' + won(after) + '</td>'
+      + '<td data-label="실수령액">' + won(tot) + '</td>'
+      + '</tr>';
+  }).join('');
+  const selType = types.filter(function (t) { return t.key === selected; })[0] || null;
+  box.innerHTML = ''
+    + '<div class="compare-wrap">'
+    + '<div class="table-wrap">'
+    + '<table class="compare-table">'
+    + '<caption>과세 유형 3종 비교 · ' + months + '개월 기준 (세금 원 미만 절사)</caption>'
+    + '<thead><tr><th scope="col">과세 유형</th><th scope="col">세금</th><th scope="col">세후 이자</th><th scope="col">실수령액</th></tr></thead>'
+    + '<tbody>' + rows + '</tbody>'
+    + '</table></div>'
+    + '<p class="compare-note">' + (selType ? '현재 선택한 ' + selType.name + '(' + selType.key + '%) 기준 결과입니다. ' : '') + '세율이 낮을수록 세후 이자와 실수령액이 늘어납니다. 비과세·세금우대는 상품 요건을 충족할 때만 적용됩니다.</p>'
+    + '</div>';
+}
 form.addEventListener('change', function (e) {
   if (e.target.name === 'mode') {
     syncMode();
@@ -701,9 +905,15 @@ form.addEventListener('submit', function (e) {
   addRow('세전 이자', won(interest));
   addRow('세금 (' + taxName + ')', '-' + won(tax));
   addRow('세후 이자', won(afterTax));
+  const monthlyAvg = Math.floor(afterTax / months);
+  const avgBalance = m === 'deposit' ? deposited : monthly * (months + 1) / 2;
+  const annualYield = avgBalance > 0 ? (afterTax / avgBalance) / (months / 12) * 100 : 0;
+  addRow('월평균 세후 이자', won(monthlyAvg) + ' (세후 이자 ÷ ' + months + '개월, 원 미만 절사)');
+  addRow('실질 연 수익률(세후)', annualYield.toFixed(2) + '% (' + (m === 'deposit' ? '원금' : '평균 예치 잔액') + ' 기준 연환산)');
   resultValue.textContent = won(total);
   resultSub.textContent = (m === 'deposit' ? '목돈 예금 · 단리 · ' : '매월 적금 · 단리 · ') + months + '개월 · 연 ' + rate + '% · ' + taxName + ' · 세금 원 미만 절사';
   setSummary(resultValue.textContent, resultSub.textContent);
+  renderCompare(deposited, interest, months, taxSel.value);
   resultCard.hidden = false;
 });
 form.addEventListener('reset', function () {
@@ -711,6 +921,8 @@ form.addEventListener('reset', function () {
     ['principal','monthly','months','rate'].forEach(function (id) { err(id, false); });
     resultCard.hidden = true;
     syncMode();
+    const cmp = document.getElementById('deposit-compare');
+    if (cmp) cmp.innerHTML = '';
     if (DEFAULT_SUMMARY) setSummary(DEFAULT_SUMMARY.value, DEFAULT_SUMMARY.sub);
   }, 0);
 });
@@ -766,6 +978,8 @@ _DEPOSIT_EXTRA = """
     <li><strong>목돈 예금</strong>: 원금 × 연이율 × (개월 수 ÷ 12) 단리, 만기 일시지급 기준입니다.</li>
     <li><strong>적금</strong>: 매월 초에 같은 금액을 납입하는 단리 기준으로, 첫 회차가 전체 기간만큼 이자가 붙는다고 보고 계산합니다(월 납입액 × 연이율 ÷ 12 × 개월×(개월+1)÷2).</li>
     <li><strong>세금</strong>: 일반과세 15.4%(소득세 14% + 지방소득세 1.4%), 비과세 0%, 세금우대 9.9%(소득세 9% + 지방소득세 0.9%)를 적용합니다. 세금은 원 단위 미만을 버림(절사)합니다. 세금우대 9.9%는 상호금융 조합원 예탁금 등 현행 실무 기준이며, 상품 요건과 금융회사 안내에 따라 달라질 수 있습니다. 금융회사·상품별 우대금리와 중도해지 이율은 반영하지 않습니다.</li>
+    <li><strong>과세 유형 3종 비교</strong>: 결과 카드 아래에 일반과세 15.4%·세금우대 9.9%·비과세 0%를 같은 조건으로 함께 계산한 비교표를 보여 줍니다.</li>
+    <li><strong>월평균 세후 이자·실질 연 수익률</strong>: 세후 이자를 개월 수로 나눈 월평균(원 미만 절사)과, 세후 이자를 평균 예치 잔액(목돈 예금은 원금, 적금은 월 납입액 × (개월+1) ÷ 2)과 기간(연 환산)으로 나눈 단순 수익률을 함께 표시합니다.</li>
     <li><strong>근사치 안내</strong>: 적금 이자는 실제 은행이 납입일(영업일 수)을 기준으로 일 단위 이자를 계산하는 방식과 다를 수 있는 근사값입니다. 월 납입일 사이의 일수 차이, 영업일 보정, 이자 지급 시점은 반영하지 않습니다.</li>
     <li>실제 수령액은 금융회사 약관, 우대조건, 이자 지급 방식(월이자지급식·복리식 등)에 따라 달라질 수 있습니다.</li>
   </ul>
@@ -782,8 +996,24 @@ def _dream_data():
     return data
 
 
+def _interpretations() -> dict:
+    return json.loads((ROOT / "data" / "fortune_interpretations.json").read_text(encoding="utf-8"))
+
+
+SAJU_INTERP_KEYS = ("elements", "generates", "controls", "stems", "branches", "zodiacs", "samjae")
+DAILY_INTERP_KEYS = (
+    "elements", "generates", "controls", "day_stem_actions", "stems", "branches",
+    "relations", "daily_levels", "ganji_relations",
+)
+
+
 def get_tool_pages() -> list[dict]:
     dreams = _dream_data()
+    interp = _interpretations()
+    saju_interp = {k: interp[k] for k in SAJU_INTERP_KEYS}
+    daily_interp = {k: interp[k] for k in DAILY_INTERP_KEYS}
+    daily_js = _DAILY_JS.replace("__INTERP__", _json_script(daily_interp))
+    saju_js = _SAJU_JS.replace("__INTERP__", _json_script(saju_interp))
     options = "".join(f'<option value="{_esc(d["keyword"])}"></option>' for d in dreams)
     dream_js = _DREAM_JS_TEMPLATE.replace("__DREAM_DATA__", _json_script(dreams))
     dream_fields = _DREAM_FIELDS.replace("__DREAM_OPTIONS__", options)
@@ -802,13 +1032,13 @@ def get_tool_pages() -> list[dict]:
             "result_label": "그날의 일진",
             "result_sub_id": "tool-result-sub",
             "result_sub": "날짜를 선택하고 ‘운세 보기’를 눌러 주세요.",
-            "result_extra": '<div id="daily-rows"></div>',
+            "result_extra": '<div id="daily-ganji"></div><div id="daily-rows"></div>',
             "note": "1900-01-01~2050-12-31 범위의 일진을 lunar-python 1.5.0 기준으로 계산했습니다. 운세는 재미·참고용 전통 상징 해석이며 중요한 결정의 근거가 아닙니다.",
             "meta": '<span>기준일 2026.12.24</span><span>계산 기준: 한국천문연구원 음양력 · lunar-python 1.5.0</span><span>공식 출처: <a href="https://www.kasi.re.kr" target="_blank" rel="noopener noreferrer nofollow">한국천문연구원</a></span>',
             "default_result": "壬申일",
             "default_sub": "음력 2026-11-16 · 丙午년(말띠) · 2026.12.24 (기본 날짜 기준)",
             "fields": _DAILY_FIELDS,
-            "extra": _DAILY_EXTRA + "\n<script>\n" + _DAILY_JS + "\n</script>",
+            "extra": _DAILY_EXTRA + "\n<script>\n" + daily_js + "\n</script>",
             "lastmod": TODAY,
             "jsonld_type": "WebApplication",
         },
@@ -824,13 +1054,13 @@ def get_tool_pages() -> list[dict]:
             "reset": "초기화",
             "result_label": "사주 네 기둥",
             "result_sub": "년주 · 월주 · 일주 · 시주",
-            "result_extra": '<div id="saju-rows"></div>',
+            "result_extra": '<div id="saju-rows"></div><div id="saju-detail"></div>',
             "note": "1900~2050년 범위만 지원합니다. 양력·음력 변환과 절기 기준 연주·월주는 lunar-python 1.5.0 기준표를 사용하며, 결과는 재미·참고용입니다. 23시(자시) 일주 전환은 자정 기준(조자시설)입니다.",
             "meta": '<span>기준일 2026.12.24</span><span>계산 기준: 한국천문연구원 음양력 · lunar-python 1.5.0 (사주 sect=2)</span><span>공식 출처: <a href="https://www.kasi.re.kr" target="_blank" rel="noopener noreferrer nofollow">한국천문연구원</a></span>',
             "default_result": "壬申 己酉 丙申 甲午",
             "default_sub": "예시 1992-09-17 12:00 기준 · 생년월일을 바꾸면 바로 다시 계산합니다",
             "fields": _SAJU_FIELDS,
-            "extra": _SAJU_EXTRA + "\n<script>\n" + _SAJU_JS + "\n</script>",
+            "extra": _SAJU_EXTRA + "\n<script>\n" + saju_js + "\n</script>",
             "lastmod": TODAY,
             "jsonld_type": "WebApplication",
         },
@@ -868,7 +1098,7 @@ def get_tool_pages() -> list[dict]:
             "reset": "초기화",
             "result_label": "세후 만기 수령액",
             "result_sub": "2026년 기준 세율 · 참고용",
-            "result_extra": '<div id="deposit-rows"></div>',
+            "result_extra": '<div id="deposit-rows"></div><div id="deposit-compare"></div>',
             "note": "단리·만기 일시지급 기준의 참고용 계산입니다. 세금은 원 단위 미만을 버림(절사)합니다. 실제 지급액은 금융회사 약관·우대금리·납입일자별 이자 계산 방식에 따라 달라질 수 있습니다. 입력값은 서버로 전송·저장되지 않습니다.",
             "meta": '<span>기준일 2026.12.24</span><span>공식 출처: <a href="https://finlife.fss.or.kr/" target="_blank" rel="noopener noreferrer nofollow">금융감독원 금융상품한눈에</a> · <a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer nofollow">국세청</a></span>',
             "default_result": "10,296,100원",
