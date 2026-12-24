@@ -1,6 +1,7 @@
 {
   "name": "생활콕",
   "tagline": "생활·알뜰·세금·경제 정보를 콕 집어 드립니다",
+  "short_tagline": "생활정보를 콕",
   "description": "생활콕은 대한민국 정부·공공기관의 공식 자료를 바탕으로 지원금, 월별 생활 캘린더, 공모주·예적금 일정, 운세·꿈해몽, 무료 계산 도구를 알기 쉽게 정리하는 생활정보 블로그입니다.",
   "base_url": "https://saenghwalkok.pages.dev",
   "pages_project": "saenghwalkok",

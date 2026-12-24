@@ -192,6 +192,7 @@ def base_ctx(site: dict, templates: dict, active: str | None) -> dict:
         "lang": site.get("language", "ko"),
         "site_name": esc(site["name"]),
         "tagline": esc(site["tagline"]),
+        "short_tagline": esc(site.get("short_tagline") or site["tagline"]),
         "locale": site.get("locale", "ko_KR"),
         "nav": nav_html(site, active),
         "ads_head": ads_head,

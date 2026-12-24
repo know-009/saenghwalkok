@@ -174,6 +174,7 @@ main { display: block; padding-top: 20px; padding-bottom: 32px; }
 .post-body table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .post-body th, .post-body td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .post-body th { background: var(--bg-soft); font-weight: 800; white-space: nowrap; }
+.post-body td:first-child { white-space: nowrap; }
 .post-body .num { text-align: right; white-space: nowrap; }
 .post-body .center { text-align: center; }
 .post-body tr:last-child td { border-bottom: 0; }
