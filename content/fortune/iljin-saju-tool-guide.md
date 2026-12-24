@@ -10,6 +10,7 @@ summary:
   - "다음: 생활콕 무료 운세·사주·꿈해몽 도구에서 직접 확인해 보세요"
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/iljin-saju-tool-guide/cover.png
 ---
 
 ## 1. 일진과 사주의 기본 개념
@@ -74,6 +75,8 @@ review_date: 2027-01-24
 
 사주 도구는 생년월일과 태어난 시각을 넣으면 네 기둥을 계산해 줘요.
 결과 화면의 오행 분포와 삼재 안내를 함께 읽어 보면 이해가 쉬워요.
+
+![생활콕 무료 운세 도구 3종 비교 도표](/assets/images/posts/iljin-saju-tool-guide/diagram-1.svg "오늘의 운세·간편 사주·꿈해몽 검색기를 비교한 도표입니다.")
 
 ## 4. 사주 계산 기준과 주의사항
 

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 483" width="400" height="483" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">생활콕 무료 운세 도구 3종 비교 도표</title>
+<desc id="diagram-desc">입력값은 서버로 전송되지 않고 브라우저에서만 계산</desc>
+<rect x="0.5" y="0.5" width="399" height="482" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">운세·꿈해몽</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">생활콕 무료 운세 도구 3종</text>
+<text x="18.0" y="84.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">입력값은 서버로 전송되지 않고 브라우저에서만 계산</text>
+<rect x="18.0" y="102.0" width="364.0" height="105.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="102" width="5" height="105" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="124.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">오늘의 운세 · 띠별 일진</text>
+<text x="34.0" y="156.0" font-size="24" font-weight="800" fill="#111827" text-anchor="start">날짜별 일진과 12띠 흐름</text>
+<text x="34.0" y="178.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">경로: /fortune/daily/</text>
+<rect x="18.0" y="217.0" width="364.0" height="105.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="217" width="5" height="105" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="239.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">간편 사주 · 만세력 · 삼재</text>
+<text x="34.0" y="271.0" font-size="24" font-weight="800" fill="#111827" text-anchor="start">사주 네 기둥과 띠·삼재 계산</text>
+<text x="34.0" y="293.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">경로: /fortune/saju/</text>
+<rect x="18.0" y="332.0" width="364.0" height="105.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="332" width="5" height="105" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="354.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">꿈해몽 검색기</text>
+<text x="34.0" y="386.0" font-size="24" font-weight="800" fill="#111827" text-anchor="start">24종 상징을 키워드로 검색</text>
+<text x="34.0" y="408.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">경로: /fortune/dream/</text>
+<line x1="18" y1="455.0" x2="382" y2="455.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="472.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · saenghwalkok.pages.dev</text>
+</svg>

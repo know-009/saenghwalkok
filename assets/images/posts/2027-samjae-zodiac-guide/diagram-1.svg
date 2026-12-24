@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 406" width="400" height="406" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">들삼재, 울삼재, 날삼재 3년 흐름 도표</title>
+<desc id="diagram-desc">예: 원숭이·쥐·용띠는 2025 → 2026 → 2027년</desc>
+<rect x="0.5" y="0.5" width="399" height="405" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">운세·꿈해몽</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">들삼재 → 울삼재 → 날삼재 3년 흐름</text>
+<text x="18.0" y="84.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">예: 원숭이·쥐·용띠는 2025 → 2026 → 2027년</text>
+<line x1="33" y1="118" x2="33" y2="281" stroke="#dbeafe" stroke-width="2.5"/>
+<circle cx="33" cy="118" r="15" fill="#1d4ed8"/>
+<text x="33.0" y="123.0" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+<text x="60.0" y="123.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">들삼재 — 삼재가 드는 첫해</text>
+<text x="60.0" y="158.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">새 일을 벌이기보다 주변을 살피고 계획을 다지는</text>
+<text x="60.0" y="177.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">시기</text>
+<circle cx="33" cy="209" r="15" fill="#1d4ed8"/>
+<text x="33.0" y="214.0" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+<text x="60.0" y="214.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">울삼재 — 삼재가 머무는 둘째 해</text>
+<text x="60.0" y="249.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">마음이 흔들리기 쉬우니 서두르지 않고 차분히</text>
+<circle cx="33" cy="281" r="15" fill="#1d4ed8"/>
+<text x="33.0" y="286.0" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
+<text x="60.0" y="286.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">날삼재 — 삼재가 나가는 마지막 해</text>
+<text x="60.0" y="321.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">정리와 마무리에 집중하면 다음 해를 가볍게</text>
+<text x="18.0" y="361.0" font-size="12.5" font-weight="400" fill="#6b7280" text-anchor="start">전통 상징의 참고 조언이며 법적·의학적 판단이 아닙니다.</text>
+<line x1="18" y1="378.0" x2="382" y2="378.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="395.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · saenghwalkok.pages.dev</text>
+</svg>

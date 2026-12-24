@@ -12,6 +12,7 @@ source_org: 기후에너지환경부·한국가스공사·보조금24
 source_url: https://www.data.go.kr/data/15113968/openapi.do
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/winter-energy-support-2026/cover.jpg
 ---
 
 ## 1. 2026년 겨울철 에너지 지원 4종 비교
@@ -31,6 +32,8 @@ review_date: 2027-01-24
 
 지자체가 따로 운영하는 난방비 지원이 있는지도 함께 살펴보시기 바랍니다.
 제도별 자세한 내용은 [한국가스공사](https://www.kogas.or.kr)와 [에너지바우처](https://www.energyv.or.kr) 안내에서 확인할 수 있습니다.
+
+![에너지바우처 295,200~701,300원, 도시가스 경감 월 18,000~148,000원 등 겨울철 에너지 지원 4종 도표](/assets/images/posts/winter-energy-support-2026/diagram-1.svg "겨울철 에너지 지원 4종의 지원 내용을 정리한 도표입니다.")
 
 ## 2. 에너지바우처 가구원수별 지원 금액과 사용법
 

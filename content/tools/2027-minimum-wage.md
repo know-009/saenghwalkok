@@ -12,6 +12,7 @@ source_org: 고용노동부
 source_url: https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283564
 retrieved_at: 2026-12-24
 review_date: 2027-01-31
+cover_image: /assets/images/posts/2027-minimum-wage/cover.png
 ---
 
 ## 1. 2027년 최저임금, 얼마로 확정됐나
@@ -34,6 +35,8 @@ review_date: 2027-01-31
 > - 시간급: 10,700원
 > - 월 환산액: 2,236,300원 (월 환산 기준시간 209시간, 주당 유급 주휴 8시간 포함)
 > - 공식 출처: 고용노동부 고시 제2026-60호(2026-08-05)
+
+![2027년 최저임금 시간급 10,700원과 월 환산액 2,236,300원 도표](/assets/images/posts/2027-minimum-wage/diagram-1.svg "2027년 최저임금 확정 금액을 정리한 도표입니다.")
 
 ## 2. 월 환산액 2,236,300원은 어떻게 계산되나
 

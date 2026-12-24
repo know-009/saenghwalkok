@@ -12,6 +12,7 @@ source_org: 보건복지부
 source_url: https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027
 retrieved_at: 2026-12-24
 review_date: 2027-01-10
+cover_image: /assets/images/posts/mohw-weekly-briefing-2026-12-24/cover.jpg
 ---
 
 ## 1. 제6기 상급종합병원 지정과 의료혁신 녹서
@@ -133,6 +134,8 @@ review_date: 2027-01-10
 
 제도 시행일과 세부 기준은 고시 개정에 따라 달라질 수 있어요.
 변경 사항이 생기면 보건복지부 보도자료에서 다시 확인해 보세요.
+
+![제6기 상급종합병원 47개소 지정, 검체검사 제도 개편 등 보건복지부 소식 도표](/assets/images/posts/mohw-weekly-briefing-2026-12-24/diagram-1.svg "보건복지부 12월 넷째 주 주요 소식을 정리한 도표입니다.")
 
 ## 자주 묻는 질문 (FAQ)
 

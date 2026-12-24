@@ -17,6 +17,8 @@ _OL_RE = re.compile(r"^\d+\.\s+(.*)$")
 _HEADING_RE = re.compile(r"^(#{2,4})\s+(.*)$")
 _LIST_ITEM_RE = re.compile(r"^\s*-\s+(.*)$")
 _CLOSE_COMMENT_RE = re.compile(r"^\s*<!--.*-->\s*$")
+# 블록 이미지: `![대체 텍스트](/assets/images/posts/slug/diagram-1.svg "캡션")`
+_IMAGE_LINE_RE = re.compile(r'^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$')
 
 
 def _unquote(value: str) -> str:
@@ -146,6 +148,30 @@ def _render_table(header: list[str], aligns: list[str], rows: list[list[str]]) -
     )
 
 
+def _figure_html(alt: str, src: str, caption: str, media: dict | None) -> str:
+    """이미지 지시줄을 반응형 <figure>로 렌더링한다(로컬 /assets/ 경로만 허용)."""
+    meta = (media or {}).get(src) or {}
+    alt_text = (alt or meta.get("alt") or "").strip()
+    cap_text = (caption or meta.get("caption") or "").strip()
+    w, h = meta.get("width"), meta.get("height")
+    attrs = [f'src="{html.escape(src, quote=True)}"', f'alt="{html.escape(alt_text, quote=True)}"',
+             'class="post-figure__img"', 'loading="lazy"', 'decoding="async"']
+    if w and h:
+        attrs += [f'width="{int(w)}"', f'height="{int(h)}"', f'style="aspect-ratio: {int(w)} / {int(h)};"']
+    img = "<img " + " ".join(attrs) + ">"
+    credit = ""
+    if meta.get("credit"):
+        ctext = html.escape(meta["credit"], quote=False)
+        if meta.get("credit_url"):
+            ctext = (f'<a href="{html.escape(meta["credit_url"], quote=True)}" target="_blank" '
+                     f'rel="noopener noreferrer nofollow">{ctext}</a>')
+        credit = f' <span class="figure-credit">{ctext}</span>'
+    if cap_text or credit:
+        inner = html.escape(cap_text, quote=False) + credit
+        return f'<figure class="post-figure">{img}<figcaption>{inner.strip()}</figcaption></figure>'
+    return f'<figure class="post-figure">{img}</figure>'
+
+
 def _is_block_start(line: str) -> bool:
     return bool(
         _CLOSE_COMMENT_RE.match(line)
@@ -156,10 +182,11 @@ def _is_block_start(line: str) -> bool:
         or _UL_RE.match(line)
         or _OL_RE.match(line)
         or line.lstrip().startswith("|")
+        or _IMAGE_LINE_RE.match(line.strip())
     )
 
 
-def render_markdown(text: str) -> str:
+def render_markdown(text: str, media: dict | None = None) -> str:
     lines = text.replace("\r\n", "\n").split("\n")
     out: list[str] = []
     i = 0
@@ -176,6 +203,15 @@ def render_markdown(text: str) -> str:
         if _CLOSE_COMMENT_RE.match(line):
             i += 1
             continue
+
+        # 이미지 지시줄 → <figure> (로컬 /assets/ 이미지 경로만 허용)
+        img_m = _IMAGE_LINE_RE.match(line.strip())
+        if img_m:
+            src = img_m.group(2)
+            if src.startswith("/") and not src.startswith("//"):
+                out.append(_figure_html(img_m.group(1), src, img_m.group(3) or "", media))
+                i += 1
+                continue
 
         # 코드 펜스
         if line.startswith("```"):
@@ -232,7 +268,7 @@ def render_markdown(text: str) -> str:
             while i < n and lines[i].startswith(">"):
                 buf.append(re.sub(r"^>\s?", "", lines[i]))
                 i += 1
-            out.append("<blockquote>" + render_markdown("\n".join(buf)) + "</blockquote>")
+            out.append("<blockquote>" + render_markdown("\n".join(buf), media) + "</blockquote>")
             continue
 
         # 비순서 목록

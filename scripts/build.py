@@ -32,6 +32,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 from markdown_lite import parse_front_matter, render_markdown  # noqa: E402
 import validate_post  # noqa: E402
 import tool_pages  # noqa: E402
+from media import manifest as media_manifest  # noqa: E402
 
 ENGINE_VERSION = "m2-3"
 KST = timezone(timedelta(hours=9))
@@ -189,6 +190,7 @@ def analytics_fragment(site: dict) -> str:
 
 def base_ctx(site: dict, templates: dict, active: str | None) -> dict:
     ads_head, ad_slot = ads_fragments(site)
+    base_url = site["base_url"].rstrip("/")
     return {
         "lang": site.get("language", "ko"),
         "site_name": esc(site["name"]),
@@ -202,6 +204,12 @@ def base_ctx(site: dict, templates: dict, active: str | None) -> dict:
         "analytics": analytics_fragment(site),
         "copyright_year": str(now_kst().year),
         "year": str(site.get("year", "")),
+        # 기본 공유 이미지(사이트 카드). 글 페이지는 대표 이미지로 덮어쓴다.
+        "og_image": esc(base_url + media_manifest.OG_DEFAULT),
+        "og_image_width": "1200",
+        "og_image_height": "630",
+        "og_image_alt": esc(f'{site["name"]} — {site.get("short_tagline") or site["tagline"]}'),
+        "twitter_card": "summary_large_image",
     }
 
 
@@ -312,7 +320,7 @@ def fact_meta_html(front: dict, site: dict) -> str:
     return "".join(parts)
 
 
-def render_faq_box(items: list[dict]) -> str:
+def render_faq_box(items: list[dict], media: dict | None = None) -> str:
     if not items:
         return ""
     blocks = []
@@ -320,12 +328,37 @@ def render_faq_box(items: list[dict]) -> str:
         q = html.escape(it["q"], quote=False)
         blocks.append(
             f'<details><summary><span class="faq-num">Q{i}.</span> {q}</summary>'
-            f'<div class="faq-answer">{render_markdown(it["a"])}</div></details>'
+            f'<div class="faq-answer">{render_markdown(it["a"], media)}</div></details>'
         )
     return (
         '<section class="faq-box" aria-labelledby="faq-heading">'
         '<h2 id="faq-heading">자주 묻는 질문</h2>' + "".join(blocks) + "</section>"
     )
+
+
+def cover_figure_html(front: dict, images: dict) -> str:
+    """글 상단 대표 이미지 figure — 매니페스트의 alt·출처·크기(CLS 방지)를 사용한다."""
+    url = (front.get("cover_image") or "").strip()
+    if not url or not url.startswith(media_manifest.POST_IMAGE_PREFIX):
+        return ""
+    meta = images.get(url) or {}
+    w = int(meta.get("width") or 1200)
+    h = int(meta.get("height") or 630)
+    alt = (meta.get("alt") or front.get("title") or "").strip()
+    img = (
+        f'<img src="{esc(url)}" alt="{esc(alt)}" width="{w}" height="{h}" '
+        f'style="aspect-ratio: {w} / {h};" class="post-cover__img" fetchpriority="high" decoding="async">'
+    )
+    cap = (meta.get("caption") or "").strip()
+    credit_html = ""
+    if meta.get("credit"):
+        credit = esc(meta["credit"])
+        if meta.get("credit_url"):
+            credit = (f'<a href="{esc(meta["credit_url"])}" target="_blank" '
+                      f'rel="noopener noreferrer nofollow">{credit}</a>')
+        credit_html = f' <span class="figure-credit">{credit}</span>'
+    cap_html = f'<figcaption>{(esc(cap) + credit_html).strip()}</figcaption>' if (cap or credit_html) else ""
+    return f'<figure class="post-cover">{img}{cap_html}</figure>'
 
 
 def markdown_to_plain(text: str) -> str:
@@ -398,12 +431,15 @@ def confirmed_fact_strip(site: dict, constants: list[dict], posts: list[dict]) -
 # 페이지 렌더러
 # ---------------------------------------------------------------------------
 
-def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: list[dict]) -> str:
+def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: list[dict],
+                   media: dict | None = None) -> str:
     base_url = site["base_url"].rstrip("/")
     sec = site["sections"][post["section"]]
     front = post["front"]
+    images = (media or {}).get("images") or {}
     body_without_faq, faq_items = split_faq(post["body"])
-    body_html = render_markdown(body_without_faq)
+    body_html = render_markdown(body_without_faq, images)
+    cover_html = cover_figure_html(front, images)
     canonical = base_url + post["url"]
 
     year_badge = ""
@@ -411,7 +447,7 @@ def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: 
         year_badge = f"<span>&#x1F4CC; {esc(post['year'])}년 기준</span>"
     summary_box = summary_box_html(front)
     fact_meta = fact_meta_html(front, site)
-    faq_box = render_faq_box(faq_items)
+    faq_box = render_faq_box(faq_items, images)
 
     source_box = ""
     if front.get("source_url"):
@@ -458,6 +494,10 @@ def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: 
         "author": {"@type": "Organization", "name": site.get("operator", site["name"])},
         "publisher": {"@type": "Organization", "name": site["name"], "url": base_url + "/"},
     }
+    cover_url = (front.get("cover_image") or "").strip()
+    cover_meta = images.get(cover_url) or {}
+    if cover_url.startswith(media_manifest.POST_IMAGE_PREFIX):
+        ld["image"] = [base_url + cover_url]
     breadcrumb = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -477,6 +517,7 @@ def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: 
         "updated": esc(post["updated"]),
         "year_badge": year_badge,
         "fact_meta": fact_meta,
+        "cover_image": cover_html,
         "summary_box": summary_box,
         "body_html": body_html,
         "source_box": source_box,
@@ -496,6 +537,11 @@ def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: 
         "jsonld": "\n".join(ld_scripts),
         "content": content,
     })
+    if cover_url.startswith(media_manifest.POST_IMAGE_PREFIX):
+        page_ctx["og_image"] = esc(base_url + cover_url)
+        page_ctx["og_image_width"] = str(int(cover_meta.get("width") or 1200))
+        page_ctx["og_image_height"] = str(int(cover_meta.get("height") or 630))
+        page_ctx["og_image_alt"] = esc(cover_meta.get("alt") or post["title"])
     return render_tpl(templates["base.html"], page_ctx)
 
 
@@ -858,12 +904,13 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
 
     posts = collect_posts(root, site)
     policy_pages = collect_policy_pages(root)
+    media_manifest_data = media_manifest.load_manifest(root)
 
     # --- 발행 전 검증 (우회 없음) ---
     errors: list[str] = []
     for p in posts:
         section = p["section"]
-        for e in validate_post.validate_text(p["front"], p["body"], constants, section=section, name=p["source"]):
+        for e in validate_post.validate_text(p["front"], p["body"], constants, section=section, name=p["source"], root=root):
             errors.append(f"{p['source']}: {e}")
     if errors:
         raise BuildError("발행 전 검증 실패:\n" + "\n".join("  - " + e for e in errors))
@@ -914,9 +961,10 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
     for p in posts:
         related = [r for r in posts if r["section"] == p["section"] and r["url"] != p["url"]][:4]
         ctx = base_ctx(site, templates, p["section"])
-        fp = "article|" + p["raw"] + "|" + stable_post_meta(related)
+        fp = "article|" + p["raw"] + "|" + stable_post_meta(related) + "|" + json.dumps(
+            media_manifest_data.get("images", {}).get(p["front"].get("cover_image", ""), {}), ensure_ascii=False, sort_keys=True)
         add(p["out"], p["url"], "article", True, p["updated"], p["title"], fp,
-            (lambda pp=p, rr=related, c=ctx: render_article(pp, site, templates, c, rr)))
+            (lambda pp=p, rr=related, c=ctx: render_article(pp, site, templates, c, rr, media_manifest_data)))
 
     for pg in policy_pages:
         ctx = base_ctx(site, templates, None)

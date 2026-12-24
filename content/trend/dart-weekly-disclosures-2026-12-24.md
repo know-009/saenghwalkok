@@ -12,6 +12,7 @@ source_org: 금융감독원 전자공시 OpenDART
 source_url: https://opendart.fss.or.kr/
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/dart-weekly-disclosures-2026-12-24/cover.jpg
 ---
 
 ## 1. 최근 7일 DART 공시 건수 한눈에
@@ -33,6 +34,8 @@ review_date: 2027-01-24
 
 분류 코드를 바꾸면 같은 기간이라도 건수가 달라져요.
 같은 기간의 공시는 [DART 전자공시시스템](https://dart.fss.or.kr/)에서 기업별로 다시 확인할 수 있어요.
+
+![DART 최근 7일 주요사항보고 290건, 발행공시 730건, 공모 관련 2건 도표](/assets/images/posts/dart-weekly-disclosures-2026-12-24/diagram-1.svg "최근 7일 DART 공시 건수를 정리한 도표입니다.")
 
 ## 2. 발행공시와 공모 관련 2건의 내용
 

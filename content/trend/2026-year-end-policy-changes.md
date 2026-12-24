@@ -12,6 +12,7 @@ source_org: 대한민국 정책브리핑(korea.kr)
 source_url: https://www.korea.kr/news/policyNewsView.do?newsId=148978753
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/2026-year-end-policy-changes/cover.jpg
 ---
 
 ## 1. 부탄 부과금 면제 연장과 연료 가격
@@ -132,6 +133,8 @@ review_date: 2027-01-24
 
 1월부터 시행되는 제도는 [2027년 1월 생활 캘린더](/calendar/january-2027-calendar-minimum-wage/)에서 따로 정리했어요.
 새해 일정을 잡을 때 함께 살펴보면 빠뜨리는 항목을 줄일 수 있어요.
+
+![부탄 부과금 면제 연장, 등록금 인상 한도 2.84% 등 2026년 연말 정책 변화 5가지 도표](/assets/images/posts/2026-year-end-policy-changes/diagram-1.svg "2026년 연말 정책 변화 5가지를 정리한 도표입니다.")
 
 ## 자주 묻는 질문 (FAQ)
 

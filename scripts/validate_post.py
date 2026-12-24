@@ -33,6 +33,15 @@ SECTIONS = ("calendar", "subsidy", "trend", "schedule", "fortune", "tools")
 # 운세·꿈해몽은 계산 데이터(로컬 계산)로 검증하므로 공식 출처 URL 요구에서 제외한다.
 SOURCE_EXEMPT_SECTIONS = {"fortune"}
 
+# ── 이미지 규칙(2026-12-24) — 글마다 대표 이미지 1장 + 본문 이미지 1장 이상(최소 2장) ──
+MEDIA_MIN_IMAGES = 2
+MEDIA_MIN_BODY_IMAGES = 1
+IMAGE_MIN_ALT = 5
+POST_IMAGE_PREFIX = "/assets/images/posts/"
+MEDIA_MANIFEST_REL = Path("assets") / "images" / "posts" / "manifest.json"
+IMAGE_LINE_RE = re.compile(r'^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$', re.M)
+RAW_IMAGE_TAG_RE = re.compile(r"<\s*(?:img|figure)\b", re.I)
+
 # ── 벤치마크 v1.1 규칙(2026-12-24) ────────────────────────────────────────
 # 카테고리별 단일 존댓말 톤: 제도·세금·계산=합니다체 / 트렌드·운세=해요체
 SECTION_TONE = {
@@ -285,7 +294,75 @@ def _target_year(front: dict, body: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
-def validate_text(front: dict, body: str, constants: list[dict], *, section: str = "", name: str = "") -> list[str]:
+def load_media_manifest(root: Path | str | None = None) -> dict:
+    """이미지 매니페스트(assets/images/posts/manifest.json). 없으면 빈 사전."""
+    p = Path(root or ROOT) / MEDIA_MANIFEST_REL
+    if not p.is_file():
+        return {}
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def media_errors(front: dict, body: str, root: Path | str | None = None) -> list[str]:
+    """이미지 최소 개수·alt·로컬 파일 존재·매니페스트(CLS용 width/height) 검증."""
+    base = Path(root or ROOT)
+    errors: list[str] = []
+    images = (load_media_manifest(base) or {}).get("images") or {}
+
+    def check_url(url: str, label: str) -> None:
+        if not url.startswith(POST_IMAGE_PREFIX):
+            errors.append(f"{label} 경로는 로컬 {POST_IMAGE_PREFIX}만 허용합니다: {url}")
+            return
+        f = base / url.lstrip("/")
+        if not f.is_file():
+            errors.append(f"{label} 파일이 없습니다: {url}")
+            return
+        if f.stat().st_size < 200:
+            errors.append(f"{label} 파일이 비어 있습니다: {url}")
+            return
+        meta = images.get(url) or {}
+        if not meta.get("width") or not meta.get("height"):
+            errors.append(f"{label} 이미지 매니페스트(width/height) 누락: {url}")
+
+    cover = (front.get("cover_image") or "").strip()
+    if not cover:
+        errors.append("대표 이미지(cover_image)가 front matter에 없습니다.")
+    else:
+        check_url(cover, "대표 이미지")
+        if cover in images and len(str(images[cover].get("alt", "")).strip()) < IMAGE_MIN_ALT:
+            errors.append(f"대표 이미지 alt 텍스트가 비어 있거나 너무 짧습니다(최소 {IMAGE_MIN_ALT}자): {cover}")
+
+    if RAW_IMAGE_TAG_RE.search(body):
+        errors.append("본문에 원시 HTML 이미지 태그(<img>/<figure>)를 쓰지 말고 ![](경로) 이미지 줄을 쓰세요.")
+
+    directives = list(IMAGE_LINE_RE.finditer(body))
+    counted = 0
+    for m in directives:
+        alt, src = m.group(1).strip(), m.group(2)
+        counted += 1
+        if len(alt) < IMAGE_MIN_ALT:
+            errors.append(
+                f"본문 이미지 alt 텍스트가 비어 있거나 너무 짧습니다({len(alt)}자, 최소 {IMAGE_MIN_ALT}자): {src}"
+            )
+        check_url(src, "본문 이미지")
+
+    total = (1 if cover else 0) + counted
+    if counted < MEDIA_MIN_BODY_IMAGES:
+        errors.append(
+            f"본문 중간 이미지(도표·사진)가 최소 {MEDIA_MIN_BODY_IMAGES}장 필요합니다(대표 이미지와 합쳐 최소 {MEDIA_MIN_IMAGES}장)."
+        )
+    if total < MEDIA_MIN_IMAGES:
+        errors.append(
+            f"글 이미지가 {total}장입니다. 대표 이미지 1장 + 본문 이미지 1장 이상(최소 {MEDIA_MIN_IMAGES}장)이 필요합니다."
+        )
+    return errors
+
+
+def validate_text(front: dict, body: str, constants: list[dict], *, section: str = "", name: str = "",
+                  root: Path | str | None = None) -> list[str]:
     errors: list[str] = []
     title = front.get("title", "").strip()
     desc = front.get("description", "").strip()
@@ -409,6 +486,9 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
         if not ext_links:
             errors.append("본문에 공식 출처 https 링크가 1개 이상 필요합니다.")
 
+    # (8) 이미지: 대표 1장 + 본문 1장 이상, alt 비어 있지 않음, 실제 파일·매니페스트 존재
+    errors.extend(media_errors(front, body, root))
+
     # --- 3. AI 상투 문구 ----------------------------------------------------
     searchable = title + "\n" + desc + "\n" + body
     for phrase in AI_CLICHE_PHRASES:
@@ -474,13 +554,13 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
     return errors
 
 
-def validate_file(path: Path | str, constants: list[dict] | None = None) -> list[str]:
+def validate_file(path: Path | str, constants: list[dict] | None = None, root: Path | str | None = None) -> list[str]:
     p = Path(path)
     constants = constants if constants is not None else load_constants()
     text = p.read_text(encoding="utf-8")
     front, body = parse_front_matter(text)
     section = p.parent.name if p.parent.name in SECTIONS else ""
-    return validate_text(front, body, constants, section=section, name=p.name)
+    return validate_text(front, body, constants, section=section, name=p.name, root=root)
 
 
 def iter_post_files(content_dir: Path | str = CONTENT_DIR) -> list[Path]:

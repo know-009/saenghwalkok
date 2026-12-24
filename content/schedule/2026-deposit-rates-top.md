@@ -12,6 +12,7 @@ source_org: 금융감독원 금융상품한눈에
 source_url: https://finlife.fss.or.kr/
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/2026-deposit-rates-top/cover.jpg
 ---
 
 ## 1. 2026년 12월 24일 정기예금 금리 순위
@@ -35,6 +36,8 @@ review_date: 2027-01-24
 
 표의 최고금리는 우대조건을 모두 채웠을 때 적용되는 금리입니다.
 기본금리와 차이가 큰 상품은 가입 조건을 꼼꼼히 따져야 합니다.
+
+![12개월 정기예금 최고금리 상위 5개 은행 금리 비교 막대 도표](/assets/images/posts/2026-deposit-rates-top/diagram-1.svg "정기예금 최고금리 상위 5개 상품의 기본금리와 우대 폭 도표입니다.")
 
 ## 2. 우대조건 없는 간편한 예금 상품
 

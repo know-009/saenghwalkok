@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 517" width="400" height="517" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">적금 최고금리 상위 5개 상품의 기본금리와 우대 폭 막대 도표</title>
+<desc id="diagram-desc">2026-12-24 금융감독원 금융상품한눈에 조회 기준</desc>
+<rect x="0.5" y="0.5" width="399" height="516" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">금융·일정</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">적금 최고금리 상위 5</text>
+<text x="18.0" y="84.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">2026-12-24 금융감독원 금융상품한눈에 조회 기준</text>
+<text x="18.0" y="117.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">토스뱅크 키워봐요 31일적금 (1개월)</text>
+<text x="382.0" y="117.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">10.0%</text>
+<rect x="18.0" y="126.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="126.0" width="36.4" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="54.4" y="126.0" width="327.6" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="154.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 1.0% · 저금 성공 일수에 따라 2.0~9.0%p 차등</text>
+<text x="18.0" y="187.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">케이뱅크 마이키즈 적금 (36개월)</text>
+<text x="382.0" y="187.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">7.3%</text>
+<rect x="18.0" y="196.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="196.0" width="120.1" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="138.1" y="196.0" width="145.6" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="224.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 3.3% · 입금실적·금리쿠폰 우대</text>
+<text x="18.0" y="257.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">케이뱅크 마이키즈 적금 (12~24개월)</text>
+<text x="382.0" y="257.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">7.0%</text>
+<rect x="18.0" y="266.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="266.0" width="109.2" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="127.2" y="266.0" width="145.6" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="294.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 3.0% · 12~24개월 선택</text>
+<text x="18.0" y="327.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">카카오뱅크 우리아이적금 (12개월)</text>
+<text x="382.0" y="327.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">7.0%</text>
+<rect x="18.0" y="336.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="336.0" width="109.2" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="127.2" y="336.0" width="145.6" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="364.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 3.0% · 자동이체 시 최대 +4.00%p</text>
+<text x="18.0" y="397.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">경남은행 오면우대! 하면우대! (12개월)</text>
+<text x="382.0" y="397.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">7.0%</text>
+<rect x="18.0" y="406.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="406.0" width="69.2" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="87.2" y="406.0" width="185.6" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="434.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 1.9% · 신규고객 3.0% 등</text>
+<text x="18.0" y="472.0" font-size="12.5" font-weight="400" fill="#6b7280" text-anchor="start">최고금리는 우대조건을 모두 채웠을 때의 수치입니다.</text>
+<line x1="18" y1="489.0" x2="382" y2="489.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="506.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · saenghwalkok.pages.dev</text>
+</svg>

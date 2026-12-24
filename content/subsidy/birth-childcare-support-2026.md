@@ -12,6 +12,7 @@ source_org: 보건복지부·보조금24
 source_url: https://www.gov.kr/portal/rcvfvrSvc/main
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/birth-childcare-support-2026/cover.jpg
 ---
 
 ## 1. 출산·육아 지원 2종 한눈에 비교
@@ -54,6 +55,8 @@ review_date: 2027-01-24
 카드사마다 발급 절차가 다르므로 가입한 카드사 안내를 확인하시기 바랍니다.
 
 제도에 대한 자세한 안내는 [국민건강보험](https://www.nhis.or.kr)과 [보건복지부](https://www.mohw.go.kr) 누리집에서 확인할 수 있습니다.
+
+![임신·출산 진료비 100만원과 산모·신생아 건강관리 5~40일 비교 도표](/assets/images/posts/birth-childcare-support-2026/diagram-1.svg "출산·육아 지원 2종의 지원 내용을 비교한 도표입니다.")
 
 ## 3. 산모·신생아 건강관리 지원과 대상
 

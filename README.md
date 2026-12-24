@@ -15,6 +15,7 @@ content/
   _pages/                                                   # 고정 안내 페이지(소개·개인정보처리방침·이용약관·면책·문의)
 data/
   site.json             # 사이트 설정(이름·주소·메뉴·도구 목록·광고 스위치·문의처)
+  media_specs.json      # 글별 이미지 큐레이션 스펙(대표 사진·인포그래픽 항목)
   yearly_constants.json # 연도별 공식 상수(팩트체크 기준 데이터)
   dream_keywords.json   # 꿈해몽 시드 키워드(보편 상징 24종, 상황별 세부 해몽·현실 조언 포함)
   fortune_interpretations.json # 사주 오행·일간 10종·띠 성향·삼재, 일진 해설·띠별 등급 문구
@@ -30,10 +31,14 @@ scripts/
   tool_pages.py         # 오늘의 운세·사주·꿈해몽·예적금 계산기 페이지 정의
   collectors/           # 무료 API 3종(finlife·gov24·opendart) + 무키 소스 수집기
   writers/              # 글쓰기 2단계 파이프라인(EXAONE 초안 → Gemini 검수 → validate_post)
-  markdown_lite.py      # 경량 마크다운 렌더러
+  media/                # 이미지 파이프라인: 사진 검색(sources)·썸네일 카드(thumbs)·SVG 도표(diagrams)·매니페스트(manifest)·총괄(pipeline)
+  markdown_lite.py      # 경량 마크다운 렌더러(이미지 지시줄 → 반응형 figure)
   check_layout.py       # Playwright 320/375/1280 레이아웃·도구 동작 검증
+  check_media.py        # Playwright 375×812 이미지 로드(naturalWidth>0)·alt 검증 + 스크린샷
   deploy_cloudflare.py  # Cloudflare Pages Direct Upload 배포
-assets/                 # style.css(디자인 시스템 v1.0), tool-detail.css(도구 상세 풀이), favicon.svg
+assets/                 # style.css(디자인 시스템 v1.3), tool-detail.css, favicon.svg
+assets/images/          # 글별 대표 이미지·도표(assets/images/posts/{slug}/), 매니페스트, og-default.png
+assets/fonts/           # 자체 카드용 한글 폰트 BlackHanSans(OFL) + 라이선스
 docs/DESIGN_SYSTEM.md   # 디자인 시스템 표준(색·타이포·컴포넌트·금지 패턴·체크리스트)
 docs/WRITING_GUIDE.md   # 고정 5단 뼈대·모바일 가독성·2단계 작성 표준
 public/                 # 빌드 산출물 (.gitignore, 배포 대상)
@@ -51,12 +56,18 @@ tests/                  # 사주 고정 벡터 · 팩트체크 · 빌드 · 디�
 ```bash
 pip install -r requirements.txt
 
-python scripts/validate_post.py   # 모든 글 팩트체크
+python scripts/validate_post.py   # 모든 글 팩트체크 + 이미지(대표 1 + 본문 1, alt, 파일 존재)
 python scripts/build.py           # 증분 빌드 → public/
 python scripts/build.py --full    # 전체 재생성
 python scripts/build.py --clean   # public/ 비우고 전체 빌드
-python -m pytest -q               # 테스트 114개(도구 상세 풀이·디자인 시스템 회귀 포함)
+python -m pytest -q               # 테스트 136개(이미지 파이프라인·디자인 시스템 회귀 포함)
 python scripts/check_layout.py --zoom   # 320/375/1280 레이아웃·키보드·200%·도구 동작 검증(Playwright)
+python scripts/check_media.py     # 375×812에서 모든 글 이미지 로드(naturalWidth>0)·alt 검증 + 스크린샷
+
+# 이미지 파이프라인: 글별 대표 이미지(CC0/PD 사진 또는 자체 카드 1200×630) + 본문 SVG 도표
+python scripts/media/pipeline.py --all          # content/ 모든 글에 생성·삽입(멱등)
+python scripts/media/pipeline.py --stats        # 적용 현황·용량
+python scripts/media/pipeline.py --og-default   # 사이트 기본 og 카드 생성
 
 # 수집기 실측(키는 환경변수로만. 값 출력·저장 금지)
 DATA_GO_KR_API_KEY="$DATA_GO_KR_API_KEY" DART_API_KEY="$DART_API_KEY" FINLIFE_API_KEY="$FINLIFE_API_KEY" \
@@ -72,6 +83,16 @@ LG_EXAONE_API_KEY="$LG_EXAONE_API_KEY" GEMINI_API_KEY="$GEMINI_API_KEY" \
 ```bash
 python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 ```
+
+## 이미지 파이프라인 (scripts/media)
+
+모든 글은 **대표 이미지 1장 + 본문 인포그래픽 1장(최소 2장)**을 가진다. 무료·저작권 안전(CC0/Public Domain/직접 생성)만 사용하며 API 키·유료 API를 쓰지 않는다.
+
+- **대표 이미지**: `assets/images/posts/{slug}/cover.jpg`(실사 사진) 또는 `cover.png`(자체 생성 카드 1200×630). 사진은 Wikimedia Commons에서 `insource:"Cc-zero"`·`"PD-USGov"` 등으로 검색 후 `LicenseShortName`이 CC0/Public Domain인 파일만 골라 내려받아 1200×630으로 크롭한다(출처·라이선스는 이미지 캡션과 매니페스트에 기록). 사진이 어울리지 않거나 검색이 실패하면 Pillow 카드로 폴백한다.
+- **본문 인포그래픽**: `assets/images/posts/{slug}/diagram-1.svg` — viewBox 폭 400의 반응형 SVG(통계·절차·일정·금리 순위 막대·비교 카드·목록·분류 칩). 스펙은 `data/media_specs.json`, 자동 생성 글은 제목·3줄 요약으로 자동 스펙을 만든다.
+- **반영**: front matter `cover_image:` + 본문 `![alt](경로 "캡션.")` 한 줄을 멱등하게 삽입한다. 빌더가 `figure.post-cover`/`figure.post-figure`로 렌더하고 `og:image`·`twitter:card`·Article JSON-LD `image`를 대표 이미지로 연결한다. 크기·alt·출처는 `assets/images/posts/manifest.json`을 단일 기준으로 쓴다.
+- **검증**: `validate_post.py`가 최소 2장·`alt` 5자 이상·로컬 경로·파일 존재·매니페스트를 검사하고, `check_layout.py`·`check_media.py`가 375px에서 넘침 0·이미지 로드(`naturalWidth>0`)를 확인한다.
+- **글 생성기 연동**: `scripts/writers/generate.py`가 저장 전에 같은 파이프라인(`attach_media`)을 실행한다.
 
 ## 글 쓰기 규칙
 

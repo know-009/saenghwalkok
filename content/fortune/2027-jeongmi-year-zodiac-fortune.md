@@ -10,6 +10,7 @@ summary:
   - "다음: 운세는 전통 상징 참고용이므로 중요한 결정은 전문가와 상의해 보세요"
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/2027-jeongmi-year-zodiac-fortune/cover.jpg
 ---
 
 ## 2027년 정미년 개요와 양띠 상징
@@ -77,6 +78,8 @@ review_date: 2027-01-24
 
 삼재를 부정적으로만 보지 말고 몸과 마음을 살피는 신호로 받아들여 보세요.
 무리한 일정을 줄이고 휴식을 챙기는 데 활용하면 충분해요.
+
+![2027년 정미년 12띠와 날삼재·들삼재 띠 구분 도표](/assets/images/posts/2027-jeongmi-year-zodiac-fortune/diagram-1.svg "2027년 정미년 12띠와 삼재 띠를 정리한 도표입니다.")
 
 ## 새해를 준비하는 올바른 태도
 

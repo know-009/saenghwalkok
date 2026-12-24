@@ -12,6 +12,7 @@ source_org: 행정안전부·공공데이터포털(보조금24)
 source_url: https://www.data.go.kr/data/15113968/openapi.do
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/bojogeum24-2026-benefits/cover.jpg
 ---
 
 ## 1. 보조금24란 무엇이고 어떻게 찾나
@@ -41,6 +42,8 @@ review_date: 2027-01-24
 
 조회 결과는 [공공데이터포털 보조금24 API](https://www.data.go.kr/data/15113968/openapi.do)를 기준으로 했습니다.
 기준일 이후 등록·변경되는 서비스가 있으므로 신청 전 최신 목록을 다시 확인해야 합니다.
+
+![보조금24 전체 서비스 10,856건, 중앙부처 2,560건, 상시 신청 6,492건 도표](/assets/images/posts/bojogeum24-2026-benefits/diagram-1.svg "보조금24 등록 서비스 수를 한눈에 정리한 도표입니다.")
 
 ## 3. 주요 분야별 대표 지원금 5종
 

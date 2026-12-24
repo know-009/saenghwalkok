@@ -10,6 +10,7 @@ summary:
   - "다음: 삼재는 전통 상징 참고용이므로 과도한 걱정은 내려놓아 보세요"
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/2027-samjae-zodiac-guide/cover.png
 ---
 
 ## 1. 삼재의 개념과 삼합 그룹
@@ -69,6 +70,8 @@ review_date: 2027-01-24
 
 삼재를 겪는 띠라도 매일의 생활은 달라지지 않아요.
 평소 하던 대로 하루하루를 챙기면 충분해요.
+
+![들삼재, 울삼재, 날삼재 3년 흐름 도표](/assets/images/posts/2027-samjae-zodiac-guide/diagram-1.svg "삼재 3년 흐름을 단계로 정리한 도표입니다.")
 
 ## 4. 출생 띠로 삼재를 계산하는 방법
 

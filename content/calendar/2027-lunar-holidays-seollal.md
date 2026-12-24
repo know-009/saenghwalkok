@@ -12,6 +12,7 @@ source_org: 한국천문연구원 음양력 기준(lunar-python 1.5.0 계산)
 source_url: https://www.kasi.re.kr
 retrieved_at: 2026-12-24
 review_date: 2027-03-01
+cover_image: /assets/images/posts/2027-lunar-holidays-seollal/cover.jpg
 ---
 
 ## 1. 2027년 설날·대보름 날짜 한눈에
@@ -42,6 +43,8 @@ review_date: 2027-03-01
 
 음력 12개월을 합치면 354일 안팎이어서 양력보다 열흘 남짓 짧습니다.
 그래서 음력 명절의 양력 날짜는 해마다 앞당겨지거나 뒤로 밀리게 됩니다.
+
+![2027년 신정 1월 1일, 설날 2월 6일, 대보름 2월 20일 일정 도표](/assets/images/posts/2027-lunar-holidays-seollal/diagram-1.svg "2027년 연초 명절 날짜를 한눈에 정리한 도표입니다.")
 
 ## 3. 윤달과 절기, 음력 계산에서 헷갈리는 점
 

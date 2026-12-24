@@ -85,6 +85,19 @@ CHECK_JS = r"""
     const r = container.getBoundingClientRect();
     out.container = { left: Math.round(r.left), width: Math.round(r.width), vw };
   }
+  // 이미지: alt 누락·깨진 이미지·뷰포트 넘침 검사
+  out.images = { count: 0, issues: [] };
+  for (const im of document.querySelectorAll('main img')) {
+    out.images.count += 1;
+    const src = im.getAttribute('src') || '';
+    const alt = im.getAttribute('alt');
+    if (alt === null || !alt.trim()) out.images.issues.push({ type: 'missing-alt', src });
+    if (im.complete && im.naturalWidth === 0) out.images.issues.push({ type: 'broken', src });
+    const r = im.getBoundingClientRect();
+    if (r.width > 0 && (r.right > vw + 1 || r.left < -1)) {
+      out.images.issues.push({ type: 'image-outside-viewport', src, left: Math.round(r.left), right: Math.round(r.right), vw });
+    }
+  }
   return out;
 }
 """
@@ -230,9 +243,11 @@ def check_page(page, base: str, url: str, vp_name: str, label: str, shots: str |
                table_stats: dict | None = None) -> None:
     page.goto(base + url, wait_until="load")
     res = page.evaluate(CHECK_JS)
-    bad = res["rootOverflow"] > 1 or res["overflow"] or res["clipped"]
+    bad = res["rootOverflow"] > 1 or res["overflow"] or res["clipped"] or res.get("images", {}).get("issues")
     if vp_name == "desktop" and res.get("container") and res["container"]["width"] > 800:
         bad = True
+    if table_stats is not None:
+        table_stats["images"] = table_stats.get("images", 0) + res.get("images", {}).get("count", 0)
     if bad:
         failures.append({"kind": kind, "viewport": vp_name, "url": label, **res})
     if table_stats is not None:
@@ -366,7 +381,7 @@ def main(argv=None) -> int:
 
     failures: list[dict] = []
     keyboard: list[dict] = []
-    table_stats: dict = {"tables": 0, "cells": 0, "card_tables": 0, "scroll_tables": 0}
+    table_stats: dict = {"tables": 0, "cells": 0, "card_tables": 0, "scroll_tables": 0, "images": 0}
     checked = 0
     tool_checks = 0
     try:
@@ -407,7 +422,7 @@ def main(argv=None) -> int:
                     page.evaluate("document.documentElement.style.zoom = '2'")
                     res = page.evaluate(CHECK_JS)
                     checked += 1
-                    if res["rootOverflow"] > 1 or res["overflow"] or res["clipped"]:
+                    if res["rootOverflow"] > 1 or res["overflow"] or res["clipped"] or res.get("images", {}).get("issues"):
                         failures.append({"kind": "zoom200", "viewport": "200%", "url": url, **res})
                     check_tables(page, "200%", url, "zoom200", failures, table_stats)
                 if stress_base:
@@ -415,7 +430,7 @@ def main(argv=None) -> int:
                     page.evaluate("document.documentElement.style.zoom = '2'")
                     res = page.evaluate(CHECK_JS)
                     checked += 1
-                    if res["rootOverflow"] > 1 or res["overflow"] or res["clipped"]:
+                    if res["rootOverflow"] > 1 or res["overflow"] or res["clipped"] or res.get("images", {}).get("issues"):
                         failures.append({"kind": "zoom200", "viewport": "200%", "url": "stress", **res})
                     check_tables(page, "200%", "stress", "zoom200", failures, table_stats)
                 ctx.close()

@@ -12,6 +12,7 @@ source_org: 금융감독원 금융상품한눈에
 source_url: https://finlife.fss.or.kr/
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/deposit-calc-guide/cover.jpg
 ---
 
 ## 1. 예적금 이자 계산기 기본 사용법
@@ -33,6 +34,8 @@ review_date: 2027-01-24
 
 상품별 금리는 [금융감독원 금융상품한눈에](https://finlife.fss.or.kr/)에서 함께 확인하시기 바랍니다.
 금리를 바꾸어 여러 번 계산해 보면 조건별 차이를 비교하기 쉽습니다.
+
+![예적금 이자 계산기 사용 순서 4단계 도표](/assets/images/posts/deposit-calc-guide/diagram-1.svg "예적금 이자 계산기 사용 순서를 정리한 도표입니다.")
 
 ## 2. 과세 유형별 이자 세금 비교
 

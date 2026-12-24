@@ -12,6 +12,7 @@ source_org: 금융감독원 전자공시(DART)·38커뮤니케이션
 source_url: https://opendart.fss.or.kr/
 retrieved_at: 2026-12-24
 review_date: 2027-01-31
+cover_image: /assets/images/posts/2027-january-ipo-schedule/cover.jpg
 ---
 
 ## 1. 2027년 1월 공모주 청약 일정과 주간사
@@ -36,6 +37,8 @@ review_date: 2027-01-31
 
 희망 공모가는 회사가 제시한 범위이며 확정된 가격이 아닙니다.
 표의 일정은 변경될 수 있으므로 증권신고서와 주간사 안내를 함께 확인하시기 바랍니다.
+
+![2027년 1월 공모주 청약 일정 5종목 날짜와 공모가 도표](/assets/images/posts/2027-january-ipo-schedule/diagram-1.svg "2027년 1월 공모주 청약 일정을 날짜순으로 정리한 도표입니다.")
 
 ## 2. 청약 일정을 읽을 때 확인할 점
 

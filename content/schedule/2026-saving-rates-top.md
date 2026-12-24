@@ -12,6 +12,7 @@ source_org: 금융감독원 금융상품한눈에
 source_url: https://finlife.fss.or.kr/
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/2026-saving-rates-top/cover.jpg
 ---
 
 ## 1. 2026년 12월 주요 적금 상품 금리 비교
@@ -38,6 +39,8 @@ review_date: 2027-01-24
 표의 순위는 가입 기간이 서로 다른 상품을 최고금리 기준으로 나란히 놓은 것입니다.
 같은 기간 상품끼리 비교하려면 기간을 맞춰 다시 조회해 보시기 바랍니다.
 가입 전에는 금융감독원 [금융상품한눈에](https://finlife.fss.or.kr/)에서 최신 금리를 다시 확인하시기 바랍니다.
+
+![적금 최고금리 상위 5개 상품의 기본금리와 우대 폭 막대 도표](/assets/images/posts/2026-saving-rates-top/diagram-1.svg "적금 최고금리 상위 5개 상품의 우대 폭을 비교한 도표입니다.")
 
 ## 2. 단기 상품과 어린이 전용 적금의 특징
 

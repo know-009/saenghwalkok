@@ -32,6 +32,7 @@ if str(SCRIPTS_DIR / "writers") not in sys.path:
 import validate_post  # noqa: E402
 from markdown_lite import parse_front_matter  # noqa: E402
 import llm  # noqa: E402
+from media import pipeline as media_pipeline  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 BANNED = ", ".join(validate_post.AI_CLICHE_PHRASES)
@@ -122,6 +123,7 @@ JSON_SPEC = """출력은 오직 JSON 객체 하나만. 코드 펜스·설명·�
 - summary는 정확히 3줄(각 60자 이내)로 쓴다.
 - body는 반드시 "## " 소제목으로 시작하거나 첫 "## " 소제목을 포함한다. front matter(---)는 넣지 않는다.
 - body 안의 표는 마크다운 파이프(|) 문법만 사용한다. HTML 태그 금지.
+- body 안의 이미지 줄(![설명](/assets/images/posts/...) 형식)은 사이트가 넣은 대표 도표이므로 지우거나 바꾸지 말고 그대로 둔다.
 - body 안에 "사이트 출처 박스"나 면책 문단을 따로 만들지 않는다(사이트가 자동으로 붙인다)."""
 
 
@@ -205,7 +207,8 @@ def yaml_quote(s: str) -> str:
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
 
 
-def front_matter(plan: dict, title: str, description: str, summary: list[str] | None = None) -> str:
+def front_matter(plan: dict, title: str, description: str, summary: list[str] | None = None,
+                 cover_image: str | None = None) -> str:
     lines = ["---", f"title: {yaml_quote(title)}", f"description: {yaml_quote(description)}",
              f"date: {plan['date']}", f"updated: {plan['updated']}", f"year: {plan['year']}"]
     if summary:
@@ -215,6 +218,8 @@ def front_matter(plan: dict, title: str, description: str, summary: list[str] | 
     for k in ("source_org", "source_url", "retrieved_at", "review_date"):
         if plan.get(k):
             lines.append(f"{k}: {plan[k]}")
+    if cover_image:
+        lines.append(f"cover_image: {cover_image}")
     lines.append("---")
     return "\n".join(lines) + "\n\n"
 
@@ -236,7 +241,25 @@ def lint_metrics(body: str) -> dict:
     }
 
 
-def validate_article(plan: dict, art: dict, constants: list[dict]) -> list[str]:
+def attach_media(plan: dict, art: dict) -> str:
+    """생성 글이 저장되기 전에 대표 이미지·본문 도표를 만들고 이미지 줄을 넣는다(멱등).
+
+    - data/media_specs.json에 큐레이션 스펙이 있으면 사용하고, 없으면 제목·요약으로 자동 스펙.
+      plan["media"]로 cover/diagram 일부를 직접 지정할 수도 있다.
+    - 돌려주는 값은 front matter에 넣을 cover_image 경로.
+    """
+    front = {
+        "title": art.get("title", ""), "description": art.get("description", ""),
+        "summary": art.get("summary") or [], "date": plan.get("date", ""),
+        "updated": plan.get("updated", ""), "year": str(plan.get("year", "")),
+    }
+    res = media_pipeline.attach_post(ROOT, plan["section"], plan["slug"], front, art["body"],
+                                     spec=plan.get("media") or None)
+    art["body"] = res["body"]
+    return res["cover_image"]
+
+
+def validate_article(plan: dict, art: dict, constants: list[dict], cover_image: str | None = None) -> list[str]:
     front = {
         "title": art["title"], "description": art["description"], "date": plan["date"],
         "updated": plan["updated"], "year": str(plan["year"]),
@@ -246,7 +269,9 @@ def validate_article(plan: dict, art: dict, constants: list[dict]) -> list[str]:
             front[k] = plan[k]
     if art.get("summary"):
         front["summary"] = art["summary"]
-    return validate_post.validate_text(front, art["body"], constants, section=plan["section"], name=plan["slug"])
+    if cover_image:
+        front["cover_image"] = cover_image
+    return validate_post.validate_text(front, art["body"], constants, section=plan["section"], name=plan["slug"], root=ROOT)
 
 
 def read_existing(plan: dict) -> dict | None:
@@ -302,7 +327,14 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
             record["raw_preview"] = res["text"][:500]
             return record
 
-    errors = validate_article(plan, art, constants)
+    # 이미지 파이프라인: 대표 이미지·본문 도표 생성 + 본문 이미지 줄 삽입 (검증 전에 실제 파일 기준으로)
+    cover_image: str | None = None
+    try:
+        cover_image = attach_media(plan, art)
+        record["steps"].append({"step": "media", "ok": True, "cover": cover_image})
+    except Exception as e:  # noqa: BLE001
+        record["media_error"] = f"{type(e).__name__}: {e}"
+    errors = validate_article(plan, art, constants, cover_image=cover_image)
     record["draft_errors"] = errors[:]
     record["draft"] = {"title": art["title"], "description": art["description"], "chars": len(art["body"])}
 
@@ -323,7 +355,8 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
             record["raw_preview"] = res["text"][:500]
             continue
         art = new_art
-        errors = validate_article(plan, art, constants)
+        cover_image = attach_media(plan, art)
+        errors = validate_article(plan, art, constants, cover_image=cover_image)
         record["steps"].append({"step": f"validate_{attempt}", "ok": not errors, "errors": errors[:]})
         if not errors:
             break
@@ -337,8 +370,10 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
     record["ok"] = True
     if not no_write:
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(front_matter(plan, art["title"], art["description"], art.get("summary")) + art["body"].strip() + "\n", encoding="utf-8")
+        target.write_text(front_matter(plan, art["title"], art["description"], art.get("summary"), cover_image=cover_image)
+                          + art["body"].strip() + "\n", encoding="utf-8")
         record["written"] = str(target.relative_to(ROOT))
+    record["cover_image"] = cover_image
     record["finished_at"] = now_kst().isoformat(timespec="seconds")
     return record
 

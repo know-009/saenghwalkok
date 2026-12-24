@@ -26,7 +26,7 @@ def test_writing_guide_exists_with_fixed_rules():
                    "LG EXAONE", "Gemini", "validate_post.py", "저작권", "WRITING_GUIDE"):
         assert needle in doc, f"WRITING_GUIDE 누락: {needle}"
     # v1.1 벤치마크 수치
-    for needle in ("문단 2~5줄", "H2 4~9개", "이미지 0~2개", "3슬롯", "30~45자"):
+    for needle in ("문단 2~5줄", "H2 4~9개", "최소 2장", "3슬롯", "30~45자"):
         assert needle in doc, f"WRITING_GUIDE v1.1 수치 누락: {needle}"
     # v1.2 반응형 표 규칙
     for needle in ("반응형 표", "4열 이상", "2~3열", "data-label", "table--cards", "가로 스크롤"):

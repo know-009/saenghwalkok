@@ -10,6 +10,7 @@ summary:
   - "다음: 꿈해몽 검색기에서 기억나는 장면을 키워드로 찾아보세요"
 retrieved_at: 2026-12-24
 review_date: 2027-01-24
+cover_image: /assets/images/posts/dream-symbols-24/cover.jpg
 ---
 
 ## 1. 24가지 상징 기본 의미
@@ -46,6 +47,8 @@ review_date: 2027-01-24
 
 표의 의미는 전통 상징을 생활콕이 직접 정리한 참고용 내용이에요.
 같은 상징이라도 꿈의 상황에 따라 해석이 달라질 수 있어요.
+
+![꿈해몽 7개 분류와 24종 상징 수 도표](/assets/images/posts/dream-symbols-24/diagram-1.svg "꿈해몽 상징 24종의 분류별 구성 도표입니다.")
 
 ## 2. 동물 꿈 상징 해설
 

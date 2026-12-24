@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 534" width="400" height="534" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">12개월 정기예금 최고금리 상위 5개 은행 금리 비교 막대 도표</title>
+<desc id="diagram-desc">2026-12-24 금융감독원 금융상품한눈에 공시 기준</desc>
+<rect x="0.5" y="0.5" width="399" height="533" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">금융·일정</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">12개월 정기예금 최고금리 상위 5</text>
+<text x="18.0" y="84.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">2026-12-24 금융감독원 금융상품한눈에 공시 기준</text>
+<text x="18.0" y="117.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">SC제일은행 e-그린세이브예금</text>
+<text x="382.0" y="117.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">4.25%</text>
+<rect x="18.0" y="126.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="126.0" width="346.9" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="364.9" y="126.0" width="17.1" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="154.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 4.05% · 우대 최대 +0.20%p</text>
+<text x="18.0" y="187.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">전북은행 JB 123 정기예금</text>
+<text x="382.0" y="187.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">4.20%</text>
+<rect x="18.0" y="196.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="196.0" width="308.3" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="326.3" y="196.0" width="51.4" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="224.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 3.60% · 우대 최대 +0.60%p</text>
+<text x="18.0" y="257.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">부산은행 더(The) 특판 정기예금</text>
+<text x="382.0" y="257.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">4.20%</text>
+<rect x="18.0" y="266.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="266.0" width="179.9" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="197.9" y="266.0" width="179.9" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="294.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 2.10% · 우대 최대 +2.10%p</text>
+<text x="18.0" y="327.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">수협은행 Sh첫만남우대예금</text>
+<text x="382.0" y="327.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">4.16%</text>
+<rect x="18.0" y="336.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="336.0" width="266.4" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="284.4" y="336.0" width="89.9" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="364.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 3.11% · 우대 최대 +1.05%p</text>
+<text x="18.0" y="397.0" font-size="15" font-weight="700" fill="#111827" text-anchor="start">부산은행 더(The) 레벨업 정기예금</text>
+<text x="382.0" y="397.0" font-size="15.5" font-weight="800" fill="#1e40af" text-anchor="end">4.15%</text>
+<rect x="18.0" y="406.0" width="364.0" height="10.0" rx="5" fill="#f3f4f6"/>
+<rect x="18.0" y="406.0" width="227.0" height="10.0" rx="5" fill="#dbeafe"/>
+<rect x="245.0" y="406.0" width="128.5" height="10.0" rx="5" fill="#1d4ed8"/>
+<text x="18.0" y="434.0" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">기본 2.65% · 우대 최대 +1.50%p</text>
+<text x="18.0" y="472.0" font-size="12.5" font-weight="400" fill="#6b7280" text-anchor="start">짙은 막대는 기본금리, 연한 막대는 우대 폭입니다. 최고금리는</text>
+<text x="18.0" y="489.0" font-size="12.5" font-weight="400" fill="#6b7280" text-anchor="start">우대조건 충족 시 적용됩니다.</text>
+<line x1="18" y1="506.0" x2="382" y2="506.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="523.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · saenghwalkok.pages.dev</text>
+</svg>

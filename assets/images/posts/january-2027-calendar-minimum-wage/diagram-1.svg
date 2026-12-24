@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 579" width="400" height="579" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">2027년 1월 최저임금 시행과 의료제도 변경, 연금 운용계획 일정 도표</title>
+<desc id="diagram-desc">시행일과 1월에 챙길 일정</desc>
+<rect x="0.5" y="0.5" width="399" height="578" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">생활정보 캘린더</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">2027년 1월 한눈에 보기</text>
+<text x="18.0" y="84.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">시행일과 1월에 챙길 일정</text>
+<line x1="23" y1="112" x2="23" y2="440" stroke="#d1d5db" stroke-width="2"/>
+<circle cx="23" cy="112" r="4.5" fill="#1d4ed8"/>
+<text x="36.0" y="117.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">1월 1일</text>
+<text x="36.0" y="138.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">최저임금 시간급 10,700원 시행</text>
+<text x="36.0" y="163.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">고용노동부 · 월 환산액 2,236,300원(209시간)</text>
+<circle cx="23" cy="194" r="4.5" fill="#1d4ed8"/>
+<text x="36.0" y="199.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">1월 1일</text>
+<text x="36.0" y="220.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">검체검사 위·수탁 제도 개편</text>
+<text x="36.0" y="245.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">보건복지부</text>
+<circle cx="23" cy="276" r="4.5" fill="#1d4ed8"/>
+<text x="36.0" y="281.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">1월 중</text>
+<text x="36.0" y="302.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">제6기 상급종합병원 47개소 지정</text>
+<text x="36.0" y="327.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">보건복지부</text>
+<circle cx="23" cy="358" r="4.5" fill="#1d4ed8"/>
+<text x="36.0" y="363.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">1월 중</text>
+<text x="36.0" y="384.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">국민연금기금운용위원회 SAA 조정 적용</text>
+<text x="36.0" y="409.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">보건복지부</text>
+<circle cx="23" cy="440" r="4.5" fill="#1d4ed8"/>
+<text x="36.0" y="445.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">2월 6일</text>
+<text x="36.0" y="466.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">설날 (음력 1월 1일, 토요일)</text>
+<text x="36.0" y="491.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">연휴·대체공휴일은 공휴일 공고 확인</text>
+<text x="18.0" y="534.0" font-size="12.5" font-weight="400" fill="#6b7280" text-anchor="start">건강보험료율 등 미확정 요율은 공식 발표를 확인하세요.</text>
+<line x1="18" y1="551.0" x2="382" y2="551.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="568.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · saenghwalkok.pages.dev</text>
+</svg>

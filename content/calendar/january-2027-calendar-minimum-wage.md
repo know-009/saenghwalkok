@@ -12,6 +12,7 @@ source_org: 고용노동부
 source_url: https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283564
 retrieved_at: 2026-12-24
 review_date: 2027-01-31
+cover_image: /assets/images/posts/january-2027-calendar-minimum-wage/cover.png
 ---
 
 ## 1. 2027년 1월 한눈에 보기
@@ -36,6 +37,8 @@ review_date: 2027-01-31
 2027년 설 연휴와 대체공휴일은 아직 확정되지 않았습니다.
 연초 일정을 잡을 때는 공휴일 공고를 함께 확인하시기 바랍니다.
 자세한 내용은 [고용노동부](https://www.moel.go.kr)와 [보건복지부](https://www.mohw.go.kr) 안내에서 확인할 수 있습니다.
+
+![2027년 1월 최저임금 시행과 의료제도 변경, 연금 운용계획 일정 도표](/assets/images/posts/january-2027-calendar-minimum-wage/diagram-1.svg "2027년 1월에 달라지는 제도와 일정 도표입니다.")
 
 ## 2. 1월 1일부터 시행되는 최저임금
 

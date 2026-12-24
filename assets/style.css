@@ -1,4 +1,4 @@
-/* 생활콕 — 디자인 시스템 v1.2 (docs/DESIGN_SYSTEM.md와 1:1 대응)
+/* 생활콕 — 디자인 시스템 v1.3 (docs/DESIGN_SYSTEM.md와 1:1 대응)
    - 외부 의존성 0, 모바일 375px 우선 정적 스타일
    - 색·간격·타이포·컴포넌트는 반드시 :root 토큰을 통해서만 사용한다. */
 :root {
@@ -334,6 +334,21 @@ main { display: block; padding-top: var(--space-5); padding-bottom: var(--space-
 .summary-box ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.65; }
 .summary-box li { margin-bottom: var(--space-1); }
 .summary-box li:last-child { margin-bottom: 0; }
+/* ── Article Images (대표 이미지·본문 도표, CLS 방지) ───── */
+.post-cover { margin: 0 0 var(--space-5); }
+.post-figure { margin: var(--space-5) 0 var(--space-6); }
+.post-cover img, .post-figure img {
+  display: block; width: 100%; height: auto; max-width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line);
+  background: var(--color-bg-soft);
+}
+.post-cover img { aspect-ratio: 1200 / 630; object-fit: cover; }
+.post-cover figcaption, .post-figure figcaption {
+  margin-top: var(--space-2); font-size: var(--text-sm); color: var(--color-muted); line-height: 1.55;
+}
+.post-cover .figure-credit, .post-figure .figure-credit { color: var(--color-muted); overflow-wrap: anywhere; }
+.post-cover .figure-credit a, .post-figure .figure-credit a { color: var(--color-muted); text-decoration: underline; }
 .post-body { font-size: var(--text-base); color: var(--color-text); }
 .post-body h2 {
   margin: var(--space-8) 0 var(--space-3);

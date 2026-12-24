@@ -1,4 +1,4 @@
-# 생활콕 디자인 시스템 표준 (v1.2)
+# 생활콕 디자인 시스템 표준 (v1.3)
 
 > 적용 대상: `work/saenghwalkok` (https://saenghwalkok.pages.dev)
 > 기준일: 2026-12-24 · 차장 Gemini(`gemini-3-flash-preview`) 주도 설계 · 과장 Muse 검수(협업실 seq 493) 반영 · 딸랑이 부장 정리
@@ -310,6 +310,29 @@
 2. **2~3열 → 최소 너비 + 가로 스크롤**: 모바일에서도 가로 표를 유지하되 2열 `min-width: 300px`, 3열 `min-width: 420px`로 셀을 보호하고, 넘치면 `.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }` 안에서만 가로 스크롤한다. 셀에는 `word-break: keep-all`을 적용해 2~3글자씩 세로로 쪼개지지 않게 한다.
 3. **검증**: `scripts/check_layout.py`가 모든 뷰포트에서 표 셀의 뷰포트 이탈·`scrollWidth` 넘침·`data-label` 누락·4열↑ 카드 클래스 누락을 검사하고, 모바일에서는 카드형 `tr`이 블록인지와 줄당 평균 글자 수(2줄 3.5자 미만, 3줄 5자 미만 = 과도한 세로 쪼개짐)를 확인한다.
 
+**본문 이미지 규격 (v1.3 — 대표 이미지·도표)**
+
+| 요소 | 규격 |
+| :--- | :--- |
+| `.post-cover` | 글 상단 대표 이미지(1장/편). H1·메타 아래, 핵심 요약 박스 위. `cover_image` front matter에서 빌더가 `figure.post-cover`로 출력한다 |
+| `.post-figure` | 본문 중간 도표·사진(1장 이상/편). 마크다운 이미지 지시줄 `![alt](경로 "캡션")`을 렌더러가 `figure.post-figure`로 변환한다 |
+| `img` 공통 | `display: block; width: 100%; height: auto; max-width: 100%; border-radius: var(--radius-lg); border: 1px solid var(--color-line); background: var(--color-bg-soft)` — 375px에서 넘침 0 |
+| CLS 방지 | 모든 이미지에 `width`·`height` 속성 + `style="aspect-ratio: w / h;"`. 대표 이미지는 `aspect-ratio: 1200 / 630; object-fit: cover;` + `fetchpriority="high"`(첫 화면), 본문 이미지는 `loading="lazy" decoding="async"` |
+| 캡션·출처 | `figcaption { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--color-muted); }` · `.figure-credit`(사진 출처 링크, `--color-muted` 밑줄, `overflow-wrap: anywhere`) |
+| 파일·매니페스트 | `assets/images/posts/{slug}/cover.jpg|cover.png`(1200×630) + `diagram-1.svg`(viewBox 폭 400 반응형). 메타·크기·alt·출처는 `assets/images/posts/manifest.json`에 등록하고 빌더·검증기가 이 파일을 읽는다. 사이트 기본 공유 이미지는 `assets/images/og-default.png` |
+| `og:image` | 글 페이지는 대표 이미지의 절대 URL, 그 밖의 페이지는 `og-default.png`. `twitter:card=summary_large_image` + `og:image:width/height/alt` 동반 |
+| 생성·검증 | `scripts/media/`가 생성(CC0/PD 실사 사진 또는 Pillow 자체 카드 + SVG 인포그래픽)하고 `validate_post.py`가 글당 최소 2장·alt 5자 이상·로컬 파일 존재·매니페스트를 검사한다 |
+
+```html
+<figure class="post-cover">
+  <img src="/assets/images/posts/2027-minimum-wage/cover.png" alt="2027년 최저임금 10,700원 확정 표지 카드" width="1200" height="630" style="aspect-ratio: 1200 / 630;" fetchpriority="high" decoding="async">
+</figure>
+<figure class="post-figure">
+  <img src="/assets/images/posts/2027-minimum-wage/diagram-1.svg" alt="2027년 최저임금 시간급 10,700원과 월 환산액 2,236,300원 도표" width="400" height="364" style="aspect-ratio: 400 / 364;" loading="lazy" decoding="async">
+  <figcaption>2027년 최저임금 확정 금액을 정리한 도표입니다.</figcaption>
+</figure>
+```
+
 ### 3.9 출처·면책·FAQ·관련 글
 
 - `.source-box`: 기사 하단 공식 출처. bg-soft, 1px `--color-line`, `--radius-lg`, 패딩 12px 16px, 14px. `h2` 15px, `ul` 왼쪽 패딩 18px.
@@ -547,3 +570,4 @@ python3 scripts/check_layout.py --shots /tmp/shots   # 화면 캡처 저장(선�
 | v1.0 | 2026-12-24 | 차장 Gemini 주도로 초안 설계 → 토큰(`--color-*` 등) 체계·컴포넌트 12종·375px 0-overflow 규칙·체크리스트·`tool.html` 확정. 기존 M1 시각 아이덴티티(#1d4ed8, 760px, radius 14px) 유지, 기존 클래스는 별칭/병행으로 호환. 과장 Muse 검수(seq 493) 6개 반영: 대비 규칙·계산기 접근성(`aria-invalid`/`aria-describedby`/`inputmode`/`tabular-nums`/계산 완료 시점 `aria-live`)·CLS 확장(`aspect-ratio`·`color-scheme: light`·승인 전 빈 공간 0)·한국어 본문 수치·`z-index`/모션/브레이크포인트 토큰·`320px`·200%·키보드·고정 샘플 검증 |
 | v1.1 | 2026-12-24 | 벤치마크 P0 반영: `.summary-box`(H1 아래 3줄 핵심 요약)·`.post-meta .fact-meta`(기준일·재검토일·발행기관)·`.faq-box` 아코디언+`FAQPage` JSON-LD·`.tool-summary`(첫 화면 기본값 결과 카드)+`.tool-meta`(기준일·공식 출처). 홈 ‘지금 많이 찾는’ 빠른 진입 카드. 새 색·px 하드코딩 없음(기존 토큰 재사용) |
 | v1.2 | 2026-12-24 | **반응형 표 템플릿**: `markdown_lite.py`가 표 열 수(`data-cols`)·열 헤더(`data-label`)·클래스(`table--cards`/`table--scroll`)를 자동 부여. 4열 이상은 모바일(≤719px)에서 행이 세로 카드로 전환(첫 열 제목 강조, 나머지 `data-label`+값), 2~3열은 최소 너비(300/420px)+`.table-wrap` 가로 스크롤. `check_layout.py` 표 셀 검증·고정 샘플·테스트 추가 |
+| v1.3 | 2026-12-24 | **본문 이미지 규격 추가**: `.post-cover`(대표 이미지 1장·`fetchpriority=high`)·`.post-figure`(본문 도표·`loading=lazy`)·`.figure-credit`, `width/height`+`aspect-ratio` CLS 방지, 375px `width:100%` 0-overflow. `og:image`/`twitter:card=summary_large_image` 연결, `assets/images/posts/manifest.json` 매니페스트와 `scripts/media/` 파이프라인(CC0/PD 사진·자체 카드·SVG 도표) 문서화 |

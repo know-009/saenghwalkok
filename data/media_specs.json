@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "note": "생활콕 글별 이미지 큐레이션 스펙 — 대표 이미지(cover)와 본문 인포그래픽(diagram). cover.type=photo면 Wikimedia Commons CC0/PD 파일(file)을 쓰고 실패 시 자체 카드로 폴백한다. diagram.insert_before_h2는 FAQ를 뺀 ## 소제목 중 몇 번째 앞에 넣을지(1부터, 마지막+1은 FAQ 바로 앞)다.",
+  "posts": {
+    "2027-lunar-holidays-seollal": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Fireworks of Korean New year's day eve.jpg",
+        "alt": "한국 설날 전날 밤 다리 위에서 터진 불꽃놀이 사진"
+      },
+      "diagram": {
+        "type": "timeline",
+        "title": "2027년 연초 명절 일정",
+        "subtitle": "음력 → 양력 변환 기준",
+        "alt": "2027년 신정 1월 1일, 설날 2월 6일, 대보름 2월 20일 일정 도표",
+        "caption": "2027년 연초 명절 날짜를 한눈에 정리한 도표입니다.",
+        "insert_before_h2": 3,
+        "items": [
+          {"date": "1월 1일 (금)", "title": "신정", "desc": "양력 새해 첫날"},
+          {"date": "2월 6일 (토)", "title": "설날 · 음력 1월 1일", "desc": "설 연휴와 대체공휴일은 정부 공휴일 공고로 확정"},
+          {"date": "2월 20일 (토)", "title": "대보름 · 음력 1월 15일", "desc": "정월 대보름"}
+        ],
+        "note": "설 연휴와 대체공휴일은 정부 공휴일 공고를 확인하세요."
+      }
+    },
+    "january-2027-calendar-minimum-wage": {
+      "cover": {
+        "type": "card",
+        "title": "2027년 1월 생활 캘린더",
+        "highlight": "최저임금 10,700원",
+        "highlight_label": "2027년 1월 1일부터 시행",
+        "alt": "2027년 1월 생활 캘린더 — 최저임금 10,700원 시행 표지 카드"
+      },
+      "diagram": {
+        "type": "timeline",
+        "title": "2027년 1월 한눈에 보기",
+        "subtitle": "시행일과 1월에 챙길 일정",
+        "alt": "2027년 1월 최저임금 시행과 의료제도 변경, 연금 운용계획 일정 도표",
+        "caption": "2027년 1월에 달라지는 제도와 일정 도표입니다.",
+        "insert_before_h2": 2,
+        "items": [
+          {"date": "1월 1일", "title": "최저임금 시간급 10,700원 시행", "desc": "고용노동부 · 월 환산액 2,236,300원(209시간)"},
+          {"date": "1월 1일", "title": "검체검사 위·수탁 제도 개편", "desc": "보건복지부"},
+          {"date": "1월 중", "title": "제6기 상급종합병원 47개소 지정", "desc": "보건복지부"},
+          {"date": "1월 중", "title": "국민연금기금운용위원회 SAA 조정 적용", "desc": "보건복지부"},
+          {"date": "2월 6일", "title": "설날 (음력 1월 1일, 토요일)", "desc": "연휴·대체공휴일은 공휴일 공고 확인"}
+        ],
+        "note": "건강보험료율 등 미확정 요율은 공식 발표를 확인하세요."
+      }
+    },
+    "2027-jeongmi-year-zodiac-fortune": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Icelandic-ram-on-green-pasture.jpg",
+        "alt": "초록 목초지에 서 있는 양 사진 (2027 정미년 양띠)"
+      },
+      "diagram": {
+        "type": "grid",
+        "title": "2027 정미년 12띠와 삼재",
+        "subtitle": "노란 칸: 2027년 날삼재 · 파란 칸: 2028년 들삼재",
+        "alt": "2027년 정미년 12띠와 날삼재·들삼재 띠 구분 도표",
+        "caption": "2027년 정미년 12띠와 삼재 띠를 정리한 도표입니다.",
+        "insert_before_h2": 5,
+        "cols": 4,
+        "items": [
+          {"label": "쥐띠", "sub": "날삼재", "tone": "accent"},
+          {"label": "소띠"},
+          {"label": "호랑이띠"},
+          {"label": "토끼띠", "sub": "2028 들삼재", "tone": "primary"},
+          {"label": "용띠", "sub": "날삼재", "tone": "accent"},
+          {"label": "뱀띠"},
+          {"label": "말띠"},
+          {"label": "양띠", "sub": "올해 띠"},
+          {"label": "원숭이띠", "sub": "날삼재", "tone": "accent"},
+          {"label": "닭띠"},
+          {"label": "개띠"},
+          {"label": "돼지띠", "sub": "2028 들삼재", "tone": "primary"}
+        ]
+      }
+    },
+    "2027-samjae-zodiac-guide": {
+      "cover": {
+        "type": "card",
+        "title": "2027년 삼재 띠와 계산법",
+        "highlight": "원숭이·쥐·용띠 날삼재",
+        "highlight_label": "2027년 정미년 기준",
+        "alt": "2027년 삼재 띠 — 원숭이·쥐·용띠 날삼재 표지 카드"
+      },
+      "diagram": {
+        "type": "steps",
+        "title": "들삼재 → 울삼재 → 날삼재 3년 흐름",
+        "subtitle": "예: 원숭이·쥐·용띠는 2025 → 2026 → 2027년",
+        "alt": "들삼재, 울삼재, 날삼재 3년 흐름 도표",
+        "caption": "삼재 3년 흐름을 단계로 정리한 도표입니다.",
+        "insert_before_h2": 4,
+        "items": [
+          {"title": "들삼재 — 삼재가 드는 첫해", "desc": "새 일을 벌이기보다 주변을 살피고 계획을 다지는 시기"},
+          {"title": "울삼재 — 삼재가 머무는 둘째 해", "desc": "마음이 흔들리기 쉬우니 서두르지 않고 차분히"},
+          {"title": "날삼재 — 삼재가 나가는 마지막 해", "desc": "정리와 마무리에 집중하면 다음 해를 가볍게"}
+        ],
+        "note": "전통 상징의 참고 조언이며 법적·의학적 판단이 아닙니다."
+      }
+    },
+    "dream-symbols-24": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Full moon (52673285864).jpg",
+        "alt": "사막 위로 떠오르는 보름달 사진"
+      },
+      "diagram": {
+        "type": "grid",
+        "title": "꿈해몽 7개 분류 · 24종 상징",
+        "subtitle": "기억나는 대상과 상황을 키워드로 검색",
+        "alt": "꿈해몽 7개 분류와 24종 상징 수 도표",
+        "caption": "꿈해몽 상징 24종의 분류별 구성 도표입니다.",
+        "insert_before_h2": 2,
+        "cols": 4,
+        "items": [
+          {"label": "동물", "sub": "7종"},
+          {"label": "자연", "sub": "5종"},
+          {"label": "신체", "sub": "4종"},
+          {"label": "물품", "sub": "4종"},
+          {"label": "음식", "sub": "2종"},
+          {"label": "인물", "sub": "1종"},
+          {"label": "장소", "sub": "1종"},
+          {"label": "합계", "sub": "24종", "tone": "primary"}
+        ]
+      }
+    },
+    "iljin-saju-tool-guide": {
+      "cover": {
+        "type": "card",
+        "title": "일진·사주·만세력 보는 법",
+        "highlight": "2026-12-24 임신일",
+        "highlight_label": "생활콕 무료 운세 도구 3종",
+        "alt": "일진·사주·만세력 보는 법 — 2026-12-24 임신일 표지 카드"
+      },
+      "diagram": {
+        "type": "cards",
+        "title": "생활콕 무료 운세 도구 3종",
+        "subtitle": "입력값은 서버로 전송되지 않고 브라우저에서만 계산",
+        "alt": "생활콕 무료 운세 도구 3종 비교 도표",
+        "caption": "오늘의 운세·간편 사주·꿈해몽 검색기를 비교한 도표입니다.",
+        "insert_before_h2": 4,
+        "items": [
+          {"label": "오늘의 운세 · 띠별 일진", "value": "날짜별 일진과 12띠 흐름", "desc": "경로: /fortune/daily/"},
+          {"label": "간편 사주 · 만세력 · 삼재", "value": "사주 네 기둥과 띠·삼재 계산", "desc": "경로: /fortune/saju/"},
+          {"label": "꿈해몽 검색기", "value": "24종 상징을 키워드로 검색", "desc": "경로: /fortune/dream/"}
+        ]
+      }
+    },
+    "2026-deposit-rates-top": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Spies tour company piggy bank.jpg",
+        "alt": "노란 돼지 저금통 사진"
+      },
+      "diagram": {
+        "type": "rank",
+        "title": "12개월 정기예금 최고금리 상위 5",
+        "subtitle": "2026-12-24 금융감독원 금융상품한눈에 공시 기준",
+        "alt": "12개월 정기예금 최고금리 상위 5개 은행 금리 비교 막대 도표",
+        "caption": "정기예금 최고금리 상위 5개 상품의 기본금리와 우대 폭 도표입니다.",
+        "insert_before_h2": 2,
+        "scale_max": 4.25,
+        "items": [
+          {"label": "SC제일은행 e-그린세이브예금", "value": "4.25%", "base": 4.05, "top": 4.25, "sub": "기본 4.05% · 우대 최대 +0.20%p"},
+          {"label": "전북은행 JB 123 정기예금", "value": "4.20%", "base": 3.60, "top": 4.20, "sub": "기본 3.60% · 우대 최대 +0.60%p"},
+          {"label": "부산은행 더(The) 특판 정기예금", "value": "4.20%", "base": 2.10, "top": 4.20, "sub": "기본 2.10% · 우대 최대 +2.10%p"},
+          {"label": "수협은행 Sh첫만남우대예금", "value": "4.16%", "base": 3.11, "top": 4.16, "sub": "기본 3.11% · 우대 최대 +1.05%p"},
+          {"label": "부산은행 더(The) 레벨업 정기예금", "value": "4.15%", "base": 2.65, "top": 4.15, "sub": "기본 2.65% · 우대 최대 +1.50%p"}
+        ],
+        "note": "짙은 막대는 기본금리, 연한 막대는 우대 폭입니다. 최고금리는 우대조건 충족 시 적용됩니다."
+      }
+    },
+    "2026-saving-rates-top": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Stack of coins 0214(cropped).jpg",
+        "alt": "탑처럼 쌓아 올린 동전 더미 사진"
+      },
+      "diagram": {
+        "type": "rank",
+        "title": "적금 최고금리 상위 5",
+        "subtitle": "2026-12-24 금융감독원 금융상품한눈에 조회 기준",
+        "alt": "적금 최고금리 상위 5개 상품의 기본금리와 우대 폭 막대 도표",
+        "caption": "적금 최고금리 상위 5개 상품의 우대 폭을 비교한 도표입니다.",
+        "insert_before_h2": 2,
+        "scale_max": 10.0,
+        "items": [
+          {"label": "토스뱅크 키워봐요 31일적금 (1개월)", "value": "10.0%", "base": 1.0, "top": 10.0, "sub": "기본 1.0% · 저금 성공 일수에 따라 2.0~9.0%p 차등"},
+          {"label": "케이뱅크 마이키즈 적금 (36개월)", "value": "7.3%", "base": 3.3, "top": 7.3, "sub": "기본 3.3% · 입금실적·금리쿠폰 우대"},
+          {"label": "케이뱅크 마이키즈 적금 (12~24개월)", "value": "7.0%", "base": 3.0, "top": 7.0, "sub": "기본 3.0% · 12~24개월 선택"},
+          {"label": "카카오뱅크 우리아이적금 (12개월)", "value": "7.0%", "base": 3.0, "top": 7.0, "sub": "기본 3.0% · 자동이체 시 최대 +4.00%p"},
+          {"label": "경남은행 오면우대! 하면우대! (12개월)", "value": "7.0%", "base": 1.9, "top": 7.0, "sub": "기본 1.9% · 신규고객 3.0% 등"}
+        ],
+        "note": "최고금리는 우대조건을 모두 채웠을 때의 수치입니다."
+      }
+    },
+    "2027-january-ipo-schedule": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Blur-chart-data-69760.jpg",
+        "alt": "주가 차트가 띄워진 노트북 화면 사진"
+      },
+      "diagram": {
+        "type": "timeline",
+        "title": "2027년 1월 공모주 청약 일정",
+        "subtitle": "청약일 기준 5종목 · 희망 공모가는 확정가 아님",
+        "alt": "2027년 1월 공모주 청약 일정 5종목 날짜와 공모가 도표",
+        "caption": "2027년 1월 공모주 청약 일정을 날짜순으로 정리한 도표입니다.",
+        "insert_before_h2": 2,
+        "items": [
+          {"date": "1월 11일 ~ 12일", "title": "BNK스팩4호", "desc": "희망 공모가 2,000원 · 주간사 BNK투자증권"},
+          {"date": "1월 13일 ~ 14일", "title": "제이앤티지", "desc": "희망 공모가 21,000~26,000원 · 대신증권, NH투자증권"},
+          {"date": "1월 18일 ~ 19일", "title": "태석광학", "desc": "희망 공모가 17,500~20,200원 · 신한투자증권, 대신증권"},
+          {"date": "1월 19일 ~ 20일", "title": "이나인페이", "desc": "희망 공모가 7,500~10,500원 · 한국투자증권"},
+          {"date": "1월 21일 ~ 22일", "title": "씨아이에스케미칼", "desc": "희망 공모가 5,000~6,000원 · KB증권"}
+        ],
+        "note": "1월 공모주는 모두 9종목이며, 전체 일정은 본문 표에서 확인하세요."
+      }
+    },
+    "birth-childcare-support-2026": {
+      "cover": {
+        "type": "photo",
+        "file": "File:An infant sleeps in his father's arms after treatment by the ship's doctor aboard the USS BLUE RIDGE (LCC 19). The amphibious command ship rescued 35 refugeees who had spent eight d - DPLA - 0ace11f65a2d3430fe995ad77c39ed83.jpeg",
+        "centering": [0.5, 0.45],
+        "alt": "아버지 품에 안겨 잠든 신생아 사진"
+      },
+      "diagram": {
+        "type": "cards",
+        "title": "출산·육아 지원 2종 비교",
+        "subtitle": "2026년 보조금24 기준",
+        "alt": "임신·출산 진료비 100만원과 산모·신생아 건강관리 5~40일 비교 도표",
+        "caption": "출산·육아 지원 2종의 지원 내용을 비교한 도표입니다.",
+        "insert_before_h2": 3,
+        "items": [
+          {"label": "건강보험 임신·출산 진료비 지원", "value": "100만원 (다태아 140만원)", "desc": "진료비·약제비 결제 바우처 · 분만예정일·출산일부터 2년까지 사용"},
+          {"label": "산모·신생아 건강관리 지원", "value": "5~40일 방문 돌봄", "desc": "소득·가구 기준 충족 가정 · 주민센터·정부24에서 상시 신청"}
+        ],
+        "note": "사용 기한과 의료급여 제외 여부를 확인하세요."
+      }
+    },
+    "bojogeum24-2026-benefits": {
+      "cover": {
+        "type": "photo",
+        "file": "File:정부세종청사 중앙동.jpg",
+        "alt": "정부세종청사 중앙동 청사 건물 사진"
+      },
+      "diagram": {
+        "type": "stat",
+        "title": "보조금24 공공서비스 현황",
+        "subtitle": "2026-12-24 보조금24 API 조회 기준",
+        "alt": "보조금24 전체 서비스 10,856건, 중앙부처 2,560건, 상시 신청 6,492건 도표",
+        "caption": "보조금24 등록 서비스 수를 한눈에 정리한 도표입니다.",
+        "insert_before_h2": 3,
+        "items": [
+          {"label": "전체 등록 서비스", "value": "10,856건"},
+          {"label": "중앙부처·공공기관 제공", "value": "2,560건"},
+          {"label": "상시 신청 가능", "value": "6,492건"}
+        ],
+        "note": "기준일 이후 등록·변경되는 서비스가 있으므로 신청 전 최신 목록을 확인하세요."
+      }
+    },
+    "winter-energy-support-2026": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Cold-snow-landscape-mountains (23698217184).jpg",
+        "alt": "눈 덮인 겨울 산 풍경 사진"
+      },
+      "diagram": {
+        "type": "cards",
+        "title": "2026년 겨울철 에너지 지원 4종",
+        "subtitle": "대상과 지원 내용 한눈에",
+        "alt": "에너지바우처 295,200~701,300원, 도시가스 경감 월 18,000~148,000원 등 겨울철 에너지 지원 4종 도표",
+        "caption": "겨울철 에너지 지원 4종의 지원 내용을 정리한 도표입니다.",
+        "insert_before_h2": 2,
+        "items": [
+          {"label": "에너지바우처", "value": "295,200 ~ 701,300원", "desc": "가구원 수에 따라 차등 · 신청 2026-12-31까지"},
+          {"label": "도시가스 요금 경감", "value": "월 18,000 ~ 148,000원", "desc": "기초생활수급자·차상위·장애인 등 · 상시 신청"},
+          {"label": "저소득층 난방지원", "value": "단열·창호·보일러 시공", "desc": "수급자·차상위·복지 사각지대 · 기관별 상시 방문 접수"},
+          {"label": "고효율 조명 교체", "value": "LED 무상 교체", "desc": "저소득층 가구·복지시설 · 지자체별 일정 확인"}
+        ],
+        "note": "에너지바우처 신청은 2026년 12월 31일까지입니다."
+      }
+    },
+    "2027-minimum-wage": {
+      "cover": {
+        "type": "card",
+        "title": "2027년 최저임금 확정",
+        "highlight": "10,700원",
+        "highlight_label": "시간급 · 월 환산액 2,236,300원",
+        "alt": "2027년 최저임금 10,700원 확정 표지 카드"
+      },
+      "diagram": {
+        "type": "stat",
+        "title": "2027년 최저임금 한눈에",
+        "subtitle": "고용노동부 고시 제2026-60호 · 2027-01-01 ~ 12-31 적용",
+        "alt": "2027년 최저임금 시간급 10,700원과 월 환산액 2,236,300원 도표",
+        "caption": "2027년 최저임금 확정 금액을 정리한 도표입니다.",
+        "insert_before_h2": 2,
+        "items": [
+          {"label": "시간급 (모든 사업장 동일)", "value": "10,700원"},
+          {"label": "월 환산액 (주 40시간 · 209시간)", "value": "2,236,300원"}
+        ],
+        "note": "계산식: 10,700원 × 209시간 = 2,236,300원"
+      }
+    },
+    "deposit-calc-guide": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Graphing calculator.JPG",
+        "alt": "책상 위 그래핑 계산기 사진"
+      },
+      "diagram": {
+        "type": "steps",
+        "title": "예적금 이자 계산기 사용 순서",
+        "subtitle": "/tools/deposit-calc/ · 입력값은 서버로 전송되지 않음",
+        "alt": "예적금 이자 계산기 사용 순서 4단계 도표",
+        "caption": "예적금 이자 계산기 사용 순서를 정리한 도표입니다.",
+        "insert_before_h2": 2,
+        "items": [
+          {"title": "예금·적금 상품 선택", "desc": "목돈 예금과 매월 적금 중 하나를 고릅니다"},
+          {"title": "원금·기간·연이율·과세 유형 입력", "desc": "일반과세 15.4%, 세금우대 9.9%, 비과세 0% 중 선택"},
+          {"title": "계산하기 버튼 누르기", "desc": "브라우저에서만 단리 기준으로 계산합니다"},
+          {"title": "세후 이자·만기 수령액 확인", "desc": "결과 카드에서 세전 이자, 세금, 세후 이자를 비교합니다"}
+        ],
+        "note": "적금 이자는 은행 납입일 계산과 다를 수 있는 근사값입니다."
+      }
+    },
+    "2026-year-end-policy-changes": {
+      "cover": {
+        "type": "photo",
+        "file": "File:President Trump addresses the South Korean National Assembly 2017.jpg",
+        "alt": "대한민국 국회 본회의장 모습 사진"
+      },
+      "diagram": {
+        "type": "list",
+        "title": "2026년 연말 정책 변화 5가지",
+        "subtitle": "일상에 닿는 변화와 시행 시점",
+        "alt": "부탄 부과금 면제 연장, 등록금 인상 한도 2.84% 등 2026년 연말 정책 변화 5가지 도표",
+        "caption": "2026년 연말 정책 변화 5가지를 정리한 도표입니다.",
+        "insert_before_h2": 8,
+        "items": [
+          {"title": "부탄 부과금 면제 연장", "desc": "판매부과금 면제 2개월 연장 · 2027년 2월까지 (기획예산처)"},
+          {"title": "장애인 고용부담금 부담기초액 인상", "desc": "부담기초액 134만 2,000원 · 2027년 (기획예산처)"},
+          {"title": "서귀포 피해 납세자 세정지원", "desc": "국세 납부기한 최대 2년 연장 · 신청 시 (국세청)"},
+          {"title": "2027학년도 등록금 인상 한도", "desc": "법정 인상 한도 2.84% · 2027학년도 (교육부)"},
+          {"title": "철도 안전 시스템 개선", "desc": "통합시스템 및 자동 제동장치 · 2027년 7월부터 (국토교통부)"}
+        ]
+      }
+    },
+    "dart-weekly-disclosures-2026-12-24": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Stock market charts illustration.jpg",
+        "alt": "주식 시장 차트가 표시된 트레이딩 화면 사진"
+      },
+      "diagram": {
+        "type": "stat",
+        "title": "최근 7일 DART 공시 건수",
+        "subtitle": "2026-12-17 ~ 12-24 · 금융감독원 OpenDART 조회",
+        "alt": "DART 최근 7일 주요사항보고 290건, 발행공시 730건, 공모 관련 2건 도표",
+        "caption": "최근 7일 DART 공시 건수를 정리한 도표입니다.",
+        "insert_before_h2": 2,
+        "items": [
+          {"label": "주요사항보고 (B)", "value": "290건"},
+          {"label": "발행공시 (C)", "value": "730건"},
+          {"label": "공모 관련 공시", "value": "2건", "sub": "소액공모공시서류"}
+        ],
+        "note": "공시는 사실 기록이므로 증권신고서·사업보고서 원문을 확인하세요."
+      }
+    },
+    "mohw-weekly-briefing-2026-12-24": {
+      "cover": {
+        "type": "photo",
+        "file": "File:Stethoscope and Laptop Computer - Nci-vol-9713-300.jpg",
+        "alt": "청진기와 노트북 컴퓨터가 놓인 책상 사진"
+      },
+      "diagram": {
+        "type": "list",
+        "title": "보건복지부 12월 넷째 주 핵심",
+        "subtitle": "주요 보도자료와 시행 시기",
+        "alt": "제6기 상급종합병원 47개소 지정, 검체검사 제도 개편 등 보건복지부 소식 도표",
+        "caption": "보건복지부 12월 넷째 주 주요 소식을 정리한 도표입니다.",
+        "insert_before_h2": 7,
+        "items": [
+          {"title": "제6기 상급종합병원 47개소 지정", "desc": "경기북부·제주 최초 포함 · 2027~2029년"},
+          {"title": "검체검사 위·수탁 제도 개편", "desc": "위·수탁 기준 고시 개정, 건보공단 각각 지급 · 2027년 1월 1일"},
+          {"title": "혁신형 제약기업 10개 사 신규인증", "desc": "2026년 12월 기준 총 57개 사"},
+          {"title": "장기요양보험료율 0.9994% 확정", "desc": "건강보험료와 연동 · 실제 부담액은 별도 산정"}
+        ]
+      }
+    }
+  }
+}
