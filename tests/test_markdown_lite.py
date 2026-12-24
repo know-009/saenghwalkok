@@ -45,3 +45,17 @@ def test_escapes_raw_html():
     html = md.render_markdown("<script>alert(1)</script>")
     assert "&lt;script&gt;" in html
     assert "<script>" not in html
+
+
+def test_front_matter_parses_summary_list():
+    front, body = md.parse_front_matter(
+        '---\ntitle: "제목"\nsummary:\n  - "대상: 모든 사업장"\n  - "핵심: 10,700원"\n  - "다음: 확인"\nretrieved_at: 2026-12-24\n---\n\n## 소제목\n'
+    )
+    assert front["summary"] == ["대상: 모든 사업장", "핵심: 10,700원", "다음: 확인"]
+    assert front["retrieved_at"] == "2026-12-24"
+
+
+def test_html_comment_lines_are_hidden():
+    html = md.render_markdown("<!-- tone-exempt:start -->\n본문입니다.\n<!-- tone-exempt:end -->\n")
+    assert "tone-exempt" not in html
+    assert "<p>본문입니다.</p>" in html

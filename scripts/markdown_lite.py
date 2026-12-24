@@ -15,10 +15,26 @@ _TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$")
 _UL_RE = re.compile(r"^-\s+(.*)$")
 _OL_RE = re.compile(r"^\d+\.\s+(.*)$")
 _HEADING_RE = re.compile(r"^(#{2,4})\s+(.*)$")
+_LIST_ITEM_RE = re.compile(r"^\s*-\s+(.*)$")
+_CLOSE_COMMENT_RE = re.compile(r"^\s*<!--.*-->\s*$")
+
+
+def _unquote(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+        inner = value[1:-1]
+        if value[0] == '"':
+            inner = inner.replace('\\"', '"').replace("\\\\", "\\")
+        return inner
+    return value
 
 
 def parse_front_matter(text: str) -> tuple[dict, str]:
-    """'---'로 둘러싸인 간단한 key: value front matter를 분리한다."""
+    """'---'로 둘러싸인 간단한 key: value front matter를 분리한다.
+
+    - 스칼라: `key: value`
+    - 목록(들여쓰기 `- 항목`): `summary:` 아래 3줄 목록 → list[str]
+    """
     text = text.replace("\r\n", "\n").lstrip("\ufeff")
     if not text.startswith("---\n"):
         return {}, text
@@ -30,15 +46,36 @@ def parse_front_matter(text: str) -> tuple[dict, str]:
     if body.startswith("\n"):
         body = body[1:]
     front: dict = {}
-    for line in raw.split("\n"):
+    lines = raw.split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
         if not line.strip() or line.lstrip().startswith("#") or ":" not in line:
+            i += 1
             continue
         key, value = line.split(":", 1)
         key = key.strip()
         value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
-            value = value[1:-1]
-        front[key] = value
+        if value == "":
+            items: list[str] = []
+            j = i + 1
+            while j < len(lines):
+                candidate = lines[j]
+                if not candidate.strip():
+                    j += 1
+                    continue
+                m = _LIST_ITEM_RE.match(candidate)
+                if m:
+                    items.append(_unquote(m.group(1)))
+                    j += 1
+                else:
+                    break
+            if items:
+                front[key] = items
+                i = j
+                continue
+        front[key] = _unquote(value)
+        i += 1
     return front, body
 
 
@@ -92,7 +129,8 @@ def _render_table(header: list[str], aligns: list[str], rows: list[list[str]]) -
 
 def _is_block_start(line: str) -> bool:
     return bool(
-        _HEADING_RE.match(line)
+        _CLOSE_COMMENT_RE.match(line)
+        or _HEADING_RE.match(line)
         or line.strip() == "---"
         or line.startswith(">")
         or line.startswith("```")
@@ -112,6 +150,11 @@ def render_markdown(text: str) -> str:
         line = lines[i]
 
         if not line.strip():
+            i += 1
+            continue
+
+        # 한 줄 HTML 주석(예: <!-- tone-exempt:start -->)은 화면에 출력하지 않는다.
+        if _CLOSE_COMMENT_RE.match(line):
             i += 1
             continue
 

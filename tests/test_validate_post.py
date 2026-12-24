@@ -129,3 +129,56 @@ def test_cli_exit_codes(tmp_path, capsys):
 def test_iter_post_files_finds_sample():
     files = validate_post.iter_post_files()
     assert SAMPLE in files
+
+
+def test_requires_summary_three_lines(sample, constants):
+    front, body = sample
+    front2 = dict(front)
+    front2.pop("summary", None)
+    assert any("summary" in e for e in _errs(front2, body, constants))
+    front3 = dict(front)
+    front3["summary"] = ["한 줄", "두 줄"]
+    assert any("summary" in e for e in _errs(front3, body, constants))
+    front4 = dict(front)
+    front4["summary"] = ["가" * 61, "나", "다"]
+    assert any("summary" in e for e in _errs(front4, body, constants))
+
+
+def test_blocks_plain_declarative_ending(sample, constants):
+    front, body = sample
+    body2 = body.replace(
+        "사업의 종류별 구분 없이 모든 사업장에 같은 금액이 적용됩니다.",
+        "사업의 종류별 구분 없이 모든 사업장에 같은 금액이 적용된다.",
+    )
+    errs = _errs(front, body2, constants)
+    assert any("평서형" in e for e in errs), errs
+
+
+def test_allows_tone_exempt_block(sample, constants):
+    front, body = sample
+    exempt = "<!-- tone-exempt:start -->\n법령 문구를 그대로 옮긴다.\n<!-- tone-exempt:end -->\n\n"
+    body2 = body.replace("## 2. 월 환산액", exempt + "## 2. 월 환산액")
+    assert not any("평서형" in e for e in _errs(front, body2, constants))
+    body3 = body.replace("## 2. 월 환산액", "> [법령] 이 조문은 그대로 인용한다.\n\n## 2. 월 환산액")
+    assert not any("평서형" in e for e in _errs(front, body3, constants))
+
+
+def test_blocks_tone_mixing_on_trend(sample, constants):
+    front, _ = sample
+    body = (
+        "## 1. 소개\n\n이 문장은 합니다체로 씁니다.\n\n"
+        "## 2. 내용\n\n이 문장은 해요체로 써요.\n\n"
+        "## 3. 정리\n\n이 문장도 해요체로 써요.\n\n"
+        "## 자주 묻는 질문\n\n### Q1. 질문인가요?\n답변은 합니다체로 씁니다.\n"
+    )
+    errs = _errs(front, body, constants, section="trend")
+    assert any("어미 톤 혼용" in e for e in errs), errs
+
+
+def test_blocks_missing_official_link_and_few_faq(sample, constants):
+    import re
+    front, body = sample
+    body2 = re.sub(r"\[([^\]]+)\]\(https://[^)]+\)", r"\1", body)
+    assert any("공식 출처 https 링크" in e for e in _errs(front, body2, constants))
+    cut = body.split("### Q2.")[0]
+    assert any("FAQ 항목" in e for e in _errs(front, cut, constants))

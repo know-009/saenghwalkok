@@ -3,7 +3,13 @@
   <p class="eyebrow">{{tool_eyebrow}}</p>
   <h1>{{tool_title}}</h1>
   <p class="lead">{{tool_desc}}</p>
+  <p class="post-meta tool-meta">{{tool_meta}}</p>
 </header>
+<section class="result-card result-card--success tool-summary" id="tool-summary" aria-live="polite" aria-label="{{tool_result_label}} 기본 결과">
+  <p class="result-label">{{tool_result_label}} · 기본값</p>
+  <p class="result-value" id="tool-summary-value">{{tool_default_result}}</p>
+  <p class="result-sub" id="tool-summary-sub">{{tool_default_sub}}</p>
+</section>
 <section class="tool-panel" aria-labelledby="tool-title">
   <h2 class="tool-title" id="tool-title">{{tool_title}}</h2>
   <p class="tool-desc">{{tool_desc}}</p>

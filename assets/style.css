@@ -328,6 +328,12 @@ main { display: block; padding-top: var(--space-5); padding-bottom: var(--space-
 .post-head h1 { margin: 0 0 10px; font-size: var(--text-2xl); line-height: 1.38; letter-spacing: -0.03em; }
 .post-desc { margin: 0 0 10px; color: var(--color-text-sub); font-size: 15.5px; }
 .post-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; font-size: 12.5px; color: var(--color-muted); }
+.post-meta .fact-meta { color: var(--color-primary-dark); font-weight: var(--weight-bold); }
+.summary-box { margin: 0 0 var(--space-4); }
+.summary-box .callout-title { margin-bottom: var(--space-2); }
+.summary-box ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.65; }
+.summary-box li { margin-bottom: var(--space-1); }
+.summary-box li:last-child { margin-bottom: 0; }
 .post-body { font-size: var(--text-base); color: var(--color-text); }
 .post-body h2 {
   margin: var(--space-8) 0 var(--space-3);
@@ -386,7 +392,10 @@ main { display: block; padding-top: var(--space-5); padding-bottom: var(--space-
 .faq-box details { border-top: 1px solid var(--color-line); padding: var(--space-2) 0; }
 .faq-box details:first-of-type { border-top: 0; }
 .faq-box summary { cursor: pointer; font-weight: var(--weight-bold); min-height: 32px; }
+.faq-box details[open] summary { color: var(--color-primary-dark); }
+.faq-box .faq-num { color: var(--color-primary); font-weight: var(--weight-heavy); }
 .faq-box details p { margin: 6px 0 0; color: var(--color-text-sub); }
+.faq-box details .faq-answer ul { margin: 6px 0 0; padding-left: 18px; color: var(--color-text-sub); }
 
 .related { margin-top: var(--space-7); }
 .related h2 { margin: 0 0 var(--space-3); font-size: var(--text-lg); }
@@ -446,6 +455,9 @@ main { display: block; padding-top: var(--space-5); padding-bottom: var(--space-
 .result-card .result-row .result-row-value { font-weight: var(--weight-bold); color: var(--color-text); font-variant-numeric: tabular-nums; }
 .result-card--success { border-color: var(--color-success-line); background: var(--color-success-soft); }
 .result-card--success .result-label { color: var(--color-success); }
+.tool-meta { margin-top: var(--space-2); }
+.tool-meta a { color: var(--color-primary-dark); }
+.tool-summary { margin-top: 0; margin-bottom: var(--space-4); }
 .result-card--danger { border-color: var(--color-danger-line); background: var(--color-danger-soft); }
 .result-card--danger .result-label { color: var(--color-danger); }
 .tool-note { margin-top: var(--space-3); padding: 0; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.65; }

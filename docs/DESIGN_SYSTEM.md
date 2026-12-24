@@ -222,6 +222,19 @@
 
 - 패딩 12px 16px, 왼쪽 4px 선, 오른쪽만 `--radius-md` 둥글림, 14px, 행간 1.7. 마지막 문단 아래 여백 0.
 
+**핵심 요약 박스 (`.summary-box`, 벤치마크 P0)**
+
+```html
+<aside class="callout callout--tip summary-box" aria-label="핵심 요약">
+  <strong class="callout-title">핵심 요약</strong>
+  <ul><li>대상·조건</li><li>핵심 수치·결론</li><li>예외·다음 행동</li></ul>
+</aside>
+```
+
+- H1·메타 바로 아래, 본문 첫 화면 안에 들어오게 3줄만 둔다(front matter `summary` 3줄 → `{{summary_box}}`).
+- `.callout--tip` 색을 그대로 쓰고 `ul`은 왼쪽 패딩 18px·15px/1.65. 새 hex를 만들지 않는다.
+- 메타의 `.fact-meta`(기준일·재검토일·발행기관)는 `--color-primary-dark` 700으로 발행일·수정일과 구분한다.
+
 ### 3.6 카드·배지
 
 | 클래스 | 규격 |
@@ -269,7 +282,7 @@
 - `.source-box`: 기사 하단 공식 출처. bg-soft, 1px `--color-line`, `--radius-lg`, 패딩 12px 16px, 14px. `h2` 15px, `ul` 왼쪽 패딩 18px.
   - 항목 순서: 발표 기관 → 공식 출처 링크(`target="_blank" rel="noopener noreferrer nofollow"`) → 자료 확인일 → 재검토 예정일.
 - `.disclaimer-note`: 면책 고지. 같은 박스 스타일, `p`는 13px `--color-muted`, 행간 1.65.
-- `.faq-box`: `<details>/<summary>` 아코디언. `summary`는 `font-weight: 700; min-height: 32px; cursor: pointer`. 항목 사이 1px 구분선.
+- `.faq-box`: `<details>/<summary>` 아코디언. `summary`는 `font-weight: 700; min-height: 32px; cursor: pointer`. 항목 사이 1px 구분선. 열린 항목의 `summary`는 `--color-primary-dark`, 질문 번호 `.faq-num`은 `--color-primary`. 본문 `## 자주 묻는 질문` 섹션은 빌더가 이 아코디언과 `FAQPage` JSON-LD로 자동 변환한다.
 - `.related`: 관련 글 묶음. 위 28px, `h2` 17px, 내부는 `.post-list` 재사용.
 
 ### 3.10 계산기·도구 UI (`.tool-panel`)
@@ -327,6 +340,8 @@
 - 오류는 `aria-invalid="true"` + `.error` 문구 + 입력의 `aria-describedby="<hint-id> <error-id>"`로 연결한다. 처음에는 `.error`에 `hidden`을 둔다.
 - 숫자 입력·결과·표 숫자에는 `font-variant-numeric: tabular-nums`를 적용해 자리수가 흔들리지 않게 한다.
 - 결과 영역은 `aria-live="polite"`를 쓰되 **입력할 때마다(keystroke마다) 읽어 주지 않고 계산 완료 시점(제출·버튼 클릭)에만** 텍스트를 갱신·표시한다. 처음에는 `hidden` 상태로 둔다.
+- **첫 화면 기본값 결과 카드(`.tool-summary` + `.result-card.result-card--success`)**를 제목·`tool_meta` 바로 아래에 둔다. 서버가 기본값 계산 결과(`tool_default_result`·`tool_default_sub`)를 채워 두고, JS는 계산할 때마다 `#tool-summary-value`·`#tool-summary-sub`를 갱신한다. 상세 행(`#tool-result`)은 제출 후에만 보인다.
+- 제목 아래 `.tool-meta`에는 `기준일`과 `공식 출처` 링크를 둔다(링크는 `--color-primary-dark`).
 - 키보드만으로 모든 입력·버튼에 `:focus-visible` 3px 외곽선이 보이게 한다(`outline: none` 금지).
 - 입력값은 **서버로 전송·저장하지 않는다**(개인정보처리방침의 사주 입력값 미저장 원칙과 동일).
 - 계산 결과에는 기준 연도·공식 상수·기준일과 "참고용" 문구를 함께 표시한다. 확정되지 않은 상수는 계산에 쓰지 않는다.
@@ -414,10 +429,10 @@
 | `base.html` | 모든 페이지 공통 껍데기(head·헤더·네비·푸터) | `title`, `description`, `canonical`, `robots`, `og_type`, `jsonld`, `nav`, `content`, `ads_head`, `ad_slot_footer`, `analytics` |
 | `index.html` | 홈 `/` | `year`, `site_lead`, `fact_strip`, `tool_cards`, `latest_posts`, `section_cards` |
 | `hub.html` | 섹션 허브 `/<section>/` | `section_title`, `section_desc`, `hub_body` |
-| `article.html` | 글 `/<section>/<slug>/` | `title`, `description`, `date`, `updated`, `year_badge`, `body_html`, `ad_slot_inline`, `source_box`, `faq_box`, `related_posts` |
+| `article.html` | 글 `/<section>/<slug>/` | `title`, `description`, `date`, `updated`, `year_badge`, `fact_meta`, `summary_box`, `body_html`, `ad_slot_inline`, `source_box`, `faq_box`, `related_posts` |
 | `page.html` | 고정 안내 페이지(`/about/` 등) | `title`, `updated`, `body_html` |
 | `404.html` | `/404.html` | (토큰 없음, `base.html` 토큰 사용) |
-| `tool.html` | **계산기·도구 페이지 표준**(미래 도구용) | `tool_title`, `tool_desc`, `tool_fields`, `tool_result_sub`, `tool_note`, `tool_extra` |
+| `tool.html` | **계산기·도구 페이지 표준**(미래 도구용) | `tool_title`, `tool_desc`, `tool_meta`, `tool_default_result`, `tool_default_sub`, `tool_fields`, `tool_result_sub`, `tool_note`, `tool_extra` |
 
 - 빌더 `render_tpl()`은 `{{key}}`를 **한 번만** 치환한다. 치환된 본문 안의 `{{...}}`는 다시 해석되지 않으므로 사용자/마크다운 텍스트가 템플릿 토큰으로 오인되지 않는다.
 - 템플릿에 사용자 입력·외부 텍스트를 넣을 때는 반드시 `html.escape()`(빌더의 `esc()`)를 거친다.
@@ -494,3 +509,4 @@ python3 scripts/check_layout.py --shots /tmp/shots   # 화면 캡처 저장(선�
 | 버전 | 날짜 | 내용 |
 | :--- | :--- | :--- |
 | v1.0 | 2026-12-24 | 차장 Gemini 주도로 초안 설계 → 토큰(`--color-*` 등) 체계·컴포넌트 12종·375px 0-overflow 규칙·체크리스트·`tool.html` 확정. 기존 M1 시각 아이덴티티(#1d4ed8, 760px, radius 14px) 유지, 기존 클래스는 별칭/병행으로 호환. 과장 Muse 검수(seq 493) 6개 반영: 대비 규칙·계산기 접근성(`aria-invalid`/`aria-describedby`/`inputmode`/`tabular-nums`/계산 완료 시점 `aria-live`)·CLS 확장(`aspect-ratio`·`color-scheme: light`·승인 전 빈 공간 0)·한국어 본문 수치·`z-index`/모션/브레이크포인트 토큰·`320px`·200%·키보드·고정 샘플 검증 |
+| v1.1 | 2026-12-24 | 벤치마크 P0 반영: `.summary-box`(H1 아래 3줄 핵심 요약)·`.post-meta .fact-meta`(기준일·재검토일·발행기관)·`.faq-box` 아코디언+`FAQPage` JSON-LD·`.tool-summary`(첫 화면 기본값 결과 카드)+`.tool-meta`(기준일·공식 출처). 홈 ‘지금 많이 찾는’ 빠른 진입 카드. 새 색·px 하드코딩 없음(기존 토큰 재사용) |

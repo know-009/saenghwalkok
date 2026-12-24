@@ -3,6 +3,8 @@
 
 - 지원 연도: 1900 ~ 2050 (범위 밖은 ValueError로 거부 — 조용히 틀린 값을 내지 않는다)
 - 사주 네 기둥(연주·월주·일주·시주)은 절기(입춘 등) 기준, 띠는 음력 설 기준이다.
+- 23시(자시) 일주 전환 정책: 일주는 자정(00:00) 전환(조자시설, lunar-python sect=2)으로 고정한다.
+  23:00~23:59 출생은 일주를 출생일 그대로 두고, 시주만 다음 날 일간 기준의 자시로 계산한다.
 - 서버 전송·저장 없음. 계산 결과는 참고·재미용이다.
 """
 from __future__ import annotations
@@ -121,6 +123,8 @@ def get_four_pillars(
         check_year(solar.getYear(), "태양력 연도")
 
     ec = lunar.getEightChar()
+    # sect=2: 일주(日柱)가 자정(00:00)에 바뀌는 조자시설. 23시대는 일주를 유지하고 시주만 다음 날 일간 기준.
+    ec.setSect(2)
     pillars = {
         "year": ec.getYear(),
         "month": ec.getMonth(),

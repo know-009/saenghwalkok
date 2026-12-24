@@ -14,8 +14,10 @@
 """
 from __future__ import annotations
 
+import html as _html
 import json
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -23,13 +25,203 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from markdown_lite import parse_front_matter  # noqa: E402
+from markdown_lite import parse_front_matter, render_markdown  # noqa: E402
 
 CONSTANTS_PATH = ROOT / "data" / "yearly_constants.json"
 CONTENT_DIR = ROOT / "content"
 SECTIONS = ("calendar", "subsidy", "trend", "schedule", "fortune", "tools")
 # 운세·꿈해몽은 계산 데이터(로컬 계산)로 검증하므로 공식 출처 URL 요구에서 제외한다.
 SOURCE_EXEMPT_SECTIONS = {"fortune"}
+
+# ── 벤치마크 v1.1 규칙(2026-12-24) ────────────────────────────────────────
+# 카테고리별 단일 존댓말 톤: 제도·세금·계산=합니다체 / 트렌드·운세=해요체
+SECTION_TONE = {
+    "calendar": "hamnida", "subsidy": "hamnida", "schedule": "hamnida", "tools": "hamnida",
+    "trend": "haeyo", "fortune": "haeyo",
+}
+TONE_LABEL = {"hamnida": "합니다체", "haeyo": "해요체"}
+TONE_MINORITY_MAX = 0.15
+# 본문 분량(FAQ 제외·공백 포함, 공식 지침 v1.1 권장 목표 전 단계의 검증 하한)
+MIN_CHARS = {"calendar": 600, "subsidy": 800, "schedule": 900, "trend": 800, "tools": 800, "fortune": 800}
+MAX_CHARS = 5000
+H2_MIN, H2_MAX = 4, 9
+H2_MEDIAN_RANGE = (150, 450)
+TABLE_REQUIRED_SECTIONS = {"calendar", "subsidy", "tools"}
+SUMMARY_LINES = 3
+SUMMARY_LINE_MAX = 60
+
+FAQ_HEADING_RE = re.compile(r"^##\s+(?:\d+\.\s*)?(.*자주\s*묻는\s*질문.*)$")
+FAQ_Q_RE = re.compile(r"^###\s+(?:Q\d+[.)]\s*)?(.+)$")
+TONE_EXEMPT_START = "<!-- tone-exempt:start -->"
+TONE_EXEMPT_END = "<!-- tone-exempt:end -->"
+
+
+def split_faq(body: str) -> tuple[str, list[dict]]:
+    """본문의 `## 자주 묻는 질문` 섹션을 분리한다(FAQ 아코디언·FAQPage 검증용)."""
+    lines = body.replace("\r\n", "\n").split("\n")
+    start = None
+    for i, line in enumerate(lines):
+        if FAQ_HEADING_RE.match(line):
+            start = i
+            break
+    if start is None:
+        return body, []
+    end = len(lines)
+    for j in range(start + 1, len(lines)):
+        if re.match(r"^##\s+", lines[j]):
+            end = j
+            break
+    faq_lines = lines[start + 1:end]
+    rest = lines[:start] + lines[end:]
+    items: list[dict] = []
+    cur_q: str | None = None
+    cur_a: list[str] = []
+
+    def flush() -> None:
+        nonlocal cur_q, cur_a
+        if cur_q is not None:
+            ans = [ln.strip() for ln in cur_a if ln.strip()]
+            if ans:
+                ans[0] = re.sub(r"^(?:답변|답)\s*:\s*", "", ans[0])
+            items.append({"q": cur_q.strip(), "a": "\n".join(ans).strip()})
+        cur_q = None
+        cur_a = []
+
+    for line in faq_lines:
+        m = FAQ_Q_RE.match(line)
+        if m:
+            flush()
+            cur_q = m.group(1).strip()
+        elif cur_q is not None:
+            cur_a.append(line)
+    flush()
+    return "\n".join(rest), [it for it in items if it["q"] and it["a"]]
+
+
+def _html_to_text(fragment: str) -> str:
+    text = _html.unescape(re.sub(r"<[^>]+>", " ", fragment))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def plain_len(markdown_body: str) -> int:
+    return len(_html_to_text(render_markdown(markdown_body)))
+
+
+def _remove_tone_exempt(body: str) -> str:
+    """코드 펜스·인라인 코드·tone-exempt 마커 구간·[인용]/[법령] 인용 블록을 뺀다."""
+    out: list[str] = []
+    in_fence = False
+    in_exempt = False
+    for line in body.replace("\r\n", "\n").split("\n"):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if TONE_EXEMPT_START in line:
+            in_exempt = True
+        if in_exempt:
+            if TONE_EXEMPT_END in line:
+                in_exempt = False
+            continue
+        if TONE_EXEMPT_END in line:
+            continue
+        out.append(line)
+    # 인용/법령 예외 블록: `> [인용]`, `> [법령]`으로 시작하는 연속 인용줄 전체
+    cleaned: list[str] = []
+    skip_blockquote = False
+    for line in out:
+        if line.lstrip().startswith(">"):
+            if re.match(r"^\s*>\s*\[(인용|법령)\]", line):
+                skip_blockquote = True
+            if skip_blockquote:
+                continue
+        else:
+            skip_blockquote = False
+        cleaned.append(line)
+    text = "\n".join(cleaned)
+    text = re.sub(r"`[^`]*`", " ", text)
+    return text
+
+
+def classify_ending(sentence: str) -> str | None:
+    """문장 종결을 합니다체/해요체/평서형으로 분류한다. 의문문(?·!)과 비문장은 None."""
+    s = sentence.strip()
+    if not s or not s.endswith("."):
+        return None
+    core = s[:-1].strip()
+    if not core:
+        return None
+    if core.endswith(("요", "죠")):
+        return "haeyo"
+    if core.endswith("아니다"):
+        return "plain"
+    if core.endswith(("니다", "십시오", "십시요")):
+        return "hamnida"
+    if re.search(r"(?:다|까|니라|함|음|임)$", core):
+        return "plain"
+    return None
+
+
+def tone_counts(body: str) -> tuple[dict, list[str]]:
+    """본문(예외 구간 제외)의 문장 종결 토큰을 센다."""
+    text = _remove_tone_exempt(body)
+    counts = {"hamnida": 0, "haeyo": 0, "plain": 0}
+    plain_examples: list[str] = []
+    for raw_line in text.split("\n"):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if re.match(r"^\|?\s*:?-{2,}:?", line) and "|" in line:
+            continue
+        # 표 행은 셀 단위로, 그 외는 줄 단위로 처리
+        if line.startswith("|"):
+            segments = [c.strip() for c in line.strip("|").split("|")]
+        else:
+            line = re.sub(r"^>\s?", "", line)
+            line = re.sub(r"^(?:[-*]|\d+\.)\s+", "", line)
+            segments = [line]
+        for seg in segments:
+            if not seg:
+                continue
+            seg = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", seg)
+            seg = seg.replace("**", "").replace("*", "")
+            for sent in re.split(r"(?<=[.!?])\s+", seg):
+                sent = sent.strip()
+                if not sent or sent.endswith(("?", "!")):
+                    continue
+                kind = classify_ending(sent)
+                if kind is None:
+                    continue
+                counts[kind] += 1
+                if kind == "plain" and len(plain_examples) < 3:
+                    plain_examples.append(sent[:80])
+    return counts, plain_examples
+
+
+def sentence_metrics(body: str) -> tuple[float, int]:
+    """FAQ 제외 본문의 평균 문장 길이(자, 공백 포함)와 최장 문단 길이."""
+    content, _ = split_faq(body)
+    # 표 행은 문장 호흡 측정에서 뺀다(셀 조각이 합쳐져 긴 문장처럼 잡히지 않게).
+    no_table = "\n".join(ln for ln in content.split("\n") if not ln.lstrip().startswith("|"))
+    plain = _html_to_text(render_markdown(no_table))
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", plain) if s.strip()]
+    avg = (sum(len(s) for s in sents) / len(sents)) if sents else 0.0
+    max_para = 0
+    for block in re.split(r"\n\s*\n", content):
+        b = block.strip()
+        if not b or b.startswith(("#", "|", ">", "-", "*")) or re.match(r"^\d+\.", b):
+            continue
+        max_para = max(max_para, len(_html_to_text(render_markdown(b))))
+    return avg, max_para
+
+
+def h2_median_chars(content_body: str) -> float:
+    parts = re.split(r"^##\s+.+$", content_body, flags=re.M)
+    segs = parts[1:] if len(parts) > 1 else []
+    lens = [len(_html_to_text(render_markdown(s))) for s in segs]
+    lens = [n for n in lens if n > 0]
+    return float(statistics.median(lens)) if lens else 0.0
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 NUM_UNIT_RE = re.compile(r"(?<![\d,])(\d[\d,]*(?:\.\d+)?)\s*(만\s*원|원|%|퍼센트)")
@@ -136,6 +328,85 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
     has_list = bool(re.search(r"^\s*(?:-\s+|\d+\.\s+)", body, re.M))
     if not (has_table or has_list):
         errors.append("본문에 표(|) 또는 목록(- / 1.) 같은 구조화 데이터가 필요합니다.")
+
+    # --- 2-1. 벤치마크 P0 검증 규칙(v1.1) ----------------------------------
+    # (1) 3줄 핵심 요약
+    summary = front.get("summary")
+    if not isinstance(summary, list) or len(summary) != SUMMARY_LINES:
+        errors.append(
+            f"summary(3줄 핵심 요약)가 front matter에 정확히 {SUMMARY_LINES}줄 필요합니다"
+            "(summary: 아래 '- 대상/조건' '- 핵심 수치·결론' '- 예외/다음 행동')."
+        )
+    else:
+        for i, line in enumerate(summary, 1):
+            line = str(line).strip()
+            if not line:
+                errors.append(f"summary {i}번째 줄이 비어 있습니다.")
+            elif len(line) > SUMMARY_LINE_MAX:
+                errors.append(f"summary {i}번째 줄이 {len(line)}자로 {SUMMARY_LINE_MAX}자를 넘습니다.")
+
+    content_body, faq_items = split_faq(body)
+
+    # (2) 본문 글자 수(FAQ 제외·공백 포함)
+    if section in MIN_CHARS:
+        n_chars = plain_len(content_body)
+        if n_chars < MIN_CHARS[section]:
+            errors.append(
+                f"본문 분량이 {n_chars}자로 {section} 최소 기준 {MIN_CHARS[section]}자에 모자랍니다(FAQ 제외·공백 포함)."
+            )
+        if n_chars > MAX_CHARS:
+            errors.append(f"본문 분량이 {n_chars}자로 최대 기준 {MAX_CHARS}자를 넘습니다.")
+
+    # (3) H2 개수(FAQ 포함) 및 H2 간격
+    h2_all = re.findall(r"^##\s+\S", body, re.M)
+    if not (H2_MIN <= len(h2_all) <= H2_MAX):
+        errors.append(f"H2 소제목이 {len(h2_all)}개입니다. {H2_MIN}~{H2_MAX}개로 맞춰 주세요.")
+    med = h2_median_chars(content_body)
+    if med and not (H2_MEDIAN_RANGE[0] <= med <= H2_MEDIAN_RANGE[1]):
+        errors.append(
+            f"H2 사이 글자 수 중앙값이 {med:.0f}자입니다. {H2_MEDIAN_RANGE[0]}~{H2_MEDIAN_RANGE[1]}자 범위로 맞춰 주세요."
+        )
+
+    # (4) 평균 문장 길이·문단 길이
+    avg_sent, max_para = sentence_metrics(body)
+    if avg_sent > 55:
+        errors.append(f"평균 문장 길이가 {avg_sent:.1f}자로 55자 기준을 넘습니다. 문장을 나눠 주세요.")
+    if max_para > 300:
+        errors.append(f"문단 하나가 {max_para}자로 300자를 넘습니다. 문단을 나눠 주세요.")
+
+    # (5) 어미 톤: 카테고리 단일 존댓말 + 평서형 금지
+    if section in SECTION_TONE:
+        wanted = SECTION_TONE[section]
+        counts, plain_examples = tone_counts(body)
+        polite_total = counts["hamnida"] + counts["haeyo"]
+        if counts["plain"]:
+            ex = " / ".join(f"'{e}'" for e in plain_examples)
+            errors.append(
+                f"평서형 종결(~다. ~한다. ~이다.) {counts['plain']}건 감지: {ex} — "
+                f"존댓말({TONE_LABEL[wanted]})로 고치고, 인용·법령은 "
+                f"'{TONE_EXEMPT_START} … {TONE_EXEMPT_END}' 또는 '> [인용]/[법령]'으로 표시하세요."
+            )
+        if polite_total == 0:
+            errors.append(f"존댓말({TONE_LABEL[wanted]}) 종결 문장이 없습니다.")
+        else:
+            minority = counts["haeyo"] if wanted == "hamnida" else counts["hamnida"]
+            if minority / polite_total > TONE_MINORITY_MAX:
+                errors.append(
+                    f"어미 톤 혼용: {section} 글은 {TONE_LABEL[wanted]} 기준인데 "
+                    f"다른 존댓말이 {minority}/{polite_total}건({minority / polite_total:.0%})입니다."
+                )
+
+    # (6) 표·FAQ
+    if section in TABLE_REQUIRED_SECTIONS and not has_table:
+        errors.append(f"{section} 글은 비교 표(|)가 1개 이상 필요합니다.")
+    if faq_items and len(faq_items) < 3:
+        errors.append(f"FAQ 항목이 {len(faq_items)}개입니다. 3개 이상으로 채워 주세요.")
+
+    # (7) 외부 공식 출처 링크(본문 링크 1개 이상, 운세 예외)
+    if section not in SOURCE_EXEMPT_SECTIONS:
+        ext_links = re.findall(r"\]\((https://[^)\s]+)\)", body)
+        if not ext_links:
+            errors.append("본문에 공식 출처 https 링크가 1개 이상 필요합니다.")
 
     # --- 3. AI 상투 문구 ----------------------------------------------------
     searchable = title + "\n" + desc + "\n" + body

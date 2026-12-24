@@ -237,3 +237,50 @@ def test_clean_build_removes_stale_files(site_root):
     stats = site_build.build(site_root, clean=True)
     assert not (out / "stale.html").exists()
     assert stats["built"] == stats["total_pages"]
+
+
+def test_article_renders_p0_blocks(site_root):
+    """벤치마크 P0: 3줄 요약 박스·기준일 메타·FAQ 아코디언+FAQPage·출처 박스."""
+    site_build.build(site_root)
+    html = (site_root / "public/tools/2027-minimum-wage/index.html").read_text(encoding="utf-8")
+    assert 'class="callout callout--tip summary-box"' in html
+    assert "<strong class=\"callout-title\">핵심 요약</strong>" in html
+    assert html.count("<li>") >= 3
+    for needle in ("기준일 2026-12-24", "재검토일 2027-01-31", "발행기관 고용노동부", "fact-meta"):
+        assert needle in html, needle
+    assert 'class="faq-box"' in html and "<details>" in html and "<summary>" in html
+    assert '"@type":"FAQPage"' in html
+    assert '"@type":"Question"' in html
+    # 본문 하단 출처 박스: URL·확인일·재검토일
+    assert 'class="source-box"' in html
+    assert "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283564" in html
+    assert "자료 확인일: 2026-12-24" in html and "재검토 예정일: 2027-01-31" in html
+    # FAQ 원문이 본문 h3로 중복 출력되지 않는다
+    assert "<h3>Q1." not in html
+
+
+def test_home_has_quick_tool_entry(site_root):
+    site_build.build(site_root)
+    home = (site_root / "public/index.html").read_text(encoding="utf-8")
+    assert "지금 많이 찾는" in home
+    assert 'id="quick-heading"' in home
+    assert 'href="/tools/deposit-calc/"' in home and 'href="/fortune/saju/"' in home
+    assert 'href="/fortune/daily/"' in home and 'href="/fortune/dream/"' in home
+
+
+def test_tool_pages_have_meta_and_default_result(site_root):
+    site_build.build(site_root)
+    deposit = (site_root / "public/tools/deposit-calc/index.html").read_text(encoding="utf-8")
+    assert 'class="result-card result-card--success tool-summary"' in deposit
+    assert 'id="tool-summary-value"' in deposit and "10,296,100원" in deposit
+    assert 'class="post-meta tool-meta"' in deposit and "기준일 2026.12.24" in deposit
+    assert "금융감독원 금융상품한눈에" in deposit and "국세청" in deposit
+    assert "세금은 원 단위 미만을 버림(절사)" in deposit
+    assert "근사값" in deposit and "실제 은행" in deposit
+    saju = (site_root / "public/fortune/saju/index.html").read_text(encoding="utf-8")
+    assert "tool-summary-value" in saju and "壬申 己酉 丙申 甲午" in saju
+    assert "23시(자시) 일주 전환 정책" in saju and "조자시설" in saju
+    daily = (site_root / "public/fortune/daily/index.html").read_text(encoding="utf-8")
+    assert "tool-summary-value" in daily and "壬申일" in daily
+    dream = (site_root / "public/fortune/dream/index.html").read_text(encoding="utf-8")
+    assert "tool-summary-value" in dream and "24개 상징" in dream

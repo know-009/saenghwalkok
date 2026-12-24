@@ -144,3 +144,49 @@ def test_invalid_inputs_rejected():
         saju.get_four_pillars(2025, 6, 31, calendar="lunar")  # 음력 30일 초과
     with pytest.raises(ValueError):
         saju.get_four_pillars(1992, 9, 17, calendar="julian")
+
+
+def test_ipchun_minute_boundary():
+    """1992-02-04 입춘(21:49) 직전·당일 분 단위로 연주·월주가 바뀐다."""
+    before = saju.get_four_pillars(1992, 2, 4, 21, 48)
+    at = saju.get_four_pillars(1992, 2, 4, 21, 49)
+    assert before.pillars["year"] == "辛未" and before.pillars["month"] == "辛丑"
+    assert at.pillars["year"] == "壬申" and at.pillars["month"] == "壬寅"
+    assert at.pillars["day"] == before.pillars["day"]  # 절기 경계와 일주는 별개
+
+
+def test_23h_jasi_day_pillar_policy():
+    """23시(자시) 정책: 일주는 자정 전환(조자시설, sect=2), 시주만 다음 날 일간 기준."""
+    r2259 = saju.get_four_pillars(1992, 9, 17, 22, 59)
+    r2300 = saju.get_four_pillars(1992, 9, 17, 23, 0)
+    r2330 = saju.get_four_pillars(1992, 9, 17, 23, 30)
+    r0030 = saju.get_four_pillars(1992, 9, 18, 0, 30)
+    assert r2259.pillars["day"] == "丙申" and r2259.pillars["time"] == "己亥"
+    assert r2300.pillars["day"] == "丙申" and r2300.pillars["time"] == "庚子"
+    assert r2330.pillars["day"] == "丙申" and r2330.pillars["time"] == "庚子"
+    assert r0030.pillars["day"] == "丁酉" and r0030.pillars["time"] == "庚子"
+
+
+def test_leap_month_absent_year_rejected():
+    """윤달이 없는 해(2024년)에 윤달을 입력하면 거부한다."""
+    from lunar_python import LunarYear
+    assert LunarYear.fromYear(2024).getLeapMonth() == 0
+    with pytest.raises(ValueError, match="윤달이 아닙니다"):
+        saju.get_four_pillars(2024, -3, 1, calendar="lunar")
+
+
+def test_boundary_dates_1900_2050():
+    assert saju.get_four_pillars(1900, 1, 1, 12, 0).solar_date == "1900-01-01"
+    assert saju.get_four_pillars(2050, 12, 31, 23, 30).solar_date == "2050-12-31"
+    with pytest.raises(ValueError):
+        saju.get_four_pillars(1899, 12, 31, 12, 0)
+    with pytest.raises(ValueError):
+        saju.get_four_pillars(2051, 1, 1, 0, 0)
+    with pytest.raises(ValueError):
+        saju.get_four_pillars(1899, 12, 1, calendar="lunar")
+
+
+def test_example_1992_09_17_fixed():
+    r = saju.get_four_pillars(1992, 9, 17, 12, 0)
+    assert r.pillars == {"year": "壬申", "month": "己酉", "day": "丙申", "time": "甲午"}
+    assert r.lunar_date == "1992-08-21"

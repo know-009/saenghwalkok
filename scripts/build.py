@@ -33,7 +33,7 @@ from markdown_lite import parse_front_matter, render_markdown  # noqa: E402
 import validate_post  # noqa: E402
 import tool_pages  # noqa: E402
 
-ENGINE_VERSION = "m1-2"
+ENGINE_VERSION = "m2-3"
 KST = timezone(timedelta(hours=9))
 SECTION_ORDER = ["calendar", "subsidy", "trend", "schedule", "fortune", "tools"]
 POLICY_ORDER = ["about", "privacy", "terms", "disclaimer", "contact"]
@@ -234,6 +234,141 @@ def stable_post_meta(posts: list[dict]) -> str:
     )
 
 
+# ---------------------------------------------------------------------------
+# 벤치마크 P0 프래그먼트 (요약 박스·기준일 메타·FAQ 아코디언·FAQPage)
+# ---------------------------------------------------------------------------
+
+FAQ_HEADING_RE = re.compile(r"^##\s+(?:\d+\.\s*)?(.*자주\s*묻는\s*질문.*)$")
+FAQ_Q_RE = re.compile(r"^###\s+(?:Q\d+[.)]\s*)?(.+)$")
+
+
+def split_faq(body: str) -> tuple[str, list[dict]]:
+    """본문의 `## 자주 묻는 질문` 섹션을 분리해 (남은 본문, [{q, a}])로 돌려준다.
+
+    FAQ는 본문에서 h2 섹션으로만 쓰고, 화면에는 details 아코디언과 FAQPage JSON-LD로
+    따로 렌더링한다. 질문 원문은 하나의 원천(본문)에서만 가져온다.
+    """
+    lines = body.replace("\r\n", "\n").split("\n")
+    start = None
+    for i, line in enumerate(lines):
+        if FAQ_HEADING_RE.match(line):
+            start = i
+            break
+    if start is None:
+        return body, []
+    end = len(lines)
+    for j in range(start + 1, len(lines)):
+        if re.match(r"^##\s+", lines[j]):
+            end = j
+            break
+    faq_lines = lines[start + 1:end]
+    rest = lines[:start] + lines[end:]
+    items: list[dict] = []
+    cur_q: str | None = None
+    cur_a: list[str] = []
+
+    def _flush() -> None:
+        nonlocal cur_q, cur_a
+        if cur_q is not None:
+            answer_lines = [ln.strip() for ln in cur_a if ln.strip()]
+            if answer_lines:
+                answer_lines[0] = re.sub(r"^(?:답변|답)\s*:\s*", "", answer_lines[0])
+            items.append({"q": cur_q.strip(), "a": "\n".join(answer_lines).strip()})
+        cur_q = None
+        cur_a = []
+
+    for line in faq_lines:
+        m = FAQ_Q_RE.match(line)
+        if m:
+            _flush()
+            cur_q = m.group(1).strip()
+        elif cur_q is not None:
+            cur_a.append(line)
+    _flush()
+    return "\n".join(rest), [it for it in items if it["q"] and it["a"]]
+
+
+def summary_box_html(front: dict) -> str:
+    items = front.get("summary")
+    if not isinstance(items, list) or not items:
+        return ""
+    lis = "".join(f"<li>{esc(str(x))}</li>" for x in items)
+    return (
+        '<aside class="callout callout--tip summary-box" aria-label="핵심 요약">'
+        '<strong class="callout-title">핵심 요약</strong>'
+        f"<ul>{lis}</ul></aside>"
+    )
+
+
+def fact_meta_html(front: dict, site: dict) -> str:
+    parts: list[str] = []
+    if front.get("retrieved_at"):
+        parts.append(f'<span class="fact-meta">기준일 {esc(front["retrieved_at"])}</span>')
+    if front.get("review_date"):
+        parts.append(f'<span class="fact-meta">재검토일 {esc(front["review_date"])}</span>')
+    org = (front.get("source_org") or site.get("operator") or "").strip()
+    if org:
+        parts.append(f'<span class="fact-meta">발행기관 {esc(org)}</span>')
+    return "".join(parts)
+
+
+def render_faq_box(items: list[dict]) -> str:
+    if not items:
+        return ""
+    blocks = []
+    for i, it in enumerate(items, 1):
+        q = html.escape(it["q"], quote=False)
+        blocks.append(
+            f'<details><summary><span class="faq-num">Q{i}.</span> {q}</summary>'
+            f'<div class="faq-answer">{render_markdown(it["a"])}</div></details>'
+        )
+    return (
+        '<section class="faq-box" aria-labelledby="faq-heading">'
+        '<h2 id="faq-heading">자주 묻는 질문</h2>' + "".join(blocks) + "</section>"
+    )
+
+
+def markdown_to_plain(text: str) -> str:
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    s = re.sub(r"[`*_>#]", "", s)
+    s = re.sub(r"^\s*[-*]\s+", "", s, flags=re.M)
+    s = re.sub(r"^\s*\d+\.\s+", "", s, flags=re.M)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def faq_page_ld(faq_items: list[dict]) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": it["q"],
+                "acceptedAnswer": {"@type": "Answer", "text": markdown_to_plain(it["a"])},
+            }
+            for it in faq_items
+        ],
+    }
+
+
+def quick_tool_cards(site: dict) -> str:
+    """홈 '지금 많이 찾는' 빠른 진입 카드(운세·계산기 도구)."""
+    order = ["/tools/deposit-calc/", "/fortune/saju/", "/fortune/daily/", "/fortune/dream/"]
+    by_href = {t.get("href"): t for t in (site.get("tools") or []) if t.get("href")}
+    cards = []
+    for href in order:
+        t = by_href.get(href)
+        if not t:
+            continue
+        cards.append(
+            f'<a class="card" href="{esc(href)}">'
+            f'<span class="badge">{esc(t.get("status", "무료 도구"))}</span>'
+            f'<span class="card-title">{esc(t["name"])}</span>'
+            f'<span class="card-desc">{esc(t["desc"])}</span></a>'
+        )
+    return "".join(cards)
+
+
 def confirmed_fact_strip(site: dict, constants: list[dict], posts: list[dict]) -> str:
     year = int(site.get("year", 2027))
     by_key = {c["key"]: c for c in constants}
@@ -266,13 +401,17 @@ def confirmed_fact_strip(site: dict, constants: list[dict], posts: list[dict]) -
 def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: list[dict]) -> str:
     base_url = site["base_url"].rstrip("/")
     sec = site["sections"][post["section"]]
-    body_html = render_markdown(post["body"])
-    canonical = base_url + post["url"]
     front = post["front"]
+    body_without_faq, faq_items = split_faq(post["body"])
+    body_html = render_markdown(body_without_faq)
+    canonical = base_url + post["url"]
 
     year_badge = ""
     if post.get("year"):
         year_badge = f"<span>&#x1F4CC; {esc(post['year'])}년 기준</span>"
+    summary_box = summary_box_html(front)
+    fact_meta = fact_meta_html(front, site)
+    faq_box = render_faq_box(faq_items)
 
     source_box = ""
     if front.get("source_url"):
@@ -337,11 +476,16 @@ def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: 
         "date": esc(post["date"]),
         "updated": esc(post["updated"]),
         "year_badge": year_badge,
+        "fact_meta": fact_meta,
+        "summary_box": summary_box,
         "body_html": body_html,
         "source_box": source_box,
-        "faq_box": "",
+        "faq_box": faq_box,
         "related_posts": related_posts,
     })
+    ld_scripts = [jsonld_script(ld), jsonld_script(breadcrumb)]
+    if len(faq_items) >= 3:
+        ld_scripts.append(jsonld_script(faq_page_ld(faq_items)))
     page_ctx = dict(ctx)
     page_ctx.update({
         "title": f'{esc(post["title"])} | {esc(site["name"])}',
@@ -349,7 +493,7 @@ def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: 
         "canonical": esc(canonical),
         "robots": "index,follow,max-image-preview:large",
         "og_type": "article",
-        "jsonld": jsonld_script(ld) + "\n" + jsonld_script(breadcrumb),
+        "jsonld": "\n".join(ld_scripts),
         "content": content,
     })
     return render_tpl(templates["base.html"], page_ctx)
@@ -508,6 +652,7 @@ def render_home(posts: list[dict], site: dict, templates: dict, constants: list[
         "year": esc(site.get("year", "")),
         "site_lead": esc(site["description"]),
         "fact_strip": confirmed_fact_strip(site, constants, posts),
+        "quick_cards": quick_tool_cards(site),
         "tool_cards": "".join(tool_cards),
         "latest_posts": latest,
         "section_cards": "".join(section_cards),
@@ -552,6 +697,9 @@ def render_tool_page(tool: dict, site: dict, templates: dict, ctx: dict) -> str:
         "tool_result_extra": tool.get("result_extra", ""),
         "tool_note": esc(tool["note"]),
         "tool_extra": tool["extra"],
+        "tool_meta": tool.get("meta", ""),
+        "tool_default_result": esc(tool.get("default_result", "—")),
+        "tool_default_sub": esc(tool.get("default_sub", "")),
     })
     ld = {
         "@context": "https://schema.org",

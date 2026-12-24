@@ -39,19 +39,20 @@ RUNS_DIR = SCRIPTS_DIR / "writers" / "runs"
 
 GUIDE_SUMMARY = """[생활콕 글쓰기 표준 요약]
 - 고정 5단 뼈대:
-  ① 한눈에 결론(2~3줄 핵심 요약: > 인용 또는 짧은 문단 2~3개)
-  ② 본문: ## 소제목 3~4개 + 비교 표(|) 또는 체크리스트(- / 1.) 1개 이상
+  ① 한눈에 결론(front matter summary 3줄: 대상·조건 / 핵심 수치·결론 / 예외·다음 행동, 각 60자 이내)
+  ② 본문: ## 소제목 4~9개 + 비교 표(|) 또는 체크리스트(- / 1.) 1개 이상 + 공식 출처 링크 1개 이상
   ③ 올해 변경 포인트·주의사항: 달라진 점, 마감·자격·중복·환수 등 함정
-  ④ 자주 묻는 질문(FAQ): ### Q1. ... 형식 3~5개, 답은 1~3문장
+  ④ 자주 묻는 질문(FAQ): 본문에 ## 자주 묻는 질문 아래 ### Q1. ... 형식 3~5개, 답은 1~3문장
   ⑤ 공식 출처·확인일·재검토일·면책은 글 하단에 사이트가 자동 표시하므로 본문에서 출처를 반복하지 말 것
 - 모바일 가독성:
-  · 한 문장은 45~60자 안팎. 60자를 넘기면 두 문장으로 나눈다.
-  · 한 문단은 2~3문장(모바일 3~4줄)마다 빈 줄로 확실히 구분한다. 한 문단이 5줄을 넘지 않게 한다.
+  · 한 문장은 30~45자 안팎. 50자를 넘기면 두 문장으로 나눈다.
+  · 한 문단은 2~3문장(모바일 2~5줄)마다 빈 줄로 확실히 구분한다. 한 문단이 5줄을 넘지 않게 한다.
   · 목록 항목은 1~2문장, 표는 2~4열로 간결하게.
   · 숫자·단위 표기 통일(예: 10,700원, 3.5%, 2027-01-01).
+- 어미 톤(전면 존댓말): 모든 문장은 존댓말로 쓴다. 평서형(~다. ~한다. ~이다.)은 금지한다. calendar·subsidy·schedule·tools는 합니다체, trend·fortune은 해요체로 한 글 안에서 통일한다. 인용·법령만 예외 표시.
 - AI 상투어 금지(제목·설명·본문 전체에서 한 번도 쓰지 말 것): __BANNED__
 - 금지: 번역투("~에 대해", "~를 통해", "~에 의해"), 과장·광고 문구, 원문 복사, 팩트 카드에 없는 숫자·날짜·기관명·제도 만들기.
-- 톤: 담백하고 실용적인 전문가 톤. 사람이 직접 쓴 한국어 문장. 친근하되 가볍지 않게.""".replace("__BANNED__", BANNED)
+- 톤: 담백하고 실용적인 전문가 톤. 사람이 직접 쓴 한국어 존댓말. 친근하되 가볍지 않게.""".replace("__BANNED__", BANNED)
 
 
 def now_kst() -> datetime:
@@ -104,7 +105,8 @@ def fact_card(plan: dict) -> str:
 
 
 JSON_SPEC = """출력은 오직 JSON 객체 하나만. 코드 펜스·설명·인사말 금지.
-형식: {"title": "제목", "description": "요약", "body": "마크다운 본문"}
+형식: {"title": "제목", "description": "요약", "summary": ["대상·조건", "핵심 수치·결론", "예외·다음 행동"], "body": "마크다운 본문"}
+- summary는 정확히 3줄(각 60자 이내)로 쓴다.
 - body는 반드시 "## " 소제목으로 시작하거나 첫 "## " 소제목을 포함한다. front matter(---)는 넣지 않는다.
 - body 안의 표는 마크다운 파이프(|) 문법만 사용한다. HTML 태그 금지.
 - body 안에 "사이트 출처 박스"나 면책 문단을 따로 만들지 않는다(사이트가 자동으로 붙인다)."""
@@ -119,9 +121,9 @@ def draft_prompt(plan: dict) -> str:
 {fact_card(plan)}
 
 [작성 지시]
-1. 고정 5단 뼈대를 그대로 따른다. ① 한눈에 결론은 본문 맨 앞에 두고 2~3줄로 핵심을 말한다.
-2. ## 소제목은 3~4개. 그중 최소 한 곳에 비교 표(|) 또는 체크리스트 목록을 넣는다.
-3. 문장은 45~60자 안팎으로 짧게 끊고, 문단은 2~3문장마다 빈 줄로 구분한다.
+1. 고정 5단 뼈대를 그대로 따른다. ① 한눈에 결론은 front matter summary 3줄로 정리한다.
+2. ## 소제목은 4~9개. 그중 최소 한 곳에 비교 표(|) 또는 체크리스트 목록을 넣는다.
+3. 문장은 30~45자 안팎으로 짧게 끊고, 문단은 2~3문장마다 빈 줄로 구분한다.
 4. 팩트 카드의 숫자·날짜·기관명·출처를 정확히 지킨다. 팩트 카드에 없는 수치나 제도는 쓰지 않는다.
 5. 표·목록·FAQ를 충분히 넣어 1,200~2,000자 분량의 실용적인 글로 쓴다.
 6. 제목은 8~80자, description은 30~160자.
@@ -145,9 +147,9 @@ def review_prompt(plan: dict, draft: dict, errors: list[str] | None = None) -> s
 {err_block}
 [최종 마감 지시]
 1. 사실·숫자·날짜·기관명은 팩트 카드와 정확히 일치시킨다. 새로운 사실을 추가하지 않는다.
-2. 긴 문장은 45~60자 안팎으로 나누고, 문단은 2~3문장마다 빈 줄로 확실히 구분한다.
-3. AI 상투어·번역투·어색한 띄어쓰기·조사 반복을 지우고 자연스러운 한국어로 다듬는다.
-4. 5단 뼈대(결론 2~3줄 → ## 소제목 3~4개+표/체크리스트 → 변경·주의 → FAQ 3~5개)를 유지한다.
+2. 긴 문장은 30~45자 안팎으로 나누고, 문단은 2~3문장마다 빈 줄로 확실히 구분한다.
+3. AI 상투어·번역투·어색한 띄어쓰기·조사 반복을 지우고 자연스러운 한국어 존댓말로 다듬는다.
+4. 5단 뼈대(결론 3줄 → ## 소제목 4~9개+표/체크리스트 → 변경·주의 → FAQ 3~5개)와 카테고리 존댓말 톤(합니다체/해요체)을 유지한다.
 5. 제목 8~80자, description 30~160자, "## " 소제목 1개 이상, 표 또는 목록 1개 이상을 반드시 만족한다.
 6. 검증기 오류가 있다면 전부 해결한다. 특히 금지 문구는 같은 뜻의 다른 표현으로 바꾼다.
 
@@ -174,16 +176,25 @@ def parse_llm_json(text: str) -> dict:
     for k in ("title", "description", "body"):
         if not isinstance(obj.get(k), str) or not obj[k].strip():
             raise ValueError(f"JSON 필드 누락: {k}")
-    return {"title": obj["title"].strip(), "description": obj["description"].strip(), "body": obj["body"].strip()}
+    summary = obj.get("summary")
+    if not isinstance(summary, list):
+        summary = []
+    summary = [str(x).strip() for x in summary if str(x).strip()]
+    return {"title": obj["title"].strip(), "description": obj["description"].strip(),
+            "summary": summary, "body": obj["body"].strip()}
 
 
 def yaml_quote(s: str) -> str:
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
 
 
-def front_matter(plan: dict, title: str, description: str) -> str:
+def front_matter(plan: dict, title: str, description: str, summary: list[str] | None = None) -> str:
     lines = ["---", f"title: {yaml_quote(title)}", f"description: {yaml_quote(description)}",
              f"date: {plan['date']}", f"updated: {plan['updated']}", f"year: {plan['year']}"]
+    if summary:
+        lines.append("summary:")
+        for item in summary:
+            lines.append(f"  - {yaml_quote(item)}")
     for k in ("source_org", "source_url", "retrieved_at", "review_date"):
         if plan.get(k):
             lines.append(f"{k}: {plan[k]}")
@@ -216,6 +227,8 @@ def validate_article(plan: dict, art: dict, constants: list[dict]) -> list[str]:
     for k in ("source_org", "source_url", "retrieved_at", "review_date"):
         if plan.get(k):
             front[k] = plan[k]
+    if art.get("summary"):
+        front["summary"] = art["summary"]
     return validate_post.validate_text(front, art["body"], constants, section=plan["section"], name=plan["slug"])
 
 
@@ -224,7 +237,9 @@ def read_existing(plan: dict) -> dict | None:
     if not p.is_file():
         return None
     front, body = parse_front_matter(p.read_text(encoding="utf-8"))
-    return {"title": front.get("title", ""), "description": front.get("description", ""), "body": body.strip()}
+    summary = front.get("summary") if isinstance(front.get("summary"), list) else []
+    return {"title": front.get("title", ""), "description": front.get("description", ""),
+            "summary": summary, "body": body.strip()}
 
 
 def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool = False, force: bool = False, draft_file: Path | None = None) -> dict:
@@ -305,7 +320,7 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
     record["ok"] = True
     if not no_write:
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(front_matter(plan, art["title"], art["description"]) + art["body"].strip() + "\n", encoding="utf-8")
+        target.write_text(front_matter(plan, art["title"], art["description"], art.get("summary")) + art["body"].strip() + "\n", encoding="utf-8")
         record["written"] = str(target.relative_to(ROOT))
     record["finished_at"] = now_kst().isoformat(timespec="seconds")
     return record

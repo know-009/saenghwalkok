@@ -21,16 +21,20 @@ PLAN_DIR = REPO / "scripts" / "writers" / "plans"
 def test_writing_guide_exists_with_fixed_rules():
     assert GUIDE.is_file()
     doc = GUIDE.read_text(encoding="utf-8")
-    for needle in ("고정 5단 뼈대", "한눈에 결론", "자주 묻는 질문", "공식 출처", "45~60자",
-                   "2~3문장", "LG EXAONE", "Gemini", "validate_post.py", "저작권", "WRITING_GUIDE"):
+    for needle in ("고정 5단 뼈대", "한눈에 결론", "자주 묻는 질문", "공식 출처", "30~45자",
+                   "2~3문장", "모든 글 존댓말", "평서형", "합니다체", "해요체",
+                   "LG EXAONE", "Gemini", "validate_post.py", "저작권", "WRITING_GUIDE"):
         assert needle in doc, f"WRITING_GUIDE 누락: {needle}"
+    # v1.1 벤치마크 수치
+    for needle in ("문단 2~5줄", "H2 4~9개", "이미지 0~2개", "3슬롯", "30~45자"):
+        assert needle in doc, f"WRITING_GUIDE v1.1 수치 누락: {needle}"
 
 
 def test_prompt_contains_guide_and_fact_card():
     plans = sorted(PLAN_DIR.rglob("*.json"))
     plan = generate.load_plan(plans[0])
     p = generate.draft_prompt(plan)
-    assert "고정 5단 뼈대" in p and "45~60자" in p and "결론적으로" in p
+    assert "고정 5단 뼈대" in p and "30~45자" in p and "결론적으로" in p
     for f in plan["facts"][:2]:
         assert f[:40] in p
     r = generate.review_prompt(plan, {"title": "t", "description": "d", "body": "b"}, ["AI 상투 문구 감지: '따라서'"])
