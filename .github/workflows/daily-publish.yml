@@ -60,6 +60,8 @@ jobs:
           PYTHONUNBUFFERED: "1"
           INPUT_COUNT: ${{ github.event.inputs.count }}
           INPUT_SKIP_COLLECT: ${{ github.event.inputs.skip_collect }}
+          # IndexNow 실제 핑은 배포 직후 별도 스텝에서 보낸다(URL이 라이브가 된 뒤).
+          INDEXNOW_DEFER: "1"
         run: |
           COUNT="${INPUT_COUNT:-3}"
           EXTRA=""
@@ -98,3 +100,14 @@ jobs:
         run: |
           python scripts/deploy_cloudflare.py --dir public --project saenghwalkok \
             --message "생활콕 일일 자동 발행 $(date +%F) (${{ steps.daily.outputs.published_count }}편)"
+
+      - name: Ping IndexNow for new and updated URLs
+        if: steps.daily.outputs.has_changes == 'true'
+        continue-on-error: true
+        run: |
+          REPORT="data/daily_reports/$(TZ=Asia/Seoul date +%Y-%m-%d).json"
+          if [ -f "$REPORT" ]; then
+            python scripts/indexnow.py --report "$REPORT" || echo "IndexNow ping failed (non-fatal)"
+          else
+            echo "No daily report at $REPORT; skip IndexNow ping."
+          fi
