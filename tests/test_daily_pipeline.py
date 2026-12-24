@@ -28,6 +28,55 @@ import sectors  # noqa: E402
 TODAY = "2026-12-25"
 
 
+def _rss_items(prefix: str, n: int = 4, date: str = TODAY) -> list[dict]:
+    return [
+        {"title": f"테스트 {prefix} 공식 소식 {i + 1}",
+         "link": f"https://example.go.kr/{prefix}/{i + 1}",
+         "date": date, "dept": "테스트부", "summary": f"{prefix} 공식 요약 {i + 1}입니다."}
+        for i in range(n)
+    ]
+
+
+def extended_sources() -> dict:
+    """2026-12-25 확장 공식 소스 + 검색 유입 이슈 샘플."""
+    out: dict = {}
+    for key in ("bok_press", "bok_monetary", "bok_econ", "bok_meeting", "mofe_press", "fsc_press",
+                "fss_press", "fss_alert", "nts_press", "motie_press", "moel_notice", "moel_policy",
+                "moel_lawinfo", "mss_press", "mss_biz", "mois_press", "bizinfo_biz", "kstartup_biz",
+                "kca_press", "consumer24_compare", "consumer24_general", "consumer24_food",
+                "mfds_press", "ftc_press", "molit_press", "kostat_press", "nps_press", "nhis_press",
+                "ulsan_press"):
+        out[key] = {"status": "ok", "count": 2, "items": _rss_items(key, 2)}
+    out["nts_press"]["items"][0]["title"] = "2026년 연말정산 세액공제 달라지는 점"
+    out["gnews_topics"] = {
+        "status": "ok", "count": 2, "items": [
+            {"topic": "business", "title": "테스트 연말정산 환급 확대 발표", "keywords": ["연말정산", "환급"],
+             "link": "https://news.google.com/rss/articles/g1", "date": TODAY, "media": "테스트일보"},
+            {"topic": "health", "title": "테스트 건강보험료 사칭 메일 주의", "keywords": ["건강보험료"],
+             "link": "https://news.google.com/rss/articles/g2", "date": TODAY, "media": "테스트뉴스"},
+        ],
+    }
+    main_arts = [
+        {"title": f"2026년 연말정산 달라지는 세법 {i + 1}", "media": f"테스트일보{i + 1}",
+         "date": TODAY, "link": f"https://news.google.com/rss/articles/a{i + 1}"}
+        for i in range(4)
+    ]
+    second_arts = [
+        {"title": f"건강보험료 납부내역 사칭 메일 주의 {i + 1}", "media": f"테스트뉴스{i + 1}",
+         "date": TODAY, "link": f"https://news.google.com/rss/articles/b{i + 1}"}
+        for i in range(3)
+    ]
+    out["issue_trends"] = {
+        "status": "ok", "count": 7, "keywords": [
+            {"keyword": "연말정산", "score": 8.0, "origins": ["daum", "gnews_business"],
+             "articles": main_arts},
+            {"keyword": "건강보험료", "score": 3.0, "origins": ["gnews_health"],
+             "articles": second_arts},
+        ],
+    }
+    return out
+
+
 def sample_collected() -> dict:
     gov_items = []
     for i in range(6):
@@ -109,6 +158,7 @@ def sample_collected() -> dict:
                              {"corp_name": "테스트기업0", "stock_code": "100000",
                               "report_nm": "소액공모공시서류(지분증권)", "rcept_no": "202612250000009",
                               "rcept_dt": "20261225"}]}},
+            **extended_sources(),
         },
     }
 
@@ -143,6 +193,10 @@ def test_sector_candidates_cover_buckets_and_plan_contract():
     assert any(s.startswith("policy-digest-") for s in slugs)
     assert any(s.startswith("mohw-briefing-") for s in slugs)
     assert any(s.startswith("daily-fortune-") for s in slugs)
+    # 2026-12-25 확장: 검색 유입 이슈 + 공식 기관 확장 소스 후보
+    for prefix in ("issue-brief-", "finance-brief-", "work-biz-brief-", "consumer-brief-",
+                   "housing-welfare-brief-"):
+        assert any(s.startswith(prefix) for s in slugs), prefix
 
 
 def test_topic_fingerprint_is_stable_across_days_for_same_data():
@@ -152,7 +206,8 @@ def test_topic_fingerprint_is_stable_across_days_for_same_data():
     assert a["deposit-rates-top"] != b["deposit-rates-top"]
     assert a["daily-fortune"] != b["daily-fortune"]
     # 같은 수집 내용이면 지원금·공모주·정책·복지부·DART 주제는 같은 지문 → 중복 발행 차단
-    for prefix in ("subsidy-digest", "ipo-upcoming", "policy-digest", "mohw-briefing", "dart-disclosures"):
+    for prefix in ("subsidy-digest", "ipo-upcoming", "policy-digest", "mohw-briefing", "dart-disclosures",
+                   "issue-brief", "finance-brief", "work-biz-brief", "consumer-brief", "housing-welfare-brief"):
         assert a[prefix] == b[prefix], prefix
 
 
@@ -186,6 +241,30 @@ def test_select_daily_balances_buckets_and_respects_count():
     sel2 = daily_pipeline.select_daily(cands, 2, TODAY)
     assert len(sel2) == 2 and len({c["bucket"] for c in sel2}) == 2
     assert daily_pipeline.select_daily([], 3, TODAY) == []
+
+
+def test_select_daily_always_pins_trend_every_day():
+    """검색 유입용 trend 글(이슈 브리프)이 날짜와 관계없이 매일 1편 포함된다."""
+    for day in ("2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"):
+        cands = sectors.build_candidates(sample_collected(), day)
+        for count in (2, 3):
+            sel = daily_pipeline.select_daily(cands, count, day)
+            assert len(sel) == count
+            assert sel[0]["bucket"] == "trend", (day, count, [c["plan"]["slug"] for c in sel])
+            assert sel[0]["plan"]["slug"].startswith("issue-brief-")
+            assert len({c["bucket"] for c in sel}) == count
+
+
+def test_issue_candidate_uses_cross_searched_articles_and_official_crosscheck():
+    cands = sectors.build_candidates(sample_collected(), TODAY)
+    issue = next(c for c in cands if c["plan"]["slug"] == f"issue-brief-{TODAY}")
+    plan = issue["plan"]
+    assert plan["section"] == "trend" and plan["source_url"].startswith("https://")
+    joined = "\n".join(plan["facts"])
+    assert "연말정산" in joined and "news.google.com/rss/articles/a1" in joined
+    assert "건강보험료" in joined  # 두 번째 키워드 참고 기사
+    assert "공식 기관 교차 확인" in joined  # 공식 소스 제목에 '연말정산'이 들어간 샘플과 매칭
+    assert "본문 하단" in joined and "참고 기사" in joined
 
 
 def test_do_collect_uses_real_collectors(monkeypatch):

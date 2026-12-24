@@ -19,7 +19,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from collectors import finlife, gov24, keyless, opendart  # noqa: E402
+from collectors import expanded, finlife, gov24, issue_trends, keyless, opendart  # noqa: E402
 from collectors.common import now_kst, save_collected  # noqa: E402
 
 
@@ -47,6 +47,15 @@ def run(only: list[str] | None = None) -> dict:
     add("google_trends", keyless.collect_google_trends)
     add("daum_trend", keyless.collect_daum_trends)
 
+    # ── 공식 소스 확장(2026-12-25 실측 검증) ──────────────────────────
+    # 무키 RSS 16종 + HTML 목록 13종 — 한국은행·금융위·금감원·국세청·공정위·산업부·고용부·
+    # 중기부·행안부·재경부·식약처·소비자원·소비자24·국토부·건보공단·국민연금·통계청·울산시·기업마당·K-Startup
+    for _key, _fn in expanded.collect_all_by_key().items():
+        add(_key, _fn)
+    # ── 검색 유입용 트렌드·이슈 발굴(무료 공개 피드) + Google News 교차 검색 ──
+    add("gnews_topics", issue_trends.collect_google_news_topics)
+    add("issue_trends", lambda: issue_trends.collect_issue_trends(sources))
+
     def brief(v: dict) -> dict:
         if "status" not in v:
             return {"status": "ok"}
@@ -63,6 +72,11 @@ def run(only: list[str] | None = None) -> dict:
             info["major_total"] = v["major"].get("total_count", 0)
             info["offering_total"] = v["offering"].get("total_count", 0)
             info["ipo_matched"] = v["offering"].get("matched_ipo_count", 0)
+        if isinstance(v.get("keywords"), list):
+            info["issue_keywords"] = [k.get("keyword") for k in v["keywords"][:5]]
+            info["issue_articles"] = [len(k.get("articles") or []) for k in v["keywords"][:5]]
+        if isinstance(v.get("by_topic"), dict):
+            info["kept_by_topic"] = {k: t.get("kept", 0) for k, t in v["by_topic"].items()}
         return info
 
     payload = {

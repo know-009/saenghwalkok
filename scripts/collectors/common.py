@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import gzip
 import html as HTML
+import http.cookiejar
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -130,6 +132,67 @@ def fetch(
         "error": last_err,
         "url": sanitize(full),
     }
+
+
+def fetch_cookie(url: str, *, timeout: int = 25, retries: int = 1) -> dict:
+    """쿠키 항아리를 유지하는 GET — 국토교통부처럼 첫 요청에 쿠키를 심고 같은 주소로
+    307 자기리다이렉트하는 사이트용. 반환 형식은 fetch()와 같다.
+    """
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    h = {"User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9", "Accept-Encoding": "gzip"}
+    last_err = ""
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=h, method="GET")
+            with opener.open(req, timeout=timeout) as r:
+                raw = r.read()
+                if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
+                    try:
+                        raw = gzip.decompress(raw)
+                    except Exception:
+                        pass
+                return {
+                    "ok": True, "status": r.status, "body": raw,
+                    "text": raw.decode("utf-8", "replace"),
+                    "content_type": r.headers.get("Content-Type", ""),
+                    "error": "", "url": sanitize(url),
+                }
+        except urllib.error.HTTPError as e:
+            return {
+                "ok": False, "status": e.code, "body": b"", "text": "",
+                "content_type": e.headers.get("Content-Type", "") if e.headers else "",
+                "error": sanitize(f"HTTP {e.code}"), "url": sanitize(url),
+            }
+        except Exception as e:  # noqa: BLE001
+            last_err = f"{type(e).__name__}: {sanitize(str(e))[:200]}"
+            if attempt < retries:
+                time.sleep(1.5)
+    return {"ok": False, "status": None, "body": b"", "text": "", "content_type": "",
+            "error": last_err, "url": sanitize(url)}
+
+
+def normalize_date(value) -> str:
+    """RSS pubDate(RFC822)·dc:date·한국식 표기·압축 표기를 YYYY-MM-DD로 정규화한다."""
+    s = str(value or "").strip()
+    if not s:
+        return ""
+    if re.match(r"^[A-Za-z]{3},", s) or re.search(r"\d{1,2}\s+[A-Za-z]{3}\s+20\d{2}", s):
+        try:
+            return parsedate_to_datetime(s).astimezone(KST).strftime("%Y-%m-%d")
+        except Exception:
+            pass
+    # 행안부 등 한국어 요일·월 표기: '목, 24 12월 2026 18:00:00 KST'
+    m = re.match(r"^\S+,\s*(\d{1,2})\s+(\d{1,2})월\s+(20\d{2})", s)
+    if m:
+        return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+    m = re.search(r"(20\d{2})[-/.]\s?(\d{1,2})[-/.]\s?(\d{1,2})", s)
+    if m:
+        return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    m = re.match(r"\s*(20\d{2})(\d{2})(\d{2})", s)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    return ""
 
 
 def clean_text(s: str | None) -> str:

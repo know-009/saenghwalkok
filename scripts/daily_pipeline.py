@@ -144,8 +144,13 @@ def filter_candidates(candidates: list[dict], state: dict, root: Path, today: st
     return keep, skipped
 
 
-def select_daily(candidates: list[dict], count: int, today: str) -> list[dict]:
-    """섹터 버킷을 날짜에 따라 돌려 가며 한 라운드에 하나씩 고른다(하루 2~3편 균형)."""
+def select_daily(candidates: list[dict], count: int, today: str, *,
+                 pinned_buckets: tuple[str, ...] = ("trend",)) -> list[dict]:
+    """섹터 버킷을 날짜에 따라 돌려 가며 한 라운드에 하나씩 고른다(하루 2~3편 균형).
+
+    검색 유입용 트렌드/생활이슈 글(trend)은 매일 빠지지 않게 1석을 먼저 확보한 뒤,
+    나머지 칸은 날짜에 따라 회전하는 버킷 순서로 채운다.
+    """
     if count <= 0 or not candidates:
         return []
     by_bucket: dict[str, list[dict]] = {}
@@ -160,6 +165,16 @@ def select_daily(candidates: list[dict], count: int, today: str) -> list[dict]:
         rot = 0
     order = order[rot:] + order[:rot]
     selected: list[dict] = []
+    # 매일 트렌드/검색이슈 글 최소 1편 확보(하루 2편 이상일 때). 나머지 칸은 다른 버킷부터
+    # 돌아가게 하고, 고정 버킷은 순서 맨 뒤로 보내 같은 버킷이 연달아 뽑히지 않게 한다.
+    pinned_used: set[str] = set()
+    if count >= 2:
+        for b in pinned_buckets:
+            if by_bucket.get(b) and len(selected) < count:
+                selected.append(by_bucket[b].pop(0))
+                pinned_used.add(b)
+    if pinned_used:
+        order = [b for b in order if b not in pinned_used] + [b for b in order if b in pinned_used]
     while len(selected) < count:
         progressed = False
         for b in order:

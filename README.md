@@ -29,7 +29,7 @@ scripts/
   saju.py               # 사주·만세력·삼재 계산 코어 (lunar-python 고정)
   gen_fortune_data.py   # 사주·일진 클라이언트 기준표 생성기
   tool_pages.py         # 오늘의 운세·사주·꿈해몽·예적금 계산기 페이지 정의
-  collectors/           # 무료 API 3종(finlife·gov24·opendart) + 무키 소스 수집기
+  collectors/           # 무료 API 3종(finlife·gov24·opendart) + 무키 소스 수집기(keyless·expanded·issue_trends)
   writers/              # 글쓰기 2단계 파이프라인(EXAONE 초안 → Gemini 검수 → validate_post)
   media/                # 이미지 파이프라인: 사진 검색(sources)·썸네일 카드(thumbs)·SVG 도표(diagrams)·매니페스트(manifest)·총괄(pipeline)
   markdown_lite.py      # 경량 마크다운 렌더러(이미지 지시줄 → 반응형 figure)
@@ -102,8 +102,8 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 수집 → 후보 생성 → 글 생성 → 검증 → 빌드 → 테스트 → 레이아웃 검사 → 커밋·푸시 → Cloudflare Pages 배포를 수행한다.
 
 - 오케스트레이터: `python3 scripts/daily_pipeline.py --count 3` (수동 실행은 `gh workflow run daily-publish.yml`)
-- 섹터 모듈 `scripts/sectors/`: `subsidy`(보조금24) · `schedule`(예·적금 금리, 공모주 일정) · `trend`(정책브리핑·보건복지부·DART) · `fortune`(일진·띠별 운세)
-- 하루 2~3편을 섹터 버킷별로 돌려 가며 고르고, `data/daily_state.json`의 슬러그·주제 지문으로 중복 발행을 막는다(같은 날 재실행해도 멱등).
+- 섹터 모듈 `scripts/sectors/`: `subsidy`(보조금24) · `schedule`(예·적금 금리, 공모주 일정) · `trend`(정책브리핑·보건복지부·DART + 확장 공식 기관 금융·세금/일자리·지원/소비자·생활/부동산·복지 브리핑 + **검색 유입용 생활·경제 이슈 브리프**) · `fortune`(일진·띠별 운세)
+- 하루 2~3편을 섹터 버킷별로 돌려 가며 고르고, `data/daily_state.json`의 슬러그·주제 지문으로 중복 발행을 막는다(같은 날 재실행해도 멱등). 하루 2편 이상일 때는 **검색 유입용 trend 글 1편을 매일 먼저 확보**한 뒤 나머지 칸을 다른 버킷에서 회전 선택한다.
 - `validate_post.py`를 통과한 글만 반영한다. 실패한 초안은 글·이미지·매니페스트를 되돌리고 상태에 기록해 다음 실행에서 제외한다.
 - 통과 글이 0편이면 사이트를 다시 빌드·배포하지 않고 안전 종료한다(exit 0).
 - 필요한 GitHub Actions 시크릿: `DATA_GO_KR_API_KEY`, `DART_API_KEY`, `FINLIFE_API_KEY`, `LG_EXAONE_API_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`(또는 `CLOUDFLARE_WORKERS_TOKEN`), `CLOUDFLARE_ACCOUNT_ID`(선택, 미지정 시 기본 계정).
@@ -157,7 +157,11 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 
 ## M2 이후 참고
 
-- 수집 소스는 korea.kr 목록 HTML·보건복지부 RSS·Daum 실시간 트렌드·Google Trends RSS·38커뮤니케이션 HTML(내부 신호+링크만).
-  원문 본문 복사 금지, 파서 스키마 스냅샷 테스트로 0건/필드 누락 시 해당 카테고리 중단.
+- 수집 소스(2026-12-25 확장, 모두 무료·무키 또는 기존 무료키):
+  - 기존: korea.kr 목록 HTML·보건복지부 RSS·Daum 실시간 트렌드·Google Trends RSS·38커뮤니케이션 HTML·보조금24·DART·금융상품한눈에
+  - 확장 RSS(16): 한국은행 보도자료(전체·통화정책·경제통계·금통위 의결), 고용노동부(알려드립니다·정책자료·입법·행정예고), 중소벤처기업부(보도자료·사업공고), 행정안전부, 재정경제부, 식품의약품안전처, 소비자24(비교공감·일반비교정보·식품 리콜), 국토교통부(쿠키 유지 요청)
+  - 확장 HTML 목록(13): 금융위원회·금융감독원(보도자료·소비자경보)·국세청·공정거래위원회·산업통상부·한국소비자원·국민건강보험공단·국민연금공단·국가데이터처(통계청)·울산광역시·기업마당·K-Startup
+  - 검색 유입: Google News KR 토픽 RSS(BUSINESS·TECHNOLOGY·HEALTH·SCIENCE) + Google News KR 검색 RSS(키워드별 최근 7일 교차 검색). 연예·가십·정치·사건사고·스포츠·루머는 제외하고 생활·알뜰·세금·경제·소비자·금융·IT 해결법 키워드만 채택.
+  - 원문 본문 복사 금지, 제목·날짜·매체·링크(내부 신호)만 기록. 파서 스키마 스냅샷 테스트로 0건/필드 누락 시 해당 카테고리 중단.
 - 지원금 마감일은 명시적 `YYYY.MM.DD`만 파싱, 없으면 '마감일 확인 필요' + 검토일 경과 시 배너·noindex.
 - data.go.kr / DART / FSS 키 발급은 사장님 계정 작업(임의 가입 금지).
