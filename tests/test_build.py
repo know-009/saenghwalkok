@@ -296,3 +296,12 @@ def test_tool_pages_have_meta_and_default_result(site_root):
     assert "tool-summary-value" in daily and "壬申일" in daily
     dream = (site_root / "public/fortune/dream/index.html").read_text(encoding="utf-8")
     assert "tool-summary-value" in dream and "24개 상징" in dream
+
+
+def test_indexnow_key_file_is_copied_to_site_root(site_root):
+    stats = site_build.build(site_root)
+    key = json.loads((site_root / "data" / "indexnow.json").read_text(encoding="utf-8"))["key"]
+    kf = site_root / "public" / f"{key}.txt"
+    assert kf.is_file()
+    assert kf.read_text(encoding="utf-8").strip() == key
+    assert stats["static_written"] >= 1

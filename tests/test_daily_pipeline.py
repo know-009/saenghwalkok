@@ -384,11 +384,15 @@ def test_pipeline_publishes_only_passing_articles_and_updates_state(tmp_path):
 
     rep = daily_pipeline.run_pipeline(root, today=TODAY, count=2, skip_collect=True, generate_fn=gen,
                                       validate_fn=lambda p: [], skip_build=True, skip_tests=True,
-                                      skip_layout=True)
+                                      skip_layout=True,
+                                      indexnow_fn=lambda root_, accepted: {
+                                          "ok": True, "status": 202, "sent": len(accepted) + 2,
+                                          "urls": ["https://koktip.com/"], "error": ""})
     assert rep["status"] == "published"
     assert rep["published_count"] == 1
     assert rep["published_slugs"] == ["subsidy-digest-2026-12-25"]
     assert rep["has_changes"] is True
+    assert rep["indexnow"]["ok"] is True and rep["indexnow"]["status"] == 202
     st2 = daily_pipeline.load_state(root)
     assert "subsidy-digest-2026-12-25" in st2["published"]
     assert "subsidy-digest-2026-12-25" in st2["topic_keys"].values()
@@ -396,7 +400,8 @@ def test_pipeline_publishes_only_passing_articles_and_updates_state(tmp_path):
     # 같은 날 다시 돌리면 이미 발행·실패한 후보는 건너뛴다(멱등).
     rep2 = daily_pipeline.run_pipeline(root, today=TODAY, count=2, skip_collect=True, generate_fn=gen,
                                        validate_fn=lambda p: [], skip_build=True, skip_tests=True,
-                                       skip_layout=True)
+                                       skip_layout=True,
+                                       indexnow_fn=lambda root_, accepted: {"ok": True, "sent": 0})
     assert rep2["published_count"] == 0
     assert rep2["status"] in ("no_candidates", "no_published")
 

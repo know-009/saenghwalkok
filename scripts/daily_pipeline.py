@@ -32,6 +32,7 @@ if str(SCRIPTS_DIR / "writers") not in sys.path:
 
 import validate_post  # noqa: E402
 import sectors  # noqa: E402
+import indexnow  # noqa: E402
 from sectors.common import add_days  # noqa: E402
 from writers import generate  # noqa: E402
 from media import manifest as media_manifest  # noqa: E402
@@ -262,11 +263,27 @@ def _layout_available() -> bool:
 # 메인 파이프라인
 # ---------------------------------------------------------------------------
 
+def _ping_indexnow(root: Path, accepted: list[dict]) -> dict:
+    """발행 성공 글 + 갱신 허브를 IndexNow로 알린다(실패해도 파이프라인 비중단).
+
+    INDEXNOW_DEFER=1이면 실제 전송은 배포 뒤 워크플로우 스텝이 맡고,
+    여기서는 URL 목록만 리포트에 남긴다.
+    """
+    try:
+        site = json.loads((Path(root) / "data" / "site.json").read_text(encoding="utf-8"))
+        urls = indexnow.urls_for_articles(accepted, site.get("base_url") or "https://koktip.com")
+        if os.environ.get("INDEXNOW_DEFER") == "1":
+            return {"ok": None, "deferred": True, "status": None, "sent": 0, "urls": urls, "error": ""}
+        return indexnow.submit(urls, root=root)
+    except Exception as e:  # noqa: BLE001 — 색인 핑 실패로 발행을 되돌리지 않는다
+        return {"ok": False, "status": None, "sent": 0, "urls": [], "error": f"{type(e).__name__}: {e}"}
+
+
 def run_pipeline(root: Path = ROOT, *, today: str | None = None, count: int = 3,
                  force: bool = False, skip_collect: bool = False,
                  skip_build: bool = False, skip_tests: bool = False, skip_layout: bool = False,
                  collect_fn=None, generate_fn=None, validate_fn=None,
-                 write_state: bool = True) -> dict:
+                 indexnow_fn=None, write_state: bool = True) -> dict:
     root = Path(root)
     today = today or today_kst()
     started = now_kst()
@@ -436,6 +453,12 @@ def run_pipeline(root: Path = ROOT, *, today: str | None = None, count: int = 3,
         report["status"] = "published"
         if write_state:
             _save_state_with_rejects(root, state, today, rejected, accepted)
+        # IndexNow 색인 핑 — 실패·타임아웃을 삼키고 결과만 리포트에 남긴다.
+        try:
+            report["indexnow"] = (indexnow_fn or _ping_indexnow)(root, accepted)
+        except Exception as e:  # noqa: BLE001
+            report["indexnow"] = {"ok": False, "status": None, "sent": 0, "urls": [],
+                                   "error": f"{type(e).__name__}: {e}"}
     else:
         report["status"] = "checks_failed"
         report["has_changes"] = False
@@ -545,6 +568,10 @@ def main(argv: list[str] | None = None) -> int:
                   f"{'' if a.get('ok') else (a.get('errors') or [''])[0]}")
         if report.get("candidates", {}).get("skipped"):
             print("  skipped:", ", ".join(f"{s['slug']}({s['reason']})" for s in report["candidates"]["skipped"]))
+        ix = report.get("indexnow")
+        if ix:
+            print(f"[indexnow] ok={ix.get('ok')} status={ix.get('status')} sent={ix.get('sent', 0)}"
+                  + (f" error={ix.get('error')}" if ix.get("error") else ""))
     if report["status"] == "checks_failed":
         return 1
     return 0

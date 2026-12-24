@@ -165,3 +165,19 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
   - 원문 본문 복사 금지, 제목·날짜·매체·링크(내부 신호)만 기록. 파서 스키마 스냅샷 테스트로 0건/필드 누락 시 해당 카테고리 중단.
 - 지원금 마감일은 명시적 `YYYY.MM.DD`만 파싱, 없으면 '마감일 확인 필요' + 검토일 경과 시 배너·noindex.
 - data.go.kr / DART / FSS 키 발급은 사장님 계정 작업(임의 가입 금지).
+
+## IndexNow 자동 색인 핑
+
+- 키: `data/indexnow.json` (공개 소유권 확인 키, 32자 hex — 비밀값 아님). 빌드가 `/{key}.txt`를 사이트 루트에 자동 생성한다(`build.py: indexnow_key_text`).
+- 발행 즉시 핑: `scripts/daily_pipeline.py`가 발행 성공 글 URL + 갱신된 섹션 허브 + 홈을 `https://api.indexnow.org/indexnow`로 전송하고 결과를 리포트 `indexnow` 항목에 남긴다(실패·타임아웃은 삼키고 파이프라인은 계속).
+- Actions에서는 `INDEXNOW_DEFER=1`로 파이프라인 단계에서 URL만 기록하고, Cloudflare Pages 배포 직후 `Ping IndexNow for new and updated URLs` 스텝(`python scripts/indexnow.py --report data/daily_reports/YYYY-MM-DD.json`, `continue-on-error: true`)이 실제 전송을 맡는다.
+- 수동 실행: `python scripts/indexnow.py --urls https://koktip.com/...` / `--report <리포트>` / `--dry-run`.
+
+## 방문자 트래커 (koktip-tracker Worker + KV)
+
+- 페이지: 모든 페이지 head의 `{{analytics}}`에 1KB 미만 비동기 스크립트(`tracker_fragment`)가 들어가고, **koktip.com(www 포함)에서만** `sendBeacon`(없으면 `fetch keepalive`)으로 경로·유입 referrer만 보낸다. 쿠키·IP·지문 저장 없음.
+- 설정: `data/site.json`의 `analytics.tracker_url`, `analytics.tracker_hosts`.
+- Worker: Cloudflare Worker `koktip-tracker` (`https://koktip-tracker.rhrms789.workers.dev`), 소스 `scripts/tracker/koktip-tracker.worker.js`, 저장소는 Workers KV 네임스페이스 `koktip-tracker`(D1 권한이 없어 KV로 폴백).
+  - `POST /hit` — 방문 1건 집계(일별·글별 조회수, 유입 호스트, 180초 TTL 실시간 접속자 해시)
+  - `GET /stats?days=7` — 오늘/기간/전체 조회수, 실시간 접속자, 일별 추이, 인기 글, 유입 경로
+- 관리 화면: 미니앱 `mini-apps/koktip-admin/`(생활콕 관리) — 라이브 상태·최근 발행 글·방문자·검색/수익화 체크리스트.

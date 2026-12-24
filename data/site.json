@@ -12,7 +12,13 @@
   "ads_enabled": false,
   "adsense_client": "ca-pub-4627018129498813",
   "analytics": {
-    "cloudflare_web_analytics_token": ""
+    "cloudflare_web_analytics_token": "",
+    "ga4_measurement_id": "G-61HXGV90TV",
+    "tracker_url": "https://koktip-tracker.rhrms789.workers.dev/hit",
+    "tracker_hosts": [
+      "koktip.com",
+      "www.koktip.com"
+    ]
   },
   "operator": "생활콕 편집팀",
   "contact": {

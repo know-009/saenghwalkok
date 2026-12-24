@@ -190,8 +190,23 @@ def analytics_fragment(site: dict) -> str:
             f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
             f'data-cf-beacon=\'{{"token":"{esc(token)}"}}\'></script>'
         )
+    parts.append(ga4_fragment(site))
     parts.append(tracker_fragment(site))
     return "\n".join(p for p in parts if p)
+
+
+def ga4_fragment(site: dict) -> str:
+    """Google Analytics 4 gtag.js — analytics.ga4_measurement_id(G-XXXXXXXX)가 있을 때만."""
+    cfg = site.get("analytics") or {}
+    mid = str(cfg.get("ga4_measurement_id") or "").strip()
+    if not re.fullmatch(r"G-[A-Z0-9]{4,20}", mid):
+        return ""
+    mid = esc(mid)
+    return (
+        f'<script async src="https://www.googletagmanager.com/gtag/js?id={mid}"></script>\n'
+        '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+        f"gtag('js',new Date());gtag('config','{mid}');</script>"
+    )
 
 
 def tracker_fragment(site: dict) -> str:
