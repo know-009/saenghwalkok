@@ -56,7 +56,29 @@
       "slug": "saju",
       "name": "사주·만세력·삼재 조회",
       "desc": "생년월일시로 사주 네 기둥과 띠, 삼재를 계산합니다. 입력값은 서버로 전송되지 않습니다.",
-      "status": "준비 중"
+      "status": "무료 도구",
+      "href": "/fortune/saju/"
+    },
+    {
+      "slug": "deposit-calc",
+      "name": "예적금 이자 계산기",
+      "desc": "원금·월 납입액·기간·금리·과세유형으로 세후 이자와 만기 수령액을 계산합니다.",
+      "status": "무료 도구",
+      "href": "/tools/deposit-calc/"
+    },
+    {
+      "slug": "daily-fortune",
+      "name": "오늘의 운세·띠별 일진",
+      "desc": "날짜를 고르면 그날의 일진과 12띠별 흐름을 보여 줍니다.",
+      "status": "무료 도구",
+      "href": "/fortune/daily/"
+    },
+    {
+      "slug": "dream",
+      "name": "꿈해몽 검색기",
+      "desc": "보편 꿈 상징 24종을 카테고리·키워드로 실시간 검색합니다.",
+      "status": "무료 도구",
+      "href": "/fortune/dream/"
     },
     {
       "slug": "salary",

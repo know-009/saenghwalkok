@@ -37,17 +37,22 @@ def test_full_build_outputs(site_root):
         "llms.txt",
         "assets/style.css",
         "assets/favicon.svg",
+        "data/saju_table.json",
         "about/index.html",
         "privacy/index.html",
         "terms/index.html",
         "disclaimer/index.html",
         "contact/index.html",
         "tools/2027-minimum-wage/index.html",
+        "tools/deposit-calc/index.html",
         "calendar/index.html",
         "subsidy/index.html",
         "trend/index.html",
         "schedule/index.html",
         "fortune/index.html",
+        "fortune/daily/index.html",
+        "fortune/saju/index.html",
+        "fortune/dream/index.html",
         "tools/index.html",
     ]
     for rel in expected:
@@ -72,20 +77,50 @@ def test_full_build_outputs(site_root):
     assert "https://saenghwalkok.pages.dev/tools/2027-minimum-wage/" in sitemap
     assert "https://saenghwalkok.pages.dev/about/" in sitemap
     assert "/404.html" not in sitemap
-    assert "/fortune/" not in sitemap  # 빈 허브는 noindex·사이트맵 제외
+    assert "https://saenghwalkok.pages.dev/fortune/" in sitemap  # 콘텐츠·도구를 갖춘 허브는 색인
+    assert "https://saenghwalkok.pages.dev/fortune/saju/" in sitemap
+    assert "https://saenghwalkok.pages.dev/tools/deposit-calc/" in sitemap
     llms = (out / "llms.txt").read_text(encoding="utf-8")
     assert "# 생활콕" in llms and "## 주요 섹션" in llms and "10,700원" in llms
+    assert "## 무료 도구" in llms and "/fortune/saju/" in llms and "/tools/deposit-calc/" in llms
+
+    # 도구 페이지: 접근성 규격·사주·꿈해몽·계산기 흔적
+    saju = (out / "fortune/saju/index.html").read_text(encoding="utf-8")
+    assert "tool-panel" in saju and 'aria-live="polite"' in saju and "/data/saju_table.json" in saju
+    deposit = (out / "tools/deposit-calc/index.html").read_text(encoding="utf-8")
+    assert "15.4%" in deposit and "9.9%" in deposit and "aria-describedby" in deposit and "inputmode" in deposit
+    dream = (out / "fortune/dream/index.html").read_text(encoding="utf-8")
+    assert "돼지" in dream and "dream-list" in dream
+
+
+def test_hub_tools_links(site_root):
+    site_build.build(site_root)
+    out = site_root / "public"
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert 'href="/tools/deposit-calc/"' in home
+    assert 'href="/fortune/saju/"' in home
+    fortune = (out / "fortune/index.html").read_text(encoding="utf-8")
+    assert 'href="/fortune/daily/"' in fortune and 'href="/fortune/saju/"' in fortune and 'href="/fortune/dream/"' in fortune
+    tools = (out / "tools/index.html").read_text(encoding="utf-8")
+    assert "지금 쓸 수 있는 도구" in tools and 'href="/tools/deposit-calc/"' in tools
 
 
 def test_empty_hub_is_noindex(site_root):
+    # 빈 허브(글 0개·도구 없음)만 noindex·사이트맵 제외. 콘텐츠·도구가 있는 허브는 index.
+    for p in (site_root / "content" / "calendar").glob("*.md"):
+        p.unlink()
     site_build.build(site_root)
     out = site_root / "public"
+    calendar = (out / "calendar/index.html").read_text(encoding="utf-8")
+    assert 'content="noindex,follow"' in calendar
+    assert "첫 글을 준비하고 있습니다" in calendar
+    sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+    assert "https://saenghwalkok.pages.dev/calendar/" not in sitemap
     fortune = (out / "fortune/index.html").read_text(encoding="utf-8")
-    assert 'content="noindex,follow"' in fortune
-    assert "첫 글을 준비하고 있습니다" in fortune
+    assert 'content="index,follow"' in fortune  # 도구·콘텐츠를 갖춘 운세 허브
     tools = (out / "tools/index.html").read_text(encoding="utf-8")
     assert 'content="index,follow"' in tools
-    assert "제공 예정 도구" in tools
+    assert "제공 예정 도구" in tools and "지금 쓸 수 있는 도구" in tools
 
 
 def test_ads_disabled_before_approval(site_root):
@@ -171,10 +206,11 @@ def test_deleted_post_is_removed(site_root):
     assert stats["removed"] >= 1
     assert not (out / "tools/2027-minimum-wage/index.html").exists()
     assert not (out / "tools/2027-minimum-wage").exists()
-    tools = (out / "tools/index.html").read_text(encoding="utf-8")
-    assert 'content="noindex,follow"' in tools
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
-    assert "/tools/" not in sitemap
+    assert "https://saenghwalkok.pages.dev/tools/2027-minimum-wage/" not in sitemap
+    # 도구 페이지가 남아 있으므로 도구 허브는 계속 색인된다
+    tools = (out / "tools/index.html").read_text(encoding="utf-8")
+    assert 'content="index,follow"' in tools
 
 
 def test_validation_failure_stops_build(site_root):

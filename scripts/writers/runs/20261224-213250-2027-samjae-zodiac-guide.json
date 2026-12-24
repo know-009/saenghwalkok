@@ -1,0 +1,56 @@
+{
+  "slug": "2027-samjae-zodiac-guide",
+  "section": "fortune",
+  "plan": "scripts/writers/plans/2026-12-24/13-2027-samjae-zodiac-guide.json",
+  "started_at": "2026-12-24T21:32:42+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.55,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 2.28,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "AI 상투 문구 감지: '따라서'"
+  ],
+  "draft": {
+    "title": "2027년 삼재 띠와 계산법 — 들삼재·울삼재·날삼재 3년 흐름",
+    "description": "2027년 삼재에 해당하는 띠와 들삼재·울삼재·날삼재 3년 흐름, 출생 띠로 삼재를 계산하는 방법을 전통 상징 기준으로 정리했습니다.",
+    "chars": 1420
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1239,
+    "paragraphs": 9,
+    "sentences": 32,
+    "avg_sentence_len": 37.2,
+    "long_sentences_over_80": 1,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2027년 삼재 띠와 계산법 — 들삼재·울삼재·날삼재 3년 흐름",
+    "description": "2027년 삼재에 해당하는 띠와 들삼재·울삼재·날삼재 3년 흐름, 출생 띠로 삼재를 계산하는 방법을 전통 상징 기준으로 정리했습니다.",
+    "chars": 1239
+  },
+  "written": "content/fortune/2027-samjae-zodiac-guide.md",
+  "finished_at": "2026-12-24T21:32:50+09:00"
+}

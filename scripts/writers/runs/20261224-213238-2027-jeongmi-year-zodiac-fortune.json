@@ -1,0 +1,54 @@
+{
+  "slug": "2027-jeongmi-year-zodiac-fortune",
+  "section": "fortune",
+  "plan": "scripts/writers/plans/2026-12-24/12-2027-jeongmi-year-zodiac-fortune.json",
+  "started_at": "2026-12-24T21:32:25+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.11,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.29,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft": {
+    "title": "2027 정미년 띠별 운세 — 12띠 흐름과 삼재 띠 총정리",
+    "description": "2027년 정미년(양띠)을 맞아 12띠별 흐름과 삼재에 해당하는 띠, 새해를 준비하는 태도를 전통 상징으로 풀어낸 참고용 운세입니다.",
+    "chars": 1656
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1489,
+    "paragraphs": 6,
+    "sentences": 31,
+    "avg_sentence_len": 46.5,
+    "long_sentences_over_80": 2,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2027 정미년 띠별 운세 — 12띠 흐름과 삼재 띠 총정리",
+    "description": "2027년 정미년(양띠)을 맞아 12띠별 흐름과 삼재에 해당하는 띠, 새해를 준비하는 태도를 전통 상징으로 풀어낸 참고용 운세입니다.",
+    "chars": 1489
+  },
+  "written": "content/fortune/2027-jeongmi-year-zodiac-fortune.md",
+  "finished_at": "2026-12-24T21:32:38+09:00"
+}

@@ -1,0 +1,54 @@
+{
+  "slug": "mohw-weekly-briefing-2026-12-24",
+  "section": "trend",
+  "plan": "scripts/writers/plans/2026-12-24/10-mohw-weekly-briefing-2026-12-24.json",
+  "started_at": "2026-12-24T21:32:07+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.79,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.94,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft": {
+    "title": "보건복지부 12월 넷째 주 소식: 상급종합병원 47개소 지정 및 의료혁신 녹서",
+    "description": "보건복지부 2026년 12월 넷째 주 보도자료와 공지를 정리했습니다. 상급종합병원 6기 지정, 의료혁신 2045 녹서, 국민연금기금운용위원회 결과를 다룹니다.",
+    "chars": 1974
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 2018,
+    "paragraphs": 15,
+    "sentences": 46,
+    "avg_sentence_len": 42.3,
+    "long_sentences_over_80": 1,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "보건복지부 12월 넷째 주 소식: 상급종합병원 47개소 지정 및 의료혁신 녹서",
+    "description": "보건복지부 2026년 12월 넷째 주 보도자료와 공지를 정리했습니다. 상급종합병원 6기 지정, 의료혁신 2045 녹서, 국민연금기금운용위원회 결과를 다룹니다.",
+    "chars": 2018
+  },
+  "written": "content/trend/mohw-weekly-briefing-2026-12-24.md",
+  "finished_at": "2026-12-24T21:32:17+09:00"
+}

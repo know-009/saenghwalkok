@@ -31,6 +31,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from markdown_lite import parse_front_matter, render_markdown  # noqa: E402
 import validate_post  # noqa: E402
+import tool_pages  # noqa: E402
 
 ENGINE_VERSION = "m1-2"
 KST = timezone(timedelta(hours=9))
@@ -399,22 +400,49 @@ def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx
     sec = site["sections"][section]
     url = f"/{section}/"
     canonical = base_url + url
-    indexable = len(posts) > 0
+    ready_tools = [t for t in (site.get("tools") or []) if t.get("href")]
+    indexable = len(posts) > 0 or section == "fortune" or (section == "tools" and bool(ready_tools))
 
     parts = []
     if section == "tools":
-        cards = []
-        for t in site.get("tools") or []:
-            status = t.get("status", "준비 중")
-            badge_cls = "badge badge-wait" if status == "준비 중" else "badge"
-            cards.append(
-                f'<div class="card" id="tool-{esc(t["slug"])}">'
-                f'<span class="{badge_cls}">{esc(status)}</span>'
-                f'<span class="card-title">{esc(t["name"])}</span>'
-                f'<span class="card-desc">{esc(t["desc"])}</span></div>'
-            )
-        parts.append(f'<section class="block"><h2>제공 예정 도구</h2><div class="card-grid tools-grid">{"".join(cards)}</div></section>')
+        if ready_tools:
+            cards = []
+            for t in ready_tools:
+                status = t.get("status", "무료 도구")
+                cards.append(
+                    f'<a class="card" id="tool-{esc(t["slug"])}" href="{esc(t["href"])}">'
+                    f'<span class="badge">{esc(status)}</span>'
+                    f'<span class="card-title">{esc(t["name"])}</span>'
+                    f'<span class="card-desc">{esc(t["desc"])}</span></a>'
+                )
+            parts.append(f'<section class="block" aria-labelledby="tools-ready-heading"><div class="block-head"><h2 id="tools-ready-heading">지금 쓸 수 있는 도구</h2></div><div class="card-grid tools-grid">{"".join(cards)}</div></section>')
+        waiting = [t for t in (site.get("tools") or []) if not t.get("href")]
+        if waiting:
+            cards = []
+            for t in waiting:
+                status = t.get("status", "준비 중")
+                cards.append(
+                    f'<div class="card" id="tool-{esc(t["slug"])}">'
+                    f'<span class="badge badge-wait">{esc(status)}</span>'
+                    f'<span class="card-title">{esc(t["name"])}</span>'
+                    f'<span class="card-desc">{esc(t["desc"])}</span></div>'
+                )
+            parts.append(f'<section class="block" aria-labelledby="tools-wait-heading"><div class="block-head"><h2 id="tools-wait-heading">제공 예정 도구</h2></div><div class="card-grid tools-grid">{"".join(cards)}</div></section>')
         parts.append(f'<section class="block"><div class="block-head"><h2>도구 가이드</h2></div>{post_list_html(posts, site)}</section>')
+    elif section == "fortune":
+        cards = []
+        for t in tool_pages.FORTUNE_TOOL_CARDS:
+            cards.append(
+                f'<a class="card" href="{esc(t["href"])}">'
+                f'<span class="badge">{esc(t["badge"])}</span>'
+                f'<span class="card-title">{esc(t["title"])}</span>'
+                f'<span class="card-desc">{esc(t["desc"])}</span></a>'
+            )
+        parts.append(f'<section class="block" aria-labelledby="fortune-tools-heading"><div class="block-head"><h2 id="fortune-tools-heading">운세·꿈해몽 도구</h2></div><div class="card-grid section-grid">{"".join(cards)}</div></section>')
+        if posts:
+            parts.append(f'<section class="block" aria-labelledby="fortune-posts-heading"><div class="block-head"><h2 id="fortune-posts-heading">운세·꿈해몽 글</h2></div>{post_list_html(posts, site)}</section>')
+        else:
+            parts.append(post_list_html(posts, site))
     else:
         parts.append(post_list_html(posts, site))
 
@@ -453,9 +481,10 @@ def render_home(posts: list[dict], site: dict, templates: dict, constants: list[
     tool_cards = []
     for t in site.get("tools") or []:
         status = t.get("status", "준비 중")
-        badge_cls = "badge badge-wait" if status == "준비 중" else "badge"
+        badge_cls = "badge badge-wait" if not t.get("href") else "badge"
+        href = t.get("href") or f'/tools/#tool-{t["slug"]}'
         tool_cards.append(
-            f'<a class="card" href="/tools/#tool-{esc(t["slug"])}">'
+            f'<a class="card" href="{esc(href)}">'
             f'<span class="{badge_cls}">{esc(status)}</span>'
             f'<span class="card-title">{esc(t["name"])}</span>'
             f'<span class="card-desc">{esc(t["desc"])}</span></a>'
@@ -501,6 +530,58 @@ def render_home(posts: list[dict], site: dict, templates: dict, constants: list[
         "robots": "index,follow",
         "og_type": "website",
         "jsonld": jsonld_script(ld),
+        "content": content,
+    })
+    return render_tpl(templates["base.html"], page_ctx)
+
+
+def render_tool_page(tool: dict, site: dict, templates: dict, ctx: dict) -> str:
+    base_url = site["base_url"].rstrip("/")
+    canonical = base_url + tool["url"]
+    content = render_tpl(templates["tool.html"], {
+        "tool_title": esc(tool["title"]),
+        "tool_desc": esc(tool["desc"]),
+        "tool_eyebrow": esc(tool["eyebrow"]),
+        "tool_section_url": esc(tool["section_url"]),
+        "tool_section_title": esc(tool["section_title"]),
+        "tool_fields": tool["fields"],
+        "tool_submit": esc(tool["submit"]),
+        "tool_reset": esc(tool["reset"]),
+        "tool_result_label": esc(tool["result_label"]),
+        "tool_result_sub": esc(tool["result_sub"]),
+        "tool_result_extra": tool.get("result_extra", ""),
+        "tool_note": esc(tool["note"]),
+        "tool_extra": tool["extra"],
+    })
+    ld = {
+        "@context": "https://schema.org",
+        "@type": tool.get("jsonld_type", "WebApplication"),
+        "name": tool["title"],
+        "description": tool["desc"],
+        "url": canonical,
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "All",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+        "inLanguage": "ko-KR",
+        "isPartOf": {"@type": "WebSite", "name": site["name"], "url": base_url + "/"},
+    }
+    breadcrumb = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": base_url + "/"},
+            {"@type": "ListItem", "position": 2, "name": tool["section_title"], "item": base_url + tool["section_url"]},
+            {"@type": "ListItem", "position": 3, "name": tool["title"], "item": canonical},
+        ],
+    }
+    page_ctx = dict(ctx)
+    page_ctx.update({
+        "title": f'{esc(tool["title"])} | {esc(site["name"])}',
+        "description": esc(tool["desc"]),
+        "canonical": esc(canonical),
+        "robots": "index,follow",
+        "og_type": "website",
+        "jsonld": jsonld_script(ld) + "\n" + jsonld_script(breadcrumb),
         "content": content,
     })
     return render_tpl(templates["base.html"], page_ctx)
@@ -581,6 +662,10 @@ def build_llms_txt(site: dict, posts: list[dict], constants: list[dict], pages: 
         lines += ["", "## 최신 글"]
         for p in posts[:10]:
             lines.append(f"- [{p['title']}]({base_url}{p['url']}): {p['description']}")
+    lines += ["", "## 무료 도구"]
+    for out_path, meta in sorted(pages.items(), key=lambda kv: kv[1]["url"]):
+        if meta.get("type") == "tool":
+            lines.append(f"- [{meta['title']}]({base_url}{meta['url']})")
     lines += ["", "## 안내 페이지"]
     for out_path, meta in sorted(pages.items(), key=lambda kv: kv[1]["url"]):
         if meta.get("type") == "page":
@@ -690,6 +775,12 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
         add(pg["out"], pg["url"], "page", True, pg["updated"], pg["title"], "page|" + pg["raw"],
             (lambda ppg=pg, c=ctx: render_policy_page(ppg, site, templates, c)))
 
+    for tool in tool_pages.get_tool_pages():
+        ctx = base_ctx(site, templates, "fortune" if tool["slug"].startswith("fortune/") else "tools")
+        fp = "tool|" + tool["slug"] + "|" + tool["desc"] + "|" + tool["fields"] + "|" + tool["extra"]
+        add(tool["slug"] + "/index.html", tool["url"], "tool", True, tool.get("lastmod", site.get("launch_date", "")),
+            tool["title"], fp, (lambda tt=tool, c=ctx: render_tool_page(tt, site, templates, c)))
+
     ctx404 = base_ctx(site, templates, None)
     add("404.html", "/404.html", "404", False, site.get("launch_date", ""), "페이지를 찾을 수 없습니다",
         "404", lambda: render_404(site, templates, ctx404))
@@ -733,6 +824,15 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
                 if (not target.exists()) or target.read_bytes() != f.read_bytes():
                     target.write_bytes(f.read_bytes())
                     static_written += 1
+
+    # 사주·일진 기준표(정적 데이터) 복사
+    saju_table = root / "data" / "saju_table.json"
+    if saju_table.is_file():
+        target = out / "data" / "saju_table.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if (not target.exists()) or target.read_bytes() != saju_table.read_bytes():
+            target.write_bytes(saju_table.read_bytes())
+            static_written += 1
 
     # robots / sitemap / llms
     static_texts = {

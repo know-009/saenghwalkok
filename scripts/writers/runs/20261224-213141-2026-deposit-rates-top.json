@@ -1,0 +1,72 @@
+{
+  "slug": "2026-deposit-rates-top",
+  "section": "schedule",
+  "plan": "scripts/writers/plans/2026-12-24/07-2026-deposit-rates-top.json",
+  "started_at": "2026-12-24T21:31:19+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.35,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.57,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 10.68,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "AI 상투 문구 감지: '제공합니다'"
+  ],
+  "draft": {
+    "title": "2026년 12월 24일 정기예금 금리 상위 — SC제일은행·전북은행·부산은행",
+    "description": "금융감독원 금융상품한눈에에서 2026년 12월 24일 조회한 은행권 정기예금 금리 상위 상품과 우대조건을 정리했습니다.",
+    "chars": 1675
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1669,
+    "paragraphs": 8,
+    "sentences": 37,
+    "avg_sentence_len": 43.6,
+    "long_sentences_over_80": 2,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 24일 정기예금 금리 비교 — SC제일·전북·부산은행 상위권",
+    "description": "금융감독원 2026년 12월 24일 공시 기준, 은행권 정기예금 최고금리와 우대조건을 정리했습니다. SC제일은행이 4.25%로 가장 높습니다.",
+    "chars": 1669
+  },
+  "written": "content/schedule/2026-deposit-rates-top.md",
+  "finished_at": "2026-12-24T21:31:41+09:00"
+}

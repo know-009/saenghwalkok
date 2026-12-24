@@ -1,0 +1,63 @@
+{
+  "slug": "deposit-calc-guide",
+  "section": "tools",
+  "plan": "scripts/writers/plans/2026-12-24/16-deposit-calc-guide.json",
+  "started_at": "2026-12-24T21:40:12+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.95,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.22,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft": {
+    "title": "예적금 이자 계산기 사용법 — 일반과세 15.4%·비과세·세금우대 9.9% 비교",
+    "description": "생활콕 예적금 이자 계산기로 세후 이자와 만기 수령액을 구하는 방법과 일반과세 15.4%, 비과세 0%, 세금우대 9.9%의 차이를 정리했습니다.",
+    "chars": 1675
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1661,
+    "paragraphs": 14,
+    "sentences": 44,
+    "avg_sentence_len": 36.2,
+    "long_sentences_over_80": 1,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "예적금 이자 계산기 사용법 — 일반과세 15.4%·비과세·세금우대 9.9% 비교",
+    "description": "생활콕 예적금 이자 계산기로 세후 이자와 만기 수령액을 구하는 방법과 일반과세 15.4%, 비과세 0%, 세금우대 9.9%의 차이를 정리했습니다.",
+    "chars": 1661
+  },
+  "written": "content/tools/deposit-calc-guide.md",
+  "finished_at": "2026-12-24T21:43:42+09:00"
+}

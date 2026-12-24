@@ -1,0 +1,70 @@
+{
+  "slug": "birth-childcare-support-2026",
+  "section": "subsidy",
+  "plan": "scripts/writers/plans/2026-12-24/03-birth-childcare-support-2026.json",
+  "started_at": "2026-12-24T21:30:39+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.5,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.04,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.3,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft": {
+    "title": "출산·육아 지원 2종 — 임신·출산 진료비 100만원과 산모·신생아 건강관리",
+    "description": "건강보험 임신·출산 진료비 지원과 산모·신생아 건강관리 지원의 대상, 금액, 사용 기간, 신청 방법을 보조금24 기준으로 정리했습니다.",
+    "chars": 1374
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1389,
+    "paragraphs": 9,
+    "sentences": 40,
+    "avg_sentence_len": 33.3,
+    "long_sentences_over_80": 1,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "출산·육아 지원 2종 — 임신·출산 진료비 100만원과 산모·신생아 건강관리",
+    "description": "건강보험 임신·출산 진료비 지원과 산모·신생아 건강관리 지원의 대상, 금액, 사용 기간, 신청 방법을 보조금24 기준으로 정리했습니다.",
+    "chars": 1389
+  },
+  "written": "content/subsidy/birth-childcare-support-2026.md",
+  "finished_at": "2026-12-24T21:30:54+09:00"
+}

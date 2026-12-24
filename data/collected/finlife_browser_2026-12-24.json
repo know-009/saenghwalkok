@@ -1,0 +1,46 @@
+{
+  "collected_at": "2026-12-24T21:10:00+09:00",
+  "route": "browser helper page + temporary Cloudflare Worker relay (workspace direct network could not reach finlife.fss.or.kr)",
+  "endpoint": "https://finlife.fss.or.kr/finlifeapi/{depositProductsSearch|savingProductsSearch}.json?topFinGrpNo=020000&pageNo=1",
+  "source_org": "금융감독원 금융상품한눈에",
+  "deposit": {
+    "status": 200,
+    "total_count": 39,
+    "base_count": 39,
+    "option_count": 158,
+    "items": [
+      {"bank": "한국스탠다드차타드은행", "product": "e-그린세이브예금", "term": "12", "base": 4.05, "max": 4.25, "rate_type": "단리", "join_way": "인터넷,스마트폰", "special": "SC제일은행 최초 거래 신규고객 우대(보너스이율 0.2%), 만기 조건 충족 시 보너스이율"},
+      {"bank": "전북은행", "product": "JB 123 정기예금 (만기일시지급식)", "term": "12", "base": 3.6, "max": 4.2, "rate_type": "단리", "join_way": "인터넷,스마트폰", "special": "자동재예치 우대이율(1회차 0.1%~3회차 0.3%), 이벤트우대이율 2026.5.28~12.31"},
+      {"bank": "부산은행", "product": "더(The) 특판 정기예금", "term": "12", "base": 2.1, "max": 4.2, "rate_type": "단리", "join_way": "인터넷,스마트폰", "special": "우대이율 최대 2.10%p(모바일뱅킹 혜택알림 동의 0.10%p, 신규·중도해지 고객 1.40%p 등)"},
+      {"bank": "수협은행", "product": "Sh첫만남우대예금", "term": "12", "base": 3.11, "max": 4.16, "rate_type": "단리", "join_way": "인터넷,스마트폰", "special": "최대우대금리 1.05%(첫거래 1.0%, 마케팅 전체동의 0.05% 등)"},
+      {"bank": "부산은행", "product": "더(The) 레벨업 정기예금", "term": "12", "base": 2.65, "max": 4.15, "rate_type": "단리", "join_way": "스마트폰", "special": "우대이율 최대 1.50%p(모바일뱅킹 동의 0.10%p, 비대면 재예치 1.40%p)"},
+      {"bank": "제주은행", "product": "J정기예금 (만기지급식)", "term": "12", "base": 2.0, "max": 4.15, "rate_type": "단리", "join_way": "영업점,인터넷,스마트폰", "special": "우대요건 충족 시 최고 0.5%p 추가(비대면 가입 0.3%, 매월 로그인 등)"},
+      {"bank": "경남은행", "product": "The든든예금(시즌2)", "term": "12", "base": 2.55, "max": 4.1, "rate_type": "단리", "join_way": "스마트폰", "special": "마케팅 동의 0.05%, 신규고객 0.40%, 이벤트금리(비대면) 최대 1.10%"},
+      {"bank": "수협은행", "product": "Sh해양플라스틱Zero!예금 (만기일시지급식)", "term": "12", "base": 3.61, "max": 4.06, "rate_type": "단리", "join_way": "영업점,인터넷,스마트폰", "special": "최대우대금리 0.45%(서약·퀴즈미션·통장 최초신규·자동이체 실적)"},
+      {"bank": "전북은행", "product": "JB 다이렉트예금통장 (만기일시지급식)", "term": "12", "base": 4.03, "max": 4.03, "rate_type": "단리", "join_way": "인터넷,스마트폰", "special": "우대조건 없음"},
+      {"bank": "전북은행", "product": "JB 다이렉트(자유만기) 예금", "term": "12", "base": 4.03, "max": 4.03, "rate_type": "단리", "join_way": "스마트폰", "special": "우대조건 없음"},
+      {"bank": "수협은행", "product": "헤이(Hey)정기예금", "term": "12", "base": 4.01, "max": 4.01, "rate_type": "단리", "join_way": "인터넷,스마트폰", "special": "없음"},
+      {"bank": "전북은행", "product": "JB 다이렉트(자유만기) 예금", "term": "24", "base": 4.0, "max": 4.0, "rate_type": "단리", "join_way": "스마트폰", "special": "우대조건 없음"}
+    ]
+  },
+  "saving": {
+    "status": 200,
+    "total_count": 60,
+    "base_count": 60,
+    "option_count": 182,
+    "items": [
+      {"bank": "토스뱅크", "product": "토스뱅크 키워봐요 31일적금", "term": "1", "base": 1.0, "max": 10.0, "rate_type": "단리", "reserve": "자유적립식", "join_way": "스마트폰", "special": "저금 성공 일수에 따라 우대금리 차등(3일 2.0%, 7일 3.0%, 14일 5.0%, 21일 7.0%, 31일 9.0%)"},
+      {"bank": "케이뱅크", "product": "마이키즈 적금", "term": "36", "base": 3.3, "max": 7.3, "rate_type": "단리", "reserve": "자유적립식", "join_way": "스마트폰", "special": "입금실적에 따라 우대금리 적용, 금리쿠폰 입력 시 우대"},
+      {"bank": "케이뱅크", "product": "마이키즈 적금", "term": "12", "base": 3.0, "max": 7.0, "rate_type": "단리", "reserve": "자유적립식", "join_way": "스마트폰", "special": "입금실적·금리쿠폰 우대"},
+      {"bank": "케이뱅크", "product": "마이키즈 적금", "term": "24", "base": 3.0, "max": 7.0, "rate_type": "단리", "reserve": "자유적립식", "join_way": "스마트폰", "special": "입금실적·금리쿠폰 우대"},
+      {"bank": "카카오뱅크", "product": "카카오뱅크 우리아이적금", "term": "12", "base": 3.0, "max": 7.0, "rate_type": "단리", "reserve": "자유적립식", "join_way": "스마트폰", "special": "자동이체 우대 연 4.00%p(계약월수 1/2 이상 자동이체 납입·만기 해지)"},
+      {"bank": "경남은행", "product": "오면우대! 하면우대! 정기적금", "term": "12", "base": 1.9, "max": 7.0, "rate_type": "단리", "reserve": "정액적립식", "join_way": "영업점,인터넷,스마트폰", "special": "신규고객 가입 3.0%, 마케팅동의 0.1%, 카드 결제 2.0% 등"},
+      {"bank": "케이뱅크", "product": "궁금한 적금", "term": "1", "base": 0.7, "max": 6.7, "rate_type": "단리", "reserve": "자유적립식", "join_way": "스마트폰", "special": "입금 때마다 우대금리 랜덤 누적(최고 연 6.0%)"},
+      {"bank": "농협은행", "product": "NH1934월복리적금", "term": "12", "base": 2.9, "max": 6.4, "rate_type": "복리", "reserve": "자유적립식", "join_way": "영업점,인터넷,스마트폰", "special": "급여실적 1.0%p, 비대면 이체 0.3%p, 마케팅 동의 0.2%p, 농업계고·청년농부사관학교 졸업자 우대"},
+      {"bank": "농협은행", "product": "NH1934월복리적금", "term": "24", "base": 2.85, "max": 6.35, "rate_type": "복리", "reserve": "자유적립식", "join_way": "영업점,인터넷,스마트폰", "special": "급여실적 1.0%p 등 우대"},
+      {"bank": "농협은행", "product": "NH1934월복리적금", "term": "6", "base": 2.8, "max": 6.3, "rate_type": "복리", "reserve": "자유적립식", "join_way": "영업점,인터넷,스마트폰", "special": "급여실적 1.0%p 등 우대"},
+      {"bank": "국민은행", "product": "KB 특★한 적금", "term": "1", "base": 2.0, "max": 6.0, "rate_type": "단리", "reserve": "자유적립식", "join_way": "스마트폰", "special": "항목별 조건 충족 시 최고 연 4.0%p 우대"},
+      {"bank": "국민은행", "product": "KB 특★한 적금", "term": "3", "base": 2.0, "max": 6.0, "rate_type": "단리", "reserve": "자유적립식", "join_way": "스마트폰", "special": "항목별 조건 충족 시 최고 연 4.0%p 우대"}
+    ]
+  }
+}

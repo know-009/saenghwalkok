@@ -1,0 +1,54 @@
+{
+  "slug": "2027-lunar-holidays-seollal",
+  "section": "calendar",
+  "plan": "scripts/writers/plans/2026-12-24/05-2027-lunar-holidays-seollal.json",
+  "started_at": "2026-12-24T21:31:05+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 2.61,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 2.29,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft": {
+    "title": "2027년 설날·대보름 날짜 — 음력 1월 1일은 2월 6일, 연휴 확인법",
+    "description": "2027년 정미년 설날과 대보름의 양력 날짜, 1월 1일 요일, 공휴일·대체공휴일을 확인하는 방법을 음양력 계산 기준으로 정리했습니다.",
+    "chars": 1035
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1025,
+    "paragraphs": 6,
+    "sentences": 28,
+    "avg_sentence_len": 35.1,
+    "long_sentences_over_80": 1,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2027년 설날·대보름 날짜 — 음력 1월 1일은 2월 6일, 연휴 확인법",
+    "description": "2027년 정미년 설날과 대보름의 양력 날짜, 1월 1일 요일, 공휴일·대체공휴일을 확인하는 방법을 음양력 계산 기준으로 정리했습니다.",
+    "chars": 1025
+  },
+  "written": "content/calendar/2027-lunar-holidays-seollal.md",
+  "finished_at": "2026-12-24T21:31:11+09:00"
+}

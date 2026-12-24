@@ -1,0 +1,54 @@
+{
+  "slug": "winter-energy-support-2026",
+  "section": "subsidy",
+  "plan": "scripts/writers/plans/2026-12-24/02-winter-energy-support-2026.json",
+  "started_at": "2026-12-24T21:30:26+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.95,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.97,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft": {
+    "title": "겨울철 에너지 지원 4종 — 에너지바우처·도시가스 요금 경감·난방지원 한눈에",
+    "description": "2026년 겨울 기준 에너지바우처, 사회적 배려대상자 도시가스요금 경감, 저소득층 난방지원, 고효율 조명 교체의 대상과 신청 방법을 정리했습니다.",
+    "chars": 1890
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1894,
+    "paragraphs": 13,
+    "sentences": 43,
+    "avg_sentence_len": 42.5,
+    "long_sentences_over_80": 1,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "겨울철 에너지 지원 4종 — 에너지바우처·도시가스 요금 경감·난방지원 한눈에",
+    "description": "2026년 겨울 기준 에너지바우처, 사회적 배려대상자 도시가스요금 경감, 저소득층 난방지원, 고효율 조명 교체의 대상과 신청 방법을 정리했습니다.",
+    "chars": 1894
+  },
+  "written": "content/subsidy/winter-energy-support-2026.md",
+  "finished_at": "2026-12-24T21:30:39+09:00"
+}

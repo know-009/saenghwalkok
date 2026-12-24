@@ -1,0 +1,9 @@
+{
+  "slug": "bojogeum24-2026-benefits",
+  "section": "subsidy",
+  "plan": "scripts/writers/plans/2026-12-24/01-bojogeum24-2026-benefits.json",
+  "started_at": "2026-12-24T21:51:35+09:00",
+  "steps": [],
+  "ok": false,
+  "error": "저장된 초안 JSON 파싱 실패: JSON 객체를 찾지 못했습니다"
+}

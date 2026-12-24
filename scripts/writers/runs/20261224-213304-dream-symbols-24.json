@@ -1,0 +1,54 @@
+{
+  "slug": "dream-symbols-24",
+  "section": "fortune",
+  "plan": "scripts/writers/plans/2026-12-24/14-dream-symbols-24.json",
+  "started_at": "2026-12-24T21:32:50+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.75,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.33,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft": {
+    "title": "꿈해몽 상징 24종 — 돼지·뱀·이·물 꿈의 기본 의미와 상황 예시",
+    "description": "동물·자연·신체·물품·음식·인물·장소로 나눈 보편 꿈 상징 24종의 기본 의미와 상황 예시를 생활콕 꿈해몽 검색기 기준으로 정리했습니다.",
+    "chars": 1815
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1818,
+    "paragraphs": 6,
+    "sentences": 31,
+    "avg_sentence_len": 57.1,
+    "long_sentences_over_80": 1,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "꿈해몽 상징 24종 — 돼지·뱀·이·물 꿈의 기본 의미와 상황 예시",
+    "description": "동물·자연·신체·물품·음식·인물·장소로 나눈 보편 꿈 상징 24종의 기본 의미와 상황 예시를 생활콕 꿈해몽 검색기 기준으로 정리했습니다.",
+    "chars": 1818
+  },
+  "written": "content/fortune/dream-symbols-24.md",
+  "finished_at": "2026-12-24T21:33:04+09:00"
+}

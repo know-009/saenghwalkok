@@ -1,0 +1,72 @@
+{
+  "slug": "iljin-saju-tool-guide",
+  "section": "fortune",
+  "plan": "scripts/writers/plans/2026-12-24/15-iljin-saju-tool-guide.json",
+  "started_at": "2026-12-24T21:33:04+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.35,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 2.28,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.0,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "AI 상투 문구 감지: '제공합니다'"
+  ],
+  "draft": {
+    "title": "일진·사주·만세력 보는 법 — 오늘의 운세와 간편 사주 활용 가이드",
+    "description": "일진과 사주의 기본 개념을 짚고, 생활콕 오늘의 운세·간편 사주·꿈해몽 도구를 활용하는 방법을 정리했습니다.",
+    "chars": 1411
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1407,
+    "paragraphs": 8,
+    "sentences": 37,
+    "avg_sentence_len": 36.6,
+    "long_sentences_over_80": 1,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "일진·사주·만세력 보는 법 — 오늘의 운세와 간편 사주 활용 가이드",
+    "description": "일진과 사주의 기본 개념을 짚고, 생활콕 오늘의 운세·간편 사주·꿈해몽 도구를 활용하는 방법을 정리했습니다.",
+    "chars": 1407
+  },
+  "written": "content/fortune/iljin-saju-tool-guide.md",
+  "finished_at": "2026-12-24T21:33:16+09:00"
+}

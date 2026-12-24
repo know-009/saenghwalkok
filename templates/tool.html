@@ -1,6 +1,6 @@
-<nav class="breadcrumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">›</span><a href="/tools/">무료 도구</a><span aria-hidden="true">›</span><span aria-current="page">{{tool_title}}</span></nav>
+<nav class="breadcrumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">›</span><a href="{{tool_section_url}}">{{tool_section_title}}</a><span aria-hidden="true">›</span><span aria-current="page">{{tool_title}}</span></nav>
 <header class="page-head">
-  <p class="eyebrow">무료 도구</p>
+  <p class="eyebrow">{{tool_eyebrow}}</p>
   <h1>{{tool_title}}</h1>
   <p class="lead">{{tool_desc}}</p>
 </header>
@@ -18,14 +18,15 @@
   <form id="tool-form" novalidate>
     {{tool_fields}}
     <div class="tool-actions">
-      <button type="submit" class="btn btn-primary btn-block">계산하기</button>
-      <button type="reset" class="btn btn-ghost">초기화</button>
+      <button type="submit" class="btn btn-primary btn-block">{{tool_submit}}</button>
+      <button type="reset" class="btn btn-ghost">{{tool_reset}}</button>
     </div>
   </form>
   <div class="result-card" id="tool-result" aria-live="polite" hidden>
-    <p class="result-label">계산 결과</p>
+    <p class="result-label">{{tool_result_label}}</p>
     <p class="result-value" id="tool-result-value">—</p>
-    <p class="result-sub">{{tool_result_sub}}</p>
+    <p class="result-sub" id="tool-result-sub">{{tool_result_sub}}</p>
+    {{tool_result_extra}}
   </div>
   <div class="tool-note">{{tool_note}}</div>
 </section>

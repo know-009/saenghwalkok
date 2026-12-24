@@ -1,0 +1,54 @@
+{
+  "slug": "dart-weekly-disclosures-2026-12-24",
+  "section": "trend",
+  "plan": "scripts/writers/plans/2026-12-24/11-dart-weekly-disclosures-2026-12-24.json",
+  "started_at": "2026-12-24T21:32:17+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 2.96,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.5,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft": {
+    "title": "DART 최근 7일 공시 — 주요사항보고 290건·발행공시 730건 한눈에",
+    "description": "금융감독원 OpenDART에서 2026년 12월 17일부터 24일까지 주요사항보고와 발행공시를 조회해 공모·증자 흐름을 정리했습니다.",
+    "chars": 1482
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1481,
+    "paragraphs": 16,
+    "sentences": 34,
+    "avg_sentence_len": 41.9,
+    "long_sentences_over_80": 2,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "DART 최근 7일 공시 — 주요사항보고 290건·발행공시 730건 한눈에",
+    "description": "금융감독원 OpenDART에서 2026년 12월 17일부터 24일까지 주요사항보고와 발행공시를 조회해 공모·증자 흐름을 정리했습니다.",
+    "chars": 1481
+  },
+  "written": "content/trend/dart-weekly-disclosures-2026-12-24.md",
+  "finished_at": "2026-12-24T21:32:25+09:00"
+}

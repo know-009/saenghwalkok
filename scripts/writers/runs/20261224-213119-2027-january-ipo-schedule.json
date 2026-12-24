@@ -1,0 +1,54 @@
+{
+  "slug": "2027-january-ipo-schedule",
+  "section": "schedule",
+  "plan": "scripts/writers/plans/2026-12-24/06-2027-january-ipo-schedule.json",
+  "started_at": "2026-12-24T21:31:11+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.68,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 2.71,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft": {
+    "title": "2027년 1월 공모주 청약 일정 9종목 희망 공모가 주간사 정리",
+    "description": "38커뮤니케이션과 DART 공시를 바탕으로 2027년 1월 공모주 청약 일정 9종목의 희망 공모가와 주간사 정보를 정리했습니다.",
+    "chars": 1816
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 1816,
+    "paragraphs": 9,
+    "sentences": 39,
+    "avg_sentence_len": 45.1,
+    "long_sentences_over_80": 1,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2027년 1월 공모주 청약 일정 9종목 — 희망 공모가·주간사 정리",
+    "description": "38커뮤니케이션 일정표와 DART 공시를 2026년 12월 24일 기준으로 확인해 2027년 1월 공모주 청약 일정과 주간사를 정리했습니다.",
+    "chars": 1816
+  },
+  "written": "content/schedule/2027-january-ipo-schedule.md",
+  "finished_at": "2026-12-24T21:31:19+09:00"
+}

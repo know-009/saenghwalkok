@@ -5,7 +5,7 @@
 
 - 운영 주소: https://saenghwalkok.pages.dev
 - GitHub: https://github.com/know-009/saenghwalkok (저장소 생성 대기)
-- 현재 단계: **M1 — 뼈대 구축 및 무료 배포**
+- 현재 단계: **M2 — 무료 도구·수집 파이프라인·초기 콘텐츠 구축**
 
 ## 폴더 구조
 
@@ -16,18 +16,25 @@ content/
 data/
   site.json             # 사이트 설정(이름·주소·메뉴·도구 목록·광고 스위치·문의처)
   yearly_constants.json # 연도별 공식 상수(팩트체크 기준 데이터)
-  dream_keywords.json   # 꿈해몽 시드 키워드
+  dream_keywords.json   # 꿈해몽 시드 키워드(보편 상징 24종)
+  saju_table.json       # 1900~2050 일진·음력·사주 기준표(lunar-python 1.5.0 생성)
+  collected/            # 수집기 실측 결과(YYYY-MM-DD.json, 키 값 없음)
   db.json               # 증분 빌드용 페이지 지문(fingerprint) 저장소
 templates/              # base · index · hub · article · page · tool · 404 (순수 {{token}} 치환)
 scripts/
-  build.py              # 정적 빌드 엔진(증분 빌드)
+  build.py              # 정적 빌드 엔진(증분 빌드 + 도구 페이지)
   validate_post.py      # 발행 전 팩트체크·품질 검증 (우회 플래그 없음)
   saju.py               # 사주·만세력·삼재 계산 코어 (lunar-python 고정)
+  gen_fortune_data.py   # 사주·일진 클라이언트 기준표 생성기
+  tool_pages.py         # 오늘의 운세·사주·꿈해몽·예적금 계산기 페이지 정의
+  collectors/           # 무료 API 3종(finlife·gov24·opendart) + 무키 소스 수집기
+  writers/              # 글쓰기 2단계 파이프라인(EXAONE 초안 → Gemini 검수 → validate_post)
   markdown_lite.py      # 경량 마크다운 렌더러
-  check_layout.py       # Playwright 320/375/1280 레이아웃 검증(고정 샘플·키보드·확대)
+  check_layout.py       # Playwright 320/375/1280 레이아웃·도구 동작 검증
   deploy_cloudflare.py  # Cloudflare Pages Direct Upload 배포
-assets/                 # style.css(디자인 시스템 v1.0, 모바일 375px 최적화), favicon.svg
+assets/                 # style.css(디자인 시스템 v1.0), favicon.svg
 docs/DESIGN_SYSTEM.md   # 디자인 시스템 표준(색·타이포·컴포넌트·금지 패턴·체크리스트)
+docs/WRITING_GUIDE.md   # 고정 5단 뼈대·모바일 가독성·2단계 작성 표준
 public/                 # 빌드 산출물 (.gitignore, 배포 대상)
 tests/                  # 사주 고정 벡터 · 팩트체크 · 빌드 · 디자인 시스템 회귀 테스트 (fixtures/layout_stress.html)
 ```
@@ -48,7 +55,15 @@ python scripts/build.py           # 증분 빌드 → public/
 python scripts/build.py --full    # 전체 재생성
 python scripts/build.py --clean   # public/ 비우고 전체 빌드
 python -m pytest -q               # 테스트 63개(디자인 시스템 회귀 포함)
-python scripts/check_layout.py --zoom   # 320/375/1280 레이아웃·키보드·200% 검증(Playwright)
+python scripts/check_layout.py --zoom   # 320/375/1280 레이아웃·키보드·200%·도구 동작 검증(Playwright)
+
+# 수집기 실측(키는 환경변수로만. 값 출력·저장 금지)
+DATA_GO_KR_API_KEY="$DATA_GO_KR_API_KEY" DART_API_KEY="$DART_API_KEY" FINLIFE_API_KEY="$FINLIFE_API_KEY" \
+  python scripts/collectors/run_all.py
+
+# 글쓰기 2단계 파이프라인(EXAONE 초안 → Gemini 검수 → validate_post)
+LG_EXAONE_API_KEY="$LG_EXAONE_API_KEY" GEMINI_API_KEY="$GEMINI_API_KEY" \
+  python scripts/writers/generate.py --all
 ```
 
 배포(로컬 환경의 금고 토큰 사용, 토큰 값은 출력·파일 저장 금지):

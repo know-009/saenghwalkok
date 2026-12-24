@@ -140,6 +140,96 @@ def check_page(page, base: str, url: str, vp_name: str, label: str, shots: str |
         page.screenshot(path=str(Path(shots) / f"{kind}_{vp_name}_{safe}.png"), full_page=True)
 
 
+def check_tool_interactions(browser, base: str, failures: list) -> int:
+    """계산기·운세 도구의 실제 입력/계산 동작과 접근성 속성을 확인한다(모바일 375)."""
+    checks = 0
+    ctx = browser.new_context(viewport={"width": 375, "height": 812}, device_scale_factor=1)
+    page = ctx.new_page()
+    page.set_default_timeout(12000)
+
+    def ok(cond, label, detail=""):
+        nonlocal checks
+        checks += 1
+        if not cond:
+            failures.append({"kind": "tool", "viewport": "mobile", "url": label, "detail": detail})
+
+    try:
+        # 1) 예적금 이자 계산기 — 목돈 예금
+        page.goto(base + "/tools/deposit-calc/", wait_until="load")
+        page.fill("#principal", "10000000")
+        page.fill("#months", "12")
+        page.fill("#rate", "3.5")
+        page.select_option("#tax", "15.4")
+        page.click("#tool-form button[type=submit]")
+        ok(page.is_visible("#tool-result"), "deposit: result shown")
+        ok("10,296,100원" in page.inner_text("#tool-result-value"), "deposit: total", page.inner_text("#tool-result-value"))
+        rows = page.inner_text("#deposit-rows")
+        ok("350,000원" in rows and "53,900원" in rows and "296,100원" in rows, "deposit: rows", rows[:200])
+        ok(page.get_attribute("#tool-result", "aria-live") == "polite", "deposit: aria-live")
+        # 적금 모드 + 비과세
+        page.check("#mode-saving")
+        page.fill("#monthly", "500000")
+        page.fill("#months", "12")
+        page.fill("#rate", "3.5")
+        page.select_option("#tax", "0")
+        page.click("#tool-form button[type=submit]")
+        ok("6,113,750원" in page.inner_text("#tool-result-value"), "saving: total", page.inner_text("#tool-result-value"))
+        # 오류 검증: aria-invalid + error + 결과 숨김
+        page.fill("#months", "0")
+        page.click("#tool-form button[type=submit]")
+        ok(page.get_attribute("#months", "aria-invalid") == "true", "deposit: aria-invalid")
+        ok(page.is_visible("#months-error"), "deposit: error visible")
+        ok(page.is_hidden("#tool-result"), "deposit: result hidden on error")
+        ok(page.get_attribute("#months", "aria-describedby").find("months-error") >= 0, "deposit: aria-describedby")
+
+        # 2) 간편 사주 — 1992-09-17 12:00 => 壬申 己酉 丙申 甲午
+        page.goto(base + "/fortune/saju/", wait_until="load")
+        page.wait_for_function("typeof TABLE !== 'undefined' && TABLE !== null")
+        page.fill("#year", "1992"); page.fill("#month", "9"); page.fill("#day", "17")
+        page.select_option("#hour", "12"); page.fill("#minute", "0")
+        page.click("#tool-form button[type=submit]")
+        ok(page.inner_text("#tool-result-value").strip() == "壬申 己酉 丙申 甲午", "saju: pillars", page.inner_text("#tool-result-value"))
+        ok("원숭이띠" in page.inner_text("#saju-rows"), "saju: zodiac")
+        # 음력 1992-08-21, 시각 모름 => 3기둥
+        page.select_option("#calendar", "lunar")
+        page.fill("#year", "1992"); page.fill("#month", "8"); page.fill("#day", "21")
+        page.select_option("#hour", "")
+        page.click("#tool-form button[type=submit]")
+        ok(page.inner_text("#tool-result-value").strip() == "壬申 己酉 丙申 —", "saju: lunar no-hour", page.inner_text("#tool-result-value"))
+        # 범위 가드: 1899년 거부
+        page.select_option("#calendar", "solar")
+        page.fill("#year", "1899")
+        page.click("#tool-form button[type=submit]")
+        ok(page.get_attribute("#year", "aria-invalid") == "true", "saju: year guard aria-invalid")
+        ok(page.is_visible("#year-error"), "saju: year guard error")
+
+        # 3) 오늘의 운세 — 2026-12-24 = 壬申일, 띠별 12행
+        page.goto(base + "/fortune/daily/", wait_until="load")
+        page.wait_for_function("typeof TABLE !== 'undefined' && TABLE !== null")
+        page.fill("#date", "2026-12-24")
+        page.click("#tool-form button[type=submit]")
+        ok(page.inner_text("#tool-result-value").strip() == "壬申일", "daily: iljin", page.inner_text("#tool-result-value"))
+        ok(page.locator("#daily-rows .result-row").count() == 12, "daily: 12 zodiac rows")
+        ok("말띠" in page.inner_text("#tool-result-sub"), "daily: year zodiac")
+
+        # 4) 꿈해몽 검색기 — 24종, 돼지 검색, 0건 안내
+        page.goto(base + "/fortune/dream/", wait_until="load")
+        ok(page.inner_text("#tool-result-value").strip() == "24개 상징", "dream: initial 24")
+        page.fill("#keyword", "돼지")
+        page.wait_for_timeout(350)
+        ok(page.inner_text("#tool-result-value").strip() == "1개 상징", "dream: pig count", page.inner_text("#tool-result-value"))
+        ok("돼지 꿈" in page.inner_text("#dream-list"), "dream: pig result")
+        page.fill("#keyword", "없는검색어zz")
+        page.wait_for_timeout(350)
+        ok(page.inner_text("#tool-result-value").strip() == "0개 상징", "dream: empty count")
+        ok("검색 결과가 없습니다" in page.inner_text("#dream-list"), "dream: empty message")
+    except Exception as e:  # noqa: BLE001
+        failures.append({"kind": "tool", "viewport": "mobile", "url": "exception", "detail": f"{type(e).__name__}: {e}"})
+    finally:
+        ctx.close()
+    return checks
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="생활콕 레이아웃 검증(Playwright)")
     ap.add_argument("--public", default=str(ROOT / "public"))
@@ -174,6 +264,7 @@ def main(argv=None) -> int:
     failures: list[dict] = []
     keyboard: list[dict] = []
     checked = 0
+    tool_checks = 0
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
@@ -222,6 +313,9 @@ def main(argv=None) -> int:
                     if res["rootOverflow"] > 1 or res["overflow"] or res["clipped"]:
                         failures.append({"kind": "zoom200", "viewport": "200%", "url": "stress", **res})
                 ctx.close()
+            # 도구 실제 입력·계산 동작 검증(모바일 375)
+            if (public / "tools/deposit-calc/index.html").is_file():
+                tool_checks = check_tool_interactions(browser, base, failures)
             browser.close()
     finally:
         server.shutdown()
@@ -235,6 +329,7 @@ def main(argv=None) -> int:
         "viewports": [f"{w}x{h}" for w, h in VIEWPORTS.values()],
         "zoom200": bool(args.zoom),
         "checks": checked,
+        "tool_checks": tool_checks,
         "keyboard_tab_steps": len(keyboard),
         "keyboard_focus_path": [f"{k.get('tag')}.{k.get('cls')}" for k in keyboard],
         "failures": len(failures),
