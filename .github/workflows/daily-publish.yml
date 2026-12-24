@@ -1,0 +1,100 @@
+name: Daily Publish
+
+# 매일 06:30 KST(21:30 UTC) 자동 수집·생성·검증·빌드·배포 + 수동 workflow_dispatch
+on:
+  schedule:
+    - cron: "30 21 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "생성할 글 수 (1~3, 기본 3 = 하루 2~3편 균형)"
+        required: false
+        default: "3"
+      skip_collect:
+        description: "수집을 건너뛰고 최근 수집 데이터로만 실행"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-publish
+  cancel-in-progress: false
+
+jobs:
+  daily-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install playwright==1.65.3
+          python -m playwright install --with-deps chromium
+
+      - name: Run daily pipeline (collect -> generate -> validate -> build.py --full -> pytest -> check_layout.py)
+        id: daily
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          FINLIFE_API_KEY: ${{ secrets.FINLIFE_API_KEY }}
+          LG_EXAONE_API_KEY: ${{ secrets.LG_EXAONE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EXAONE_TIMEOUT: "60"
+          GEMINI_TIMEOUT: "120"
+          PYTHONUNBUFFERED: "1"
+          INPUT_COUNT: ${{ github.event.inputs.count }}
+          INPUT_SKIP_COLLECT: ${{ github.event.inputs.skip_collect }}
+        run: |
+          COUNT="${INPUT_COUNT:-3}"
+          EXTRA=""
+          if [ "$INPUT_SKIP_COLLECT" = "true" ]; then EXTRA="--skip-collect"; fi
+          python scripts/daily_pipeline.py --count "$COUNT" $EXTRA
+
+      - name: Upload daily report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-report-${{ github.run_id }}
+          path: data/daily_reports/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit and push published articles
+        if: steps.daily.outputs.has_changes == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content assets/images data scripts/writers/plans scripts/writers/runs
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(saenghwalkok): 일일 자동 발행 $(date +%F) (${{ steps.daily.outputs.published_count }}편)"
+          git pull --rebase --autostash origin main
+          git push origin main
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.daily.outputs.has_changes == 'true'
+        env:
+          CLOUDFLARE_WORKERS_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python scripts/deploy_cloudflare.py --dir public --project saenghwalkok \
+            --message "생활콕 일일 자동 발행 $(date +%F) (${{ steps.daily.outputs.published_count }}편)"
