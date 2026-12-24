@@ -39,6 +39,9 @@ KST = timezone(timedelta(hours=9))
 SECTION_ORDER = ["calendar", "subsidy", "trend", "schedule", "fortune", "tools"]
 POLICY_ORDER = ["about", "privacy", "terms", "disclaimer", "contact"]
 TEMPLATE_FILES = ["base.html", "index.html", "hub.html", "article.html", "page.html", "tool.html", "404.html"]
+# Cloudflare Pages가 정적 에셋에 4시간 캐시(max-age=14400)를 내려주기 때문에, 새 HTML과
+# 옛 CSS/JS가 섞여 화면이 깨지지 않도록 에셋 URL에 파일 내용 해시(앞 8자리)를 ?v=로 붙인다.
+VERSIONED_ASSETS = ("style.css", "app.js", "tool-detail.css")
 
 
 class BuildError(RuntimeError):
@@ -71,11 +74,53 @@ def load_site(root: Path) -> dict:
     return load_json(root / "data" / "site.json")
 
 
+def asset_versions(root: Path) -> dict[str, str]:
+    """assets/ 정적 파일별 내용 해시(sha256 앞 8자리). 파일이 없으면 그 항목은 생략."""
+    versions: dict[str, str] = {}
+    for name in VERSIONED_ASSETS:
+        p = Path(root) / "assets" / name
+        try:
+            versions[name] = hashlib.sha256(p.read_bytes()).hexdigest()[:8]
+        except OSError:
+            continue
+    return versions
+
+
+def apply_asset_versions(text: str, versions: dict[str, str]) -> str:
+    """`/assets/style.css` 참조를 `/assets/style.css?v=<8자리 해시>`로 바꾼다.
+
+    이미 ?v= 쿼리가 붙어 있으면 새 해시로 덮어써 중복 `?v=`가 생기지 않게 한다.
+    """
+    for name, ver in versions.items():
+        pattern = re.compile(r"(/assets/" + re.escape(name) + r")(?:\?[^\"'\s>]*)?")
+        text = pattern.sub(lambda m, v=ver: f"{m.group(1)}?v={v}", text)
+    return text
+
+
 def load_templates(root: Path) -> dict[str, str]:
+    versions = asset_versions(root)
     tpls = {}
     for name in TEMPLATE_FILES:
-        tpls[name] = (root / "templates" / name).read_text(encoding="utf-8")
+        raw = (root / "templates" / name).read_text(encoding="utf-8")
+        tpls[name] = apply_asset_versions(raw, versions)
     return tpls
+
+
+def build_headers() -> str:
+    """Cloudflare Pages `_headers` — HTML은 항상 재검증하고 에셋은 해시 URL로 버전 관리한다.
+
+    `/*` 규칙이 먼저, 좁은 `/assets/*` 규칙이 뒤에 와야 한다. 같은 헤더를 다시 정의할 때는
+    Cloudflare 문서대로 앞 규칙의 Cache-Control을 `! Cache-Control`로 떼어 낸 뒤 설정한다.
+    """
+    return (
+        "# 생활콕 — Cloudflare Pages 커스텀 헤더\n"
+        "/*\n"
+        "  Cache-Control: public, max-age=0, must-revalidate\n"
+        "\n"
+        "/assets/*\n"
+        "  ! Cache-Control\n"
+        "  Cache-Control: public, max-age=14400, must-revalidate\n"
+    )
 
 
 def global_hash(site_raw: str, templates: dict[str, str]) -> str:
@@ -804,17 +849,19 @@ def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx
         "schedule": ("/tools/deposit-calc/", "/tools/holiday-calc/", "/tools/car-tax-calc/"),
         "fortune": ("/fortune/daily/", "/fortune/saju/", "/fortune/dream/"),
     }
+    hub_tools_html = ""
     if section in hub_tool_map:
         by_href = {t.get("href"): t for t in (site.get("tools") or []) if t.get("href")}
         picks = [by_href[h] for h in hub_tool_map[section] if h in by_href]
         if picks:
-            parts.append(
+            hub_tools_html = (
                 '<section class="block" aria-labelledby="hub-tools-heading">'
                 '<div class="block-head"><h2 id="hub-tools-heading">함께 쓰면 좋은 도구</h2>'
                 '<a class="more" href="/tools/">도구 전체 보기</a></div>'
                 f'<div class="card-grid tools-grid">{tool_cards_html(picks)}</div></section>'
             )
     if section == "tools":
+        # 도구 허브는 도구 목록이 본체이므로 소개 → 도구 → 가이드 글 순서를 유지한다.
         if ready_tools:
             cards = []
             for t in ready_tools:
@@ -840,23 +887,28 @@ def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx
             parts.append(f'<section class="block" aria-labelledby="tools-wait-heading"><div class="block-head"><h2 id="tools-wait-heading">제공 예정 도구</h2></div><div class="card-grid tools-grid">{"".join(cards)}</div></section>')
         if posts:
             parts.append(f'<section class="block"><div class="block-head"><h2>도구 가이드</h2></div>{post_list_html(posts, site)}</section>')
-    elif section == "fortune":
-        cards = []
-        for t in tool_pages.FORTUNE_TOOL_CARDS:
-            cards.append(
-                f'<a class="card" href="{esc(t["href"])}">'
-                f'<span class="badge">{esc(t["badge"])}</span>'
-                f'<span class="card-title">{esc(t["title"])}</span>'
-                f'<span class="card-desc">{esc(t["desc"])}</span></a>'
-            )
-        parts.append(f'<section class="block" aria-labelledby="fortune-tools-heading"><div class="block-head"><h2 id="fortune-tools-heading">운세·꿈해몽 도구</h2></div><div class="card-grid section-grid">{"".join(cards)}</div></section>')
-        if posts:
-            parts.append(f'<section class="block" aria-labelledby="fortune-posts-heading"><div class="block-head"><h2 id="fortune-posts-heading">운세·꿈해몽 글</h2></div>{post_list_html(posts, site)}</section>')
-        else:
-            parts.append(post_list_html(posts, site))
     else:
-        parts.append(f'<section class="block" aria-labelledby="hub-posts-heading"><div class="block-head"><h2 id="hub-posts-heading">{esc(sec["title"])} 글 목록</h2>'
-                     f'<span class="more">글 {len(posts)}개</span></div>{post_list_html(posts, site)}</section>')
+        # 카테고리 허브(캘린더·지원금·트렌드·일정·운세): 소개 → 글 목록 → 함께 쓰면 좋은 도구 → FAQ.
+        # 목록을 눌러 들어온 방문자에게 글이 먼저 보이고, 도구는 그 뒤에 이어지게 한다.
+        if section == "fortune":
+            if posts:
+                parts.append(f'<section class="block" aria-labelledby="fortune-posts-heading"><div class="block-head"><h2 id="fortune-posts-heading">운세·꿈해몽 글</h2></div>{post_list_html(posts, site)}</section>')
+            else:
+                parts.append(post_list_html(posts, site))
+            cards = []
+            for t in tool_pages.FORTUNE_TOOL_CARDS:
+                cards.append(
+                    f'<a class="card" href="{esc(t["href"])}">'
+                    f'<span class="badge">{esc(t["badge"])}</span>'
+                    f'<span class="card-title">{esc(t["title"])}</span>'
+                    f'<span class="card-desc">{esc(t["desc"])}</span></a>'
+                )
+            parts.append(f'<section class="block" aria-labelledby="fortune-tools-heading"><div class="block-head"><h2 id="fortune-tools-heading">운세·꿈해몽 도구</h2></div><div class="card-grid section-grid">{"".join(cards)}</div></section>')
+        else:
+            parts.append(f'<section class="block" aria-labelledby="hub-posts-heading"><div class="block-head"><h2 id="hub-posts-heading">{esc(sec["title"])} 글 목록</h2>'
+                         f'<span class="more">글 {len(posts)}개</span></div>{post_list_html(posts, site)}</section>')
+        if hub_tools_html:
+            parts.append(hub_tools_html)
     if hub_faq:
         faq_blocks = "".join(
             f'<details><summary><span class="faq-num">Q{i}.</span> {esc(f["q"])}</summary>'
@@ -1185,6 +1237,7 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
     site = load_site(root)
     constants = validate_post.load_constants(root / "data" / "yearly_constants.json")
     templates = load_templates(root)
+    versions = asset_versions(root)
 
     posts = collect_posts(root, site)
     policy_pages = collect_policy_pages(root)
@@ -1274,7 +1327,7 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
         if (not changed_global) and prev and prev.get("fingerprint") == d["fingerprint"] and target.exists():
             skipped += 1
         else:
-            html_text = d["render"]()
+            html_text = apply_asset_versions(d["render"](), versions)
             write_if_changed(target, html_text)
             built += 1
         new_pages[d["out"]] = {
@@ -1316,6 +1369,7 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
 
     # robots / sitemap / llms / ads.txt
     static_texts = {
+        "_headers": build_headers(),
         "robots.txt": build_robots(site),
         "sitemap.xml": build_sitemap(site, new_pages),
         "llms.txt": build_llms_txt(site, posts, constants, new_pages),

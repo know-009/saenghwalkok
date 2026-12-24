@@ -89,6 +89,8 @@ def collect_files(site_dir: Path) -> dict[str, tuple[Path, str]]:
             continue
         rel = "/" + f.relative_to(site_dir).as_posix()
         ctype = CONTENT_TYPES.get(f.suffix.lower()) or mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+        if f.name == "_headers":  # Cloudflare Pages가 파싱하는 헤더 설정 파일
+            ctype = "text/plain; charset=utf-8"
         files[rel] = (f, ctype)
     if "/index.html" not in files:
         raise CFError("빌드 결과에 index.html이 없습니다. 먼저 scripts/build.py를 실행하세요.")

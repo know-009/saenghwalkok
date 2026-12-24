@@ -20,6 +20,8 @@
   7) 반응형 표: 모든 표 셀이 (a) 뷰포트·스크롤 래퍼 밖으로 넘치거나 잘리지 않는지,
      (b) data-label이 붙어 있는지, (c) 4열 이상은 모바일에서 카드형(table--cards → tr 블록)으로
      바뀌는지, (d) 셀 글자가 2~3자씩 세로로 과도하게 쪼개지지 않는지(줄당 평균 글자 수) 검사.
+  8) 숨김 요소: [hidden] 속성 요소(특히 #search-modal, .to-top)의 computed display가 none이 아니거나
+     화면에 보이면 즉시 실패(캐시된 옛 CSS와 새 HTML 혼용으로 모달이 풀려 보이는 회귀 방지).
 종료 코드: 위반 0이면 0, 하나라도 있으면 1.
 """
 from __future__ import annotations
@@ -84,6 +86,33 @@ CHECK_JS = r"""
   if (container) {
     const r = container.getBoundingClientRect();
     out.container = { left: Math.round(r.left), width: Math.round(r.width), vw };
+  }
+  // [hidden] 요소 숨김 검증 — 캐시된 옛 CSS와 새 HTML이 섞이면 검색 모달·맨 위로 버튼이 풀려 보인다.
+  out.hidden = { count: 0, leaks: [] };
+  for (const el of document.querySelectorAll('[hidden]')) {
+    out.hidden.count += 1;
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (cs.display !== 'none' || (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden')) {
+      out.hidden.leaks.push({
+        tag: el.tagName.toLowerCase(),
+        id: el.id || '',
+        cls: (el.className && String(el.className).slice(0, 80)) || '',
+        display: cs.display, visibility: cs.visibility,
+        w: Math.round(r.width), h: Math.round(r.height),
+      });
+    }
+  }
+  // 검색 모달과 맨 위로 버튼은 첫 로드에서 반드시 숨김 상태여야 한다.
+  out.exposed = [];
+  for (const sel of ['#search-modal', '.to-top']) {
+    const el = document.querySelector(sel);
+    if (!el) continue;
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (cs.display !== 'none' && r.width > 0 && r.height > 0) {
+      out.exposed.push({ sel, display: cs.display, w: Math.round(r.width), h: Math.round(r.height) });
+    }
   }
   // 이미지: alt 누락·깨진 이미지·뷰포트 넘침 검사
   out.images = { count: 0, issues: [] };
@@ -248,6 +277,9 @@ def check_page(page, base: str, url: str, vp_name: str, label: str, shots: str |
         bad = True
     if table_stats is not None:
         table_stats["images"] = table_stats.get("images", 0) + res.get("images", {}).get("count", 0)
+    if res.get("hidden", {}).get("leaks") or res.get("exposed"):
+        failures.append({"kind": "hidden", "viewport": vp_name, "url": label, "source": kind,
+                         "hidden": res["hidden"], "exposed": res["exposed"]})
     if bad:
         failures.append({"kind": kind, "viewport": vp_name, "url": label, **res})
     if table_stats is not None:
@@ -536,6 +568,9 @@ def main(argv=None) -> int:
                     page.evaluate("document.documentElement.style.zoom = '2'")
                     res = page.evaluate(CHECK_JS)
                     checked += 1
+                    if res.get("hidden", {}).get("leaks") or res.get("exposed"):
+                        failures.append({"kind": "hidden", "viewport": "200%", "url": url, "source": "zoom200",
+                                         "hidden": res["hidden"], "exposed": res["exposed"]})
                     if res["rootOverflow"] > 1 or res["overflow"] or res["clipped"] or res.get("images", {}).get("issues"):
                         failures.append({"kind": "zoom200", "viewport": "200%", "url": url, **res})
                     check_tables(page, "200%", url, "zoom200", failures, table_stats)
@@ -544,6 +579,9 @@ def main(argv=None) -> int:
                     page.evaluate("document.documentElement.style.zoom = '2'")
                     res = page.evaluate(CHECK_JS)
                     checked += 1
+                    if res.get("hidden", {}).get("leaks") or res.get("exposed"):
+                        failures.append({"kind": "hidden", "viewport": "200%", "url": "stress", "source": "zoom200",
+                                         "hidden": res["hidden"], "exposed": res["exposed"]})
                     if res["rootOverflow"] > 1 or res["overflow"] or res["clipped"] or res.get("images", {}).get("issues"):
                         failures.append({"kind": "zoom200", "viewport": "200%", "url": "stress", **res})
                     check_tables(page, "200%", "stress", "zoom200", failures, table_stats)

@@ -48,3 +48,28 @@ def test_build_emits_search_index_and_hub_faq(site_root):
     article = (site_root / "public" / "calendar" / "2027-lunar-holidays-seollal" / "index.html").read_text(encoding="utf-8")
     assert 'class="toc"' in article and "related-tools" in article and "author-box" in article and "data-share" in article
     assert (site_root / "public" / "assets" / "app.js").is_file()
+
+
+def test_category_hub_puts_posts_before_related_tools(site_root):
+    """카테고리 허브는 소개 → 글 목록 → 함께 쓰면 좋은 도구 → FAQ 순서(도구 허브는 예외)."""
+    site_build.build(site_root)
+    out = site_root / "public"
+    for section in ("calendar", "subsidy", "trend", "schedule"):
+        html = (out / section / "index.html").read_text(encoding="utf-8")
+        intro = html.index('class="hub-intro"')
+        posts = html.index('id="hub-posts-heading"')
+        tools = html.index('id="hub-tools-heading"')
+        faq = html.index('id="hub-faq-heading"')
+        assert intro < posts < tools < faq, f"허브 순서 위반: {section}"
+
+    fortune = (out / "fortune" / "index.html").read_text(encoding="utf-8")
+    intro = fortune.index('class="hub-intro"')
+    posts = fortune.index('id="fortune-posts-heading"')
+    tools = fortune.index('id="fortune-tools-heading"')
+    related = fortune.index('id="hub-tools-heading"')
+    faq = fortune.index('id="hub-faq-heading"')
+    assert intro < posts < tools < related < faq
+
+    tools_hub = (out / "tools" / "index.html").read_text(encoding="utf-8")
+    # 도구 허브는 도구 목록이 먼저(기존 순서 유지)
+    assert tools_hub.index('id="tools-ready-heading"') < tools_hub.index("도구 가이드")

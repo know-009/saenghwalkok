@@ -604,16 +604,19 @@ main { display: block; padding-top: var(--space-5); padding-bottom: var(--space-
 }
 .to-top {
   position: fixed; right: 16px; bottom: 20px; z-index: 50;
+  display: none;
   width: 44px; height: 44px; border-radius: 50%;
   border: 1px solid var(--color-primary-line); background: #fff;
   color: var(--color-primary-dark); font-size: 18px; font-weight: var(--weight-bold);
   box-shadow: var(--shadow-md); cursor: pointer;
 }
-.to-top[hidden] { display: none; }
+.to-top:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; }
+.to-top[hidden] { display: none !important; }
 
-/* 사이트 내 검색 모달 */
-.search-modal[hidden] { display: none; }
-.search-modal {
+/* 사이트 내 검색 모달 — 기본은 숨김이고, JS가 hidden 속성을 풀 때만 flex로 보인다. */
+.search-modal { display: none; }
+.search-modal[hidden] { display: none !important; }
+.search-modal:not([hidden]) {
   position: fixed; inset: 0; z-index: 120;
   display: flex; align-items: flex-start; justify-content: center;
   padding: 10vh 16px 16px;
