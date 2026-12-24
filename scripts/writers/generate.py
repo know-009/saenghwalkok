@@ -343,8 +343,8 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
     record["draft_errors"] = errors[:]
     record["draft"] = {"title": art["title"], "description": art["description"], "chars": len(art["body"])}
 
-    # 2차: Gemini 검수·정제 + 검증 오류 수정(최대 3회)
-    for attempt in range(1, 4):
+    # 2차: Gemini 검수·정제 + 검증 오류 수정(최대 5회 — 무인 Actions에서 일시적 상투어·분량 실패를 더 끈질기게 고친다)
+    for attempt in range(1, 6):
         prompt = review_prompt(plan, art, errors if attempt > 1 or review_only else None)
         res = llm.call("review", prompt, max_tokens=8000)
         record["steps"].append({"step": f"review_{attempt}", "ok": res.get("ok"), "provider": res.get("provider"),
