@@ -52,6 +52,13 @@ def test_parse_llm_json_handles_fences():
         generate.parse_llm_json("not json")
 
 
+def test_parse_llm_json_tolerates_raw_control_chars():
+    # 모델이 JSON 문자열 안에 이스케이프 없는 줄바꿈을 넣어도 읽는다.
+    raw = '{"title": "2026년 금리 안내", "description": "설명", "body": "## 1. 요약\n\n본문"}'
+    obj = generate.parse_llm_json(raw)
+    assert obj["title"].startswith("2026") and "\n\n본문" in obj["body"]
+
+
 def test_front_matter_escapes_quotes():
     plan = {"date": "2026-12-24", "updated": "2026-12-24", "year": 2026, "source_org": "기관",
             "source_url": "https://example.com", "retrieved_at": "2026-12-24", "review_date": "2027-01-24"}

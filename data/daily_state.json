@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-25T00:40:59+09:00",
+  "published": {},
+  "topic_keys": {
+    "subsidy:14dfa44d6c44dc2a": "seed:2026-12-24:subsidy-digest-2026-12-24",
+    "deposit-rates:2026-12-24": "seed:2026-12-24:deposit-rates-top-2026-12-24",
+    "saving-rates:2026-12-24": "seed:2026-12-24:saving-rates-top-2026-12-24",
+    "ipo:5a9026628670b81d": "seed:2026-12-24:ipo-upcoming-2026-12-24",
+    "dart:c9342c789f42b8b1": "seed:2026-12-24:dart-disclosures-2026-12-24",
+    "policy:5508bc1f0d2edc47": "seed:2026-12-24:policy-digest-2026-12-24",
+    "mohw:d19f209ba56d4cb8": "seed:2026-12-24:mohw-briefing-2026-12-24",
+    "fortune:2026-12-24": "seed:2026-12-24:daily-fortune-2026-12-24"
+  },
+  "failures": {}
+}

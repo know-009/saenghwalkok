@@ -45,8 +45,12 @@ TARGET_CHARS = {
 }
 
 
-def target_chars_label(section: str) -> str:
-    lo, hi = TARGET_CHARS.get(section, (3000, 3500))
+def target_chars_label(section: str, plan: dict | None = None) -> str:
+    tc = (plan or {}).get("target_chars")
+    if isinstance(tc, (list, tuple)) and len(tc) == 2:
+        lo, hi = int(tc[0]), int(tc[1])
+    else:
+        lo, hi = TARGET_CHARS.get(section, (3000, 3500))
     return f"{lo:,}~{hi:,}자"
 
 GUIDE_SUMMARY = """[생활콕 글쓰기 표준 요약]
@@ -128,7 +132,7 @@ JSON_SPEC = """출력은 오직 JSON 객체 하나만. 코드 펜스·설명·�
 
 
 def draft_prompt(plan: dict) -> str:
-    target = target_chars_label(plan.get("section", ""))
+    target = target_chars_label(plan.get("section", ""), plan)
     return f"""너는 대한민국 생활·금융·정책 정보를 10년 넘게 취재해 온 전문 기자다.
 아래 팩트 카드만 근거로 생활콕 블로그 글의 1차 초안을 한국어로 작성하라.
 
@@ -150,7 +154,7 @@ def draft_prompt(plan: dict) -> str:
 
 
 def review_prompt(plan: dict, draft: dict, errors: list[str] | None = None) -> str:
-    target = target_chars_label(plan.get("section", ""))
+    target = target_chars_label(plan.get("section", ""), plan)
     err_block = ""
     if errors:
         err_block = "\n[검증기에서 잡힌 오류 — 반드시 모두 고쳐라]\n" + "\n".join(f"- {e}" for e in errors) + "\n"
@@ -185,11 +189,12 @@ def parse_llm_json(text: str) -> dict:
         raise ValueError("JSON 객체를 찾지 못했습니다")
     raw = t[start:end + 1]
     try:
-        obj = json.loads(raw)
+        # 모델이 문자열 안에 줄바꿈·탭을 이스케이프 없이 넣는 경우가 있어 strict=False로 읽는다.
+        obj = json.loads(raw, strict=False)
     except Exception:
         # 후행 쉼표 제거 등 흔한 오류 보정
         fixed = re.sub(r",\s*([}\]])", r"\1", raw)
-        obj = json.loads(fixed)
+        obj = json.loads(fixed, strict=False)
     if not isinstance(obj, dict):
         raise ValueError("JSON 최상위가 객체가 아닙니다")
     for k in ("title", "description", "body"):

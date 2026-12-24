@@ -94,6 +94,19 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 - **검증**: `validate_post.py`가 최소 2장·`alt` 5자 이상·로컬 경로·파일 존재·매니페스트를 검사하고, `check_layout.py`·`check_media.py`가 375px에서 넘침 0·이미지 로드(`naturalWidth>0`)를 확인한다.
 - **글 생성기 연동**: `scripts/writers/generate.py`가 저장 전에 같은 파이프라인(`attach_media`)을 실행한다.
 
+## 3단계 — GitHub Actions 무인 일일 자동 발행
+
+매일 **06:30 KST(21:30 UTC)** GitHub Actions(`.github/workflows/daily-publish.yml`)가 피클 없이
+수집 → 후보 생성 → 글 생성 → 검증 → 빌드 → 테스트 → 레이아웃 검사 → 커밋·푸시 → Cloudflare Pages 배포를 수행한다.
+
+- 오케스트레이터: `python3 scripts/daily_pipeline.py --count 3` (수동 실행은 `gh workflow run daily-publish.yml`)
+- 섹터 모듈 `scripts/sectors/`: `subsidy`(보조금24) · `schedule`(예·적금 금리, 공모주 일정) · `trend`(정책브리핑·보건복지부·DART) · `fortune`(일진·띠별 운세)
+- 하루 2~3편을 섹터 버킷별로 돌려 가며 고르고, `data/daily_state.json`의 슬러그·주제 지문으로 중복 발행을 막는다(같은 날 재실행해도 멱등).
+- `validate_post.py`를 통과한 글만 반영한다. 실패한 초안은 글·이미지·매니페스트를 되돌리고 상태에 기록해 다음 실행에서 제외한다.
+- 통과 글이 0편이면 사이트를 다시 빌드·배포하지 않고 안전 종료한다(exit 0).
+- 필요한 GitHub Actions 시크릿: `DATA_GO_KR_API_KEY`, `DART_API_KEY`, `FINLIFE_API_KEY`, `LG_EXAONE_API_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`(또는 `CLOUDFLARE_WORKERS_TOKEN`), `CLOUDFLARE_ACCOUNT_ID`(선택, 미지정 시 기본 계정).
+- 실행 리포트: `data/daily_reports/YYYY-MM-DD.json`
+
 ## 글 쓰기 규칙
 
 - 파일: `content/<섹션>/<slug>.md`, 주소: `/<섹션>/<slug>/`

@@ -36,7 +36,8 @@ def test_all_posts_have_cover_and_body_image_with_real_files():
     manifest = mf.load_manifest(REPO)
     images = manifest["images"]
     files = validate_post.iter_post_files()
-    assert len(files) == 17
+    # 일일 자동 발행으로 글이 계속 늘어나므로 초기 17편 이상인지만 확인한다.
+    assert len(files) >= 17
     for path in files:
         front, body = md.parse_front_matter(path.read_text(encoding="utf-8"))
         cover = front.get("cover_image", "")
@@ -54,7 +55,7 @@ def test_all_posts_have_cover_and_body_image_with_real_files():
             assert meta["width"] > 0 and meta["height"] > 0, f"크기 누락: {url}"
             assert len(meta.get("alt", "").strip()) >= validate_post.IMAGE_MIN_ALT, f"alt 누락: {url}"
     # 글당 이미지 2장 이상, 총합
-    assert len(images) >= 34
+    assert len(images) >= 2 * len(files)
 
 
 def test_photo_credits_are_cc0_or_public_domain():
@@ -68,9 +69,10 @@ def test_photo_credits_are_cc0_or_public_domain():
         assert e.get("source") in ("Wikimedia Commons", "Openverse")
 
 
-def test_media_stats_reports_17_posts():
+def test_media_stats_reports_posts_matching_content():
     st = pipeline.media_stats(REPO)
-    assert st["posts"] == 17
+    assert st["posts"] == len(validate_post.iter_post_files())
+    assert st["posts"] >= 17
     assert st["total_bytes"] > 100_000
     for slug, meta in st["per_post"].items():
         assert meta["cover_type"] in ("photo", "card")

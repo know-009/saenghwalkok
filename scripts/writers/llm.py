@@ -101,16 +101,25 @@ def call_gemini(prompt: str, max_tokens: int = 8000, timeout: float | None = Non
     tmo = timeout or _timeout("GEMINI_TIMEOUT", 120)
     last = ""
     for m in models:
-        t0 = time.time()
-        try:
-            data = _post_json(
-                f"{base}/models/{m}:generateContent?key={key}",
-                {"contents": [{"parts": [{"text": prompt}]}],
-                 "generationConfig": {"maxOutputTokens": int(max_tokens)}},
-                {}, timeout=tmo,
-            )
-        except LLMError as e:
-            last = str(e)
+        for attempt in range(3):
+            t0 = time.time()
+            try:
+                data = _post_json(
+                    f"{base}/models/{m}:generateContent?key={key}",
+                    {"contents": [{"parts": [{"text": prompt}]}],
+                     "generationConfig": {"maxOutputTokens": int(max_tokens)}},
+                    {}, timeout=tmo,
+                )
+                break
+            except LLMError as e:
+                last = str(e)
+                # 무인 실행에서 일시적 503·429(과부하)는 짧게 쉬었다가 같은 모델을 다시 시도한다.
+                if attempt < 2 and ("HTTP 503" in last or "HTTP 429" in last or "HTTP 500" in last):
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                data = None
+                break
+        if not data:
             continue
         cands = data.get("candidates") or []
         parts = ((cands[0] if cands else {}).get("content") or {}).get("parts") or []

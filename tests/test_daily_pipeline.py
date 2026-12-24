@@ -1,0 +1,362 @@
+# -*- coding: utf-8 -*-
+"""3단계 일일 자동 발행 파이프라인 테스트(오프라인).
+
+- 섹터별 plan 후보 생성·필수 필드·공식 출처
+- 중복/기발행 슬러그·주제 지문 필터(멱등)
+- 하루 2~3편 섹터 균형 선택
+- 생성 실패·검증 실패 초안 제외 및 흔적 되돌리기, 0편 안전 종료
+- GitHub Actions 워크플로우·배포 스크립트 계약
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+SCRIPTS = REPO / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+if str(SCRIPTS / "writers") not in sys.path:
+    sys.path.insert(0, str(SCRIPTS / "writers"))
+
+import daily_pipeline  # noqa: E402
+import sectors  # noqa: E402
+
+TODAY = "2026-12-25"
+
+
+def sample_collected() -> dict:
+    gov_items = []
+    for i in range(6):
+        gov_items.append({
+            "id": f"S{i}", "name": f"테스트 지원금 {i + 1}",
+            "summary": f"생활에 도움이 되는 테스트 지원금 {i + 1} 요약입니다.",
+            "target": "청년 및 저소득 가구", "criteria": "소득 기준 확인",
+            "benefit": f"최대 {10 + i}만원 지원", "type": "현금", "apply_method": "온라인신청",
+            "deadline": f"20261201~202612{28 + (i % 2):02d}", "org": "보건복지부" if i % 2 else "고용노동부",
+            "dept": "담당과", "user_type": "개인", "phone": "1350", "views": 10000 - i * 500,
+            "url": f"https://plus.gov.kr/portal/benefit/{i}",
+            "updated": "20261220",
+        })
+    deposit = []
+    for i in range(8):
+        deposit.append({
+            "bank": f"테스트은행{i + 1}", "product": f"정기예금 {i + 1}",
+            "term_months": "12", "base_rate": round(3.0 + i * 0.05, 2),
+            "max_rate": round(3.5 + i * 0.05, 2), "rate_type": "단리", "reserve_type": "",
+            "join_way": "인터넷,스마트폰", "special_condition": "신규고객 우대 0.2%p",
+        })
+    saving = []
+    for i in range(8):
+        saving.append({
+            "bank": f"테스트은행{i + 1}", "product": f"적금 {i + 1}",
+            "term_months": "12", "base_rate": round(2.5 + i * 0.05, 2),
+            "max_rate": round(3.0 + i * 0.05, 2), "rate_type": "단리", "reserve_type": "자유적립식",
+            "join_way": "스마트폰", "special_condition": "자동이체 우대",
+        })
+    ipo = [
+        {"name": "테스트기업A", "schedule": "2027.01.05~01.06", "fixed_price": "-",
+         "hope_price": "10,000~12,000", "competition": "", "sponsor": "테스트증권"},
+        {"name": "테스트기업B", "schedule": "2027.01.12~01.13", "fixed_price": "-",
+         "hope_price": "5,000~6,000", "competition": "", "sponsor": "테스트투자증권"},
+        {"name": "테스트기업C", "schedule": "2027.01.20~01.21", "fixed_price": "-",
+         "hope_price": "20,000~25,000", "competition": "", "sponsor": "테스트증권"},
+    ]
+    korea_policy = [
+        {"title": f"테스트 정책뉴스 {i + 1}", "url": f"https://www.korea.kr/news/policyNewsView.do?newsId={i}",
+         "date": "2026.12.25", "dept": "테스트부처", "summary": f"테스트 정책뉴스 {i + 1}의 요약입니다."}
+        for i in range(4)
+    ]
+    korea_press = [
+        {"title": f"테스트 보도자료 {i + 1}", "url": f"https://www.korea.kr/briefing/pressReleaseView.do?newsId={i}",
+         "date": "2026.12.25", "dept": "테스트부처", "summary": "보도자료 요약입니다."}
+        for i in range(2)
+    ]
+    mohw_press = [
+        {"title": f"테스트 복지부 보도 {i + 1}", "link": f"https://www.mohw.go.kr/board.es?list_no={i}",
+         "description": "복지부 보도자료 요약입니다.", "pub_date": "Thu, 25 Dec 2026 01:00:00 GMT", "author": "담당"}
+        for i in range(4)
+    ]
+    mohw_notice = [
+        {"title": f"테스트 복지부 공고 {i + 1}", "link": f"https://www.mohw.go.kr/board.es?list_no=9{i}",
+         "description": "복지부 공고 요약입니다.", "pub_date": "Thu, 25 Dec 2026 01:00:00 GMT", "author": "담당"}
+        for i in range(2)
+    ]
+    major_items = [
+        {"corp_name": f"테스트기업{i}", "stock_code": f"{100000 + i}", "corp_cls": "K",
+         "report_nm": "주요사항보고서(전환사채권발행결정)" if i % 2 else "주요사항보고서(유상증자결정)",
+         "rcept_no": f"20261225{i:06d}", "rcept_dt": "20261225", "flr_nm": f"테스트기업{i}"}
+        for i in range(6)
+    ]
+    return {
+        "collected_at": "2026-12-25T00:10:00+09:00", "date": TODAY,
+        "sources": {
+            "gov24": {"status": "ok", "count": 6, "total_count": 100, "items": gov_items},
+            "finlife": {"status": "ok",
+                        "deposit": {"status": "ok", "count": 10, "items": deposit},
+                        "saving": {"status": "ok", "count": 10, "items": saving}},
+            "ipo38": {"status": "ok", "items": ipo},
+            "korea_policy": {"status": "ok", "items": korea_policy},
+            "korea_press": {"status": "ok", "items": korea_press},
+            "mohw_press": {"status": "ok", "items": mohw_press},
+            "mohw_notice": {"status": "ok", "items": mohw_notice},
+            "opendart": {"status": "ok", "bgn_de": "20261215", "end_de": "20261225",
+                         "major": {"total_count": 10, "items": major_items},
+                         "offering": {"total_count": 5, "matched_ipo_count": 1, "items": [
+                             {"corp_name": "테스트기업0", "stock_code": "100000",
+                              "report_nm": "소액공모공시서류(지분증권)", "rcept_no": "202612250000009",
+                              "rcept_dt": "20261225"}]}},
+        },
+    }
+
+
+def test_sector_candidates_cover_buckets_and_plan_contract():
+    cands = sectors.build_candidates(sample_collected(), TODAY)
+    buckets = {c["bucket"] for c in cands}
+    assert {"subsidy", "schedule", "trend", "fortune"} <= buckets
+    slugs = [c["plan"]["slug"] for c in cands]
+    assert len(slugs) == len(set(slugs))
+    keys = [c["topic_key"] for c in cands]
+    assert len(keys) == len(set(keys))
+    for c in cands:
+        plan = c["plan"]
+        for k in ("slug", "section", "title", "description", "date", "updated", "year",
+                  "source_org", "source_url", "retrieved_at", "review_date", "facts"):
+            assert k in plan, (plan["slug"], k)
+        assert 8 <= len(plan["title"]) <= 80, plan["title"]
+        assert 30 <= len(plan["description"]) <= 160, plan["description"]
+        assert plan["date"] == TODAY and plan["updated"] == TODAY
+        assert len(plan["facts"]) >= 3
+        assert plan["section"] in ("calendar", "subsidy", "trend", "schedule", "fortune", "tools")
+        if plan["section"] != "fortune":
+            assert plan["source_url"].startswith("https://")
+            assert any(f.startswith("https://") or "https://" in f for f in plan["facts"])
+    # 지원금·금리·공모주·정책·복지부·DART·운세 후보가 모두 나와야 한다
+    assert any(s.startswith("subsidy-digest-") for s in slugs)
+    assert any(s.startswith("deposit-rates-top-") for s in slugs)
+    assert any(s.startswith("saving-rates-top-") for s in slugs)
+    assert any(s.startswith("ipo-upcoming-") for s in slugs)
+    assert any(s.startswith("dart-disclosures-") for s in slugs)
+    assert any(s.startswith("policy-digest-") for s in slugs)
+    assert any(s.startswith("mohw-briefing-") for s in slugs)
+    assert any(s.startswith("daily-fortune-") for s in slugs)
+
+
+def test_topic_fingerprint_is_stable_across_days_for_same_data():
+    a = {c["plan"]["slug"].rsplit("-", 3)[0]: c["topic_key"] for c in sectors.build_candidates(sample_collected(), "2026-12-24")}
+    b = {c["plan"]["slug"].rsplit("-", 3)[0]: c["topic_key"] for c in sectors.build_candidates(sample_collected(), "2026-12-25")}
+    # 날짜별 시리즈(금리·운세)는 날짜를 지문에 포함해 매일 새로 발행
+    assert a["deposit-rates-top"] != b["deposit-rates-top"]
+    assert a["daily-fortune"] != b["daily-fortune"]
+    # 같은 수집 내용이면 지원금·공모주·정책·복지부·DART 주제는 같은 지문 → 중복 발행 차단
+    for prefix in ("subsidy-digest", "ipo-upcoming", "policy-digest", "mohw-briefing", "dart-disclosures"):
+        assert a[prefix] == b[prefix], prefix
+
+
+def test_filter_candidates_blocks_existing_slug_topic_and_failed_today(tmp_path):
+    cands = sectors.build_candidates(sample_collected(), TODAY)
+    state = daily_pipeline.default_state()
+    c0, c1, c2 = cands[0], cands[1], cands[2]
+    # 이미 발행된 슬러그 파일
+    (tmp_path / "content" / c0["plan"]["section"]).mkdir(parents=True)
+    (tmp_path / "content" / c0["plan"]["section"] / f"{c0['plan']['slug']}.md").write_text("x", encoding="utf-8")
+    # 주제 지문 중복
+    state["topic_keys"][c1["topic_key"]] = "old-slug"
+    # 오늘 실패 기록
+    state["failures"][c2["plan"]["slug"]] = {"date": TODAY, "reason": "x"}
+    keep, skipped = daily_pipeline.filter_candidates(cands, state, tmp_path, TODAY)
+    reasons = {s["slug"]: s["reason"] for s in skipped}
+    assert reasons[c0["plan"]["slug"]] == "slug_exists"
+    assert reasons[c1["plan"]["slug"]] == "topic_duplicate"
+    assert reasons[c2["plan"]["slug"]] == "failed_today"
+    assert all(k["plan"]["slug"] not in reasons for k in keep)
+    # force면 오늘 실패분은 다시 시도
+    keep2, _ = daily_pipeline.filter_candidates(cands, state, tmp_path, TODAY, force=True)
+    assert c2["plan"]["slug"] in {k["plan"]["slug"] for k in keep2}
+
+
+def test_select_daily_balances_buckets_and_respects_count():
+    cands = sectors.build_candidates(sample_collected(), TODAY)
+    sel3 = daily_pipeline.select_daily(cands, 3, TODAY)
+    assert len(sel3) == 3
+    assert len({c["bucket"] for c in sel3}) == 3
+    sel2 = daily_pipeline.select_daily(cands, 2, TODAY)
+    assert len(sel2) == 2 and len({c["bucket"] for c in sel2}) == 2
+    assert daily_pipeline.select_daily([], 3, TODAY) == []
+
+
+def test_do_collect_uses_real_collectors(monkeypatch):
+    called = {}
+
+    def fake_run():
+        called["run"] = True
+        return {"sources": {}, "summary": {"fake": {"status": "ok"}}}
+
+    import collectors.run_all as run_all
+    monkeypatch.setattr(run_all, "run", fake_run)
+    assert daily_pipeline.do_collect()["summary"]["fake"]["status"] == "ok"
+    assert called["run"]
+
+
+def _prep_root(tmp_path: Path) -> Path:
+    root = tmp_path / "site"
+    for d in ("content", "data/collected", "data/daily_reports", "assets/images/posts",
+              "scripts/writers/plans", "scripts/writers/runs"):
+        (root / d).mkdir(parents=True, exist_ok=True)
+    (root / "assets/images/posts/manifest.json").write_text(
+        json.dumps({"images": {}, "posts": {}}), encoding="utf-8")
+    (root / "data/collected" / f"{TODAY}.json").write_text(
+        json.dumps(sample_collected(), ensure_ascii=False), encoding="utf-8")
+    return root
+
+
+def test_pipeline_zero_candidates_exits_safely(tmp_path):
+    root = _prep_root(tmp_path)
+    cands = sectors.build_candidates(sample_collected(), TODAY)
+    st = daily_pipeline.default_state()
+    for c in cands:
+        st["topic_keys"][c["topic_key"]] = "seed"
+    daily_pipeline.save_state(root, st)
+    called = {"gen": 0}
+
+    def gen(*a, **k):
+        called["gen"] += 1
+        return {"ok": False, "error": "should not run"}
+
+    rep = daily_pipeline.run_pipeline(root, today=TODAY, count=3, skip_collect=True,
+                                      generate_fn=gen, skip_build=True, skip_tests=True,
+                                      skip_layout=True)
+    assert rep["status"] == "no_candidates"
+    assert rep["published_count"] == 0 and rep["has_changes"] is False
+    assert called["gen"] == 0
+    assert not rep.get("checks")
+    assert (root / "data/daily_reports" / f"{TODAY}.json").is_file()
+
+
+def test_pipeline_rejects_failed_draft_and_cleans_artifacts(tmp_path):
+    root = _prep_root(tmp_path)
+    # 후보를 하나만 남긴다(운세 1편).
+    st = daily_pipeline.default_state()
+    for c in sectors.build_candidates(sample_collected(), TODAY):
+        if c["bucket"] != "fortune":
+            st["topic_keys"][c["topic_key"]] = "seed"
+    daily_pipeline.save_state(root, st)
+
+    def bad_gen(plan_path, **kw):
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+        slug, section = plan["slug"], plan["section"]
+        # 생성기가 이미지·매니페스트·글 파일을 남긴 상황을 흉내 낸다.
+        (root / "content" / section).mkdir(parents=True, exist_ok=True)
+        (root / "content" / section / f"{slug}.md").write_text("## 테스트\n\n미검증 초안", encoding="utf-8")
+        img_dir = root / "assets/images/posts" / slug
+        img_dir.mkdir(parents=True, exist_ok=True)
+        (img_dir / "cover.png").write_bytes(b"x" * 300)
+        mf = root / "assets/images/posts/manifest.json"
+        data = json.loads(mf.read_text(encoding="utf-8"))
+        data["images"][f"/assets/images/posts/{slug}/cover.png"] = {"width": 1200, "height": 630}
+        data["posts"][slug] = {"section": section}
+        mf.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return {"ok": True, "slug": slug, "section": section, "final": {"title": plan["title"], "chars": 100},
+                "cover_image": f"/assets/images/posts/{slug}/cover.png"}
+
+    rep = daily_pipeline.run_pipeline(root, today=TODAY, count=1, skip_collect=True,
+                                      generate_fn=bad_gen,
+                                      validate_fn=lambda p: ["검증 실패 테스트"],
+                                      skip_build=True, skip_tests=True, skip_layout=True)
+    assert rep["status"] == "no_published"
+    assert rep["published_count"] == 0 and rep["has_changes"] is False
+    assert rep["articles"][0]["errors"] == ["검증 실패 테스트"]
+    slug = rep["articles"][0]["slug"]
+    assert not (root / "content" / "fortune" / f"{slug}.md").exists()
+    assert not (root / "assets/images/posts" / slug).exists()
+    data = json.loads((root / "assets/images/posts/manifest.json").read_text(encoding="utf-8"))
+    assert slug not in data["posts"]
+    assert not any(slug in u for u in data["images"])
+    st2 = daily_pipeline.load_state(root)
+    assert slug in st2["failures"]
+
+
+def test_pipeline_publishes_only_passing_articles_and_updates_state(tmp_path):
+    root = _prep_root(tmp_path)
+    # 지원금 + 정기예금 두 후보만 남긴다.
+    st = daily_pipeline.default_state()
+    for c in sectors.build_candidates(sample_collected(), TODAY):
+        if c["plan"]["slug"] in ("deposit-rates-top-2026-12-25",):
+            continue
+        if c["plan"]["slug"] in ("subsidy-digest-2026-12-25",):
+            continue
+        st["topic_keys"][c["topic_key"]] = "seed"
+    daily_pipeline.save_state(root, st)
+
+    fail_slug = "deposit-rates-top-2026-12-25"
+
+    def gen(plan_path, **kw):
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+        slug, section = plan["slug"], plan["section"]
+        if slug == fail_slug:
+            return {"ok": False, "slug": slug, "section": section, "error": "LLM 실패", "final_errors": ["실패"]}
+        (root / "content" / section).mkdir(parents=True, exist_ok=True)
+        (root / "content" / section / f"{slug}.md").write_text("## 1. 테스트\n\n본문", encoding="utf-8")
+        return {"ok": True, "slug": slug, "section": section, "final": {"title": plan["title"], "chars": 3000},
+                "cover_image": f"/assets/images/posts/{slug}/cover.png"}
+
+    rep = daily_pipeline.run_pipeline(root, today=TODAY, count=2, skip_collect=True, generate_fn=gen,
+                                      validate_fn=lambda p: [], skip_build=True, skip_tests=True,
+                                      skip_layout=True)
+    assert rep["status"] == "published"
+    assert rep["published_count"] == 1
+    assert rep["published_slugs"] == ["subsidy-digest-2026-12-25"]
+    assert rep["has_changes"] is True
+    st2 = daily_pipeline.load_state(root)
+    assert "subsidy-digest-2026-12-25" in st2["published"]
+    assert "subsidy-digest-2026-12-25" in st2["topic_keys"].values()
+    assert fail_slug in st2["failures"]
+    # 같은 날 다시 돌리면 이미 발행·실패한 후보는 건너뛴다(멱등).
+    rep2 = daily_pipeline.run_pipeline(root, today=TODAY, count=2, skip_collect=True, generate_fn=gen,
+                                       validate_fn=lambda p: [], skip_build=True, skip_tests=True,
+                                       skip_layout=True)
+    assert rep2["published_count"] == 0
+    assert rep2["status"] in ("no_candidates", "no_published")
+
+
+def test_seed_state_registers_past_topics(tmp_path):
+    root = _prep_root(tmp_path)
+    src = tmp_path / "collected_prev.json"
+    src.write_text(json.dumps(sample_collected(), ensure_ascii=False), encoding="utf-8")
+    out = daily_pipeline.seed_state_from_collected(root, src, "2026-12-24")
+    st = daily_pipeline.load_state(root)
+    assert out["topic_keys_added"] >= 5
+    assert any(k.startswith("policy:") for k in st["topic_keys"])
+    # 시드한 주제는 다음 날 같은 데이터로는 막힌다.
+    avail, skipped = daily_pipeline.filter_candidates(
+        sectors.build_candidates(sample_collected(), TODAY), st, root, TODAY)
+    assert all(not c["plan"]["slug"].startswith("policy-digest-") for c in avail)
+    assert any(s["reason"] == "topic_duplicate" for s in skipped)
+
+
+def test_workflow_has_schedule_dispatch_concurrency_bot_commit_and_deploy():
+    wf = REPO / ".github" / "workflows" / "daily-publish.yml"
+    assert wf.is_file()
+    text = wf.read_text(encoding="utf-8")
+    for needle in (
+        "schedule:", "cron:", "21 * * *",  # 06:30 KST = 21:30 UTC
+        "workflow_dispatch:",
+        "concurrency:", "cancel-in-progress: false",
+        "permissions:", "contents: write",
+        "github-actions[bot]", "git push",
+        "daily_pipeline.py",
+        "deploy_cloudflare.py", "saenghwalkok",
+        "secrets.DATA_GO_KR_API_KEY", "secrets.DART_API_KEY", "secrets.FINLIFE_API_KEY",
+        "secrets.GEMINI_API_KEY", "secrets.LG_EXAONE_API_KEY",
+        "secrets.CLOUDFLARE_API_TOKEN", "secrets.CLOUDFLARE_ACCOUNT_ID",
+        "check_layout.py", "build.py --full", "pytest",
+    ):
+        assert needle in text, f"워크플로우 누락: {needle}"
+
+
+def test_deploy_script_accepts_api_token_alias():
+    src = (REPO / "scripts" / "deploy_cloudflare.py").read_text(encoding="utf-8")
+    assert "CLOUDFLARE_WORKERS_TOKEN" in src and "CLOUDFLARE_API_TOKEN" in src

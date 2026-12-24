@@ -168,9 +168,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--message", default="생활콕 M1 정적 사이트 배포")
     args = ap.parse_args(argv)
 
-    token = os.environ.get("CLOUDFLARE_WORKERS_TOKEN", "").strip()
+    # 로컬 금고 전달은 CLOUDFLARE_WORKERS_TOKEN, GitHub Actions 시크릿은 CLOUDFLARE_API_TOKEN 이름을 쓸 수 있다.
+    token = (os.environ.get("CLOUDFLARE_WORKERS_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     if not token:
-        print("[deploy] CLOUDFLARE_WORKERS_TOKEN 환경변수가 없습니다.", file=sys.stderr)
+        print("[deploy] CLOUDFLARE_WORKERS_TOKEN(또는 CLOUDFLARE_API_TOKEN) 환경변수가 없습니다.", file=sys.stderr)
         return 1
     site = json.loads((ROOT / "data" / "site.json").read_text(encoding="utf-8"))
     project = args.project or site.get("pages_project") or "saenghwalkok"
