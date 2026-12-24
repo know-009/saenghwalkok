@@ -23,7 +23,7 @@ def test_renders_table_list_quote_and_links():
 > **주의**
 > - 내용
 
-[내부](/about/) [위험](javascript:alert(1))
+[내부](/about/) [메일](mailto:a@example.com) [위험](javascript:alert(1))
 """
     html = md.render_markdown(src)
     assert "<h2>제목</h2>" in html
@@ -37,6 +37,7 @@ def test_renders_table_list_quote_and_links():
     assert "<ul><li>항목 하나</li><li>항목 둘</li></ul>" in html
     assert "<blockquote>" in html and "<strong>주의</strong>" in html
     assert 'href="/about/"' in html
+    assert 'href="mailto:a@example.com"' in html
     assert 'href="javascript:' not in html
 
 

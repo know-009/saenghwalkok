@@ -128,6 +128,8 @@ def test_policy_pages_content(site_root):
     assert "금융·세무·법률·복지" in disclaimer and "운세" in disclaimer
     contact = (out / "contact/index.html").read_text(encoding="utf-8")
     assert "github.com/know-009/saenghwalkok/issues" in contact and "문의" in contact
+    email = json.loads((site_root / "data/site.json").read_text(encoding="utf-8"))["contact"]["email"]
+    assert email and email in contact and f"mailto:{email}" in contact
 
 
 def test_incremental_build_skips_unchanged(site_root):

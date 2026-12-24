@@ -3,7 +3,7 @@
 
 지원 범위: front matter(key: value), 제목(##/###/####), 문단, 순서/비순서 목록,
 인용(>), 표(|), 구분선(---), 코드 펜스(```), 인라인(**굵게**, *기울임*, `코드`, [링크](url)).
-원문 HTML 태그는 이스케이프하고, 링크는 http(s)와 사이트 내 상대경로만 허용한다.
+원문 HTML 태그는 이스케이프하고, 링크는 http(s)·mailto·사이트 내 상대경로만 허용한다.
 """
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def _inline(text: str) -> str:
         label, url = m.group(1), m.group(2).replace("&amp;", "&")
         if url.startswith(("http://", "https://")):
             attrs = ' target="_blank" rel="noopener noreferrer nofollow"'
-        elif url.startswith("/") and not url.startswith("//"):
+        elif url.startswith("mailto:") or (url.startswith("/") and not url.startswith("//")):
             attrs = ""
         else:
             return m.group(0)

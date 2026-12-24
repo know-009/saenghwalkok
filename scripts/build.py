@@ -357,7 +357,15 @@ def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: 
 def render_policy_page(page: dict, site: dict, templates: dict, ctx: dict) -> str:
     base_url = site["base_url"].rstrip("/")
     canonical = base_url + page["url"]
-    body_html = render_markdown(page["body"])
+    body = page["body"]
+    if page["slug"] == "contact" and "{{contact_email}}" in body:
+        email = str((site.get("contact") or {}).get("email") or "").strip()
+        if email:
+            replacement = f"[{email}](mailto:{email})로 보내 주세요."
+        else:
+            replacement = "전용 문의 이메일 주소를 준비 중입니다. 개설되면 이 페이지에 안내합니다."
+        body = body.replace("{{contact_email}}", replacement)
+    body_html = render_markdown(body)
     content = render_tpl(templates["page.html"], {
         "title": esc(page["title"]),
         "updated": esc(page["updated"]),

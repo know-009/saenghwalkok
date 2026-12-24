@@ -92,7 +92,7 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 - [x] 사주 정확성 게이트: `lunar-python==1.5.0` 고정, 연도 가드(1900~2050 거부), 고정 테스트 벡터
 - [x] Cloudflare Pages `saenghwalkok` 배포
 - [ ] GitHub 공개 저장소 `know-009/saenghwalkok` 생성·푸시 — GitHub App 토큰 권한(`createRepository`) 부족으로 보류
-- [ ] 문의 이메일 주소 — 사장님 확인 후 `data/site.json`의 `contact.email`에 넣으면 /contact/에 표시됨
+- [x] 문의 이메일 주소 — `data/site.json`의 `contact.email`(rhrms789@gmail.com)이 /contact/에 표시됨
 
 ## M2 이후 참고
 

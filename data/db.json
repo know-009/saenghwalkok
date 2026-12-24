@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "engine_version": "m1-1",
-  "global_hash": "efb03fee41c566bb907639943321d695",
-  "updated_at": "2026-12-24T20:21:07+09:00",
+  "global_hash": "d53e05f0603fae8db8bbaa48dc7ec1bb",
+  "updated_at": "2026-12-24T20:25:04+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -10,7 +10,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "페이지를 찾을 수 없습니다",
-      "fingerprint": "7188a7f48f77f86ead2aa18d792e401a"
+      "fingerprint": "9052b68319becd78c8b616f92f788c41"
     },
     "about/index.html": {
       "url": "/about/",
@@ -18,7 +18,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "생활콕 소개",
-      "fingerprint": "74637b8bb2443a6b41ed8a71a20224cb"
+      "fingerprint": "9d95cd71f69de6ec1d021fac4de516d0"
     },
     "calendar/index.html": {
       "url": "/calendar/",
@@ -26,7 +26,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "생활정보 캘린더",
-      "fingerprint": "4f58d7dfd10b53b1c4d3a65ad280399d"
+      "fingerprint": "7a096a89d09f26e36ba43ea60e4f9b1f"
     },
     "contact/index.html": {
       "url": "/contact/",
@@ -34,7 +34,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "문의",
-      "fingerprint": "96f5ac114b1405ae1798fe0c4295d262"
+      "fingerprint": "666bc4c45cc40bce74d074a41e2c6674"
     },
     "disclaimer/index.html": {
       "url": "/disclaimer/",
@@ -42,7 +42,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "면책 고지",
-      "fingerprint": "cd9fd70d8310cfdad5475b2702943c18"
+      "fingerprint": "0495d4716c33ee71ed30cdc38d4c0889"
     },
     "fortune/index.html": {
       "url": "/fortune/",
@@ -50,7 +50,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "운세·꿈해몽",
-      "fingerprint": "2285c59574b0694c35b99bbe76865c26"
+      "fingerprint": "9c736adc7a738d2ce288b08703f70ef0"
     },
     "index.html": {
       "url": "/",
@@ -58,7 +58,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "생활콕",
-      "fingerprint": "b9e738eab403399a3d72a27b87ed34e6"
+      "fingerprint": "e7db74a27b1118cd548089d2e8ca2950"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -66,7 +66,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "개인정보처리방침",
-      "fingerprint": "3e28ac92c248102cde50c4d2977638e2"
+      "fingerprint": "7c817aa11dea85f758be782cd8b40585"
     },
     "schedule/index.html": {
       "url": "/schedule/",
@@ -74,7 +74,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "금융·일정",
-      "fingerprint": "18ce8f017b6e563b50b0bca14da0bd6a"
+      "fingerprint": "c167fe411e0c8196c436bf87754a0e2b"
     },
     "subsidy/index.html": {
       "url": "/subsidy/",
@@ -82,7 +82,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "지원금·정책",
-      "fingerprint": "c6fb70534bab05f7614bae0c0253ae21"
+      "fingerprint": "0aa416cac8e9201dd67d9c4fac1b8fac"
     },
     "terms/index.html": {
       "url": "/terms/",
@@ -90,7 +90,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "이용약관",
-      "fingerprint": "446642300e3a1b27c8da3dcf1959f0f9"
+      "fingerprint": "61f5f9a5ef2e515d2dd467c8a271d1a9"
     },
     "tools/2027-minimum-wage/index.html": {
       "url": "/tools/2027-minimum-wage/",
@@ -98,7 +98,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 최저임금 10,700원 확정 — 월 환산 2,236,300원 계산 기준",
-      "fingerprint": "62d1cae4ad167457a6e55e067f1e4926"
+      "fingerprint": "f75e2d443ad20952fee48ca64c7d4879"
     },
     "tools/index.html": {
       "url": "/tools/",
@@ -106,7 +106,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "무료 도구",
-      "fingerprint": "29f9582d1f9043a9c5c740e318ccda29"
+      "fingerprint": "14d6d9e88838d01f0564658f61af7bb1"
     },
     "trend/index.html": {
       "url": "/trend/",
@@ -114,7 +114,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "트렌드 해결법",
-      "fingerprint": "49f31cc626a26fe18cb0ce8c9b3b8fa5"
+      "fingerprint": "9dd585b0eaeacbbacd3c171cbdf77823"
     }
   }
 }
