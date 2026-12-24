@@ -1,0 +1,33 @@
+<section class="hero">
+  <p class="eyebrow">{{year}}년 생활정보 허브</p>
+  <h1>{{site_name}} — {{tagline}}</h1>
+  <p class="lead">{{site_lead}}</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="/calendar/">월별 생활정보 보기</a>
+    <a class="btn btn-ghost" href="/tools/">무료 도구 둘러보기</a>
+  </div>
+</section>
+
+{{fact_strip}}
+
+<section class="block" aria-labelledby="tools-heading">
+  <div class="block-head">
+    <h2 id="tools-heading">무료 도구</h2>
+    <a class="more" href="/tools/">전체 보기</a>
+  </div>
+  <div class="card-grid tools-grid">{{tool_cards}}</div>
+</section>
+
+<section class="block" aria-labelledby="latest-heading">
+  <div class="block-head">
+    <h2 id="latest-heading">최신 글</h2>
+  </div>
+  {{latest_posts}}
+</section>
+
+<section class="block" aria-labelledby="sections-heading">
+  <div class="block-head">
+    <h2 id="sections-heading">주제별 모아보기</h2>
+  </div>
+  <div class="card-grid section-grid">{{section_cards}}</div>
+</section>

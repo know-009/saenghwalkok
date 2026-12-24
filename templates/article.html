@@ -1,0 +1,19 @@
+<nav class="breadcrumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">›</span><a href="{{section_url}}">{{section_title}}</a><span aria-hidden="true">›</span><span aria-current="page">{{crumb_title}}</span></nav>
+<article class="post">
+  <header class="post-head">
+    <p class="post-cat">{{section_title}}</p>
+    <h1>{{title}}</h1>
+    <p class="post-desc">{{description}}</p>
+    <p class="post-meta"><span>발행 {{date}}</span><span>수정 {{updated}}</span>{{year_badge}}</p>
+  </header>
+  {{ad_slot_inline}}
+  <div class="post-body">
+{{body_html}}
+  </div>
+</article>
+{{source_box}}
+{{faq_box}}
+<section class="disclaimer-note" aria-label="면책 고지">
+  <p>이 글은 공식 기관의 발표 자료를 바탕으로 정리한 참고용 정보입니다. 제도와 수치는 개정·공고에 따라 달라질 수 있으니 신청·납부 전에 반드시 공식 기관의 최신 안내를 확인하세요. 자세한 내용은 <a href="/disclaimer/">면책 고지</a>를 참고하세요.</p>
+</section>
+{{related_posts}}

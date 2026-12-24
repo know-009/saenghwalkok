@@ -1,0 +1,4 @@
+# 생활콕 — 고정 버전 (Muse seq 489 게이트: lunar-python 버전 고정)
+lunar-python==1.5.0
+pytest==9.2.0
+blake3==1.0.12

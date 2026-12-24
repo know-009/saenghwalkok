@@ -1,0 +1,784 @@
+#!/usr/bin/env python3
+"""생활콕 정적 사이트 빌더 — 순수 Python + 증분 빌드(data/db.json).
+
+- content/<section>/*.md → /<section>/<slug>/index.html
+- content/_pages/*.md → /<policy>/
+- 허브(/calendar/ 등), 홈(/), 404(/404.html), robots.txt, sitemap.xml, llms.txt 생성
+- data/db.json에 페이지별 fingerprint를 저장해 바뀐 페이지만 다시 만든다.
+- 발행 전 모든 글을 validate_post.py로 검증하고, 실패하면 빌드를 멈춘다(우회 플래그 없음).
+
+사용법:
+    python3 scripts/build.py            # 증분 빌드
+    python3 scripts/build.py --full     # 전체 재생성
+    python3 scripts/build.py --clean    # 출력 폴더 비우고 전체 빌드
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import re
+import shutil
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+ROOT = SCRIPTS_DIR.parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from markdown_lite import parse_front_matter, render_markdown  # noqa: E402
+import validate_post  # noqa: E402
+
+ENGINE_VERSION = "m1-1"
+KST = timezone(timedelta(hours=9))
+SECTION_ORDER = ["calendar", "subsidy", "trend", "schedule", "fortune", "tools"]
+POLICY_ORDER = ["about", "privacy", "terms", "disclaimer", "contact"]
+TEMPLATE_FILES = ["base.html", "index.html", "hub.html", "article.html", "page.html", "404.html"]
+
+
+class BuildError(RuntimeError):
+    pass
+
+
+def now_kst() -> datetime:
+    return datetime.now(KST)
+
+
+def md5(text: str) -> str:
+    return hashlib.md5(text.encode("utf-8")).hexdigest()
+
+
+def esc(value) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def render_tpl(tpl: str, ctx: dict) -> str:
+    """{{key}} 단일 패스 치환(치환된 본문 안의 토큰은 다시 해석하지 않는다)."""
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: str(ctx.get(m.group(1), "")), tpl)
+
+
+def load_json(path: Path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_site(root: Path) -> dict:
+    return load_json(root / "data" / "site.json")
+
+
+def load_templates(root: Path) -> dict[str, str]:
+    tpls = {}
+    for name in TEMPLATE_FILES:
+        tpls[name] = (root / "templates" / name).read_text(encoding="utf-8")
+    return tpls
+
+
+def global_hash(site_raw: str, templates: dict[str, str]) -> str:
+    parts = [ENGINE_VERSION, site_raw]
+    for name in TEMPLATE_FILES:
+        parts.append(name + "\n" + templates[name])
+    return md5("\n\x1e\n".join(parts))
+
+
+# ---------------------------------------------------------------------------
+# 데이터 수집
+# ---------------------------------------------------------------------------
+
+def collect_posts(root: Path, site: dict) -> list[dict]:
+    posts: list[dict] = []
+    for sec in SECTION_ORDER:
+        d = root / "content" / sec
+        if not d.is_dir():
+            continue
+        for p in sorted(d.glob("*.md")):
+            text = p.read_text(encoding="utf-8")
+            front, body = parse_front_matter(text)
+            if str(front.get("draft", "")).lower() == "true":
+                continue
+            slug = p.stem
+            posts.append({
+                "section": sec,
+                "source": str(p.relative_to(root)),
+                "slug": slug,
+                "front": front,
+                "body": body,
+                "raw": text,
+                "url": f"/{sec}/{slug}/",
+                "out": f"{sec}/{slug}/index.html",
+                "title": front.get("title", slug).strip(),
+                "description": front.get("description", "").strip(),
+                "date": front.get("date", "").strip(),
+                "updated": (front.get("updated") or front.get("date", "")).strip(),
+                "year": front.get("year", "").strip(),
+            })
+    posts.sort(key=lambda x: (x["date"], x["slug"]), reverse=True)
+    return posts
+
+
+def collect_policy_pages(root: Path) -> list[dict]:
+    pages = []
+    d = root / "content" / "_pages"
+    if not d.is_dir():
+        return pages
+    found = {}
+    for p in sorted(d.glob("*.md")):
+        text = p.read_text(encoding="utf-8")
+        front, body = parse_front_matter(text)
+        slug = front.get("slug", p.stem).strip() or p.stem
+        found[slug] = {
+            "slug": slug,
+            "source": str(p.relative_to(root)),
+            "front": front,
+            "body": body,
+            "raw": text,
+            "url": f"/{slug}/",
+            "out": f"{slug}/index.html",
+            "title": front.get("title", slug).strip(),
+            "description": front.get("description", "").strip(),
+            "updated": (front.get("updated") or front.get("date", "")).strip(),
+        }
+    ordered = [found[s] for s in POLICY_ORDER if s in found]
+    ordered += [v for k, v in found.items() if k not in POLICY_ORDER]
+    return ordered
+
+
+# ---------------------------------------------------------------------------
+# 공통 프래그먼트
+# ---------------------------------------------------------------------------
+
+def nav_html(site: dict, active: str | None) -> str:
+    items = [f'<a class="nav-pill{" active" if active == "home" else ""}" href="/">홈</a>']
+    for key in SECTION_ORDER:
+        s = site["sections"][key]
+        cls = ' class="nav-pill active"' if active == key else ' class="nav-pill"'
+        items.append(f'<a{cls} href="/{key}/">{esc(s["nav"])}</a>')
+    return "".join(items)
+
+
+def ads_fragments(site: dict) -> tuple[str, str]:
+    if site.get("ads_enabled") and site.get("adsense_client"):
+        client = esc(site["adsense_client"])
+        head = (
+            f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={client}" '
+            f'crossorigin="anonymous"></script>'
+        )
+        slot = (
+            f'<ins class="adsbygoogle ad-slot" style="display:block" data-ad-client="{client}" '
+            f'data-ad-format="auto" data-full-width-responsive="true"></ins>\n'
+            '<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>'
+        )
+        return head, slot
+    head = "<!-- 애드센스 승인 전: 광고 스크립트 비활성 (data/site.json ads_enabled=false) -->"
+    slot = "<!-- 광고 슬롯 비활성 -->"
+    return head, slot
+
+
+def analytics_fragment(site: dict) -> str:
+    token = ((site.get("analytics") or {}).get("cloudflare_web_analytics_token") or "").strip()
+    if not token:
+        return ""
+    return (
+        f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+        f'data-cf-beacon=\'{{"token":"{esc(token)}"}}\'></script>'
+    )
+
+
+def base_ctx(site: dict, templates: dict, active: str | None) -> dict:
+    ads_head, ad_slot = ads_fragments(site)
+    return {
+        "lang": site.get("language", "ko"),
+        "site_name": esc(site["name"]),
+        "tagline": esc(site["tagline"]),
+        "locale": site.get("locale", "ko_KR"),
+        "nav": nav_html(site, active),
+        "ads_head": ads_head,
+        "ad_slot_footer": ad_slot,
+        "ad_slot_inline": ad_slot,
+        "analytics": analytics_fragment(site),
+        "copyright_year": str(now_kst().year),
+        "year": str(site.get("year", "")),
+    }
+
+
+def jsonld_script(obj: dict) -> str:
+    raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{raw}</script>'
+
+
+def post_list_html(posts: list[dict], site: dict, limit: int | None = None) -> str:
+    if not posts:
+        return '<p class="empty-state">아직 등록된 글이 없습니다. 공식 자료를 확인한 뒤 첫 글을 준비하고 있습니다.</p>'
+    shown = posts[:limit] if limit else posts
+    items = []
+    for p in shown:
+        sec_title = site["sections"][p["section"]]["title"]
+        items.append(
+            '<li class="post-item"><a class="post-link" href="' + esc(p["url"]) + '">'
+            + f'<p class="post-item-title">{esc(p["title"])}</p>'
+            + f'<p class="post-item-desc">{esc(p["description"])}</p>'
+            + f'<p class="post-item-meta">{esc(p["updated"] or p["date"])} · {esc(sec_title)}</p>'
+            + "</a></li>"
+        )
+    return '<ul class="post-list">' + "".join(items) + "</ul>"
+
+
+def stable_post_meta(posts: list[dict]) -> str:
+    return json.dumps(
+        [[p["url"], p["title"], p["description"], p["date"], p["updated"], p["section"]] for p in posts],
+        ensure_ascii=False,
+    )
+
+
+def confirmed_fact_strip(site: dict, constants: list[dict], posts: list[dict]) -> str:
+    year = int(site.get("year", 2027))
+    by_key = {c["key"]: c for c in constants}
+    h = by_key.get(f"minimum_wage_hourly_{year}")
+    m = by_key.get(f"minimum_wage_monthly_{year}")
+    if not h or h.get("confirmed") != "confirmed" or not isinstance(h.get("value"), (int, float)):
+        return ""
+    hourly = f"{int(h['value']):,}{h.get('unit', '원')}"
+    monthly = ""
+    if m and isinstance(m.get("value"), (int, float)):
+        monthly = f" · 월 환산액 {int(m['value']):,}{m.get('unit', '원')}"
+    link = f'<a href="{esc(h.get("source_url", "#"))}" target="_blank" rel="noopener noreferrer nofollow">공식 출처 확인</a>'
+    # 같은 출처의 글(최저임금 가이드)이 있으면 내부 링크를 함께 건다.
+    for p in posts:
+        if p["front"].get("source_url") == h.get("source_url"):
+            link = f'<a href="{esc(p["url"])}">{esc(p["title"])}</a>'
+            break
+    return (
+        '<aside class="fact-strip" aria-label="확정 정보">'
+        f'<p class="fact-label">{year}년 확정 정보</p>'
+        f'<p>{year}년 최저임금 시간급 <strong>{hourly}</strong>{monthly} ({esc(h.get("source_org", ""))} 고시)</p>'
+        f"<p>{link}</p></aside>"
+    )
+
+
+# ---------------------------------------------------------------------------
+# 페이지 렌더러
+# ---------------------------------------------------------------------------
+
+def render_article(post: dict, site: dict, templates: dict, ctx: dict, related: list[dict]) -> str:
+    base_url = site["base_url"].rstrip("/")
+    sec = site["sections"][post["section"]]
+    body_html = render_markdown(post["body"])
+    canonical = base_url + post["url"]
+    front = post["front"]
+
+    year_badge = ""
+    if post.get("year"):
+        year_badge = f"<span>&#x1F4CC; {esc(post['year'])}년 기준</span>"
+
+    source_box = ""
+    if front.get("source_url"):
+        rows = []
+        if front.get("source_org"):
+            rows.append(f"<li>발표 기관: {esc(front['source_org'])}</li>")
+        src = esc(front["source_url"])
+        rows.append(
+            f'<li>공식 출처: <a href="{src}" target="_blank" rel="noopener noreferrer nofollow">{src}</a></li>'
+        )
+        if front.get("retrieved_at"):
+            rows.append(f"<li>자료 확인일: {esc(front['retrieved_at'])}</li>")
+        if front.get("review_date"):
+            rows.append(f"<li>재검토 예정일: {esc(front['review_date'])}</li>")
+        source_box = (
+            '<aside class="source-box" aria-label="공식 출처">'
+            f'<h2>공식 출처</h2><ul>{"".join(rows)}</ul></aside>'
+        )
+
+    if related:
+        items = "".join(
+            f'<li class="post-item"><a class="post-link" href="{esc(r["url"])}">'
+            f'<p class="post-item-title">{esc(r["title"])}</p>'
+            f'<p class="post-item-meta">{esc(r["updated"] or r["date"])}</p></a></li>'
+            for r in related
+        )
+        related_posts = (
+            f'<section class="related" aria-labelledby="related-heading">'
+            f'<h2 id="related-heading">{esc(sec["title"])} 다른 글</h2>'
+            f'<ul class="post-list">{items}</ul></section>'
+        )
+    else:
+        related_posts = ""
+
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": post["title"],
+        "description": post["description"],
+        "datePublished": f'{post["date"]}T09:00:00+09:00',
+        "dateModified": f'{post["updated"]}T09:00:00+09:00',
+        "inLanguage": "ko-KR",
+        "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
+        "author": {"@type": "Organization", "name": site.get("operator", site["name"])},
+        "publisher": {"@type": "Organization", "name": site["name"], "url": base_url + "/"},
+    }
+    breadcrumb = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": base_url + "/"},
+            {"@type": "ListItem", "position": 2, "name": sec["title"], "item": base_url + f'/{post["section"]}/'},
+            {"@type": "ListItem", "position": 3, "name": post["title"], "item": canonical},
+        ],
+    }
+    content = render_tpl(templates["article.html"], {
+        "section_url": f'/{post["section"]}/',
+        "section_title": esc(sec["title"]),
+        "crumb_title": esc(post["title"]),
+        "title": esc(post["title"]),
+        "description": esc(post["description"]),
+        "date": esc(post["date"]),
+        "updated": esc(post["updated"]),
+        "year_badge": year_badge,
+        "body_html": body_html,
+        "source_box": source_box,
+        "faq_box": "",
+        "related_posts": related_posts,
+    })
+    page_ctx = dict(ctx)
+    page_ctx.update({
+        "title": f'{esc(post["title"])} | {esc(site["name"])}',
+        "description": esc(post["description"]),
+        "canonical": esc(canonical),
+        "robots": "index,follow,max-image-preview:large",
+        "og_type": "article",
+        "jsonld": jsonld_script(ld) + "\n" + jsonld_script(breadcrumb),
+        "content": content,
+    })
+    return render_tpl(templates["base.html"], page_ctx)
+
+
+def render_policy_page(page: dict, site: dict, templates: dict, ctx: dict) -> str:
+    base_url = site["base_url"].rstrip("/")
+    canonical = base_url + page["url"]
+    body_html = render_markdown(page["body"])
+    content = render_tpl(templates["page.html"], {
+        "title": esc(page["title"]),
+        "updated": esc(page["updated"]),
+        "body_html": body_html,
+    })
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": page["title"],
+        "description": page["description"],
+        "url": canonical,
+        "inLanguage": "ko-KR",
+        "dateModified": f'{page["updated"]}T09:00:00+09:00',
+        "isPartOf": {"@type": "WebSite", "name": site["name"], "url": base_url + "/"},
+    }
+    page_ctx = dict(ctx)
+    page_ctx.update({
+        "title": f'{esc(page["title"])} | {esc(site["name"])}',
+        "description": esc(page["description"]),
+        "canonical": esc(canonical),
+        "robots": "index,follow",
+        "og_type": "website",
+        "jsonld": jsonld_script(ld),
+        "content": content,
+    })
+    return render_tpl(templates["base.html"], page_ctx)
+
+
+def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx: dict) -> str:
+    base_url = site["base_url"].rstrip("/")
+    sec = site["sections"][section]
+    url = f"/{section}/"
+    canonical = base_url + url
+    indexable = len(posts) > 0
+
+    parts = []
+    if section == "tools":
+        cards = []
+        for t in site.get("tools") or []:
+            status = t.get("status", "준비 중")
+            badge_cls = "badge badge-wait" if status == "준비 중" else "badge"
+            cards.append(
+                f'<div class="card" id="tool-{esc(t["slug"])}">'
+                f'<span class="{badge_cls}">{esc(status)}</span>'
+                f'<span class="card-title">{esc(t["name"])}</span>'
+                f'<span class="card-desc">{esc(t["desc"])}</span></div>'
+            )
+        parts.append(f'<section class="block"><h2>제공 예정 도구</h2><div class="card-grid tools-grid">{"".join(cards)}</div></section>')
+        parts.append(f'<section class="block"><div class="block-head"><h2>도구 가이드</h2></div>{post_list_html(posts, site)}</section>')
+    else:
+        parts.append(post_list_html(posts, site))
+
+    content = render_tpl(templates["hub.html"], {
+        "section_title": esc(sec["title"]),
+        "section_desc": esc(sec["desc"]),
+        "hub_body": "\n".join(parts),
+    })
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": sec["title"],
+        "description": sec["desc"],
+        "url": canonical,
+        "inLanguage": "ko-KR",
+        "isPartOf": {"@type": "WebSite", "name": site["name"], "url": base_url + "/"},
+    }
+    page_ctx = dict(ctx)
+    page_ctx.update({
+        "title": f'{esc(sec["title"])} | {esc(site["name"])}',
+        "description": esc(sec["desc"]),
+        "canonical": esc(canonical),
+        "robots": "index,follow" if indexable else "noindex,follow",
+        "og_type": "website",
+        "jsonld": jsonld_script(ld),
+        "content": content,
+    })
+    return render_tpl(templates["base.html"], page_ctx)
+
+
+def render_home(posts: list[dict], site: dict, templates: dict, constants: list[dict], ctx: dict) -> str:
+    base_url = site["base_url"].rstrip("/")
+    canonical = base_url + "/"
+    latest = post_list_html(posts, site, limit=5)
+
+    tool_cards = []
+    for t in site.get("tools") or []:
+        status = t.get("status", "준비 중")
+        badge_cls = "badge badge-wait" if status == "준비 중" else "badge"
+        tool_cards.append(
+            f'<a class="card" href="/tools/#tool-{esc(t["slug"])}">'
+            f'<span class="{badge_cls}">{esc(status)}</span>'
+            f'<span class="card-title">{esc(t["name"])}</span>'
+            f'<span class="card-desc">{esc(t["desc"])}</span></a>'
+        )
+
+    section_cards = []
+    for key in SECTION_ORDER:
+        s = site["sections"][key]
+        cnt = sum(1 for p in posts if p["section"] == key)
+        cnt_text = f"글 {cnt}개" if cnt else "첫 글 준비 중"
+        section_cards.append(
+            f'<a class="card" href="/{key}/">'
+            f'<span class="badge">{esc(cnt_text)}</span>'
+            f'<span class="card-title">{esc(s["title"])}</span>'
+            f'<span class="card-desc">{esc(s["desc"])}</span></a>'
+        )
+
+    content = render_tpl(templates["index.html"], {
+        "site_name": esc(site["name"]),
+        "tagline": esc(site["tagline"]),
+        "year": esc(site.get("year", "")),
+        "site_lead": esc(site["description"]),
+        "fact_strip": confirmed_fact_strip(site, constants, posts),
+        "tool_cards": "".join(tool_cards),
+        "latest_posts": latest,
+        "section_cards": "".join(section_cards),
+    })
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": site["name"],
+        "alternateName": site["name"],
+        "url": base_url + "/",
+        "description": site["description"],
+        "inLanguage": "ko-KR",
+        "publisher": {"@type": "Organization", "name": site.get("operator", site["name"]), "url": base_url + "/"},
+    }
+    page_ctx = dict(ctx)
+    page_ctx.update({
+        "title": f'{esc(site["name"])} — {esc(site["tagline"])}',
+        "description": esc(site["description"]),
+        "canonical": esc(canonical),
+        "robots": "index,follow",
+        "og_type": "website",
+        "jsonld": jsonld_script(ld),
+        "content": content,
+    })
+    return render_tpl(templates["base.html"], page_ctx)
+
+
+def render_404(site: dict, templates: dict, ctx: dict) -> str:
+    base_url = site["base_url"].rstrip("/")
+    content = templates["404.html"]
+    page_ctx = dict(ctx)
+    page_ctx.update({
+        "title": f'페이지를 찾을 수 없습니다 | {esc(site["name"])}',
+        "description": "요청하신 페이지를 찾을 수 없습니다.",
+        "canonical": esc(base_url + "/404.html"),
+        "robots": "noindex,follow",
+        "og_type": "website",
+        "jsonld": "",
+        "content": content,
+    })
+    return render_tpl(templates["base.html"], page_ctx)
+
+
+# ---------------------------------------------------------------------------
+# 사이트맵·robots·llms.txt
+# ---------------------------------------------------------------------------
+
+def build_sitemap(site: dict, pages: dict) -> str:
+    base_url = site["base_url"].rstrip("/")
+    entries = []
+    for out_path, meta in sorted(pages.items(), key=lambda kv: kv[1]["url"]):
+        if not meta.get("indexable"):
+            continue
+        loc = html.escape(base_url + meta["url"])
+        lastmod = meta.get("lastmod", "")
+        entries.append(
+            f"  <url><loc>{loc}</loc>" + (f"<lastmod>{html.escape(lastmod)}</lastmod>" if lastmod else "") + "</url>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(entries)
+        + "\n</urlset>\n"
+    )
+
+
+def build_robots(site: dict) -> str:
+    base_url = site["base_url"].rstrip("/")
+    return (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /404.html\n"
+        "# AI 검색·크롤러용 사이트 요약: /llms.txt\n"
+        f"Sitemap: {base_url}/sitemap.xml\n"
+    )
+
+
+def build_llms_txt(site: dict, posts: list[dict], constants: list[dict], pages: dict) -> str:
+    base_url = site["base_url"].rstrip("/")
+    lines = [
+        f"# {site['name']}",
+        "",
+        f"> {site['description']}",
+        "",
+        "## 주요 섹션",
+    ]
+    for key in SECTION_ORDER:
+        s = site["sections"][key]
+        lines.append(f"- [{s['title']}]({base_url}/{key}/): {s['desc']}")
+    lines += ["", "## 확정 정보(공식 출처 확인)"]
+    year = int(site.get("year", 2027))
+    for c in constants:
+        if c.get("year") == year and c.get("confirmed") == "confirmed" and isinstance(c.get("value"), (int, float)):
+            val = f"{int(c['value']):,}" if float(c["value"]).is_integer() else f"{c['value']}"
+            lines.append(f"- {c['key']}: {val}{c.get('unit', '')} ({c.get('source_org', '')}, 기준일 {c.get('effective_from', '')}, 출처 {c.get('source_url', '')})")
+    lines += ["", "## 운영 원칙", "- 모든 수치는 공식 기관 발표와 기준일, 출처 링크를 함께 표기합니다.",
+              "- 확정되지 않은 수치는 임의로 쓰지 않고 '확인 필요'로 표시합니다.",
+              "- 운세·사주·꿈해몽과 금융·세무 정보는 참고용이며 전문 자문이 아닙니다."]
+    if posts:
+        lines += ["", "## 최신 글"]
+        for p in posts[:10]:
+            lines.append(f"- [{p['title']}]({base_url}{p['url']}): {p['description']}")
+    lines += ["", "## 안내 페이지"]
+    for out_path, meta in sorted(pages.items(), key=lambda kv: kv[1]["url"]):
+        if meta.get("type") == "page":
+            lines.append(f"- [{meta['title']}]({base_url}{meta['url']})")
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# 빌드 본체
+# ---------------------------------------------------------------------------
+
+def write_if_changed(path: Path, text: str) -> bool:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        try:
+            if path.read_text(encoding="utf-8") == text:
+                return False
+        except (UnicodeDecodeError, OSError):
+            pass
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+def _remove_empty_parents(path: Path, stop: Path) -> None:
+    parent = path.parent
+    while parent != stop and stop in parent.parents:
+        try:
+            parent.rmdir()
+        except OSError:
+            break
+        parent = parent.parent
+
+
+def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: bool = False, clean: bool = False) -> dict:
+    """사이트를 빌드하고 통계 dict를 돌려준다. 글 검증 실패 시 BuildError."""
+    root = Path(root)
+    out = Path(out_dir) if out_dir else root / "public"
+    site_raw = (root / "data" / "site.json").read_text(encoding="utf-8")
+    site = load_site(root)
+    constants = validate_post.load_constants(root / "data" / "yearly_constants.json")
+    templates = load_templates(root)
+
+    posts = collect_posts(root, site)
+    policy_pages = collect_policy_pages(root)
+
+    # --- 발행 전 검증 (우회 없음) ---
+    errors: list[str] = []
+    for p in posts:
+        section = p["section"]
+        for e in validate_post.validate_text(p["front"], p["body"], constants, section=section, name=p["source"]):
+            errors.append(f"{p['source']}: {e}")
+    if errors:
+        raise BuildError("발행 전 검증 실패:\n" + "\n".join("  - " + e for e in errors))
+
+    if clean and out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    ghash = global_hash(site_raw, templates)
+    db_path = root / "data" / "db.json"
+    db = {"schema": 1, "engine_version": ENGINE_VERSION, "global_hash": "", "pages": {}}
+    if not full and db_path.exists():
+        try:
+            loaded = load_json(db_path)
+            if loaded.get("schema") == 1:
+                db = loaded
+        except Exception:
+            pass
+    prev_pages = dict(db.get("pages") or {})
+    changed_global = full or db.get("global_hash") != ghash or db.get("engine_version") != ENGINE_VERSION
+
+    descriptors: list[dict] = []
+
+    def add(out_rel: str, url: str, ptype: str, indexable: bool, lastmod: str, title: str, fingerprint: str, render_fn):
+        descriptors.append({
+            "out": out_rel, "url": url, "type": ptype, "indexable": indexable,
+            "lastmod": lastmod, "title": title,
+            "fingerprint": md5(fingerprint + "|" + ghash),
+            "render": render_fn,
+        })
+
+    home_ctx_active = base_ctx(site, templates, "home")
+    latest_post_date = posts[0]["updated"] if posts else site.get("launch_date", "")
+
+    add("index.html", "/", "index", True, latest_post_date, site["name"],
+        "index|" + stable_post_meta(posts) + "|" + json.dumps([c for c in constants if c.get("confirmed") == "confirmed"], ensure_ascii=False, sort_keys=True),
+        lambda: render_home(posts, site, templates, constants, home_ctx_active))
+
+    for key in SECTION_ORDER:
+        sec_posts = [p for p in posts if p["section"] == key]
+        sec = site["sections"][key]
+        sec_ctx = base_ctx(site, templates, key)
+        lm = max([p["updated"] for p in sec_posts], default=site.get("launch_date", ""))
+        fp = "hub|" + key + "|" + stable_post_meta(sec_posts) + "|" + json.dumps(site.get("tools") if key == "tools" else None, ensure_ascii=False, sort_keys=True)
+        add(f"{key}/index.html", f"/{key}/", "hub", bool(sec_posts), lm, sec["title"], fp,
+            (lambda k=key, sp=sec_posts, c=sec_ctx: render_hub(k, sp, site, templates, c)))
+
+    for p in posts:
+        related = [r for r in posts if r["section"] == p["section"] and r["url"] != p["url"]][:4]
+        ctx = base_ctx(site, templates, p["section"])
+        fp = "article|" + p["raw"] + "|" + stable_post_meta(related)
+        add(p["out"], p["url"], "article", True, p["updated"], p["title"], fp,
+            (lambda pp=p, rr=related, c=ctx: render_article(pp, site, templates, c, rr)))
+
+    for pg in policy_pages:
+        ctx = base_ctx(site, templates, None)
+        add(pg["out"], pg["url"], "page", True, pg["updated"], pg["title"], "page|" + pg["raw"],
+            (lambda ppg=pg, c=ctx: render_policy_page(ppg, site, templates, c)))
+
+    ctx404 = base_ctx(site, templates, None)
+    add("404.html", "/404.html", "404", False, site.get("launch_date", ""), "페이지를 찾을 수 없습니다",
+        "404", lambda: render_404(site, templates, ctx404))
+
+    built = 0
+    skipped = 0
+    new_pages: dict[str, dict] = {}
+    for d in descriptors:
+        target = out / d["out"]
+        prev = prev_pages.get(d["out"])
+        if (not changed_global) and prev and prev.get("fingerprint") == d["fingerprint"] and target.exists():
+            skipped += 1
+        else:
+            html_text = d["render"]()
+            write_if_changed(target, html_text)
+            built += 1
+        new_pages[d["out"]] = {
+            "url": d["url"], "type": d["type"], "indexable": d["indexable"],
+            "lastmod": d["lastmod"], "title": d["title"], "fingerprint": d["fingerprint"],
+        }
+
+    # 삭제된 글·페이지 정리
+    removed = 0
+    for old_out in list(prev_pages.keys()):
+        if old_out not in new_pages:
+            old_file = out / old_out
+            if old_file.exists():
+                old_file.unlink()
+                _remove_empty_parents(old_file, out)
+            removed += 1
+
+    # 정적 파일: 자산 복사
+    assets_src = root / "assets"
+    static_written = 0
+    if assets_src.is_dir():
+        for f in sorted(assets_src.rglob("*")):
+            if f.is_file():
+                rel = f.relative_to(assets_src)
+                target = out / "assets" / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if (not target.exists()) or target.read_bytes() != f.read_bytes():
+                    target.write_bytes(f.read_bytes())
+                    static_written += 1
+
+    # robots / sitemap / llms
+    static_texts = {
+        "robots.txt": build_robots(site),
+        "sitemap.xml": build_sitemap(site, new_pages),
+        "llms.txt": build_llms_txt(site, posts, constants, new_pages),
+    }
+    for name, text in static_texts.items():
+        if write_if_changed(out / name, text):
+            static_written += 1
+
+    # db.json 저장
+    new_db = {
+        "schema": 1,
+        "engine_version": ENGINE_VERSION,
+        "global_hash": ghash,
+        "updated_at": now_kst().isoformat(timespec="seconds"),
+        "pages": dict(sorted(new_pages.items())),
+    }
+    db_text = json.dumps(new_db, ensure_ascii=False, indent=2, sort_keys=False) + "\n"
+    if not db_path.exists() or db_path.read_text(encoding="utf-8") != db_text:
+        db_path.write_text(db_text, encoding="utf-8")
+
+    return {
+        "total_pages": len(descriptors),
+        "built": built,
+        "skipped": skipped,
+        "removed": removed,
+        "static_written": static_written,
+        "out": str(out),
+        "global_changed": changed_global,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="생활콕 정적 사이트 빌더 (증분 빌드)")
+    ap.add_argument("--root", default=str(ROOT))
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--full", action="store_true", help="전체 재생성")
+    ap.add_argument("--clean", action="store_true", help="출력 폴더를 비우고 전체 빌드")
+    ap.add_argument("--quiet", action="store_true")
+    args = ap.parse_args(argv)
+    try:
+        stats = build(args.root, args.out, full=args.full, clean=args.clean)
+    except BuildError as e:
+        print(f"[build] 실패 — {e}", file=sys.stderr)
+        return 1
+    if not args.quiet:
+        print(
+            f"[build] 완료: 전체 {stats['total_pages']}페이지 · 생성 {stats['built']} · "
+            f"증분 스킵 {stats['skipped']} · 삭제 {stats['removed']} · 정적파일 갱신 {stats['static_written']} "
+            f"→ {stats['out']}"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

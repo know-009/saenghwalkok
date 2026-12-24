@@ -1,0 +1,201 @@
+# -*- coding: utf-8 -*-
+"""정적 빌드 엔진(증분 빌드·애드센스 비활성·정책 페이지·산출물) 테스트."""
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+import build as site_build
+
+REPO = Path(__file__).resolve().parents[1]
+SAMPLE_REL = Path("content/tools/2027-minimum-wage.md")
+
+
+@pytest.fixture()
+def site_root(tmp_path):
+    root = tmp_path / "site"
+    for name in ("content", "data", "templates", "assets"):
+        shutil.copytree(REPO / name, root / name)
+    (root / "data" / "db.json").write_text(
+        json.dumps({"schema": 1, "engine_version": "", "global_hash": "", "pages": {}}), encoding="utf-8"
+    )
+    return root
+
+
+def test_full_build_outputs(site_root):
+    stats = site_build.build(site_root)
+    out = site_root / "public"
+    assert stats["built"] == stats["total_pages"] > 0
+    assert stats["skipped"] == 0
+
+    expected = [
+        "index.html",
+        "404.html",
+        "robots.txt",
+        "sitemap.xml",
+        "llms.txt",
+        "assets/style.css",
+        "assets/favicon.svg",
+        "about/index.html",
+        "privacy/index.html",
+        "terms/index.html",
+        "disclaimer/index.html",
+        "contact/index.html",
+        "tools/2027-minimum-wage/index.html",
+        "calendar/index.html",
+        "subsidy/index.html",
+        "trend/index.html",
+        "schedule/index.html",
+        "fortune/index.html",
+        "tools/index.html",
+    ]
+    for rel in expected:
+        assert (out / rel).is_file(), f"누락: {rel}"
+
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert "생활콕" in home
+    assert 'href="/calendar/"' in home
+    assert 'href="/tools/"' in home
+    assert 'rel="canonical" href="https://saenghwalkok.pages.dev/"' in home
+    assert "10,700" in home  # 확정 정보 스트립
+
+    article = (out / "tools/2027-minimum-wage/index.html").read_text(encoding="utf-8")
+    assert "고용노동부 고시 제2026-60호" in article
+    assert 'type="application/ld+json"' in article
+    assert "BreadcrumbList" in article
+    assert "공식 출처" in article
+
+    robots = (out / "robots.txt").read_text(encoding="utf-8")
+    assert "Sitemap: https://saenghwalkok.pages.dev/sitemap.xml" in robots
+    sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+    assert "https://saenghwalkok.pages.dev/tools/2027-minimum-wage/" in sitemap
+    assert "https://saenghwalkok.pages.dev/about/" in sitemap
+    assert "/404.html" not in sitemap
+    assert "/fortune/" not in sitemap  # 빈 허브는 noindex·사이트맵 제외
+    llms = (out / "llms.txt").read_text(encoding="utf-8")
+    assert "# 생활콕" in llms and "## 주요 섹션" in llms and "10,700원" in llms
+
+
+def test_empty_hub_is_noindex(site_root):
+    site_build.build(site_root)
+    out = site_root / "public"
+    fortune = (out / "fortune/index.html").read_text(encoding="utf-8")
+    assert 'content="noindex,follow"' in fortune
+    assert "첫 글을 준비하고 있습니다" in fortune
+    tools = (out / "tools/index.html").read_text(encoding="utf-8")
+    assert 'content="index,follow"' in tools
+    assert "제공 예정 도구" in tools
+
+
+def test_ads_disabled_before_approval(site_root):
+    site_build.build(site_root)
+    out = site_root / "public"
+    for rel in ("index.html", "tools/2027-minimum-wage/index.html", "about/index.html"):
+        html = (out / rel).read_text(encoding="utf-8")
+        assert "adsbygoogle" not in html.split("<!-- 애드센스 승인 전")[0] or "adsbygoogle.js" not in html
+        assert "pagead2.googlesyndication.com" not in html
+        assert "애드센스 승인 전" in html
+    css = (out / "assets/style.css").read_text(encoding="utf-8")
+    assert "word-break: keep-all" in css
+    assert "overflow-wrap: anywhere" in css
+    assert "min-height: 250px" in css
+
+
+def test_ads_enabled_toggle(site_root):
+    site_json = site_root / "data" / "site.json"
+    site = json.loads(site_json.read_text(encoding="utf-8"))
+    site["ads_enabled"] = True
+    site["adsense_client"] = "ca-pub-1234567890123456"
+    site_json.write_text(json.dumps(site, ensure_ascii=False, indent=2), encoding="utf-8")
+    site_build.build(site_root)
+    html = (site_root / "public/index.html").read_text(encoding="utf-8")
+    assert "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456" in html
+    assert 'class="adsbygoogle ad-slot"' in html
+
+
+def test_policy_pages_content(site_root):
+    site_build.build(site_root)
+    out = site_root / "public"
+    about = (out / "about/index.html").read_text(encoding="utf-8")
+    assert "편집 원칙" in about and "공식 출처 우선" in about
+    privacy = (out / "privacy/index.html").read_text(encoding="utf-8")
+    assert "서버로 전송되거나 저장되지 않습니다" in privacy
+    assert "사주" in privacy and "쿠키" in privacy
+    terms = (out / "terms/index.html").read_text(encoding="utf-8")
+    assert "이용약관" in terms and "준거법" in terms
+    disclaimer = (out / "disclaimer/index.html").read_text(encoding="utf-8")
+    assert "금융·세무·법률·복지" in disclaimer and "운세" in disclaimer
+    contact = (out / "contact/index.html").read_text(encoding="utf-8")
+    assert "github.com/know-009/saenghwalkok/issues" in contact and "문의" in contact
+
+
+def test_incremental_build_skips_unchanged(site_root):
+    first = site_build.build(site_root)
+    assert first["built"] == first["total_pages"]
+    second = site_build.build(site_root)
+    assert second["built"] == 0
+    assert second["skipped"] == second["total_pages"]
+
+    db = json.loads((site_root / "data/db.json").read_text(encoding="utf-8"))
+    assert db["engine_version"] == site_build.ENGINE_VERSION
+    assert db["global_hash"]
+    assert "index.html" in db["pages"]
+
+
+def test_incremental_rebuilds_only_changed_article(site_root):
+    site_build.build(site_root)
+    post = site_root / SAMPLE_REL
+    post.write_text(post.read_text(encoding="utf-8") + "\n## 6. 추가 안내\n\n추가 문단입니다.\n", encoding="utf-8")
+    stats = site_build.build(site_root)
+    # 글 본문만 바뀌면 해당 글 1페이지만 재생성(홈·허브 목록은 메타가 같아 스킵)
+    assert stats["built"] == 1, stats
+    html = (site_root / "public/tools/2027-minimum-wage/index.html").read_text(encoding="utf-8")
+    assert "추가 문단입니다." in html
+
+
+def test_full_flag_rebuilds_all(site_root):
+    site_build.build(site_root)
+    stats = site_build.build(site_root, full=True)
+    assert stats["built"] == stats["total_pages"]
+
+
+def test_deleted_post_is_removed(site_root):
+    site_build.build(site_root)
+    out = site_root / "public"
+    assert (out / "tools/2027-minimum-wage/index.html").exists()
+    (site_root / SAMPLE_REL).unlink()
+    stats = site_build.build(site_root)
+    assert stats["removed"] >= 1
+    assert not (out / "tools/2027-minimum-wage/index.html").exists()
+    assert not (out / "tools/2027-minimum-wage").exists()
+    tools = (out / "tools/index.html").read_text(encoding="utf-8")
+    assert 'content="noindex,follow"' in tools
+    sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+    assert "/tools/" not in sitemap
+
+
+def test_validation_failure_stops_build(site_root):
+    bad = site_root / "content" / "tools" / "bad-post.md"
+    bad.write_text(
+        "---\n"
+        'title: "2027년 최저임금 잘못된 안내 글"\n'
+        'description: "2027년 최저임금을 잘못된 이전 연도 값으로 안내하는 테스트용 글입니다. 빌드가 멈춰야 합니다."\n'
+        "date: 2026-12-24\nupdated: 2026-12-24\nyear: 2027\n"
+        "source_org: 고용노동부\nsource_url: https://www.law.go.kr\nretrieved_at: 2026-12-24\n---\n\n"
+        "## 1. 잘못된 값\n\n2027년 최저임금은 10,320원입니다.\n\n- 항목\n"
+        + "내용 " * 20 + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(site_build.BuildError) as ei:
+        site_build.build(site_root)
+    assert "이전 연도 값" in str(ei.value)
+
+
+def test_clean_build_removes_stale_files(site_root):
+    out = site_root / "public"
+    out.mkdir()
+    (out / "stale.html").write_text("old", encoding="utf-8")
+    stats = site_build.build(site_root, clean=True)
+    assert not (out / "stale.html").exists()
+    assert stats["built"] == stats["total_pages"]

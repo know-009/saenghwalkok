@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "engine_version": "m1-1",
+  "global_hash": "4f803e91217ff8c669e9952f5ea0bfe3",
+  "updated_at": "2026-12-24T20:19:11+09:00",
+  "pages": {
+    "404.html": {
+      "url": "/404.html",
+      "type": "404",
+      "indexable": false,
+      "lastmod": "2026-12-24",
+      "title": "페이지를 찾을 수 없습니다",
+      "fingerprint": "9354d391fe87f6b44d0f8ee8c30f7d04"
+    },
+    "about/index.html": {
+      "url": "/about/",
+      "type": "page",
+      "indexable": true,
+      "lastmod": "2026-12-24",
+      "title": "생활콕 소개",
+      "fingerprint": "d618c516127bfdd2d1833b017ca41316"
+    },
+    "calendar/index.html": {
+      "url": "/calendar/",
+      "type": "hub",
+      "indexable": false,
+      "lastmod": "2026-12-24",
+      "title": "생활정보 캘린더",
+      "fingerprint": "a1a9947084593404ad84051306257c6e"
+    },
+    "contact/index.html": {
+      "url": "/contact/",
+      "type": "page",
+      "indexable": true,
+      "lastmod": "2026-12-24",
+      "title": "문의",
+      "fingerprint": "6de0630afb3a05e3d19063d766a98869"
+    },
+    "disclaimer/index.html": {
+      "url": "/disclaimer/",
+      "type": "page",
+      "indexable": true,
+      "lastmod": "2026-12-24",
+      "title": "면책 고지",
+      "fingerprint": "bef0d400ac6a2a69fe9a0e86e5b18ec6"
+    },
+    "fortune/index.html": {
+      "url": "/fortune/",
+      "type": "hub",
+      "indexable": false,
+      "lastmod": "2026-12-24",
+      "title": "운세·꿈해몽",
+      "fingerprint": "5e4680d76df83571d6b3b2866eb09e13"
+    },
+    "index.html": {
+      "url": "/",
+      "type": "index",
+      "indexable": true,
+      "lastmod": "2026-12-24",
+      "title": "생활콕",
+      "fingerprint": "ab639dc174509d2e587c53f12f2750c7"
+    },
+    "privacy/index.html": {
+      "url": "/privacy/",
+      "type": "page",
+      "indexable": true,
+      "lastmod": "2026-12-24",
+      "title": "개인정보처리방침",
+      "fingerprint": "7ba91ab73644cf42fd71b3db7dc7b716"
+    },
+    "schedule/index.html": {
+      "url": "/schedule/",
+      "type": "hub",
+      "indexable": false,
+      "lastmod": "2026-12-24",
+      "title": "금융·일정",
+      "fingerprint": "cf054ae64d532e1530da96b87906054f"
+    },
+    "subsidy/index.html": {
+      "url": "/subsidy/",
+      "type": "hub",
+      "indexable": false,
+      "lastmod": "2026-12-24",
+      "title": "지원금·정책",
+      "fingerprint": "077ada2d3a217077d360e97375364f72"
+    },
+    "terms/index.html": {
+      "url": "/terms/",
+      "type": "page",
+      "indexable": true,
+      "lastmod": "2026-12-24",
+      "title": "이용약관",
+      "fingerprint": "d5c0e58c7985e1570acf8925a2ceb038"
+    },
+    "tools/2027-minimum-wage/index.html": {
+      "url": "/tools/2027-minimum-wage/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-24",
+      "title": "2027년 최저임금 10,700원 확정 — 월 환산 2,236,300원 계산 기준",
+      "fingerprint": "034180983e18ca899726faa840a6a896"
+    },
+    "tools/index.html": {
+      "url": "/tools/",
+      "type": "hub",
+      "indexable": true,
+      "lastmod": "2026-12-24",
+      "title": "무료 도구",
+      "fingerprint": "3c619b086a247e8f9c3b3dab166347e2"
+    },
+    "trend/index.html": {
+      "url": "/trend/",
+      "type": "hub",
+      "indexable": false,
+      "lastmod": "2026-12-24",
+      "title": "트렌드 해결법",
+      "fingerprint": "2111c6690e08053147aeed33373c3550"
+    }
+  }
+}

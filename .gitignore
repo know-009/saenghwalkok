@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# 빌드 산출물 (python3 scripts/build.py 로 생성)
+public/*
+!public/.gitkeep
