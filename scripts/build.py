@@ -445,7 +445,8 @@ def faq_page_ld(faq_items: list[dict]) -> dict:
 def quick_tool_cards(site: dict) -> str:
     """홈 '지금 많이 찾는' 빠른 진입 카드(운세·계산기 도구)."""
     order = [
-        "/tools/deposit-calc/", "/tools/severance-calc/", "/tools/weekly-allowance/", "/tools/broker-fee-calc/",
+        "/tools/salary-calc/", "/tools/deposit-calc/", "/tools/severance-calc/", "/tools/weekly-allowance/",
+        "/tools/car-tax-calc/", "/tools/holiday-calc/", "/tools/broker-fee-calc/",
         "/fortune/saju/", "/fortune/daily/", "/fortune/dream/",
     ]
     by_href = {t.get("href"): t for t in (site.get("tools") or []) if t.get("href")}

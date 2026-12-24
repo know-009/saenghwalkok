@@ -439,3 +439,31 @@
   .detail-block { padding: var(--space-3); }
   .elem-row { grid-template-columns: 52px minmax(0, 1fr) 88px; }
 }
+
+/* ── 2027 공휴일·연차 계산기: 황금연휴 추천·월별 공휴일 ── */
+.golden-list,
+.holiday-list {
+  margin: 0;
+  padding-left: 18px;
+}
+.golden-list li,
+.holiday-list li {
+  margin: 6px 0;
+  font-size: var(--text-md);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.golden-list strong {
+  color: var(--color-primary-dark);
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.month-block .detail-title {
+  margin-bottom: var(--space-1);
+}
+@media (max-width: 420px) {
+  .month-grid { grid-template-columns: 1fr; }
+}

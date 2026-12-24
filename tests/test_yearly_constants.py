@@ -55,13 +55,32 @@ def test_minimum_wage_2027_confirmed(constants):
 def test_unconfirmed_core_constants_present(constants):
     by_key = {c["key"]: c for c in constants}
     for k in (
-        "median_income_2027", "health_insurance_rate_2027", "long_term_care_rate_2027",
-        "national_pension_rate_2027", "earned_income_tax_credit_2027", "child_tax_credit_2027",
-        "income_tax_lowest_bracket_2027", "car_tax_annual_discount_rate_2027",
-        "housing_subscription_2027", "housing_finance_program_2027",
+        "median_income_2027", "earned_income_tax_credit_2027", "child_tax_credit_2027",
+        "employment_insurance_rate_2027", "housing_subscription_2027", "housing_finance_program_2027",
     ):
         assert k in by_key, f"누락: {k}"
         assert by_key[k]["confirmed"] == "unconfirmed", f"{k}는 2027년 확정 전이므로 unconfirmed여야 함"
+
+
+def test_confirmed_2027_insurance_and_tax_constants(constants):
+    by_key = {c["key"]: c for c in constants}
+    assert by_key["national_pension_rate_2027"]["confirmed"] == "confirmed"
+    assert by_key["national_pension_rate_2027"]["value"] == 10
+    assert by_key["health_insurance_rate_2027"]["confirmed"] == "confirmed"
+    assert by_key["health_insurance_rate_2027"]["value"] == 7.19
+    assert by_key["long_term_care_rate_2027"]["confirmed"] == "confirmed"
+    assert by_key["long_term_care_rate_2027"]["value"] == 0.9994
+    assert by_key["car_tax_annual_discount_rate_2027"]["confirmed"] == "confirmed"
+    assert by_key["car_tax_annual_discount_rate_2027"]["value"] == 5
+    assert by_key["income_tax_lowest_bracket_2027"]["confirmed"] == "confirmed"
+    assert by_key["income_tax_lowest_bracket_2027"]["value"] == 14000000
+    for k in (
+        "national_pension_rate_2027", "health_insurance_rate_2027", "long_term_care_rate_2027",
+        "car_tax_annual_discount_rate_2027", "income_tax_lowest_bracket_2027",
+    ):
+        assert by_key[k]["retrieved_at"].startswith("2026-12-25")
+        assert by_key[k]["source_url"].startswith("https://")
+        assert by_key[k]["notes"]
 
 
 def test_no_2026_value_disguised_as_2027(constants):

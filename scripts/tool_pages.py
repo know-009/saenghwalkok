@@ -1494,6 +1494,887 @@ def _broker_extra() -> str:
 """.replace("__RATE_TABLE__", _broker_rate_table())
 
 
+# ---------------------------------------------------------------------------
+# 8) 연봉·최저시급 실수령액 계산기 (2027년 요율 기준)
+# ---------------------------------------------------------------------------
+# 2027년 확정 상수(2026-12-25 확인)
+# - 최저임금 시간급 10,700원·월 환산 2,236,300원(209시간) — 고용노동부 고시 제2026-60호
+# - 국민연금 10%(근로자 5%) — 국민연금법 부칙(법률 제20903호), 2026년 9.5% → 2027년 10%
+# - 건강보험 7.19%(근로자 3.595%) — 2026.9.8. 건강보험정책심의위원회 2027년 동결 의결
+# - 장기요양 0.9994%(건강보험료의 13.90%) — 2026.12.22. 국무회의 시행령 개정 의결
+# - 고용보험 실업급여 1.8%(근로자 0.9%) — 2.0% 인상안은 2026.12.25 기준 시행령 공포 전
+# - 근로소득 간이세액표: 소득세법 시행령 별표 2(2026.2.27. 개정) 산식 근사
+_SALARY_JS = _COMMON_JS + _CALC_COMMON_JS + r"""
+const SALARY_2027 = {
+  pensionRate: 0.05,
+  pensionMin: 410000,
+  pensionMax: 6590000,
+  healthRate: 0.03595,
+  ltcOfHealth: 0.1390,
+  employRate: 0.009,
+  minWage: 10700,
+  minWageMonthly: 2236300
+};
+const TAX_BRACKETS = [
+  { up: 14000000, rate: 0.06, cut: 0 },
+  { up: 50000000, rate: 0.15, cut: 1260000 },
+  { up: 88000000, rate: 0.24, cut: 5760000 },
+  { up: 150000000, rate: 0.35, cut: 15440000 },
+  { up: 300000000, rate: 0.38, cut: 19940000 },
+  { up: 500000000, rate: 0.40, cut: 25940000 },
+  { up: 1000000000, rate: 0.42, cut: 35940000 },
+  { up: Infinity, rate: 0.45, cut: 65940000 }
+];
+const form = document.getElementById('tool-form');
+const resultCard = document.getElementById('tool-result');
+const resultValue = document.getElementById('tool-result-value');
+const resultSub = document.getElementById('tool-result-sub');
+const rowsBox = document.getElementById('salary-rows');
+const summaryBox = document.getElementById('tool-summary');
+const DEFAULT_SUMMARY = summaryBox
+  ? { value: document.getElementById('tool-summary-value').textContent, sub: document.getElementById('tool-summary-sub').textContent }
+  : null;
+function floor10(n) { return Math.floor(n / 10) * 10; }
+function addRow(label, value) { addRowTo(rowsBox, label, value); }
+function salaryMode() {
+  const c = form.querySelector('input[name="mode"]:checked');
+  return c ? c.value : 'annual';
+}
+function syncSalaryMode() {
+  const m = salaryMode();
+  document.getElementById('annual-field').hidden = m !== 'annual';
+  document.getElementById('hourly-fields').hidden = m !== 'hourly';
+}
+function monthlyHoursOf(hours) {
+  const holiday = Math.min(8, hours / 40 * 8);
+  return Math.round((hours + holiday) * 365 / 7 / 12);
+}
+function earnedDeduction(s) {
+  if (s <= 5000000) return s * 0.7;
+  if (s <= 15000000) return 3500000 + (s - 5000000) * 0.4;
+  if (s <= 45000000) return 7500000 + (s - 15000000) * 0.15;
+  if (s <= 100000000) return 12000000 + (s - 45000000) * 0.05;
+  return Math.min(20000000, 14750000 + (s - 100000000) * 0.02);
+}
+function specialDeduction(s, family) {
+  const c = Math.min(s, 120000000);
+  if (family <= 1) {
+    if (c <= 30000000) return 3100000 + c * 0.04;
+    if (c <= 45000000) return 3100000 + c * 0.04 - (c - 30000000) * 0.05;
+    if (c <= 70000000) return 3100000 + c * 0.015;
+    return 3100000 + c * 0.005;
+  }
+  if (family === 2) {
+    if (c <= 30000000) return 3600000 + c * 0.04;
+    if (c <= 45000000) return 3600000 + c * 0.04 - (c - 30000000) * 0.05;
+    if (c <= 70000000) return 3600000 + c * 0.02;
+    return 3600000 + c * 0.01;
+  }
+  if (c <= 30000000) return 5000000 + c * 0.07;
+  if (c <= 45000000) return 5000000 + c * 0.07 - (c - 30000000) * 0.05;
+  if (c <= 70000000) return 5000000 + c * 0.05;
+  return 5000000 + c * 0.03;
+}
+function incomeTaxOf(taxBase) {
+  if (taxBase <= 0) return 0;
+  for (let i = 0; i < TAX_BRACKETS.length; i++) {
+    if (taxBase <= TAX_BRACKETS[i].up) {
+      return Math.max(0, taxBase * TAX_BRACKETS[i].rate - TAX_BRACKETS[i].cut);
+    }
+  }
+  return 0;
+}
+function earnedTaxCredit(computed, s) {
+  const raw = computed <= 1300000 ? computed * 0.55 : 1300000 * 0.55 + (computed - 1300000) * 0.3;
+  const limit = s <= 33000000 ? 740000 : (s <= 70000000 ? 660000 : (s <= 120000000 ? 500000 : 200000));
+  return Math.min(raw, limit);
+}
+function childTaxCredit(n) {
+  if (n === 1) return 20830;
+  if (n === 2) return 45830;
+  if (n >= 3) return 45830 + (n - 2) * 33330;
+  return 0;
+}
+function calcSalary(monthly, nontaxable, family, children) {
+  const taxable = Math.max(0, monthly - nontaxable);
+  const pensionBase = Math.min(Math.max(taxable, SALARY_2027.pensionMin), SALARY_2027.pensionMax);
+  const pension = floor10(pensionBase * SALARY_2027.pensionRate);
+  const health = floor10(taxable * SALARY_2027.healthRate);
+  const ltc = floor10(health * SALARY_2027.ltcOfHealth);
+  const employ = floor10(taxable * SALARY_2027.employRate);
+  const s = taxable * 12;
+  const taxBase = Math.max(0, s - earnedDeduction(s) - family * 1500000 - pension * 12 - specialDeduction(s, family));
+  const computed = incomeTaxOf(taxBase);
+  const decided = Math.max(0, computed - earnedTaxCredit(computed, s));
+  const incomeTax = Math.max(0, Math.floor(decided / 12) - childTaxCredit(children));
+  const localTax = Math.floor(incomeTax * 0.1);
+  const totalDeduction = pension + health + ltc + employ + incomeTax + localTax;
+  const netMonthly = monthly - totalDeduction;
+  return {
+    monthly: monthly, taxable: taxable, pension: pension, health: health, ltc: ltc, employ: employ,
+    incomeTax: incomeTax, localTax: localTax, totalDeduction: totalDeduction,
+    netMonthly: netMonthly, netAnnual: netMonthly * 12
+  };
+}
+form.addEventListener('change', function (e) {
+  if (e.target.name === 'mode') {
+    syncSalaryMode();
+    ['annual', 'wage', 'hours', 'nontaxable'].forEach(function (id) { setFieldError(id, false); });
+  }
+});
+form.addEventListener('input', function (e) {
+  if (['annual', 'wage', 'hours', 'nontaxable'].indexOf(e.target.id) >= 0) setFieldError(e.target.id, false);
+});
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  const m = salaryMode();
+  let ok = true;
+  let annual = 0, wage = 0, hours = 0;
+  if (m === 'annual') {
+    annual = numVal('annual');
+    if (!Number.isFinite(annual) || annual <= 0 || annual > 1000000000) {
+      ok = setFieldError('annual', true, '0보다 크고 10억 원 이하인 연봉을 입력해 주세요.') && ok;
+    } else setFieldError('annual', false);
+    setFieldError('wage', false); setFieldError('hours', false);
+  } else {
+    wage = numVal('wage');
+    hours = numVal('hours');
+    if (!Number.isFinite(wage) || wage < 1 || wage > 1000000) {
+      ok = setFieldError('wage', true, '1원 이상 100만 원 이하의 시급을 입력해 주세요.') && ok;
+    } else setFieldError('wage', false);
+    if (!Number.isFinite(hours) || hours < 1 || hours > 68) {
+      ok = setFieldError('hours', true, '1~68시간 사이의 주 소정근로시간을 입력해 주세요.') && ok;
+    } else setFieldError('hours', false);
+    setFieldError('annual', false);
+  }
+  const nontaxable = numVal('nontaxable');
+  if (!Number.isFinite(nontaxable) || nontaxable < 0 || nontaxable > 20000000) {
+    ok = setFieldError('nontaxable', true, '0~2,000만 원 사이의 금액을 입력해 주세요. (없으면 0)') && ok;
+  } else setFieldError('nontaxable', false);
+  if (!ok) { resultCard.hidden = true; return; }
+  let monthly;
+  if (m === 'annual') monthly = Math.round(annual / 12);
+  else monthly = wage * monthlyHoursOf(hours);
+  if (nontaxable > monthly) {
+    setFieldError('nontaxable', true, '비과세 금액은 월 급여(' + won(monthly) + ')보다 클 수 없습니다.');
+    resultCard.hidden = true;
+    return;
+  }
+  const family = Number(document.getElementById('family').value);
+  const children = Number(document.getElementById('children').value);
+  const r = calcSalary(monthly, nontaxable, family, children);
+  rowsBox.textContent = '';
+  addRow('월 급여(세전)', won(r.monthly));
+  addRow('비과세(식대 등)', nontaxable > 0 ? '-' + won(nontaxable) : won(0));
+  addRow('과세 급여', won(r.taxable));
+  addRow('국민연금 (근로자 5%)', '-' + won(r.pension));
+  addRow('건강보험 (근로자 3.595%)', '-' + won(r.health));
+  addRow('장기요양보험 (건보료 × 13.90%)', '-' + won(r.ltc));
+  addRow('고용보험 (실업급여 0.9%)', '-' + won(r.employ));
+  addRow('소득세 (간이세액표 근사)', '-' + won(r.incomeTax));
+  addRow('지방소득세 (소득세의 10%)', '-' + won(r.localTax));
+  addRow('월 공제 합계', '-' + won(r.totalDeduction));
+  addRow('연 실수령액 (월 × 12)', won(r.netAnnual));
+  if (m === 'hourly') {
+    addRow('2027년 최저임금 비교', wage >= SALARY_2027.minWage
+      ? '최저임금 10,700원 이상 (월 환산 ' + won(monthly) + ')'
+      : '최저임금 10,700원 미만 — 시간당 ' + won(SALARY_2027.minWage - wage) + ' 부족');
+  } else {
+    addRow('2027년 최저임금 월 환산 대비', monthly >= SALARY_2027.minWageMonthly
+      ? '최저임금 월 환산 2,236,300원 이상'
+      : '최저임금 월 환산 2,236,300원 미만 — 월 ' + won(SALARY_2027.minWageMonthly - monthly) + ' 부족');
+  }
+  resultValue.textContent = won(r.netMonthly);
+  resultSub.textContent = '2027년 요율 기준 · ' + (m === 'annual' ? '연봉 ' + won(annual) : '시급 ' + won(wage) + ' · 주 ' + hours + '시간')
+    + ' · 월 급여 ' + won(r.monthly) + ' · 월 공제 ' + won(r.totalDeduction);
+  setSummary(resultValue.textContent, resultSub.textContent);
+  resultCard.hidden = false;
+});
+form.addEventListener('reset', function () {
+  setTimeout(function () {
+    ['annual', 'wage', 'hours', 'nontaxable'].forEach(function (id) { setFieldError(id, false); });
+    resultCard.hidden = true;
+    rowsBox.textContent = '';
+    syncSalaryMode();
+    if (DEFAULT_SUMMARY) setSummary(DEFAULT_SUMMARY.value, DEFAULT_SUMMARY.sub);
+  }, 0);
+});
+syncSalaryMode();
+"""
+
+_SALARY_FIELDS = """
+    <fieldset class="field">
+      <legend class="field-label">계산 방식</legend>
+      <label class="check-field" for="mode-annual"><input type="radio" id="mode-annual" name="mode" value="annual" checked> 연봉으로 계산</label>
+      <label class="check-field" for="mode-hourly"><input type="radio" id="mode-hourly" name="mode" value="hourly"> 시급(최저시급 등)으로 계산</label>
+    </fieldset>
+    <div class="field" id="annual-field">
+      <label for="annual">연봉(세전, 원)</label>
+      <input class="input" id="annual" name="annual" type="number" inputmode="numeric" autocomplete="off" min="1" max="1000000000" step="1000000" value="40000000" placeholder="예: 40000000" aria-describedby="annual-hint annual-error" aria-invalid="false">
+      <p class="hint" id="annual-hint">세전 연봉(원). 2027년 최저임금 월 환산 2,236,300원 기준 연 26,835,600원 이상이면 최저임금을 충족합니다.</p>
+      <p class="error" id="annual-error" hidden>0보다 크고 10억 원 이하인 연봉을 입력해 주세요.</p>
+    </div>
+    <div id="hourly-fields" hidden>
+      <div class="field">
+        <label for="wage">시급(원)</label>
+        <input class="input" id="wage" name="wage" type="number" inputmode="numeric" autocomplete="off" min="1" max="1000000" step="10" value="10700" placeholder="예: 10700" aria-describedby="wage-hint wage-error" aria-invalid="false">
+        <p class="hint" id="wage-hint">2027년 최저임금 시간급은 10,700원입니다. 입력한 시급이 최저임금 이상인지 결과에서 확인해 줍니다.</p>
+        <p class="error" id="wage-error" hidden>1원 이상 100만 원 이하의 시급을 입력해 주세요.</p>
+      </div>
+      <div class="field">
+        <label for="hours">1주 소정근로시간(시간)</label>
+        <input class="input" id="hours" name="hours" type="number" inputmode="decimal" autocomplete="off" min="1" max="68" step="1" value="40" placeholder="예: 40" aria-describedby="hours-hint hours-error" aria-invalid="false">
+        <p class="hint" id="hours-hint">주휴시간(최대 8시간)을 더해 월 환산 시간을 계산합니다. 주 40시간이면 209시간입니다.</p>
+        <p class="error" id="hours-error" hidden>1~68시간 사이의 주 소정근로시간을 입력해 주세요.</p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="nontaxable">비과세 식대(월, 원)</label>
+      <input class="input" id="nontaxable" name="nontaxable" type="number" inputmode="numeric" autocomplete="off" min="0" max="20000000" step="10000" value="200000" placeholder="예: 200000" aria-describedby="nontaxable-hint nontaxable-error" aria-invalid="false">
+      <p class="hint" id="nontaxable-hint">월 급여 중 비과세로 분류되는 식대 등(월 20만 원 한도). 없으면 0을 입력하세요.</p>
+      <p class="error" id="nontaxable-error" hidden>0~2,000만 원 사이의 금액을 입력해 주세요.</p>
+    </div>
+    <div class="field">
+      <label for="family">부양가족 수(본인 포함)</label>
+      <select class="select" id="family" name="family" aria-describedby="family-hint">
+        <option value="1" selected>1명 (본인만)</option>
+        <option value="2">2명</option>
+        <option value="3">3명</option>
+        <option value="4">4명</option>
+        <option value="5">5명</option>
+        <option value="6">6명</option>
+        <option value="7">7명</option>
+        <option value="8">8명</option>
+        <option value="9">9명</option>
+        <option value="10">10명</option>
+        <option value="11">11명 이상</option>
+      </select>
+      <p class="hint" id="family-hint">근로소득 간이세액표의 공제대상가족 수입니다. 본인과 배우자 각각 1명, 부양가족 1명당 기본공제 150만 원을 반영합니다.</p>
+    </div>
+    <div class="field">
+      <label for="children">8~20세 자녀 수</label>
+      <select class="select" id="children" name="children" aria-describedby="children-hint">
+        <option value="0" selected>0명</option>
+        <option value="1">1명</option>
+        <option value="2">2명</option>
+        <option value="3">3명</option>
+        <option value="4">4명 이상</option>
+      </select>
+      <p class="hint" id="children-hint">간이세액표의 자녀 세액공제(1명 20,830원, 2명 45,830원, 3명 이상 45,830원 + 1명당 33,330원)를 반영합니다.</p>
+    </div>
+"""
+
+_SALARY_EXTRA = """
+<section class="block" aria-labelledby="salary-guide-heading">
+  <div class="block-head"><h2 id="salary-guide-heading">실수령액 계산 기준 (2027년)</h2></div>
+  <p>연봉 또는 시급·주 소정근로시간을 넣으면 2027년 확정 요율로 4대보험료와 소득세를 공제한 예상 월 실수령액을 계산합니다. 입력값은 서버로 전송·저장되지 않고 브라우저에서만 계산됩니다.</p>
+  <div class="detail-block">
+    <h3 class="detail-title">2027년 4대보험 근로자 부담률</h3>
+    <ul>
+      <li><strong>국민연금 5%</strong>: 2027년 보험료율 10%(근로자·사용자 각 5%). 국민연금법 부칙(법률 제20903호)에 따라 2026년 9.5%에서 0.5%p 올랐습니다. 기준소득월액 상·하한은 2026.7.1.~2027.6.30. 고시 기준 하한 410,000원·상한 6,590,000원을 적용합니다.</li>
+      <li><strong>건강보험 3.595%</strong>: 2027년 보험료율 7.19% 동결(2026.9.8. 건강보험정책심의위원회 의결). 근로자와 사용자가 절반씩 부담합니다.</li>
+      <li><strong>장기요양보험</strong>: 건강보험료 × 13.90%. 2027년 장기요양보험료율은 소득 대비 0.9994%(근로자 0.4997%)로 2026.12.22. 국무회의에서 시행령 개정이 의결되어 2027년 1월분부터 적용됩니다.</li>
+      <li><strong>고용보험 0.9%</strong>: 실업급여 보험료율 1.8%(근로자·사용자 각 0.9%). 2027년 2.0% 인상안은 시행령 공포 전이어서 확정된 현행 1.8%를 적용했습니다. 고용안정·직업능력개발사업 보험료는 사업주만 부담하므로 근로자 공제에서 제외합니다.</li>
+    </ul>
+  </div>
+  <div class="detail-block">
+    <h3 class="detail-title">소득세·지방소득세</h3>
+    <ul>
+      <li><strong>간이세액표 근사 산식</strong>: 소득세법 시행령 별표 2 <strong>근로소득 간이세액표(2026.2.27. 개정)</strong>의 계산 구조(근로소득공제·기본공제·연금보험료공제·특별소득공제 및 세액공제 일부·근로소득세액공제·자녀 세액공제·8단계 누진세율)를 그대로 재현한 추정치입니다. 2027년 1~2월 급여는 이 표로 원천징수하고, 2027년도 개정 간이세액표는 공표 전입니다.</li>
+      <li><strong>근로소득공제</strong>: 총급여 500만 원 이하 70%, 1,500만 원 이하 350만 원 + 초과분 40%, 4,500만 원 이하 750만 원 + 초과분 15%, 1억 원 이하 1,200만 원 + 초과분 5%, 1억 원 초과 1,475만 원 + 초과분 2%(한도 2,000만 원).</li>
+      <li><strong>소득세율</strong>: 1,400만 원 이하 6%부터 10억 원 초과 45%까지 8단계 누진세율(2027년 유지).</li>
+      <li><strong>지방소득세</strong>: 소득세의 10%.</li>
+      <li><strong>최저임금</strong>: 2027년 시간급 10,700원, 월 환산 2,236,300원(주 40시간·209시간 기준, 고용노동부 고시 제2026-60호).</li>
+      <li><strong>참고</strong>: 실제 급여명세서의 소득세는 간이세액표 원문·연말정산 공제 항목(의료비·교육비·기부금 등), 회사별 비과세 항목에 따라 수천 원~1만 원 이상 차이가 날 수 있습니다. 정확한 원천징수액은 국세청 홈택스와 급여명세서로 확인하세요.</li>
+    </ul>
+  </div>
+</section>
+<section class="block" aria-labelledby="salary-related-heading">
+  <div class="block-head"><h2 id="salary-related-heading">같이 보면 좋은 정보</h2></div>
+  <p><a href="/tools/weekly-allowance/">주휴수당 계산기</a>로 시급·주휴수당을 확인하고, <a href="/tools/2027-minimum-wage/">2027년 최저임금 10,700원 기준</a>, <a href="/tools/severance-calc/">퇴직금 계산기</a>, <a href="/tools/">다른 무료 도구</a>도 함께 써 보세요.</p>
+</section>
+"""
+
+
+# ---------------------------------------------------------------------------
+# 9) 자동차세 연납 할인 계산기 (지방세법 기준)
+# ---------------------------------------------------------------------------
+_CARTAX_JS = _COMMON_JS + _CALC_COMMON_JS + r"""
+const CC_RATES = [
+  { max: 1000, rate: 80, label: '1,000cc 이하 · cc당 80원' },
+  { max: 1600, rate: 140, label: '1,000cc 초과 1,600cc 이하 · cc당 140원' },
+  { max: Infinity, rate: 200, label: '1,600cc 초과 · cc당 200원' }
+];
+const EV_BASE = 100000;
+const EDU_RATE = 0.3;
+const PREPAY = [
+  { key: 'jan', label: '1월 연납 (1.16~1.31)', formula: '연세액 × 334/365 × 5%', days: 334, denom: 365, half: false },
+  { key: 'mar', label: '3월 연납 (3.16~3.31)', formula: '연세액 × 275/365 × 5%', days: 275, denom: 365, half: false },
+  { key: 'jun', label: '6월 연납 (6.16~6.30)', formula: '제2기분 × 184/365 × 5%', days: 184, denom: 365, half: true },
+  { key: 'sep', label: '9월 연납 (9.16~9.30)', formula: '제2기분 × 92/184 × 5%', days: 92, denom: 184, half: true }
+];
+const form = document.getElementById('tool-form');
+const resultCard = document.getElementById('tool-result');
+const resultValue = document.getElementById('tool-result-value');
+const resultSub = document.getElementById('tool-result-sub');
+const rowsBox = document.getElementById('cartax-rows');
+const compareBox = document.getElementById('cartax-compare');
+const summaryBox = document.getElementById('tool-summary');
+const DEFAULT_SUMMARY = summaryBox
+  ? { value: document.getElementById('tool-summary-value').textContent, sub: document.getElementById('tool-summary-sub').textContent }
+  : null;
+function floor10(n) { return Math.floor(n / 10) * 10; }
+function addRow(label, value) { addRowTo(rowsBox, label, value); }
+function carType() {
+  const c = form.querySelector('input[name="ctype"]:checked');
+  return c ? c.value : 'ice';
+}
+function syncCarType() {
+  document.getElementById('cc-field').hidden = carType() !== 'ice';
+  document.getElementById('age-field').hidden = carType() !== 'ice';
+}
+function ageDiscountRate(age) {
+  const n = Math.min(Math.max(age, 0), 12);
+  if (n < 3) return 0;
+  return 0.05 * (n - 2);
+}
+function calcCarTax(ctype, cc, age) {
+  let baseBefore, discountRate = 0, discount = 0, baseAfter, edu, total, rateLabel;
+  if (ctype === 'ev') {
+    baseBefore = EV_BASE;
+    baseAfter = EV_BASE;
+    edu = Math.round(EV_BASE * EDU_RATE);
+    rateLabel = '전기자동차 정액 100,000원';
+  } else {
+    let rate = 200, label = CC_RATES[2].label;
+    for (let i = 0; i < CC_RATES.length; i++) {
+      if (cc <= CC_RATES[i].max) { rate = CC_RATES[i].rate; label = CC_RATES[i].label; break; }
+    }
+    baseBefore = cc * rate;
+    discountRate = ageDiscountRate(age);
+    discount = Math.round(baseBefore * discountRate);
+    baseAfter = baseBefore - discount;
+    edu = Math.round(baseAfter * EDU_RATE);
+    rateLabel = label;
+  }
+  total = baseAfter + edu;
+  const periods = PREPAY.map(function (p) {
+    const target = p.half ? total / 2 : total;
+    const raw = target * p.days / p.denom * 0.05;
+    const amount = floor10(raw);
+    return { key: p.key, label: p.label, formula: p.formula, discount: amount, payment: total - amount };
+  });
+  return {
+    baseBefore: baseBefore, discountRate: discountRate, discount: discount, baseAfter: baseAfter,
+    edu: edu, total: total, rateLabel: rateLabel, periods: periods
+  };
+}
+function renderCarCompare(res, selectedKey) {
+  if (!compareBox) return;
+  const rows = res.periods.map(function (p) {
+    const sel = p.key === selectedKey;
+    return '<tr' + (sel ? ' class="is-selected"' : '') + '>'
+      + '<td data-label="시기">' + p.label + (sel ? '<span class="compare-badge">선택</span>' : '') + '<span class="compare-note-cell">' + p.formula + '</span></td>'
+      + '<td data-label="공제액">-' + won(p.discount) + '</td>'
+      + '<td data-label="연납 납부액">' + won(p.payment) + '</td>'
+      + '</tr>';
+  }).join('');
+  compareBox.innerHTML = ''
+    + '<div class="compare-wrap">'
+    + '<div class="table-wrap">'
+    + '<table class="compare-table">'
+    + '<caption>연납 시기별 공제액 비교 · 지방세 포함 연세액 ' + won(res.total) + ' 기준</caption>'
+    + '<thead><tr><th scope="col">신청 시기</th><th scope="col">공제액</th><th scope="col">연납 납부액</th></tr></thead>'
+    + '<tbody>' + rows + '</tbody>'
+    + '</table></div>'
+    + '<p class="compare-note">지방세법 제128조 제3항·같은 법 시행령 제125조 제6항(이자율 5%) 계산식입니다. 2027년은 평년(365일) 기준이며, 공제액은 10원 미만을 절사했습니다. 실제 고지액은 위택스·지자체 부과 기준을 확인하세요.</p>'
+    + '</div>';
+}
+function runCartax(show) {
+  const ctype = carType();
+  let cc = 0, age = 0;
+  let ok = true;
+  if (ctype === 'ice') {
+    cc = numVal('cc');
+    if (!Number.isFinite(cc) || cc < 1 || cc > 10000 || !Number.isInteger(cc)) {
+      ok = setFieldError('cc', true, '1~10,000cc 사이의 배기량(정수)을 입력해 주세요.') && ok;
+    } else setFieldError('cc', false);
+    age = Number(document.getElementById('age').value);
+  } else {
+    setFieldError('cc', false);
+  }
+  if (!ok) { if (show) resultCard.hidden = true; return false; }
+  const period = document.getElementById('period').value;
+  const res = calcCarTax(ctype, cc, age);
+  const sel = res.periods.filter(function (p) { return p.key === period; })[0] || res.periods[0];
+  const typeText = ctype === 'ev' ? '전기자동차(정액 100,000원)' : '비영업용 승용차 ' + cc.toLocaleString('ko-KR') + 'cc';
+  const ageText = ctype === 'ev' ? '전기차 정액(차령 경감 없음)' : (age >= 12 ? '차령 12년 이상 (50% 경감)' : (age >= 3 ? '차령 ' + age + '년 (' + Math.round(res.discountRate * 100) + '% 경감)' : '차령 ' + age + '년 이하 (경감 없음)'));
+  if (show) {
+    rowsBox.textContent = '';
+    addRow('차종', typeText);
+    addRow('적용 세율', res.rateLabel);
+    addRow('자동차세 연세액 (경감 전)', won(res.baseBefore));
+    addRow('차령 경감', ctype === 'ev' ? '해당 없음' : ageText + ' · -' + won(res.discount));
+    addRow('자동차세 (경감 후)', won(res.baseAfter));
+    addRow('지방교육세 (30%)', won(res.edu));
+    addRow('지방세 포함 연세액', won(res.total));
+    addRow(sel.label.split(' (')[0] + ' 연납 공제', '-' + won(sel.discount));
+    addRow('연납 납부액', won(sel.payment));
+    addRow('연세액 대비 공제율', ((sel.discount / res.total) * 100).toFixed(2) + '%');
+  }
+  resultValue.textContent = won(sel.payment);
+  resultSub.textContent = typeText + ' · ' + ageText + ' · ' + sel.label.split(' (')[0] + ' 신청 · 공제 ' + won(sel.discount) + ' (연세액 ' + won(res.total) + ')';
+  setSummary(resultValue.textContent, resultSub.textContent);
+  renderCarCompare(res, period);
+  if (show) resultCard.hidden = false;
+  return true;
+}
+form.addEventListener('change', function (e) {
+  if (e.target.name === 'ctype') {
+    syncCarType();
+    setFieldError('cc', false);
+    runCartax(false);
+  } else if (e.target.id === 'age' || e.target.id === 'period') {
+    runCartax(false);
+  }
+});
+form.addEventListener('input', function (e) {
+  if (e.target.id === 'cc') setFieldError('cc', false);
+});
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  runCartax(true);
+});
+form.addEventListener('reset', function () {
+  setTimeout(function () {
+    setFieldError('cc', false);
+    resultCard.hidden = true;
+    rowsBox.textContent = '';
+    syncCarType();
+    runCartax(false);
+    if (DEFAULT_SUMMARY) setSummary(DEFAULT_SUMMARY.value, DEFAULT_SUMMARY.sub);
+  }, 0);
+});
+syncCarType();
+runCartax(false);
+"""
+
+_CARTAX_FIELDS = """
+    <fieldset class="field">
+      <legend class="field-label">차종</legend>
+      <label class="check-field" for="ctype-ice"><input type="radio" id="ctype-ice" name="ctype" value="ice" checked> 비영업용 승용자동차 (내연기관)</label>
+      <label class="check-field" for="ctype-ev"><input type="radio" id="ctype-ev" name="ctype" value="ev"> 전기자동차 (정액)</label>
+    </fieldset>
+    <div class="field" id="cc-field">
+      <label for="cc">배기량(cc)</label>
+      <input class="input" id="cc" name="cc" type="number" inputmode="numeric" autocomplete="off" min="1" max="10000" step="1" value="2000" placeholder="예: 2000" aria-describedby="cc-hint cc-error" aria-invalid="false">
+      <p class="hint" id="cc-hint">1,000cc 이하 cc당 80원, 1,600cc 이하 cc당 140원, 1,600cc 초과 cc당 200원(지방세법 제127조 제1항 제1호).</p>
+      <p class="error" id="cc-error" hidden>1~10,000cc 사이의 배기량(정수)을 입력해 주세요.</p>
+    </div>
+    <div class="field" id="age-field">
+      <label for="age">차령(년)</label>
+      <select class="select" id="age" name="age" aria-describedby="age-hint">
+        <option value="2">2년 이하 (경감 없음)</option>
+        <option value="3">3년 (5% 경감)</option>
+        <option value="4">4년 (10% 경감)</option>
+        <option value="5" selected>5년 (15% 경감)</option>
+        <option value="6">6년 (20% 경감)</option>
+        <option value="7">7년 (25% 경감)</option>
+        <option value="8">8년 (30% 경감)</option>
+        <option value="9">9년 (35% 경감)</option>
+        <option value="10">10년 (40% 경감)</option>
+        <option value="11">11년 (45% 경감)</option>
+        <option value="12">12년 이상 (50% 경감)</option>
+      </select>
+      <p class="hint" id="age-hint">2027년 기준 차령입니다. 비영업용 승용차는 차령 3년 이상부터 1년마다 5%씩, 최대 50%(12년) 경감합니다(지방세법 제127조 제1항 제2호).</p>
+    </div>
+    <div class="field">
+      <label for="period">연납 신청 시기</label>
+      <select class="select" id="period" name="period" aria-describedby="period-hint">
+        <option value="jan" selected>1월 연납 (1월 16~31일 · 약 4.58%)</option>
+        <option value="mar">3월 연납 (3월 16~31일 · 약 3.77%)</option>
+        <option value="jun">6월 연납 (6월 16~30일 · 약 2.52%)</option>
+        <option value="sep">9월 연납 (9월 16~30일 · 약 1.25%)</option>
+      </select>
+      <p class="hint" id="period-hint">연납 공제액은 「연세액 × 남은 기간 일수 ÷ 365 × 5%」로 계산합니다. 6월·9월은 제2기분(연세액의 1/2)이 대상입니다.</p>
+    </div>
+"""
+
+_CARTAX_EXTRA = """
+<section class="block" aria-labelledby="cartax-guide-heading">
+  <div class="block-head"><h2 id="cartax-guide-heading">자동차세 연납 계산 기준</h2></div>
+  <p>배기량·차령·연납 시기를 넣으면 2027년 지방세법 기준 자동차세와 연납 공제액을 계산합니다. 입력값은 서버로 전송·저장되지 않고 브라우저에서만 계산됩니다.</p>
+  <div class="detail-block">
+    <h3 class="detail-title">자동차세 계산 구조</h3>
+    <ul>
+      <li><strong>배기량별 세율(비영업용 승용차)</strong>: 1,000cc 이하 cc당 80원, 1,000cc 초과 1,600cc 이하 cc당 140원, 1,600cc 초과 cc당 200원(지방세법 제127조 제1항 제1호). 2,000cc라면 연세액 400,000원입니다.</li>
+      <li><strong>차령 경감</strong>: 차령 3년 이상이면 각 기분세액 = A/2 − (A/2 × 5%) × (차령 − 2). 차령 3년 5%부터 1년마다 5%씩 늘어나 12년 초과 시 50%까지 경감합니다(같은 조 제2호).</li>
+      <li><strong>지방교육세</strong>: 자동차세액의 30%(지방세법 제151조). 자동차세와 합친 금액이 실제 고지되는 연세액입니다.</li>
+      <li><strong>전기자동차</strong>: 배기량과 관계없이 자동차세 100,000원 정액이며, 지방교육세 30%(30,000원)를 더해 연세액 130,000원입니다(차령 경감 없음).</li>
+      <li><strong>연납 공제</strong>: 지방세법 제128조 제3항·같은 법 시행령 제125조 제6항(이자율 5%)에 따라 ① 1월(1.16~1.31) 연세액 × 334/365 × 5% ② 3월(3.16~3.31) 연세액 × 275/365 × 5% ③ 6월(6.16~6.30) 제2기분 × 184/365 × 5% ④ 9월(9.16~9.30) 제2기분 × 92/184 × 5%를 공제합니다. 2027년은 평년(365일) 기준입니다.</li>
+      <li><strong>공제율 안내</strong>: 2027년 이자율 5%는 현행 시행령 기준이며, 연세액 대비 공제율은 1월 약 4.58%·3월 약 3.77%·6월 약 2.52%·9월 약 1.25%입니다.</li>
+      <li><strong>참고</strong>: 연세액이 10만 원 이하인 차량은 1월·3월에만 연납할 수 있고, 6월 연납은 제1기분은 별도로 납부해야 합니다. 10원 미만 끝수 처리와 실제 고지액은 위택스·지자체 부과 기준에 따라 달라질 수 있습니다. 경차·장애인 감면 등은 반영하지 않았습니다.</li>
+    </ul>
+  </div>
+</section>
+<section class="block" aria-labelledby="cartax-related-heading">
+  <div class="block-head"><h2 id="cartax-related-heading">같이 보면 좋은 정보</h2></div>
+  <p><a href="/tools/salary-calc/">연봉·최저시급 실수령액 계산기</a>, <a href="/tools/deposit-calc/">예적금 이자 계산기</a>, <a href="/tools/">다른 무료 도구</a>도 함께 확인해 보세요.</p>
+</section>
+"""
+
+
+# ---------------------------------------------------------------------------
+# 10) 2027 공휴일·연차 계산기 (우주항공청 2027년 월력요항 기준)
+# ---------------------------------------------------------------------------
+HOLIDAYS_2027 = [
+    ("2027-01-01", "새해 첫날(신정)", "공휴일"),
+    ("2027-02-06", "설날 연휴", "공휴일"),
+    ("2027-02-07", "설날", "공휴일"),
+    ("2027-02-08", "설날 연휴", "공휴일"),
+    ("2027-02-09", "대체공휴일(설날)", "대체공휴일"),
+    ("2027-03-01", "삼일절", "공휴일"),
+    ("2027-05-01", "노동절", "공휴일"),
+    ("2027-05-03", "대체공휴일(노동절)", "대체공휴일"),
+    ("2027-05-05", "어린이날", "공휴일"),
+    ("2027-05-13", "부처님오신날", "공휴일"),
+    ("2027-06-06", "현충일", "공휴일"),
+    ("2027-07-17", "제헌절", "공휴일"),
+    ("2027-07-19", "대체공휴일(제헌절)", "대체공휴일"),
+    ("2027-08-15", "광복절", "공휴일"),
+    ("2027-08-16", "대체공휴일(광복절)", "대체공휴일"),
+    ("2027-09-14", "추석 연휴", "공휴일"),
+    ("2027-09-15", "추석", "공휴일"),
+    ("2027-09-16", "추석 연휴", "공휴일"),
+    ("2027-10-03", "개천절", "공휴일"),
+    ("2027-10-04", "대체공휴일(개천절)", "대체공휴일"),
+    ("2027-10-09", "한글날", "공휴일"),
+    ("2027-10-11", "대체공휴일(한글날)", "대체공휴일"),
+    ("2027-12-25", "기독탄신일", "공휴일"),
+    ("2027-12-27", "대체공휴일(기독탄신일)", "대체공휴일"),
+]
+HOLIDAYS_2027_JSON = [
+    {"date": d, "name": n, "kind": k} for d, n, k in HOLIDAYS_2027
+]
+
+
+def _holiday_analysis_2027() -> dict:
+    """2027년 월력요항 공휴일 목록으로 총 휴일·연휴·황금연휴를 계산한다(테스트·기본값용)."""
+    import datetime as _dt
+
+    base = _dt.date(2027, 1, 1)
+    n_days = 365
+    hol = {}
+    for d, name, kind in HOLIDAYS_2027:
+        hol[( _dt.date.fromisoformat(d) - base).days] = (name, kind)
+
+    def is_off(i: int) -> bool:
+        if i < 0 or i >= n_days:
+            return False
+        return _dt.date.fromordinal(base.toordinal() + i).weekday() >= 5 or i in hol
+
+    weekend = sum(1 for i in range(n_days) if _dt.date.fromordinal(base.toordinal() + i).weekday() >= 5)
+    weekday_holidays = sum(
+        1 for d, _, _ in HOLIDAYS_2027 if _dt.date.fromisoformat(d).weekday() < 5
+    )
+    sunday_holidays = sum(
+        1 for d, _, _ in HOLIDAYS_2027 if _dt.date.fromisoformat(d).weekday() == 6
+    )
+    substitutes = sum(1 for _, _, k in HOLIDAYS_2027 if k == "대체공휴일")
+    off_days = weekend + weekday_holidays
+    runs = []
+    s = None
+    for i in range(n_days + 1):
+        off = i < n_days and is_off(i)
+        if off and s is None:
+            s = i
+        if (not off) and s is not None:
+            e = i - 1
+            if e - s + 1 >= 3:
+                runs.append((s, e, e - s + 1))
+            s = None
+    return {
+        "days": n_days,
+        "holidays": len(HOLIDAYS_2027),
+        "substitutes": substitutes,
+        "sunday_holidays": sunday_holidays,
+        "weekday_holidays": weekday_holidays,
+        "weekend": weekend,
+        "off_days": off_days,
+        "long_runs": runs,
+        "is_off": is_off,
+        "base": base,
+    }
+
+
+def golden_leaves_2027(k: int) -> list[dict]:
+    """연차 k일을 써서 만들 수 있는 최장 연휴 창을 길이순으로 돌려준다."""
+    import datetime as _dt
+
+    a = _holiday_analysis_2027()
+    base = a["base"]
+    is_off = a["is_off"]
+    n_days = a["days"]
+    best: dict[tuple, dict] = {}
+    for s in range(n_days):
+        work = 0
+        e = s
+        while e < n_days:
+            if not is_off(e):
+                if work == k:
+                    break
+                work += 1
+            e += 1
+        end = e - 1
+        if work == 0 or work > k:
+            continue
+        if not is_off(end):
+            continue
+        length = end - s + 1
+        if length < 4:
+            continue
+        leaves = tuple(i for i in range(s, end + 1) if not is_off(i))
+        if leaves not in best or best[leaves]["length"] < length:
+            best[leaves] = {"start": s, "end": end, "length": length, "leaves": leaves}
+    ordered = sorted(best.values(), key=lambda r: (-r["length"], r["leaves"][0]))
+    seen = set()
+    out = []
+    for r in ordered:
+        key = (r["start"], r["end"])
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({
+            "start": (base + _dt.timedelta(days=r["start"])).isoformat(),
+            "end": (base + _dt.timedelta(days=r["end"])).isoformat(),
+            "length": r["length"],
+            "leaves": [(base + _dt.timedelta(days=i)).isoformat() for i in r["leaves"]],
+        })
+    return out
+
+
+_HOLIDAY_JS = _COMMON_JS + _CALC_COMMON_JS + r"""
+const HOLIDAYS_2027 = __HOLIDAYS__;
+const BASE_MS = Date.UTC(2027, 0, 1);
+const DAYS_2027 = 365;
+const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
+const holidayMap = {};
+HOLIDAYS_2027.forEach(function (h) {
+  const p = h.date.split('-');
+  const idx = Math.round((Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) - BASE_MS) / 86400000);
+  holidayMap[idx] = h;
+});
+function isOffDay(i) {
+  if (i < 0 || i >= DAYS_2027) return false;
+  const dow = new Date(BASE_MS + i * 86400000).getUTCDay();
+  return dow === 0 || dow === 6 || !!holidayMap[i];
+}
+function fmtDateFull(i) {
+  const d = new Date(BASE_MS + i * 86400000);
+  return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + DOW_KO[d.getUTCDay()] + ')';
+}
+function fmtDateShort(i) {
+  const d = new Date(BASE_MS + i * 86400000);
+  return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일';
+}
+function holidayStats() {
+  let weekend = 0, weekdayHolidays = 0, sundayHolidays = 0, substitutes = 0;
+  for (let i = 0; i < DAYS_2027; i++) {
+    const dow = new Date(BASE_MS + i * 86400000).getUTCDay();
+    if (dow === 0 || dow === 6) weekend += 1;
+    if (holidayMap[i]) {
+      if (holidayMap[i].kind === '대체공휴일') substitutes += 1;
+      if (dow === 0) sundayHolidays += 1;
+      else if (dow >= 1 && dow <= 5) weekdayHolidays += 1;
+    }
+  }
+  const runs = [];
+  let s = -1;
+  for (let i = 0; i <= DAYS_2027; i++) {
+    const off = i < DAYS_2027 && isOffDay(i);
+    if (off && s < 0) s = i;
+    if (!off && s >= 0) {
+      const e = i - 1;
+      if (e - s + 1 >= 3) runs.push({ start: s, end: e, length: e - s + 1 });
+      s = -1;
+    }
+  }
+  return {
+    days: DAYS_2027, holidays: HOLIDAYS_2027.length, substitutes: substitutes,
+    sundayHolidays: sundayHolidays, weekdayHolidays: weekdayHolidays, weekend: weekend,
+    offDays: weekend + weekdayHolidays, runs: runs
+  };
+}
+const HOL_STATS = holidayStats();
+function goldenFor(k) {
+  const best = {};
+  for (let s = 0; s < DAYS_2027; s++) {
+    let work = 0, e = s;
+    while (e < DAYS_2027) {
+      if (!isOffDay(e)) {
+        if (work === k) break;
+        work += 1;
+      }
+      e += 1;
+    }
+    const end = e - 1;
+    if (work === 0 || work > k) continue;
+    if (!isOffDay(end)) continue;
+    const len = end - s + 1;
+    if (len < 4) continue;
+    const leaves = [];
+    for (let i = s; i <= end; i++) if (!isOffDay(i)) leaves.push(i);
+    const key = leaves.join(',');
+    if (!best[key] || best[key].len < len) best[key] = { start: s, end: end, len: len, leaves: leaves };
+  }
+  const arr = Object.keys(best).map(function (key) { return best[key]; });
+  arr.sort(function (a, b) { return b.len - a.len || a.leaves[0] - b.leaves[0]; });
+  const seen = {};
+  const out = [];
+  arr.forEach(function (r) {
+    const kk = r.start + '-' + r.end;
+    if (seen[kk]) return;
+    seen[kk] = 1;
+    out.push(r);
+  });
+  return out;
+}
+function renderGolden() {
+  const box = document.getElementById('holiday-golden');
+  if (!box) return;
+  let html = '';
+  [1, 2, 3].forEach(function (k) {
+    const list = goldenFor(k).slice(0, 4);
+    html += '<div class="detail-block"><h3 class="detail-title">연차 ' + k + '일로 만드는 황금연휴</h3><ul class="golden-list">';
+    list.forEach(function (r) {
+      const leaves = r.leaves.map(fmtDateShort).join(' · ');
+      html += '<li><strong>' + fmtDateFull(r.start) + ' ~ ' + fmtDateFull(r.end) + ' · ' + r.len + '일 연속</strong> — 연차: ' + leaves + '</li>';
+    });
+    html += '</ul></div>';
+  });
+  box.innerHTML = html;
+}
+function renderMonths() {
+  const box = document.getElementById('holiday-months');
+  if (!box) return;
+  const byMonth = {};
+  HOLIDAYS_2027.forEach(function (h) {
+    const m = Number(h.date.slice(5, 7));
+    if (!byMonth[m]) byMonth[m] = [];
+    byMonth[m].push(h);
+  });
+  let html = '<div class="month-grid">';
+  for (let m = 1; m <= 12; m++) {
+    const list = byMonth[m] || [];
+    html += '<div class="detail-block month-block"><h3 class="detail-title">' + m + '월' + (list.length ? ' · 공휴일 ' + list.length + '일' : '') + '</h3>';
+    if (!list.length) {
+      html += '<p class="detail-text">공휴일이 없습니다.</p>';
+    } else {
+      html += '<ul class="holiday-list">' + list.map(function (h) {
+        const p = h.date.split('-');
+        const idx = Math.round((Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) - BASE_MS) / 86400000);
+        const badge = h.kind === '대체공휴일' ? 'badge badge-wait' : 'badge';
+        return '<li><strong>' + fmtDateFull(idx) + '</strong> ' + h.name + ' <span class="' + badge + '">' + h.kind + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+}
+const form = document.getElementById('tool-form');
+const resultCard = document.getElementById('tool-result');
+const resultValue = document.getElementById('tool-result-value');
+const resultSub = document.getElementById('tool-result-sub');
+const rowsBox = document.getElementById('holiday-rows');
+const summaryBox = document.getElementById('tool-summary');
+const DEFAULT_SUMMARY = summaryBox
+  ? { value: document.getElementById('tool-summary-value').textContent, sub: document.getElementById('tool-summary-sub').textContent }
+  : null;
+function addRow(label, value) { addRowTo(rowsBox, label, value); }
+form.addEventListener('input', function (e) {
+  if (e.target.id === 'leave-days') setFieldError('leave-days', false);
+});
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  const n = numVal('leave-days');
+  if (!Number.isInteger(n) || n < 0 || n > 40) {
+    setFieldError('leave-days', true, '0~40 사이의 연차 일수를 입력해 주세요.');
+    resultCard.hidden = true;
+    return;
+  }
+  setFieldError('leave-days', false);
+  const baseOff = HOL_STATS.offDays;
+  const totalOff = baseOff + n;
+  const workdays = DAYS_2027 - totalOff;
+  rowsBox.textContent = '';
+  addRow('2027년 공휴일', HOL_STATS.holidays + '일 (대체공휴일 ' + HOL_STATS.substitutes + '일 포함)');
+  addRow('평일 공휴일', HOL_STATS.weekdayHolidays + '일 (일요일과 겹친 공휴일 ' + HOL_STATS.sundayHolidays + '일 제외)');
+  addRow('주 5일제 기본 휴일', baseOff + '일 (토요일 52일 + 일요일 52일 + 평일 공휴일 ' + HOL_STATS.weekdayHolidays + '일)');
+  addRow('연차 사용', n + '일');
+  addRow('2027년 총 휴일', totalOff + '일 (' + baseOff + '일 + 연차 ' + n + '일)');
+  addRow('2027년 근무일', workdays + '일 (365일 − ' + totalOff + '일)');
+  addRow('3일 이상 연휴 (연차 없이)', HOL_STATS.runs.length + '번');
+  addRow('최장 연휴 (연차 없이)', (function () {
+    let top = HOL_STATS.runs[0];
+    HOL_STATS.runs.forEach(function (r) { if (r.length > top.length) top = r; });
+    return fmtDateFull(top.start) + ' ~ ' + fmtDateFull(top.end) + ' · ' + top.length + '일';
+  })());
+  resultValue.textContent = totalOff + '일';
+  resultSub.textContent = '주 5일제 기본 휴일 ' + baseOff + '일 + 연차 ' + n + '일 · 2027년 총 근무일 ' + workdays + '일';
+  setSummary(resultValue.textContent, resultSub.textContent);
+  resultCard.hidden = false;
+});
+form.addEventListener('reset', function () {
+  setTimeout(function () {
+    setFieldError('leave-days', false);
+    resultCard.hidden = true;
+    rowsBox.textContent = '';
+    if (DEFAULT_SUMMARY) setSummary(DEFAULT_SUMMARY.value, DEFAULT_SUMMARY.sub);
+  }, 0);
+});
+renderGolden();
+renderMonths();
+"""
+
+_HOLIDAY_FIELDS = """
+    <div class="field">
+      <label for="leave-days">2027년에 사용할 연차 일수(일)</label>
+      <input class="input" id="leave-days" name="leave-days" type="number" inputmode="numeric" autocomplete="off" min="0" max="40" step="1" value="15" placeholder="예: 15" aria-describedby="leave-days-hint leave-days-error" aria-invalid="false" required>
+      <p class="hint" id="leave-days-hint">0~40일 사이로 입력하세요. 주 5일제(토·일 휴무) 기준으로 기본 휴일 119일에 연차 일수를 더해 총 휴일·근무일을 계산합니다.</p>
+      <p class="error" id="leave-days-error" hidden>0~40 사이의 연차 일수를 입력해 주세요.</p>
+    </div>
+"""
+
+_HOLIDAY_EXTRA = """
+<section class="block" aria-labelledby="holiday-golden-heading">
+  <div class="block-head"><h2 id="holiday-golden-heading">2027년 연차 1~3일 황금연휴 추천</h2></div>
+  <p>우주항공청이 2026년 6월 29일 발표한 <strong>2027년도 월력요항</strong>의 공휴일 24일(대체공휴일 7일 포함)을 기준으로, 연차 1~3일을 넣어 가장 길게 이어지는 휴가 구간을 자동으로 찾아 줍니다.</p>
+  <div id="holiday-golden"></div>
+</section>
+<section class="block" aria-labelledby="holiday-months-heading">
+  <div class="block-head"><h2 id="holiday-months-heading">2027년 월별 공휴일</h2></div>
+  <div id="holiday-months"></div>
+</section>
+<section class="block" aria-labelledby="holiday-guide-heading">
+  <div class="block-head"><h2 id="holiday-guide-heading">2027년 공휴일·연차 계산 기준</h2></div>
+  <p>2027년 월력요항의 공휴일 목록으로 월별 공휴일, 연휴, 연차를 넣었을 때의 총 휴일을 계산합니다. 입력값은 서버로 전송·저장되지 않고 브라우저에서만 계산됩니다.</p>
+  <ul>
+    <li><strong>주 5일제 기본 휴일 119일</strong>: 토요일 52일 + 일요일 52일 + 평일 공휴일 15일. 공휴일은 모두 24일(대체공휴일 7일 포함)이며, 이 가운데 5일은 토요일·4일은 일요일과 겹칩니다(일요시사·우주항공청 발표 기준).</li>
+    <li><strong>대체공휴일 7일</strong>: 2월 9일(설날)·5월 3일(노동절)·7월 19일(제헌절)·8월 16일(광복절)·10월 4일(개천절)·10월 11일(한글날)·12월 27일(기독탄신일). 모두 화요일 1일과 월요일 6일입니다.</li>
+    <li><strong>연차 없이 3일 이상 연휴 10번</strong>: 1월 1~3일, 2월 6~9일(설, 4일), 2월 27일~3월 1일, 5월 1~3일, 7월 17~19일, 8월 14~16일, 9월 14~16일(추석), 10월 2~4일, 10월 9~11일, 12월 25~27일.</li>
+    <li><strong>황금연휴 계산</strong>: 공휴일·주말을 뺀 평일 가운데 연차 k일을 쓰면 이어지는 최장 구간을 찾습니다. 예를 들어 추석에는 9월 13일(월)·17일(금) 연차 2일로 9월 11일(토)~19일(일) 9일을 쉴 수 있고, 연차 1일이라면 9월 13일만 써도 9월 11일~16일 6일이 됩니다.</li>
+    <li><strong>임시공휴일·선거일 미반영</strong>: 정부가 따로 지정하는 임시공휴일과 선거일은 아직 확정되지 않아 반영하지 않았습니다. 예약이 걸린 일정은 취소 조건을 확인하세요.</li>
+    <li><strong>참고</strong>: 회사마다 공휴일 적용 방식과 연차 승인 절차가 다를 수 있습니다. 이 계산은 주 5일제(토·일 휴무) 기준입니다.</li>
+  </ul>
+</section>
+<section class="block" aria-labelledby="holiday-related-heading">
+  <div class="block-head"><h2 id="holiday-related-heading">같이 보면 좋은 정보</h2></div>
+  <p><a href="/calendar/2027-lunar-holidays-seollal/">2027년 설날·명절 날짜 정리</a>, <a href="/calendar/january-2027-calendar-minimum-wage/">2027년 1월 생활 캘린더</a>, <a href="/tools/salary-calc/">연봉·최저시급 실수령액 계산기</a>, <a href="/tools/">다른 무료 도구</a>도 함께 확인해 보세요.</p>
+</section>
+"""
+
+
 def _dream_data():
     data = json.loads((ROOT / "data" / "dream_keywords.json").read_text(encoding="utf-8"))
     return data
@@ -1520,6 +2401,7 @@ def get_tool_pages() -> list[dict]:
     options = "".join(f'<option value="{_esc(d["keyword"])}"></option>' for d in dreams)
     dream_js = _DREAM_JS_TEMPLATE.replace("__DREAM_DATA__", _json_script(dreams))
     dream_fields = _DREAM_FIELDS.replace("__DREAM_OPTIONS__", options)
+    holiday_js = _HOLIDAY_JS.replace("__HOLIDAYS__", _json_script(HOLIDAYS_2027_JSON))
 
     return [
         {
@@ -1674,6 +2556,72 @@ def get_tool_pages() -> list[dict]:
             "default_sub": "매매·교환 · 거래금액 800,000,000원 · 상한요율 0.4% · 부가가치세 별도",
             "fields": _BROKER_FIELDS,
             "extra": _broker_extra() + "\n<script>\n" + _BROKER_JS + "\n</script>",
+            "lastmod": "2026-12-25",
+            "jsonld_type": "WebApplication",
+        },
+        {
+            "slug": "tools/salary-calc",
+            "url": "/tools/salary-calc/",
+            "title": "연봉·최저시급 실수령액 계산기 — 2027년 4대보험·소득세",
+            "desc": "연봉 또는 2027년 최저시급(10,700원)으로 월 급여를 계산하고 4대보험·근로소득세·지방소득세를 공제한 예상 실수령액을 계산합니다. 부양가족·비과세 식대·자녀 수를 반영하며 입력값은 서버로 전송되지 않습니다.",
+            "eyebrow": "무료 도구",
+            "section_url": "/tools/",
+            "section_title": "무료 도구",
+            "submit": "실수령액 계산하기",
+            "reset": "초기화",
+            "result_label": "예상 월 실수령액",
+            "result_sub": "2027년 요율 기준 · 연봉 40,000,000원 · 비과세 200,000원 · 부양가족 1명",
+            "result_extra": '<div id="salary-rows"></div>',
+            "note": "2027년 확정 4대보험 요율(국민연금 5%·건강보험 3.595%·장기요양 건보료의 13.90%·고용보험 0.9%)과 근로소득 간이세액표(2026.2.27. 개정) 근사 산식을 적용한 참고용 추정치입니다. 실제 급여명세서의 원천징수액과 수천 원~1만 원 이상 차이가 날 수 있습니다. 입력값은 서버로 전송·저장되지 않습니다.",
+            "meta": '<span>기준일 2026.12.25</span><span>계산 기준: 2027년 4대보험 근로자 부담률 · 근로소득 간이세액표(2026.2.27. 개정) 근사 산식</span><span>공식 출처: <a href="https://www.nps.or.kr" target="_blank" rel="noopener noreferrer nofollow">국민연금공단</a> · <a href="https://www.nhis.or.kr" target="_blank" rel="noopener noreferrer nofollow">국민건강보험공단</a> · <a href="https://www.nts.go.kr" target="_blank" rel="noopener noreferrer nofollow">국세청</a></span>',
+            "default_result": "2,933,486원",
+            "default_sub": "2027년 요율 기준 · 연봉 40,000,000원 · 비과세 200,000원 · 부양가족 1명",
+            "fields": _SALARY_FIELDS,
+            "extra": _SALARY_EXTRA + "\n<script>\n" + _SALARY_JS + "\n</script>",
+            "lastmod": "2026-12-25",
+            "jsonld_type": "WebApplication",
+        },
+        {
+            "slug": "tools/car-tax-calc",
+            "url": "/tools/car-tax-calc/",
+            "title": "자동차세 연납 할인 계산기 — 2027년 지방세법 기준",
+            "desc": "배기량과 차령으로 자동차세와 지방교육세를 계산하고 1월·3월·6월·9월 연납 신청 시 공제액과 납부액을 비교합니다. 전기자동차 정액(13만 원)도 지원하며 입력값은 서버로 전송되지 않습니다.",
+            "eyebrow": "무료 도구",
+            "section_url": "/tools/",
+            "section_title": "무료 도구",
+            "submit": "연납 공제 계산하기",
+            "reset": "초기화",
+            "result_label": "연납 시 납부액",
+            "result_sub": "비영업용 승용차 2,000cc · 차령 5년 (15% 경감) · 1월 신청 · 공제 20,220원 (연세액 442,000원)",
+            "result_extra": '<div id="cartax-rows"></div><div id="cartax-compare"></div>',
+            "note": "지방세법 제127조·제128조와 같은 법 시행령 제125조(이자율 5%)를 적용한 참고용 계산입니다. 2027년은 평년(365일) 기준이며 공제액은 10원 미만을 절사했습니다. 경차·장애인 감면, 임시 감면은 반영하지 않았으므로 실제 고지액은 위택스·지자체 부과 기준을 확인하세요. 입력값은 서버로 전송·저장되지 않습니다.",
+            "meta": '<span>기준일 2026.12.25</span><span>계산 기준: 지방세법 제127조·제128조 · 같은 법 시행령 제125조(이자율 5%) · 2027년 평년 365일</span><span>공식 출처: <a href="https://www.law.go.kr" target="_blank" rel="noopener noreferrer nofollow">법제처 국가법령정보센터</a> · <a href="https://www.wetax.go.kr" target="_blank" rel="noopener noreferrer nofollow">위택스</a></span>',
+            "default_result": "421,780원",
+            "default_sub": "비영업용 승용차 2,000cc · 차령 5년 (15% 경감) · 1월 신청 · 공제 20,220원 (연세액 442,000원)",
+            "fields": _CARTAX_FIELDS,
+            "extra": _CARTAX_EXTRA + "\n<script>\n" + _CARTAX_JS + "\n</script>",
+            "lastmod": "2026-12-25",
+            "jsonld_type": "WebApplication",
+        },
+        {
+            "slug": "tools/holiday-calc",
+            "url": "/tools/holiday-calc/",
+            "title": "2027 공휴일·연차 계산기 — 황금연휴 추천",
+            "desc": "우주항공청 2027년 월력요항의 공휴일 24일(대체공휴일 7일)을 기준으로 월별 공휴일, 연차 1~3일 황금연휴 추천, 연차 일수별 총 휴일·근무일을 계산합니다. 입력값은 서버로 전송되지 않습니다.",
+            "eyebrow": "무료 도구",
+            "section_url": "/tools/",
+            "section_title": "무료 도구",
+            "submit": "총 휴일 계산하기",
+            "reset": "초기화",
+            "result_label": "2027년 총 휴일",
+            "result_sub": "주 5일제 기본 휴일 119일 + 연차 15일 · 2027년 총 근무일 231일",
+            "result_extra": '<div id="holiday-rows"></div>',
+            "note": "우주항공청이 2026년 6월 29일 발표한 2027년도 월력요항의 공휴일 목록을 사용한 참고용 계산입니다. 임시공휴일·선거일은 반영하지 않았고, 주 5일제(토·일 휴무) 기준입니다. 입력값은 서버로 전송·저장되지 않습니다.",
+            "meta": '<span>기준일 2026.12.25</span><span>계산 기준: 2027년 월력요항(우주항공청 2026.6.29. 발표) · 관공서의 공휴일에 관한 규정</span><span>공식 출처: <a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156768474" target="_blank" rel="noopener noreferrer nofollow">「2027년 월력요항」 발표(우주항공청)</a> · <a href="https://astro.kasi.re.kr/kor/life/post/almanac?search_year=2027" target="_blank" rel="noopener noreferrer nofollow">한국천문연구원 월력요항</a></span>',
+            "default_result": "119일",
+            "default_sub": "2027년 주 5일제 기준 총 휴일 · 관공서 공휴일 24일(대체공휴일 7일) · 3일 이상 연휴 10번",
+            "fields": _HOLIDAY_FIELDS,
+            "extra": _HOLIDAY_EXTRA + "\n<script>\n" + holiday_js + "\n</script>",
             "lastmod": "2026-12-25",
             "jsonld_type": "WebApplication",
         },

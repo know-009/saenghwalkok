@@ -136,7 +136,7 @@ a:hover { color: var(--color-primary-dark); }
     background-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
 }
-[hidden], .is-hidden { display: none; }
+[hidden], .is-hidden { display: none !important; }
 .w-full { width: 100%; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;

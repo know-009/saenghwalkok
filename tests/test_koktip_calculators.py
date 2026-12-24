@@ -213,10 +213,16 @@ def test_site_tools_registry_has_new_calculators():
         assert slug in tools, f"site.json 도구 누락: {slug}"
         assert tools[slug]["href"] == href and tools[slug]["status"] == "무료 도구"
         assert len(tools[slug]["desc"]) >= 20
-    # 기존 도구·준비 중 도구는 그대로 유지
+    # 기존 도구는 그대로 유지하고, 준비 중이던 도구 3종은 무료 도구로 연결된다.
     assert tools["deposit-calc"]["href"] == "/tools/deposit-calc/"
     assert tools["saju"]["href"] == "/fortune/saju/"
-    assert tools["salary"].get("status") == "준비 중"
+    for slug, href in (
+        ("salary", "/tools/salary-calc/"),
+        ("cartax", "/tools/car-tax-calc/"),
+        ("holiday", "/tools/holiday-calc/"),
+    ):
+        assert tools[slug]["href"] == href and tools[slug]["status"] == "무료 도구"
+    assert all(t.get("href") for t in SITE["tools"]), "준비 중 도구가 남아 있으면 안 됩니다"
 
 
 def test_tool_pages_js_uses_confirmed_constants():
@@ -272,6 +278,8 @@ def test_built_calculator_pages_and_links(site_root):
         assert f'href="{href}"' in hub and f'href="{href}"' in home
         assert f"https://koktip.com{href}" in sitemap
         assert f"https://koktip.com{href}" in llms
-    # 새 도구 3종 모두 '지금 쓸 수 있는 도구'로 등록되고, 준비 중 도구는 유지
-    assert "지금 쓸 수 있는 도구" in hub and "제공 예정 도구" in hub
+    # 새 도구 6종 모두 '지금 쓸 수 있는 도구'로 등록되고, 준비 중 도구는 없다.
+    assert "지금 쓸 수 있는 도구" in hub
+    assert "제공 예정 도구" not in hub and "준비 중" not in hub
+    assert "준비 중" not in home
     assert '"@type":"WebApplication"' in sev

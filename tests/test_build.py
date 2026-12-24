@@ -120,7 +120,9 @@ def test_empty_hub_is_noindex(site_root):
     assert 'content="index,follow"' in fortune  # 도구·콘텐츠를 갖춘 운세 허브
     tools = (out / "tools/index.html").read_text(encoding="utf-8")
     assert 'content="index,follow"' in tools
-    assert "제공 예정 도구" in tools and "지금 쓸 수 있는 도구" in tools
+    assert "지금 쓸 수 있는 도구" in tools
+    # 모든 도구가 열려('무료 도구') '제공 예정 도구'·'준비 중' 배지가 사라졌다.
+    assert "제공 예정 도구" not in tools and "준비 중" not in tools
 
 
 def test_ads_disabled_before_approval(site_root):
