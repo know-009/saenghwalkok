@@ -1664,6 +1664,151 @@
       "generated_at": "2026-12-25",
       "url": "/assets/images/posts/iljin-saju-tool-guide/photo-1.jpg"
     },
+    "/assets/images/posts/issue-brief-2026-12-25/cover.jpg": {
+      "slug": "issue-brief-2026-12-25",
+      "section": "trend",
+      "kind": "cover-photo",
+      "requested_type": "stock",
+      "style": "real_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "오래된 검은색 금고가 놓여 있는 모습",
+      "caption": "국민연금과 금융 자산 관리에 대한 관심이 높아지고 있습니다.",
+      "credit": "사진: Prolete / Wikimedia Commons (CC0)",
+      "credit_url": "https://commons.wikimedia.org/wiki/File:19th_century_money_box.jpg",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "Wikimedia Commons",
+      "source_origin": "Wikimedia Commons",
+      "source_title": "File:19th century money box.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:19th_century_money_box.jpg",
+      "artist": "Prolete",
+      "quality": {
+        "ok": true,
+        "entropy": 7.57,
+        "stddev": 78.9,
+        "mean": 113.5,
+        "width": 1200,
+        "height": 630
+      },
+      "topic_check": "pass",
+      "verified_by": "gemini-3.1-flash-lite",
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "국민연금 및 금융 자산과 관련된 저축의 의미를 담은 금고 이미지로, 글의 주제와 상징적으로 잘 어울립니다.",
+        "model": "gemini-3.1-flash-lite",
+        "checked_at": "2026-12-25T15:15:47+09:00",
+        "alt": "오래된 검은색 금고가 놓여 있는 모습",
+        "caption": "국민연금과 금융 자산 관리에 대한 관심이 높아지고 있습니다."
+      },
+      "fetched_at": "2026-12-25",
+      "sha256": "ef85a5e4096e420533b0aaa8ce759aff2183bf501bb3557a9fc7f4a44d20c436",
+      "url": "/assets/images/posts/issue-brief-2026-12-25/cover.jpg"
+    },
+    "/assets/images/posts/issue-brief-2026-12-25/diagram-1.svg": {
+      "slug": "issue-brief-2026-12-25",
+      "section": "trend",
+      "kind": "diagram",
+      "diagram_type": "table",
+      "width": 400,
+      "height": 358,
+      "alt": "국민연금 국내주식 투자 상한 26.8% 축소, 둘째 출산 가입 인정 15개월 확대 등 주요 변화 비교표",
+      "caption": "2026년 12월 25일 보도된 국민연금 주요 변화를 비교표로 정리한 도표입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-25",
+      "url": "/assets/images/posts/issue-brief-2026-12-25/diagram-1.svg"
+    },
+    "/assets/images/posts/issue-brief-2026-12-25/photo-1.jpg": {
+      "slug": "issue-brief-2026-12-25",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "국민연금 투자와 금융 지원을 상징하는 저금통과 막대 그래프 모양의 3D 일러스트",
+      "caption": "국민연금 투자 비중 조정과 출산 혜택 확대 소식을 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "clean 3D isometric render of a stylized piggy bank next to a small cradle icon and a growing bar graph made of wooden blocks, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, high quality, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, simple still life with a few objects on an empty plain background, clean uncluttered scene, no typography, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, floating platform scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 103686430,
+      "quality": {
+        "ok": true,
+        "entropy": 6.67,
+        "stddev": 43.5,
+        "mean": 111.2,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "국민연금과 금융 투자라는 주제에 저금통과 막대 그래프 형태의 오브젝트가 적절하게 어우러져 시각적 연관성이 높습니다.",
+        "model": "gemini-3.1-flash-lite",
+        "checked_at": "2026-12-25T15:17:57+09:00",
+        "alt": "국민연금 투자와 금융 지원을 상징하는 저금통과 막대 그래프 모양의 3D 일러스트",
+        "caption": "국민연금 투자 비중 조정과 출산 혜택 확대 소식을 정리했습니다."
+      },
+      "sha256": "ffe7e6f4ff14d3e3a7b818e9ce038b7de658f2d3852a3140398d99b76bb2bbd2",
+      "generated_at": "2026-12-25",
+      "url": "/assets/images/posts/issue-brief-2026-12-25/photo-1.jpg"
+    },
+    "/assets/images/posts/issue-brief-2026-12-25/photo-2.jpg": {
+      "slug": "issue-brief-2026-12-25",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "flat_illustration",
+      "width": 1024,
+      "height": 576,
+      "alt": "분홍색 돼지 저금통 옆에 세 개의 금색 동전 더미가 놓여 있는 3D 일러스트",
+      "caption": "국민연금 투자 전략과 출산 혜택 등 금융 정보를 확인하세요.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "isometric 3D render of a large pink ceramic piggy bank sitting on three tall stacks of gold coins, a small green potted sprout beside it, on a rounded pastel isometric platform, matte clay style, soft studio light, plain light background, clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style, wide horizontal layout, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 745603179,
+      "quality": {
+        "ok": true,
+        "entropy": 6.1,
+        "stddev": 25.1,
+        "mean": 133.1,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "국민연금과 금융 정책을 다루는 글의 주제인 저축과 자산 관리를 저금통과 동전이라는 상징적인 소품으로 적절하게 표현했습니다.",
+        "model": "gemini-3.1-flash-lite",
+        "checked_at": "2026-12-25T15:18:46+09:00",
+        "alt": "분홍색 돼지 저금통 옆에 세 개의 금색 동전 더미가 놓여 있는 3D 일러스트",
+        "caption": "국민연금 투자 전략과 출산 혜택 등 금융 정보를 확인하세요."
+      },
+      "sha256": "c9979d59db1e180f919cccced3c536ee12ff3c37f8a1453f0cd7a1fded8929f1",
+      "generated_at": "2026-12-25",
+      "url": "/assets/images/posts/issue-brief-2026-12-25/photo-2.jpg"
+    },
     "/assets/images/posts/january-2027-calendar-minimum-wage/cover.jpg": {
       "slug": "january-2027-calendar-minimum-wage",
       "section": "calendar",
@@ -2569,6 +2714,83 @@
         "planned_at": "2026-12-25T04:19:50+09:00"
       }
     },
+    "issue-brief-2026-12-25": {
+      "section": "trend",
+      "cover": "/assets/images/posts/issue-brief-2026-12-25/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "오래된 검은색 금고가 놓여 있는 모습",
+      "photos": [
+        "/assets/images/posts/issue-brief-2026-12-25/photo-1.jpg",
+        "/assets/images/posts/issue-brief-2026-12-25/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "국민연금 투자와 금융 지원을 상징하는 저금통과 막대 그래프 모양의 3D 일러스트",
+        "분홍색 돼지 저금통 옆에 세 개의 금색 동전 더미가 놓여 있는 3D 일러스트"
+      ],
+      "diagram": "/assets/images/posts/issue-brief-2026-12-25/diagram-1.svg",
+      "diagram_type": "table",
+      "diagram_alt": "국민연금 국내주식 투자 상한 26.8% 축소, 둘째 출산 가입 인정 15개월 확대 등 주요 변화 비교표",
+      "mix": {
+        "cover": {
+          "kind": "cover-photo",
+          "style": "real_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-brief-2026-12-25/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          },
+          {
+            "url": "/assets/images/posts/issue-brief-2026-12-25/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          }
+        ],
+        "diagram": "table"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a ceramic piggy bank and stacked gold coins on a clean wooden table, soft window daylight, plain warm wall background",
+          "alt": "저금통과 동전을 담은 대표 이미지",
+          "caption": "국민연금과 노후 준비를 상징하는 소품입니다.",
+          "stock_query": "piggy bank coins",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "prompt": "watercolor illustration of a ceramic piggy bank and a small glass jar of golden coins beside a tiny green sprout, soft pastel colors, simple clean shapes, plain warm background",
+            "alt": "저금통과 동전 유리병 수채화",
+            "caption": "저축과 연금을 수채화로 표현한 이미지입니다.",
+            "stock_query": "",
+            "style": "watercolor"
+          },
+          {
+            "prompt": "isometric 3D render of a large pink ceramic piggy bank sitting on three tall stacks of gold coins, a small green potted sprout beside it, on a rounded pastel isometric platform, matte clay style, soft studio light, plain light background",
+            "alt": "저금통과 동전 더미 3D 장면",
+            "caption": "노후 준비를 3D 아이소메트릭으로 표현한 이미지입니다.",
+            "stock_query": "",
+            "style": "isometric_3d"
+          }
+        ],
+        "model": "curated-plan",
+        "planned_at": "2026-12-25",
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo"
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d"
+          },
+          {
+            "role": "photo",
+            "style": "flat_illustration"
+          }
+        ]
+      }
+    },
     "january-2027-calendar-minimum-wage": {
       "section": "calendar",
       "cover": "/assets/images/posts/january-2027-calendar-minimum-wage/cover.jpg",
@@ -2693,5 +2915,18 @@
         "planned_at": "2026-12-25T03:20:32+09:00"
       }
     }
+  },
+  "stock_rejected": {
+    "Openverse:https://stocksnap.io/photo/piggy-bank-ZLEVSWFWZC": "해상도 부족(600x397)",
+    "Openverse:https://www.rawpixel.com/image/9697990/piggy-bank": "해상도 부족(600x442)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:20250828_ceramic_piggy_banks.jpg": "비전 검수 탈락(score=3): 이미지 좌측 상단에 'EY BOX'라는 글자가 잘려 있고, 하단에 가격표와 바코드 등 불필요한 정보가 포함되"
+  },
+  "stock_stats": {
+    "queries": 1,
+    "reviewed": 2,
+    "passed": 1,
+    "rejected": 1,
+    "download_failed": 0,
+    "vision_unavailable": 0
   }
 }

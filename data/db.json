@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m2-4",
   "global_hash": "8cd2ec40f6ce29ee8b1e8022adcd9831",
-  "updated_at": "2026-12-25T14:30:16+09:00",
+  "updated_at": "2026-12-25T15:22:35+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -10,7 +10,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "페이지를 찾을 수 없습니다",
-      "fingerprint": "725efc7da04f51ff3a391c01902c2cbf"
+      "fingerprint": "7b60fbf8e5e66094e4be1c6fbdde27be"
     },
     "about/index.html": {
       "url": "/about/",
@@ -138,7 +138,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "생활콕",
-      "fingerprint": "2d45f046d1b019373b4a1a44becbb07f"
+      "fingerprint": "da40ce66f90eeb75098c43a023913dd2"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -322,7 +322,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 연말 정책 변화 5가지: 부탄 부과금 면제부터 잊힐 권리까지",
-      "fingerprint": "f5a8a0a3a21225bc359ac09d97e7fc0f"
+      "fingerprint": "c714e2f8b12686ba25bd3c7d4e5334da"
     },
     "trend/dart-weekly-disclosures-2026-12-24/index.html": {
       "url": "/trend/dart-weekly-disclosures-2026-12-24/",
@@ -330,15 +330,23 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "DART 최근 7일 공시 — 주요사항보고 290건·발행공시 730건 한눈에",
-      "fingerprint": "419f9e399b070fbcadcf7f45e897519a"
+      "fingerprint": "3ab03465f9fc12f0bb416f7ff9866d14"
     },
     "trend/index.html": {
       "url": "/trend/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2026-12-24",
+      "lastmod": "2026-12-25",
       "title": "트렌드 해결법",
-      "fingerprint": "fd34e1d19b241dc80e16d7b5d77763e5"
+      "fingerprint": "e43963fbe6425e0d611a6f82e7a370e8"
+    },
+    "trend/issue-brief-2026-12-25/index.html": {
+      "url": "/trend/issue-brief-2026-12-25/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-25",
+      "title": "2026년 12월 25일 국민연금 국내주식 투자 비중 축소와 출산 인정 기간 확대 소식이에요",
+      "fingerprint": "bcf687b961f99ae01576cec83c421aa7"
     },
     "trend/mohw-weekly-briefing-2026-12-24/index.html": {
       "url": "/trend/mohw-weekly-briefing-2026-12-24/",
@@ -346,7 +354,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "보건복지부 12월 넷째 주 소식: 상급종합병원 47개소 지정 및 의료혁신 녹서",
-      "fingerprint": "aff023183ea848b44393fd281a51e5be"
+      "fingerprint": "0fff79334db1762fc6b22eb0fd8988ce"
     }
   }
 }
