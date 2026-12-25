@@ -421,6 +421,205 @@ def test_seed_state_registers_past_topics(tmp_path):
     assert any(s["reason"] == "topic_duplicate" for s in skipped)
 
 
+def test_rejected_candidate_falls_back_to_reserve_until_count_reached(tmp_path):
+    root = _prep_root(tmp_path)
+    daily_pipeline.save_state(root, daily_pipeline.default_state())
+    cands = sectors.build_candidates(sample_collected(), TODAY)
+    available, _ = daily_pipeline.filter_candidates(cands, daily_pipeline.default_state(), root, TODAY)
+    selected = daily_pipeline.select_daily(available, 2, TODAY)
+    chosen = {(c["plan"]["section"], c["plan"]["slug"]) for c in selected}
+    reserve_pool = [c for c in available if (c["plan"]["section"], c["plan"]["slug"]) not in chosen]
+    reserve = daily_pipeline.select_daily(reserve_pool, len(reserve_pool), TODAY)
+    fail_cand = selected[0]
+    fail_slug, fail_section = fail_cand["plan"]["slug"], fail_cand["plan"]["section"]
+    expected_slugs = [selected[1]["plan"]["slug"], reserve[0]["plan"]["slug"]]
+    seen: list[str] = []
+
+    def gen(plan_path, **kw):
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+        slug, section = plan["slug"], plan["section"]
+        seen.append(slug)
+        (root / "content" / section).mkdir(parents=True, exist_ok=True)
+        marker = "반려될 예비 초안 MARKER-FALLBACK" if slug == fail_slug else "검증 통과 본문"
+        (root / "content" / section / f"{slug}.md").write_text(f"## 1. 테스트\n\n{marker}", encoding="utf-8")
+        return {"ok": True, "slug": slug, "section": section,
+                "final": {"title": plan["title"], "chars": 3000}, "cover_image": ""}
+
+    def validate(target):
+        if "MARKER-FALLBACK" in Path(target).read_text(encoding="utf-8"):
+            return ["검증 실패 테스트"]
+        return []
+
+    rep = daily_pipeline.run_pipeline(
+        root, today=TODAY, count=2, skip_collect=True, generate_fn=gen, validate_fn=validate,
+        skip_build=True, skip_tests=True, skip_layout=True,
+        indexnow_fn=lambda root_, accepted: {"ok": True, "sent": len(accepted)})
+
+    # 첫 후보 반려 → 두 번째(선택) 성공 → 예비 후보 첫 번째로 폴백 성공 → 목표 2편 달성
+    assert rep["status"] == "published"
+    assert rep["published_count"] == 2
+    assert rep["published_slugs"] == expected_slugs
+    assert rep["attempts"] == 3 and rep["fallback_used"] == 1
+    assert seen == [fail_slug, selected[1]["plan"]["slug"], reserve[0]["plan"]["slug"]]
+    assert rep["candidates"]["max_attempts"] == 5  # count 2 + 예비 여유 3
+    assert [c["slug"] for c in rep["candidates"]["reserve"]][0] == reserve[0]["plan"]["slug"]
+    rejected = [a for a in rep["articles"] if not a["ok"]]
+    assert [a["slug"] for a in rejected] == [fail_slug]
+    assert rejected[0]["status"] == "rejected" and rejected[0]["errors"] == ["검증 실패 테스트"]
+
+    # 반려 초안은 drafts/rejected/{today}/에 보존되고 라이브 content/에서는 제거된다.
+    draft_md = root / "drafts" / "rejected" / TODAY / f"{fail_slug}.md"
+    meta_path = root / "drafts" / "rejected" / TODAY / f"{fail_slug}.meta.json"
+    assert draft_md.is_file() and "MARKER-FALLBACK" in draft_md.read_text(encoding="utf-8")
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    assert meta["status"] == "rejected" and meta["slug"] == fail_slug
+    assert meta["errors"] == ["검증 실패 테스트"]
+    assert meta["plan"]["slug"] == fail_slug and meta["plan"]["section"] == fail_section
+    assert meta["has_draft"] is True and meta["fallback"] is False and meta["attempt"] == 1
+    assert not (root / "content" / fail_section / f"{fail_slug}.md").exists()
+    st = daily_pipeline.load_state(root)
+    assert fail_slug in st["failures"]
+    assert fail_slug not in st["published"]
+    assert all(s in st["published"] for s in expected_slugs)
+
+
+def test_fallback_stops_at_max_attempts_and_dedupes(tmp_path):
+    root = _prep_root(tmp_path)
+    daily_pipeline.save_state(root, daily_pipeline.default_state())
+    seen: list[str] = []
+
+    def gen(plan_path, **kw):
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+        seen.append(plan["slug"])
+        return {"ok": False, "slug": plan["slug"], "section": plan["section"],
+                "error": "LLM 실패", "final_errors": ["실패"]}
+
+    rep = daily_pipeline.run_pipeline(root, today=TODAY, count=1, skip_collect=True,
+                                      generate_fn=gen, skip_build=True, skip_tests=True,
+                                      skip_layout=True)
+    # count(1) + 예비 여유 3 = 최대 4회까지만 시도하고 멈춘다(무한 루프 없음).
+    assert rep["status"] == "no_published"
+    assert rep["published_count"] == 0 and rep["has_changes"] is False
+    assert rep["attempts"] == 1 + daily_pipeline.FALLBACK_EXTRA_ATTEMPTS == 4
+    assert rep["fallback_used"] == 3
+    assert len(rep["articles"]) == 4 and len(seen) == 4
+    assert len(set(seen)) == 4  # 이미 시도한 후보는 다시 시도하지 않는다
+    assert all(a["status"] == "rejected" for a in rep["articles"])
+    assert len(rep["drafts_rejected"]) == 4
+    # 초안 파일이 없어도 plan·사유 메타는 보관한다.
+    for a in rep["articles"]:
+        meta = json.loads((root / "drafts" / "rejected" / TODAY / f"{a['slug']}.meta.json")
+                          .read_text(encoding="utf-8"))
+        assert meta["status"] == "rejected" and meta["has_draft"] is False
+        assert meta["errors"] == ["실패"]
+    assert len(daily_pipeline.load_state(root)["failures"]) == 4
+
+
+def test_fallback_stops_when_reserve_candidates_exhausted(tmp_path):
+    root = _prep_root(tmp_path)
+    keep = {"deposit-rates-top-2026-12-25", "saving-rates-top-2026-12-25"}
+    st = daily_pipeline.default_state()
+    for c in sectors.build_candidates(sample_collected(), TODAY):
+        if c["plan"]["slug"] not in keep:
+            st["topic_keys"][c["topic_key"]] = "seed"
+    daily_pipeline.save_state(root, st)
+    seen: list[str] = []
+
+    def gen(plan_path, **kw):
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+        seen.append(plan["slug"])
+        return {"ok": False, "slug": plan["slug"], "section": plan["section"],
+                "error": "LLM 실패", "final_errors": ["실패"]}
+
+    rep = daily_pipeline.run_pipeline(root, today=TODAY, count=1, skip_collect=True,
+                                      generate_fn=gen, skip_build=True, skip_tests=True,
+                                      skip_layout=True)
+    assert rep["status"] == "no_published"
+    assert rep["attempts"] == 2 and rep["fallback_used"] == 1
+    assert set(seen) == keep
+    assert len(rep["articles"]) == 2
+
+
+def test_pipeline_archives_generator_staging_draft(tmp_path):
+    root = _prep_root(tmp_path)
+    st = daily_pipeline.default_state()
+    for c in sectors.build_candidates(sample_collected(), TODAY):
+        if c["bucket"] != "fortune":
+            st["topic_keys"][c["topic_key"]] = "seed"
+    daily_pipeline.save_state(root, st)
+
+    def gen(plan_path, **kw):
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+        slug = plan["slug"]
+        staging = root / "scripts" / "writers" / "drafts" / TODAY / f"{slug}.rejected.md"
+        staging.parent.mkdir(parents=True, exist_ok=True)
+        staging.write_text("## 1. 생성기 스테이징 초안 MARKER-STAGING", encoding="utf-8")
+        return {"ok": False, "slug": slug, "section": plan["section"], "error": "검증 실패로 저장하지 않음",
+                "final_errors": ["검증 실패 테스트"],
+                "rejected_draft": str(staging.relative_to(root))}
+
+    rep = daily_pipeline.run_pipeline(root, today=TODAY, count=1, skip_collect=True,
+                                      generate_fn=gen, skip_build=True, skip_tests=True,
+                                      skip_layout=True)
+    assert rep["status"] == "no_published"
+    slug = rep["articles"][0]["slug"]
+    section = rep["articles"][0]["section"]
+    draft_md = root / "drafts" / "rejected" / TODAY / f"{slug}.md"
+    assert draft_md.is_file() and "MARKER-STAGING" in draft_md.read_text(encoding="utf-8")
+    assert not (root / "scripts" / "writers" / "drafts" / TODAY / f"{slug}.rejected.md").exists()
+    assert not (root / "content" / section / f"{slug}.md").exists()
+    meta = json.loads((root / "drafts" / "rejected" / TODAY / f"{slug}.meta.json").read_text(encoding="utf-8"))
+    assert meta["has_draft"] is True and meta["errors"] == ["검증 실패 테스트"]
+    assert meta["error"] == "검증 실패로 저장하지 않음"
+
+
+def test_rejected_draft_archived_outside_content_and_never_built(tmp_path):
+    import shutil
+    import build as site_build
+
+    day = "2026-12-26"  # 복사한 실제 content/에 아직 없는 날짜
+    root = tmp_path / "site"
+    for name in ("content", "data", "templates", "assets"):
+        shutil.copytree(REPO / name, root / name)
+    (root / "data" / "db.json").write_text(
+        json.dumps({"schema": 1, "engine_version": "", "global_hash": "", "pages": {}}), encoding="utf-8")
+    (root / "data" / "collected" / f"{day}.json").write_text(
+        json.dumps(sample_collected(), ensure_ascii=False), encoding="utf-8")
+    st = daily_pipeline.default_state()
+    for c in sectors.build_candidates(sample_collected(), day):
+        if c["bucket"] != "fortune":
+            st["topic_keys"][c["topic_key"]] = "seed"
+    daily_pipeline.save_state(root, st)
+    marker = "UNIQUE-REJECTED-DRAFT-MARKER-7f3a"
+
+    def gen(plan_path, **kw):
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+        slug, section = plan["slug"], plan["section"]
+        (root / "content" / section).mkdir(parents=True, exist_ok=True)
+        (root / "content" / section / f"{slug}.md").write_text(f"## 1. 테스트\n\n{marker}", encoding="utf-8")
+        return {"ok": True, "slug": slug, "section": section,
+                "final": {"title": plan["title"], "chars": 100}, "cover_image": ""}
+
+    rep = daily_pipeline.run_pipeline(root, today=day, count=1, skip_collect=True,
+                                      generate_fn=gen, validate_fn=lambda p: ["검증 실패 테스트"],
+                                      skip_build=True, skip_tests=True, skip_layout=True)
+    assert rep["status"] == "no_published"
+    slug = rep["articles"][0]["slug"]
+    section = rep["articles"][0]["section"]
+    draft_md = root / "drafts" / "rejected" / day / f"{slug}.md"
+    assert draft_md.is_file() and marker in draft_md.read_text(encoding="utf-8")
+    assert not (root / "content" / section / f"{slug}.md").exists()
+
+    # 정적 빌드는 content/만 읽는다 — drafts/rejected/의 반려 초안은 public/에 나오면 안 된다.
+    site_build.build(root)
+    public = root / "public"
+    assert not (public / section / slug).exists()
+    assert not (public / "drafts").exists()
+    for p in public.rglob("*"):
+        if p.is_file() and p.suffix.lower() in (".html", ".xml", ".json", ".txt"):
+            assert marker not in p.read_text(encoding="utf-8", errors="ignore"), p
+
+
 def test_workflow_has_schedule_dispatch_concurrency_bot_commit_and_deploy():
     wf = REPO / ".github" / "workflows" / "daily-publish.yml"
     assert wf.is_file()

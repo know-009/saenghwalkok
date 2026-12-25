@@ -104,3 +104,39 @@ def test_metrics_flags_long_sentences():
     body = "## 1. 제목\n\n" + ("아주 긴 문장이 계속 이어집니다. " * 12) + "\n"
     m = generate.lint_metrics(body)
     assert m["sentences"] >= 1 and m["chars"] > 50
+
+
+def test_generate_one_stashes_rejected_draft_outside_content(tmp_path, monkeypatch):
+    root = tmp_path / "site"
+    (root / "scripts" / "writers").mkdir(parents=True)
+    (root / "content").mkdir()
+    monkeypatch.setattr(generate, "ROOT", root)
+    monkeypatch.setattr(generate, "SCRIPTS_DIR", root / "scripts")
+    plan = {
+        "slug": "rejected-draft-sample", "section": "fortune", "title": "반려 초안 샘플 제목",
+        "description": "반려 초안 저장을 확인하는 테스트용 설명입니다.", "date": "2026-12-25",
+        "updated": "2026-12-25", "year": 2026, "facts": ["사실 1", "사실 2", "사실 3"],
+    }
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+    art = {"title": "테스트 제목", "description": "테스트 설명", "summary": [],
+           "body": "## 1. 테스트\n\nMARKER-REJECTED-DRAFT 본문"}
+
+    def fake_call(role, prompt, **kw):
+        return {"ok": True, "text": json.dumps(art, ensure_ascii=False), "provider": "fake", "model": "fake"}
+
+    monkeypatch.setattr(generate.llm, "call", fake_call)
+    monkeypatch.setattr(generate, "attach_media", lambda plan_, art_: "")
+    monkeypatch.setattr(generate, "validate_article", lambda *a, **k: ["검증 실패 테스트"])
+
+    rec = generate.generate_one(plan_path)
+    assert rec["ok"] is False and rec["final_errors"] == ["검증 실패 테스트"]
+    rel = rec["rejected_draft"]
+    assert rel == "scripts/writers/drafts/2026-12-25/rejected-draft-sample.rejected.md"
+    draft = root / rel
+    assert draft.is_file() and "MARKER-REJECTED-DRAFT" in draft.read_text(encoding="utf-8")
+    # 라이브 content/에는 쓰지 않는다.
+    assert not (root / "content" / "fortune" / "rejected-draft-sample.md").exists()
+    # no_write면 초안 스테이징도 남기지 않는다.
+    rec2 = generate.generate_one(plan_path, no_write=True)
+    assert rec2["ok"] is False and "rejected_draft" not in rec2

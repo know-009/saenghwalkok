@@ -41,6 +41,10 @@ from media import pipeline as media_pipeline  # noqa: E402
 KST = timezone(timedelta(hours=9))
 STATE_REL = Path("data") / "daily_state.json"
 REPORT_REL = Path("data") / "daily_reports"
+# 반려된 초안 보관소 — 라이브 발행 경로(content/) 밖이라 build.py·배포 대상에 들어가지 않는다.
+DRAFTS_REJECTED_REL = Path("drafts") / "rejected"
+# 목표 편수(count) 밖 예비 후보로 추가 시도할 수 있는 상한(무한 루프·과도한 LLM 비용 방지).
+FALLBACK_EXTRA_ATTEMPTS = 3
 
 
 def now_kst() -> datetime:
@@ -193,6 +197,90 @@ def select_daily(candidates: list[dict], count: int, today: str, *,
 # 실패 글 정리(되돌리기)
 # ---------------------------------------------------------------------------
 
+def _resolve_rejected_draft_source(root: Path, section: str, slug: str, today: str, plan: dict,
+                                   draft_path: Path | str | None = None) -> Path | None:
+    """반려 초안 마크다운의 원본을 찾는다(라이브 content/ 우선, 다음 생성기 스테이징)."""
+    root = Path(root)
+    candidates: list[Path] = []
+    if draft_path:
+        p = Path(draft_path)
+        candidates.append(p if p.is_absolute() else root / p)
+    candidates.append(root / "content" / section / f"{slug}.md")
+    for d in (today, str(plan.get("date") or "")):
+        if d:
+            candidates.append(root / "scripts" / "writers" / "drafts" / d / f"{slug}.rejected.md")
+    for p in candidates:
+        try:
+            if p.is_file():
+                return p
+        except OSError:
+            continue
+    return None
+
+
+def archive_rejected_draft(root: Path, section: str, slug: str, today: str, plan: dict,
+                           errors: list[str] | None = None, *, bucket: str | None = None,
+                           topic_key: str | None = None, attempt: int | None = None,
+                           fallback: bool = False, draft_path: Path | str | None = None,
+                           error: str = "") -> dict:
+    """반려된 초안을 라이브(content/) 밖 `drafts/rejected/{today}/`에 보존한다.
+
+    - `{slug}.md`: 반려된 마크다운 초안(있을 때) — content/의 미검증 초안 또는 생성기 스테이징.
+    - `{slug}.meta.json`: plan JSON + 반려 사유·검증 오류 메타데이터.
+    build.py는 content/만 읽으므로 이 파일들은 라이브 사이트(public/)에 절대 노출되지 않는다.
+    애드센스 승인 후 사람이나 AI가 다듬어 재발행(유입 늘리기)할 예비 원고로 남긴다.
+    """
+    root = Path(root)
+    slug = Path(str(slug or "")).name
+    errors = [str(e) for e in (errors or [])]
+    dest_dir = root / DRAFTS_REJECTED_REL / str(today)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    md_dest = dest_dir / f"{slug}.md"
+
+    src = _resolve_rejected_draft_source(root, section, slug, today, plan, draft_path=draft_path)
+    if src is not None:
+        try:
+            text = src.read_text(encoding="utf-8")
+        except OSError:
+            text = None
+        if text is not None:
+            md_dest.write_text(text, encoding="utf-8")
+            # 생성기가 남긴 스테이징 초안은 정식 보관 위치로 옮겼으니 정리한다.
+            if src != md_dest and "writers" in src.parts and "drafts" in src.parts:
+                try:
+                    src.unlink()
+                except OSError:
+                    pass
+
+    has_draft = md_dest.is_file()
+    meta = {
+        "status": "rejected",
+        "slug": slug,
+        "section": section,
+        "bucket": bucket,
+        "topic_key": topic_key,
+        "date": str(today),
+        "rejected_at": now_kst().isoformat(timespec="seconds"),
+        "attempt": attempt,
+        "fallback": bool(fallback),
+        "title": (plan or {}).get("title", ""),
+        "reason": (errors[0] if errors else str(error or ""))[:300],
+        "errors": errors[:20],
+        "error": str(error or "")[:400],
+        "has_draft": has_draft,
+        "draft_file": f"drafts/rejected/{today}/{slug}.md" if has_draft else "",
+        "usage": "미발행 반려 초안 — 애드센스 승인 후 재검토·보강해 추가 발행용. content/로 옮기기 전 validate_post 재검증 필수.",
+        "plan": plan or {},
+    }
+    meta_path = dest_dir / f"{slug}.meta.json"
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {
+        "slug": slug, "section": section, "has_draft": has_draft,
+        "md": f"drafts/rejected/{today}/{slug}.md" if has_draft else "",
+        "meta": f"drafts/rejected/{today}/{slug}.meta.json",
+    }
+
+
 def cleanup_post_artifacts(root: Path, section: str, slug: str) -> None:
     """검증에 실패한 초안이 남긴 글 파일·이미지·매니페스트 항목을 되돌린다."""
     root = Path(root)
@@ -303,12 +391,16 @@ def run_pipeline(root: Path = ROOT, *, today: str | None = None, count: int = 3,
         "status": "running",
         "count_requested": count,
         "collect": {},
-        "candidates": {"total": 0, "available": 0, "skipped": [], "selected": [], "errors": []},
+        "candidates": {"total": 0, "available": 0, "skipped": [], "selected": [], "errors": [],
+                       "reserve": [], "max_attempts": 0},
         "articles": [],
         "checks": {},
         "published_count": 0,
         "published_slugs": [],
         "has_changes": False,
+        "attempts": 0,
+        "fallback_used": 0,
+        "drafts_rejected": [],
     }
 
     # 1) 수집 -------------------------------------------------------------
@@ -357,6 +449,19 @@ def run_pipeline(root: Path = ROOT, *, today: str | None = None, count: int = 3,
         _set_github_output(report)
         return report
 
+    # 예비 후보: 목표 편수(count) 밖 available 후보를 버킷 균형 순서로 대기시킨다.
+    # 앞 후보가 반려(errors_final)되면 남은 예비 후보에서 아직 시도하지 않은 다음 후보를 이어서 시도한다.
+    chosen = {(c["plan"]["section"], c["plan"]["slug"]) for c in selected}
+    reserve_pool = [c for c in available if (c["plan"]["section"], c["plan"]["slug"]) not in chosen]
+    reserve = select_daily(reserve_pool, len(reserve_pool), today) if reserve_pool else []
+    queue = selected + reserve
+    max_attempts = min(len(queue), count + FALLBACK_EXTRA_ATTEMPTS)
+    report["candidates"]["reserve"] = [
+        {"slug": c["plan"]["slug"], "section": c["plan"]["section"], "bucket": c.get("bucket"),
+         "topic_key": c.get("topic_key")} for c in reserve
+    ]
+    report["candidates"]["max_attempts"] = max_attempts
+
     # 3) plan 저장 → 2단계 생성 + 이미지 ----------------------------------
     plan_dir = root / "scripts" / "writers" / "plans" / today
     plan_dir.mkdir(parents=True, exist_ok=True)
@@ -366,10 +471,24 @@ def run_pipeline(root: Path = ROOT, *, today: str | None = None, count: int = 3,
 
     accepted: list[dict] = []
     rejected: list[dict] = []
-    for i, cand in enumerate(selected, 1):
+    attempted = 0
+    fallback_used = 0
+    tried: set[tuple[str, str]] = set()
+    for cand in queue[:max_attempts]:
+        if len(accepted) >= count:
+            break
         plan = cand["plan"]
         slug, section = plan["slug"], plan["section"]
-        plan_path = plan_dir / f"{i:02d}-{slug}.json"
+        key = (section, slug)
+        if key in tried:
+            continue
+        tried.add(key)
+        attempted += 1
+        attempt = attempted
+        is_fallback = key not in chosen
+        if is_fallback:
+            fallback_used += 1
+        plan_path = plan_dir / f"{attempt:02d}-{slug}.json"
         plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
         try:
@@ -397,6 +516,15 @@ def run_pipeline(root: Path = ROOT, *, today: str | None = None, count: int = 3,
                 errors_final = [f"검증 예외: {type(e).__name__}: {e}"]
 
         if errors_final:
+            # 라이브 경로에서 치우기 전에 반려 초안·plan·사유를 drafts/rejected/{today}/에 보관한다.
+            arc = archive_rejected_draft(
+                root, section, slug, today, plan, errors_final,
+                bucket=cand.get("bucket"), topic_key=cand.get("topic_key"),
+                attempt=attempt, fallback=is_fallback,
+                draft_path=rec.get("rejected_draft") or rec.get("rejected_draft_path"),
+                error=str(rec.get("error") or ""),
+            )
+            report["drafts_rejected"].append(arc)
             cleanup_post_artifacts(root, section, slug)
             try:
                 plan_path.unlink()
@@ -421,6 +549,8 @@ def run_pipeline(root: Path = ROOT, *, today: str | None = None, count: int = 3,
             accepted.append(item)
             report["articles"].append(item)
 
+    report["attempts"] = attempted
+    report["fallback_used"] = fallback_used
     report["published_count"] = len(accepted)
     report["published_slugs"] = [a["slug"] for a in accepted]
 
@@ -514,6 +644,8 @@ def _set_github_output(report: dict) -> None:
     try:
         with open(out, "a", encoding="utf-8") as f:
             f.write(f"published_count={int(report.get('published_count') or 0)}\n")
+            rejected_count = sum(1 for a in (report.get("articles") or []) if not a.get("ok"))
+            f.write(f"rejected_count={rejected_count}\n")
             f.write(f"has_changes={'true' if report.get('has_changes') else 'false'}\n")
             f.write(f"status={report.get('status', '')}\n")
             f.write("published_slugs=" + ",".join(report.get("published_slugs") or []) + "\n")

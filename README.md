@@ -41,6 +41,7 @@ assets/images/          # 글별 대표 이미지·도표(assets/images/posts/{s
 assets/fonts/           # 자체 카드용 한글 폰트 BlackHanSans(OFL) + 라이선스
 docs/DESIGN_SYSTEM.md   # 디자인 시스템 표준(색·타이포·컴포넌트·금지 패턴·체크리스트)
 docs/WRITING_GUIDE.md   # 고정 5단 뼈대·모바일 가독성·2단계 작성 표준
+drafts/rejected/YYYY-MM-DD/  # 반려 초안(.md) + plan·사유 메타(.meta.json) — 빌드·배포 제외, 승인 후 재가공용
 public/                 # 빌드 산출물 (.gitignore, 배포 대상)
 tests/                  # 사주 고정 벡터 · 팩트체크 · 빌드 · 디자인 시스템 회귀 테스트 (fixtures/layout_stress.html)
 ```
@@ -104,8 +105,9 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 - 오케스트레이터: `python3 scripts/daily_pipeline.py --count 3` (수동 실행은 `gh workflow run daily-publish.yml`)
 - 섹터 모듈 `scripts/sectors/`: `subsidy`(보조금24) · `schedule`(예·적금 금리, 공모주 일정) · `trend`(정책브리핑·보건복지부·DART + 확장 공식 기관 금융·세금/일자리·지원/소비자·생활/부동산·복지 브리핑 + **검색 유입용 생활·경제 이슈 브리프**) · `fortune`(일진·띠별 운세)
 - 하루 2~3편을 섹터 버킷별로 돌려 가며 고르고, `data/daily_state.json`의 슬러그·주제 지문으로 중복 발행을 막는다(같은 날 재실행해도 멱등). 하루 2편 이상일 때는 **검색 유입용 trend 글 1편을 매일 먼저 확보**한 뒤 나머지 칸을 다른 버킷에서 회전 선택한다.
-- `validate_post.py`를 통과한 글만 반영한다. 실패한 초안은 글·이미지·매니페스트를 되돌리고 상태에 기록해 다음 실행에서 제외한다.
-- 통과 글이 0편이면 사이트를 다시 빌드·배포하지 않고 안전 종료한다(exit 0).
+- `validate_post.py`를 통과한 글만 반영한다. 반려된 후보는 즉시 포기하지 않고 `available` 예비 후보(버킷 균형 순서)에서 아직 시도하지 않은 다음 후보로 자동 폴백해 목표 편수(`count`)를 채운다. 최대 시도는 `count + 3`편(또는 예비 후보 소진)까지이며 `topic_duplicate`·`slug_exists`·당일 `failures` 중복 규칙은 그대로 유지한다.
+- 반려된 초안은 라이브 경로(`content/`·`assets/`·매니페스트)에서 치우기 전에 **`drafts/rejected/{YYYY-MM-DD}/{slug}.md`**(반려 마크다운 초안) + **`{slug}.meta.json`**(plan JSON·반려 사유·검증 오류·시각)으로 보관한다. `drafts/`는 `build.py`가 읽지 않으므로 라이브 사이트에 절대 노출되지 않고, 애드센스 승인 후 사람이나 AI가 다듬어 추가 발행(유입 늘리기)하는 예비 원고로 쓰인다. 당일 실패 기록은 `data/daily_state.json`의 `failures`에 그대로 남는다.
+- 통과 글이 0편이어도 반려 초안이 있으면 `drafts/`를 커밋해 보관한다(사이트 재빌드·배포는 하지 않고 안전 종료, exit 0).
 - 필요한 GitHub Actions 시크릿: `DATA_GO_KR_API_KEY`, `DART_API_KEY`, `FINLIFE_API_KEY`, `LG_EXAONE_API_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`(또는 `CLOUDFLARE_WORKERS_TOKEN`), `CLOUDFLARE_ACCOUNT_ID`(선택, 미지정 시 기본 계정).
 - 실행 리포트: `data/daily_reports/YYYY-MM-DD.json`
 

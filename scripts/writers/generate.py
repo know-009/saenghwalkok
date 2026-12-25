@@ -289,6 +289,29 @@ def read_existing(plan: dict) -> dict | None:
             "summary": summary, "body": body.strip()}
 
 
+def _stash_rejected_draft(plan: dict, art: dict, record: dict, cover_image: str | None = None) -> None:
+    """검증·검수에서 반려된 초안을 라이브(content/) 밖 스테이징에 남긴다.
+
+    daily_pipeline이 record["rejected_draft"] 파일을 `drafts/rejected/{date}/{slug}.md`로
+    옮겨 plan·반려 사유 메타와 함께 보관한다. 실패해도 원래 반려 흐름은 막지 않는다.
+    """
+    try:
+        date = str(plan.get("date") or "").strip() or now_kst().strftime("%Y-%m-%d")
+        slug = Path(str(plan.get("slug") or "draft")).name
+        d = SCRIPTS_DIR / "writers" / "drafts" / date
+        d.mkdir(parents=True, exist_ok=True)
+        p = d / f"{slug}.rejected.md"
+        text = front_matter(plan, art["title"], art["description"], art.get("summary"),
+                            cover_image=cover_image) + art["body"].strip() + "\n"
+        p.write_text(text, encoding="utf-8")
+        try:
+            record["rejected_draft"] = str(p.relative_to(ROOT))
+        except ValueError:
+            record["rejected_draft"] = str(p)
+    except Exception as e:  # noqa: BLE001 — 초안 보관 실패로 반려 처리를 막지 않는다
+        record["rejected_draft_error"] = f"{type(e).__name__}: {e}"
+
+
 def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool = False, force: bool = False, draft_file: Path | None = None) -> dict:
     plan = load_plan(plan_path)
     constants = validate_post.load_constants()
@@ -352,6 +375,8 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
                                 "attempts": res.get("attempts")})
         if not res.get("ok"):
             record["error"] = "2차 검수 실패: " + json.dumps(res.get("attempts"), ensure_ascii=False)[:400]
+            if not no_write:
+                _stash_rejected_draft(plan, art, record, cover_image)
             return record
         try:
             new_art = parse_llm_json(res["text"])
@@ -371,6 +396,8 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
     record["final"] = {"title": art["title"], "description": art["description"], "chars": len(art["body"])}
     if errors:
         record["error"] = "검증 실패로 저장하지 않음"
+        if not no_write:
+            _stash_rejected_draft(plan, art, record, cover_image)
         return record
     record["ok"] = True
     if not no_write:
