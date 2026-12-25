@@ -23,9 +23,9 @@
 <text x="36.0" y="384.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">국민연금기금운용위원회 SAA 조정 적용</text>
 <text x="36.0" y="409.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">보건복지부</text>
 <circle cx="23" cy="440" r="4.5" fill="#1d4ed8"/>
-<text x="36.0" y="445.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">2월 6일</text>
-<text x="36.0" y="466.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">설날 (음력 1월 1일, 토요일)</text>
-<text x="36.0" y="491.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">연휴·대체공휴일은 공휴일 공고 확인</text>
+<text x="36.0" y="445.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">2월 7일</text>
+<text x="36.0" y="466.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">설날 (음력 1월 1일, 일요일)</text>
+<text x="36.0" y="491.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">설 연휴 2월 6일~8일 · 대체공휴일 2월 9일</text>
 <text x="18.0" y="534.0" font-size="12.5" font-weight="400" fill="#6b7280" text-anchor="start">건강보험료율 등 미확정 요율은 공식 발표를 확인하세요.</text>
 <line x1="18" y1="551.0" x2="382" y2="551.0" stroke="#e5e7eb" stroke-width="1"/>
 <text x="382.0" y="568.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · koktip.com</text>

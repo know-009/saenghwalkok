@@ -567,8 +567,8 @@
       "kind": "diagram",
       "diagram_type": "timeline",
       "width": 400,
-      "height": 415,
-      "alt": "2027년 신정 1월 1일, 설날 2월 6일, 대보름 2월 20일 일정 도표",
+      "height": 432,
+      "alt": "2027년 신정 1월 1일, 설날 2월 7일, 대보름 2월 21일 일정 도표",
       "caption": "2027년 연초 명절 날짜를 한눈에 정리한 도표입니다.",
       "credit": "",
       "credit_url": "",
@@ -2229,7 +2229,7 @@
       ],
       "diagram": "/assets/images/posts/2027-lunar-holidays-seollal/diagram-1.svg",
       "diagram_type": "timeline",
-      "diagram_alt": "2027년 신정 1월 1일, 설날 2월 6일, 대보름 2월 20일 일정 도표",
+      "diagram_alt": "2027년 신정 1월 1일, 설날 2월 7일, 대보름 2월 21일 일정 도표",
       "image_plan": {
         "cover": {
           "prompt": "clean editorial photograph of a traditional wooden tray with dried chestnuts and jujubes on a low wooden table, natural soft daylight, shallow depth of field, minimal composition, muted blue and warm wood palette, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",

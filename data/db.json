@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m2-4",
   "global_hash": "8cd2ec40f6ce29ee8b1e8022adcd9831",
-  "updated_at": "2026-12-25T07:25:05+09:00",
+  "updated_at": "2026-12-25T14:30:16+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -24,9 +24,9 @@
       "url": "/calendar/2027-lunar-holidays-seollal/",
       "type": "article",
       "indexable": true,
-      "lastmod": "2026-12-24",
-      "title": "2027년 설날·대보름 날짜 — 음력 1월 1일은 2월 6일, 연휴 확인법",
-      "fingerprint": "48f4a3e8c1441dad275e2165f881fcbb"
+      "lastmod": "2026-12-25",
+      "title": "2027년 설날·대보름 날짜 — 음력 1월 1일은 2월 7일, 연휴·대체공휴일 확인법",
+      "fingerprint": "5fd612e3d1fcd9f03edef3aa0d03850d"
     },
     "calendar/index.html": {
       "url": "/calendar/",
@@ -34,7 +34,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "생활정보 캘린더",
-      "fingerprint": "8a6edc7f3d412cb1d30b9015f44df4c0"
+      "fingerprint": "8d8188f1b25f6b6fa474af2887793d27"
     },
     "calendar/january-2027-calendar-minimum-wage/index.html": {
       "url": "/calendar/january-2027-calendar-minimum-wage/",
@@ -42,7 +42,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2027년 1월 생활 캘린더 — 최저임금 10,700원 시행과 1월에 챙길 일",
-      "fingerprint": "3b48ee686cb3fe16580e5455891fdbb5"
+      "fingerprint": "e3e8fd9e67a06707b11730a4bb00f403"
     },
     "contact/index.html": {
       "url": "/contact/",
@@ -66,7 +66,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027 정미년 띠별 운세 — 12띠 흐름과 삼재 띠 총정리",
-      "fingerprint": "89a0147defe47c038a1a76b92d10beac"
+      "fingerprint": "63fcb549987c2352cc88d552d55ef139"
     },
     "fortune/2027-samjae-zodiac-guide/index.html": {
       "url": "/fortune/2027-samjae-zodiac-guide/",
@@ -74,7 +74,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 삼재 띠와 계산법 — 들삼재·울삼재·날삼재 3년 흐름",
-      "fingerprint": "1c6ec65e9e4a162890fb5d31db0eb560"
+      "fingerprint": "2b4c41c5326f9d2c2890ac7855aeb3c7"
     },
     "fortune/daily-fortune-2026-12-25/index.html": {
       "url": "/fortune/daily-fortune-2026-12-25/",
@@ -82,7 +82,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 오늘의 일진·띠별 운세 — 癸酉일",
-      "fingerprint": "37fbae86bbaf3e67bc6c4310a58b4a1e"
+      "fingerprint": "6f6a050d288a57c0e86cf88def337471"
     },
     "fortune/daily/index.html": {
       "url": "/fortune/daily/",
@@ -90,7 +90,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "오늘의 운세·띠별 일진 운세",
-      "fingerprint": "6ee65d2218a989a57eb9c1694bf23980"
+      "fingerprint": "c718d33c7027b874809386470abf917d"
     },
     "fortune/dream-symbols-24/index.html": {
       "url": "/fortune/dream-symbols-24/",
@@ -98,7 +98,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "꿈해몽 상징 24종, 돼지·뱀·이·물 꿈의 기본 의미",
-      "fingerprint": "c823084d654c91af18f7b7d81377ee65"
+      "fingerprint": "53b4fab72a5c67c5ba8b7f3b6ee18cda"
     },
     "fortune/dream/index.html": {
       "url": "/fortune/dream/",
@@ -112,9 +112,9 @@
       "url": "/fortune/iljin-saju-tool-guide/",
       "type": "article",
       "indexable": true,
-      "lastmod": "2026-12-24",
+      "lastmod": "2026-12-25",
       "title": "일진·사주·만세력 보는 법 — 오늘의 운세와 간편 사주 활용 가이드",
-      "fingerprint": "8d8cc118e3836053cec631fed8ef22b5"
+      "fingerprint": "9611c38c7356e373fd31ef5a455be8b2"
     },
     "fortune/index.html": {
       "url": "/fortune/",
@@ -122,7 +122,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "운세·꿈해몽",
-      "fingerprint": "5f9617820c4f7469be6c31dc7e6d1746"
+      "fingerprint": "49e460fc102e735f06ea83a2794d5e15"
     },
     "fortune/saju/index.html": {
       "url": "/fortune/saju/",
@@ -130,7 +130,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "간편 사주·만세력·삼재 조회",
-      "fingerprint": "391b95b35c77c50a534313907a8221dd"
+      "fingerprint": "f8a6c685f2010ce22a4f1b9d6537550e"
     },
     "index.html": {
       "url": "/",
@@ -138,7 +138,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "생활콕",
-      "fingerprint": "53c3bfc1f1cf23dca5c313216bcf3bdc"
+      "fingerprint": "2d45f046d1b019373b4a1a44becbb07f"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -250,7 +250,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "부동산 중개보수 계산기 — 매매·전세·월세 상한요율",
-      "fingerprint": "4d02689fcb632d7846e1cc4c73b11142"
+      "fingerprint": "893d6104391039f1a0d57a68a549d47e"
     },
     "tools/car-tax-calc/index.html": {
       "url": "/tools/car-tax-calc/",
@@ -258,7 +258,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "자동차세 연납 할인 계산기 — 2027년 지방세법 기준",
-      "fingerprint": "cc2d9040073917d0bfebc09115b51a22"
+      "fingerprint": "6dd29d8d9485f9b67d6610338f5ad497"
     },
     "tools/deposit-calc-guide/index.html": {
       "url": "/tools/deposit-calc-guide/",
@@ -282,7 +282,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2027 공휴일·연차 계산기 — 황금연휴 추천",
-      "fingerprint": "526e89ff6127d6dc71dd0b363abdea15"
+      "fingerprint": "62c0c3dd30cb8812652a35e90e3ceedf"
     },
     "tools/index.html": {
       "url": "/tools/",
@@ -298,7 +298,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "연봉·최저시급 실수령액 계산기 — 2027년 4대보험·소득세",
-      "fingerprint": "ee6d1edb044b025b9d4edce98e5bdf7f"
+      "fingerprint": "9a389dfb5331478ecb7e54b632813a3e"
     },
     "tools/severance-calc/index.html": {
       "url": "/tools/severance-calc/",
@@ -306,7 +306,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "퇴직금 계산기 — 평균임금·상여금·연차수당 반영",
-      "fingerprint": "3134df3ce035dbb76d08f2a12892df7d"
+      "fingerprint": "9e0eff76ee7ecede564464be587dbdcb"
     },
     "tools/weekly-allowance/index.html": {
       "url": "/tools/weekly-allowance/",
@@ -314,7 +314,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "주휴수당 계산기 — 2027년 최저임금 10,700원 기준",
-      "fingerprint": "5a025a93eea408ca7b9234dbb3dfc0d7"
+      "fingerprint": "9a1751b1788a97a10b1da4ef45bb685c"
     },
     "trend/2026-year-end-policy-changes/index.html": {
       "url": "/trend/2026-year-end-policy-changes/",

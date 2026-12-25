@@ -60,7 +60,33 @@ def test_table_meta(table):
     assert table["days"] == (date(2050, 12, 31) - date(1900, 1, 1)).days + 1
     assert len(table["ganzhi"]) == 60 and table["ganzhi"][0] == "甲子" and table["ganzhi"][59] == "癸亥"
     assert table["source"].startswith("lunar-python")
+    assert table["tz"] == "Asia/Seoul" and table["utc_offset_hours"] == 9
     assert len(table["transitions"]) > 0
+
+
+def test_table_kst_lunar_key_dates(table):
+    """KST 보정: 2027년 설날은 2월 7일(음력 1/1), 2월 6일은 음력 2026-12-30."""
+    assert (_lookup(table, 2027, 2, 7)["lunar_month"], _lookup(table, 2027, 2, 7)["lunar_day"]) == (1, 1)
+    assert (_lookup(table, 2027, 2, 6)["lunar_month"], _lookup(table, 2027, 2, 6)["lunar_day"]) == (12, 30)
+    assert (_lookup(table, 2027, 2, 21)["lunar_month"], _lookup(table, 2027, 2, 21)["lunar_day"]) == (1, 15)
+    # 2028년 설날 1/27, 윤5월 1일 6/23
+    assert (_lookup(table, 2028, 1, 27)["lunar_month"], _lookup(table, 2028, 1, 27)["lunar_day"]) == (1, 1)
+    leap = _lookup(table, 2028, 6, 23)
+    assert leap["leap"] is True and leap["lunar_month"] == 5 and leap["lunar_day"] == 1
+    # 2026년 음력 9/1 = 10/11
+    assert (_lookup(table, 2026, 10, 11)["lunar_month"], _lookup(table, 2026, 10, 11)["lunar_day"]) == (9, 1)
+    assert (_lookup(table, 2026, 10, 10)["lunar_month"], _lookup(table, 2026, 10, 10)["lunar_day"]) == (8, 30)
+
+
+def test_table_kst_transition_minutes(table):
+    """KST 절입 시각 기준 전환 분: 1992 입춘 22:49, 2027 입춘 10:47."""
+    i92 = (date(1992, 2, 4) - table["start_date"]).days
+    assert table["transitions_map"][i92]["minute"] == 22 * 60 + 49
+    i27 = (date(2027, 2, 4) - table["start_date"]).days
+    assert table["transitions_map"][i27]["minute"] == 10 * 60 + 47
+    before = _lookup(table, 2027, 2, 4, 10, 46)
+    after = _lookup(table, 2027, 2, 4, 10, 47)
+    assert before["pillars"]["year"] == "丙午" and after["pillars"]["year"] == "丁未"
 
 
 @pytest.mark.parametrize("ymd,hour,minute", [

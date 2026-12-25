@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""운세 섹터 — lunar-python 일진·띠별 관계 계산으로 오늘의 운세 plan 생성(수집 데이터 불필요)."""
+"""운세 섹터 — KST 기준 일진·띠별 관계 계산으로 오늘의 운세 plan 생성(수집 데이터 불필요).
+
+일진(60갑자)은 날짜만의 함수라 시간대와 무관하지만, 날짜·음력·띠·절기는 반드시
+`saju`(scripts/kst_lunar.py KST 보정)를 거친다.
+"""
 from __future__ import annotations
 
 import json
@@ -60,7 +64,7 @@ def build_candidates(collected: dict, today: str, state: dict | None = None) -> 
     d = parse_day(today)
     if not d:
         return []
-    import saju  # lunar-python 고정 버전
+    import saju  # KST(한국 표준시) 보정 사주·일진 계산 코어
 
     interp = json.loads((ROOT / "data" / "fortune_interpretations.json").read_text(encoding="utf-8"))
     day_gz = saju.get_day_ganzhi(d.year, d.month, d.day)
@@ -109,7 +113,7 @@ def build_candidates(collected: dict, today: str, state: dict | None = None) -> 
     ]
     plan = make_plan(
         slug=slug, section="fortune", title=title, description=description, today=today, year=d.year,
-        source_org="생활콕 사주·만세력 계산(lunar-python 1.5.0)", source_url="",
+        source_org="생활콕 사주·만세력 계산(한국 표준시 KST 기준)", source_url="",
         review_days=1, facts=facts,
         outline=["① 한눈에 결론: 오늘 일진과 12띠별 흐름을 먼저 정리해요.",
                  "② 오늘의 일진 표(날짜·천간·지지·기운)",

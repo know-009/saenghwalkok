@@ -1,24 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 415" width="400" height="415" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
-<title id="diagram-title">2027년 신정 1월 1일, 설날 2월 6일, 대보름 2월 20일 일정 도표</title>
-<desc id="diagram-desc">음력 → 양력 변환 기준</desc>
-<rect x="0.5" y="0.5" width="399" height="414" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 432" width="400" height="432" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">2027년 신정 1월 1일, 설날 2월 7일, 대보름 2월 21일 일정 도표</title>
+<desc id="diagram-desc">한국 표준시(KST) 기준 음력 → 양력</desc>
+<rect x="0.5" y="0.5" width="399" height="431" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
 <text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">생활정보 캘린더</text>
 <text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">2027년 연초 명절 일정</text>
-<text x="18.0" y="84.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">음력 → 양력 변환 기준</text>
+<text x="18.0" y="84.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">한국 표준시(KST) 기준 음력 → 양력</text>
 <line x1="23" y1="112" x2="23" y2="276" stroke="#d1d5db" stroke-width="2"/>
 <circle cx="23" cy="112" r="4.5" fill="#1d4ed8"/>
 <text x="36.0" y="117.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">1월 1일 (금)</text>
 <text x="36.0" y="138.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">신정</text>
 <text x="36.0" y="163.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">양력 새해 첫날</text>
 <circle cx="23" cy="194" r="4.5" fill="#1d4ed8"/>
-<text x="36.0" y="199.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">2월 6일 (토)</text>
+<text x="36.0" y="199.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">2월 7일 (일)</text>
 <text x="36.0" y="220.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">설날 · 음력 1월 1일</text>
-<text x="36.0" y="245.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">설 연휴와 대체공휴일은 정부 공휴일 공고로 확정</text>
+<text x="36.0" y="245.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">설 연휴 2월 6일~8일 · 대체공휴일 2월 9일</text>
 <circle cx="23" cy="276" r="4.5" fill="#1d4ed8"/>
-<text x="36.0" y="281.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">2월 20일 (토)</text>
+<text x="36.0" y="281.0" font-size="13" font-weight="800" fill="#1e40af" text-anchor="start">2월 21일 (일)</text>
 <text x="36.0" y="302.0" font-size="15.5" font-weight="700" fill="#111827" text-anchor="start">대보름 · 음력 1월 15일</text>
 <text x="36.0" y="327.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">정월 대보름</text>
-<text x="18.0" y="370.0" font-size="12.5" font-weight="400" fill="#6b7280" text-anchor="start">설 연휴와 대체공휴일은 정부 공휴일 공고를 확인하세요.</text>
-<line x1="18" y1="387.0" x2="382" y2="387.0" stroke="#e5e7eb" stroke-width="1"/>
-<text x="382.0" y="404.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · koktip.com</text>
+<text x="18.0" y="370.0" font-size="12.5" font-weight="400" fill="#6b7280" text-anchor="start">2027년 월력요항(우주항공청) 기준 설 연휴 2월 6일~8일 ·</text>
+<text x="18.0" y="387.0" font-size="12.5" font-weight="400" fill="#6b7280" text-anchor="start">대체공휴일 2월 9일</text>
+<line x1="18" y1="404.0" x2="382" y2="404.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="421.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · koktip.com</text>
 </svg>

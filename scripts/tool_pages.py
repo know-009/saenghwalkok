@@ -3,7 +3,7 @@
 
 - 모든 계산은 브라우저에서만 수행(서버 전송·저장 없음).
 - templates/tool.html + DESIGN_SYSTEM.md의 .tool-panel 규격을 사용한다.
-- 데이터: data/saju_table.json(lunar-python 1.5.0으로 생성) → /data/saju_table.json,
+- 데이터: data/saju_table.json(KST 보정 기준표, lunar-python 1.5.0 천문 함수 + 한국 표준시 UTC+9) → /data/saju_table.json,
         data/dream_keywords.json은 꿈해몽 페이지에 인라인 임베드.
 """
 from __future__ import annotations
@@ -68,7 +68,9 @@ function ymdFromIndex(t, i) {
   return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()];
 }
 function lunarYearOf(sy, sm, lm) {
-  return (sm === 1 || (sm === 2 && lm >= 11)) ? sy - 1 : sy;
+  // 음력 해(설 기준): 1~2월에 드는 음력 11·12월만 전 해에 속한다.
+  // (설날이 1월에 오는 해 — 2025-01-29, 2028-01-27 — 은 1월의 음력 1~10월도 그 해다)
+  return (sm <= 2 && lm >= 11) ? sy - 1 : sy;
 }
 function setFieldError(id, on, msg) {
   const input = document.getElementById(id);
@@ -623,9 +625,9 @@ _SAJU_EXTRA = """
     <li><strong>일간 풀이</strong>: 태어난 날 천간(甲~癸)의 성격 키워드, 강점, 대인·일 스타일, 주의할 점을 상세히 설명합니다.</li>
     <li><strong>띠 성향·흐름</strong>: 띠별 기본 성향과 2026~2027년 흐름 요약을 보여 줍니다.</li>
     <li><strong>삼재 안내</strong>: 태어난 해 띠 기준으로 들삼재·울삼재·날삼재 3년을 계산해 현재 연도와 비교하고, 해당 시기의 의미와 마음가짐을 안내합니다.</li>
-    <li>양력·음력 변환과 24절기 기준 사주 계산은 <code>lunar-python 1.5.0</code>으로 미리 만든 기준표를 브라우저에서 조회합니다.</li>
+    <li>양력·음력 변환과 24절기 기준 사주 계산은 <code>lunar-python 1.5.0</code> 천문 함수로 미리 만든 기준표를 브라우저에서 조회합니다. 모든 날짜·시각은 <strong>한국 표준시(KST, UTC+9)</strong> 기준으로 보정했습니다(예: 2027년 설날 2월 7일, 2028년 설날 1월 27일).</li>
     <li>음력 날짜는 윤달(윤월) 여부를 반드시 함께 선택하세요. 해당 연도에 없는 윤달을 고르면 오류를 표시합니다.</li>
-    <li><strong>23시(자시) 일주 전환 정책</strong>: 생활콕은 일주(日柱)가 자정(00:00)에 바뀌는 조자시설을 따릅니다. 그래서 23:00~23:59 출생은 일주를 출생일 그대로 두고, 시주(時柱)만 다음 날 일간(日干) 기준의 자시(子時)로 계산합니다. 이 기준은 사주 계산 엔진(lunar-python 1.5.0)의 sect=2 설정으로 고정했습니다.</li>
+    <li><strong>23시(자시) 일주 전환 정책</strong>: 생활콕은 일주(日柱)가 자정(00:00)에 바뀌는 조자시설을 따릅니다. 그래서 23:00~23:59 출생은 일주를 출생일 그대로 두고, 시주(時柱)만 다음 날 일간(日干) 기준의 자시(子時)로 계산합니다. 일진은 날짜(율리우스일)만의 함수라 시간대와 무관합니다.</li>
     <li>입력값은 서버로 전송되거나 저장되지 않고 브라우저 안에서만 계산됩니다.</li>
   </ul>
   <p>사주 풀이는 전통 상징을 바탕으로 한 재미·참고용 정보이며, 의료·법률·재무 등 중요한 결정의 근거가 아닙니다.</p>
@@ -2418,8 +2420,8 @@ def get_tool_pages() -> list[dict]:
             "result_sub_id": "tool-result-sub",
             "result_sub": "날짜를 선택하고 ‘운세 보기’를 눌러 주세요.",
             "result_extra": '<div id="daily-ganji"></div><div id="daily-rows"></div>',
-            "note": "1900-01-01~2050-12-31 범위의 일진을 lunar-python 1.5.0 기준으로 계산했습니다. 운세는 재미·참고용 전통 상징 해석이며 중요한 결정의 근거가 아닙니다.",
-            "meta": '<span>기준일 2026.12.24</span><span>계산 기준: 한국천문연구원 음양력 · lunar-python 1.5.0</span><span>공식 출처: <a href="https://www.kasi.re.kr" target="_blank" rel="noopener noreferrer nofollow">한국천문연구원</a></span>',
+            "note": "1900-01-01~2050-12-31 범위의 일진을 계산 기준표로 계산했습니다. 일진은 날짜만의 함수이고 음력·절기는 한국 표준시(KST, UTC+9) 기준입니다. 운세는 재미·참고용 전통 상징 해석이며 중요한 결정의 근거가 아닙니다.",
+            "meta": '<span>기준일 2026.12.24</span><span>계산 기준: 한국천문연구원 음양력 · KST(UTC+9) 보정 · lunar-python 1.5.0 천문 함수</span><span>공식 출처: <a href="https://www.kasi.re.kr" target="_blank" rel="noopener noreferrer nofollow">한국천문연구원</a></span>',
             "default_result": "壬申일",
             "default_sub": "음력 2026-11-16 · 丙午년(말띠) · 2026.12.24 (기본 날짜 기준)",
             "fields": _DAILY_FIELDS,
@@ -2440,8 +2442,8 @@ def get_tool_pages() -> list[dict]:
             "result_label": "사주 네 기둥",
             "result_sub": "년주 · 월주 · 일주 · 시주",
             "result_extra": '<div id="saju-rows"></div><div id="saju-detail"></div>',
-            "note": "1900~2050년 범위만 지원합니다. 양력·음력 변환과 절기 기준 연주·월주는 lunar-python 1.5.0 기준표를 사용하며, 결과는 재미·참고용입니다. 23시(자시) 일주 전환은 자정 기준(조자시설)입니다.",
-            "meta": '<span>기준일 2026.12.24</span><span>계산 기준: 한국천문연구원 음양력 · lunar-python 1.5.0 (사주 sect=2)</span><span>공식 출처: <a href="https://www.kasi.re.kr" target="_blank" rel="noopener noreferrer nofollow">한국천문연구원</a></span>',
+            "note": "1900~2050년 범위만 지원합니다. 양력·음력 변환과 절기 기준 연주·월주는 한국 표준시(KST, UTC+9)로 보정한 기준표를 사용하며, 결과는 재미·참고용입니다. 23시(자시) 일주 전환은 자정 기준(조자시설)입니다.",
+            "meta": '<span>기준일 2026.12.24</span><span>계산 기준: 한국천문연구원 음양력 · KST(UTC+9) 보정 · lunar-python 1.5.0 천문 함수</span><span>공식 출처: <a href="https://www.kasi.re.kr" target="_blank" rel="noopener noreferrer nofollow">한국천문연구원</a></span>',
             "default_result": "壬申 己酉 丙申 甲午",
             "default_sub": "예시 1992-09-17 12:00 기준 · 생년월일을 바꾸면 바로 다시 계산합니다",
             "fields": _SAJU_FIELDS,

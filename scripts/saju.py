@@ -1,21 +1,35 @@
 #!/usr/bin/env python3
-"""생활콕 사주·만세력·삼재 계산 코어 (lunar-python 고정 버전, 로컬 계산 전용).
+"""생활콕 사주·만세력·삼재 계산 코어 (한국 표준시 KST 기준, 로컬 계산 전용).
 
+- 모든 음양력 변환·절기·띠·연주/월주 경계는 `kst_lunar`(KST 보정)를 거친다.
+  lunar-python 1.5.0 의 계산값은 중국 표준시(UTC+8) 기준이라 그대로 쓰지 않는다.
+  (예: 2027년 설날은 KST 2월 7일 — lunar-python 원값은 2월 6일)
 - 지원 연도: 1900 ~ 2050 (범위 밖은 ValueError로 거부 — 조용히 틀린 값을 내지 않는다)
 - 사주 네 기둥(연주·월주·일주·시주)은 절기(입춘 등) 기준, 띠는 음력 설 기준이다.
-- 23시(자시) 일주 전환 정책: 일주는 자정(00:00) 전환(조자시설, lunar-python sect=2)으로 고정한다.
+- 일진(60갑자)은 율리우스일(JDN) 기준으로 (JDN + 49) % 60 — 날짜만의 함수다.
+- 23시(자시) 일주 전환 정책: 일주는 자정(00:00) 전환(조자시설)으로 고정한다.
   23:00~23:59 출생은 일주를 출생일 그대로 두고, 시주만 다음 날 일간 기준의 자시로 계산한다.
 - 서버 전송·저장 없음. 계산 결과는 참고·재미용이다.
 """
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from datetime import date, datetime
 
-import lunar_python
-from lunar_python import Lunar, LunarYear, Solar
-
-SUPPORTED_YEAR_MIN = 1900
-SUPPORTED_YEAR_MAX = 2050
+from kst_lunar import (
+    BRANCHES,
+    GANZHI,
+    SUPPORTED_YEAR_MAX,
+    SUPPORTED_YEAR_MIN,
+    UTC_OFFSET_HOURS,
+    day_pillar_index,
+    hour_pillar_index,
+    leap_month,
+    lunar_text,
+    lunar_to_solar,
+    pillar_indexes,
+    solar_to_lunar,
+)
 
 ZODIAC_HANJA_TO_KO = {
     "鼠": "쥐", "牛": "소", "虎": "호랑이", "兔": "토끼",
@@ -57,25 +71,21 @@ def _validate_solar(year: int, month: int, day: int, hour: int, minute: int, sec
     if not (0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59):
         raise ValueError("시각이 올바르지 않습니다.")
     try:
-        Solar.fromYmdHms(year, month, day, hour, minute, second)
-    except Exception as e:  # lunar-python은 존재하지 않는 날짜(예: 2월 30일)에 Exception
-        raise ValueError(f"존재하지 않는 날짜입니다: {year}-{month:02d}-{day:02d} ({e})") from None
+        date(year, month, day)
+    except ValueError:
+        raise ValueError(f"존재하지 않는 날짜입니다: {year}-{month:02d}-{day:02d}") from None
 
 
-def _validate_lunar(year: int, month: int, day: int, hour: int, minute: int, second: int) -> None:
+def _validate_lunar(year: int, month: int, day: int) -> None:
     check_year(year, "음력 연도")
     if month == 0 or abs(month) > 12:
         raise ValueError(f"음력 월이 올바르지 않습니다: {month}")
     if not (1 <= day <= 30):
         raise ValueError(f"음력 일이 올바르지 않습니다: {day}")
-    if month < 0:
-        leap = LunarYear.fromYear(year).getLeapMonth()
-        if leap != -month:
-            raise ValueError(f"{year}년은 음력 {-month}월이 윤달이 아닙니다.")
-    try:
-        Lunar.fromYmdHms(year, month, day, hour, minute, second)
-    except Exception as e:
-        raise ValueError(f"존재하지 않는 음력 날짜입니다: {year}-{month}-{day} ({e})") from None
+    if month < 0 and leap_month(year) != -month:
+        raise ValueError(f"{year}년은 음력 {-month}월이 윤달이 아닙니다.")
+    # 존재 여부·일수 검증까지 겸한다(없거나 일수가 넘치면 ValueError).
+    lunar_to_solar(year, month, day)
 
 
 @dataclass
@@ -103,7 +113,7 @@ def get_four_pillars(
     *,
     calendar: str = "solar",
 ) -> SajuResult:
-    """사주 네 기둥을 계산한다.
+    """사주 네 기둥을 KST 기준으로 계산한다.
 
     calendar="solar": 양력 (year, month, day)
     calendar="lunar": 음력. 윤달은 month를 음수로 넘긴다(예: 2025년 윤6월 → -6).
@@ -114,51 +124,51 @@ def get_four_pillars(
         raise ValueError("calendar는 'solar' 또는 'lunar'여야 합니다.")
     if calendar == "solar":
         _validate_solar(int(year), int(month), int(day), h, int(minute), int(second))
-        solar = Solar.fromYmdHms(int(year), int(month), int(day), h, int(minute), int(second))
-        lunar = solar.getLunar()
+        y, m, d = int(year), int(month), int(day)
     else:
-        _validate_lunar(int(year), int(month), int(day), h, int(minute), int(second))
-        lunar = Lunar.fromYmdHms(int(year), int(month), int(day), h, int(minute), int(second))
-        solar = lunar.getSolar()
-        check_year(solar.getYear(), "태양력 연도")
+        _validate_lunar(int(year), int(month), int(day))
+        solar = lunar_to_solar(int(year), int(month), int(day))
+        y, m, d = solar.year, solar.month, solar.day
 
-    ec = lunar.getEightChar()
-    # sect=2: 일주(日柱)가 자정(00:00)에 바뀌는 조자시설. 23시대는 일주를 유지하고 시주만 다음 날 일간 기준.
-    ec.setSect(2)
+    lunar_year, lunar_month, lunar_day = solar_to_lunar(y, m, d)
+    dt = datetime(y, m, d, h, int(minute), int(second))
+    yp, mp = pillar_indexes(dt)
+    dp = day_pillar_index(y, m, d)
     pillars = {
-        "year": ec.getYear(),
-        "month": ec.getMonth(),
-        "day": ec.getDay(),
-        "time": ec.getTime() if hour is not None else None,
+        "year": GANZHI[yp],
+        "month": GANZHI[mp],
+        "day": GANZHI[dp],
+        "time": GANZHI[hour_pillar_index(dp, h)] if hour is not None else None,
     }
-    lunar_month = lunar.getMonth()
+    zb = (lunar_year - 4) % 12
     return SajuResult(
-        solar_date=f"{solar.getYear():04d}-{solar.getMonth():02d}-{solar.getDay():02d}",
-        lunar_date=f"{lunar.getYear():04d}-{abs(lunar_month):02d}-{lunar.getDay():02d}",
-        lunar_text=lunar.toString(),
+        solar_date=f"{y:04d}-{m:02d}-{d:02d}",
+        lunar_date=f"{lunar_year:04d}-{abs(lunar_month):02d}-{lunar_day:02d}",
+        lunar_text=lunar_text(lunar_year, lunar_month, lunar_day),
         pillars=pillars,
-        day_master=ec.getDay()[0],
-        zodiac=ZODIAC_HANJA_TO_KO.get(lunar.getYearShengXiao(), lunar.getYearShengXiao()),
-        zodiac_hanja=lunar.getYearShengXiao(),
-        saju_year=lunar.getYearInGanZhiExact(),
+        day_master=pillars["day"][0],
+        zodiac=ZODIAC_ORDER[zb],
+        zodiac_hanja=BRANCHES[zb],
+        saju_year=pillars["year"],
     )
 
 
 def get_day_ganzhi(year: int, month: int, day: int) -> str:
-    """양력 날짜의 일진(60갑자)."""
+    """양력 날짜의 일진(60갑자). 날짜만의 함수라 시간대와 무관하다."""
     _validate_solar(int(year), int(month), int(day), 12, 0, 0)
-    return Solar.fromYmd(int(year), int(month), int(day)).getLunar().getDayInGanZhi()
+    return GANZHI[day_pillar_index(int(year), int(month), int(day))]
 
 
 def get_zodiac(year: int, month: int | None = None, day: int | None = None) -> str:
-    """띠(음력 설 기준). 월·일을 주면 그 날짜가 속한 음력 해의 띠."""
+    """띠(음력 설 기준, KST). 월·일을 주면 그 날짜가 속한 음력 해의 띠."""
     check_year(year, "연도")
     if month is None or day is None:
-        probe = Solar.fromYmdHms(int(year), 6, 1, 12, 0, 0).getLunar()
+        m, d = 6, 1
     else:
         _validate_solar(int(year), int(month), int(day), 12, 0, 0)
-        probe = Solar.fromYmd(int(year), int(month), int(day)).getLunar()
-    return ZODIAC_HANJA_TO_KO.get(probe.getYearShengXiao(), probe.getYearShengXiao())
+        m, d = int(month), int(day)
+    lunar_year = solar_to_lunar(int(year), m, d)[0]
+    return ZODIAC_ORDER[(lunar_year - 4) % 12]
 
 
 def _branch_index(year: int) -> int:
@@ -202,7 +212,7 @@ def samjae_stage(birth_year: int, target_year: int) -> str | None:
 
 
 __all__ = [
-    "SUPPORTED_YEAR_MIN", "SUPPORTED_YEAR_MAX", "ZODIAC_ORDER", "SAMJAE_STAGES",
+    "SUPPORTED_YEAR_MIN", "SUPPORTED_YEAR_MAX", "UTC_OFFSET_HOURS", "ZODIAC_ORDER", "SAMJAE_STAGES",
     "SajuResult", "check_year", "get_four_pillars", "get_day_ganzhi", "get_zodiac",
-    "get_samjae_years", "samjae_stage", "lunar_python",
+    "get_samjae_years", "samjae_stage",
 ]

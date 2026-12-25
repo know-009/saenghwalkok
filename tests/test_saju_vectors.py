@@ -1,10 +1,14 @@
 # -*- coding: utf-8 -*-
 """사주·만세력·삼재 고정 테스트 벡터 (Muse seq 489 게이트 4).
 
+모든 날짜·시각은 한국 표준시(KST, UTC+9) 기준이다(scripts/kst_lunar.py).
+
 기대값 출처(독립 검증):
 - 양음력 변환: 한국천문연구원 음양력 기반 korean_lunar_calendar 패키지 대조 + 설날(2024-02-10, 2025-01-29)
+  + KST 경계 사례(2027-02-07 설날, 2028-01-27 설날, 2026-10-11 음력 9/1)
 - 일진(60갑자): 율리우스일(JDN) 공식 (JDN+49) mod 60 독립 계산과 일치 확인
 - 연주·월주·일주: KARI getGapJaString("임신년 기유월 병신일")과 대조
+- 절입 시각: 1992년 입춘 KST 22:48:16(한국만세력 대조) — 22:48 이전 辛未, 22:49부터 壬申
 - 시주: 일간 병(丙) → 丙辛之日 戊子起 규칙으로 午時=甲午 독립 산출
 - 삼재: 삼합 그룹 역삼합 규칙(신자진→사오미 등)으로 계산한 고정값
 """
@@ -147,12 +151,24 @@ def test_invalid_inputs_rejected():
 
 
 def test_ipchun_minute_boundary():
-    """1992-02-04 입춘(21:49) 직전·당일 분 단위로 연주·월주가 바뀐다."""
-    before = saju.get_four_pillars(1992, 2, 4, 21, 48)
-    at = saju.get_four_pillars(1992, 2, 4, 21, 49)
+    """1992-02-04 입춘(KST 22:48:16) 직전·당일 분 단위로 연주·월주가 바뀐다.
+
+    lunar-python 원값은 베이징 시각(21:48)이라 1시간 빠르게 바뀌었다 — KST 보정 후
+    22:48까지는 辛未·辛丑, 22:49부터 壬申·壬寅이다.
+    """
+    before = saju.get_four_pillars(1992, 2, 4, 22, 48)
+    at = saju.get_four_pillars(1992, 2, 4, 22, 49)
     assert before.pillars["year"] == "辛未" and before.pillars["month"] == "辛丑"
     assert at.pillars["year"] == "壬申" and at.pillars["month"] == "壬寅"
     assert at.pillars["day"] == before.pillars["day"]  # 절기 경계와 일주는 별개
+
+
+def test_ipchun_boundary_2027_kst():
+    """2027년 입춘은 KST 2월 4일 10:46:18 — 10:46까지 丙午, 10:47부터 丁未."""
+    before = saju.get_four_pillars(2027, 2, 4, 10, 46)
+    at = saju.get_four_pillars(2027, 2, 4, 10, 47)
+    assert before.pillars["year"] == "丙午" and before.pillars["month"] == "辛丑"
+    assert at.pillars["year"] == "丁未" and at.pillars["month"] == "壬寅"
 
 
 def test_23h_jasi_day_pillar_policy():
@@ -169,10 +185,14 @@ def test_23h_jasi_day_pillar_policy():
 
 def test_leap_month_absent_year_rejected():
     """윤달이 없는 해(2024년)에 윤달을 입력하면 거부한다."""
-    from lunar_python import LunarYear
-    assert LunarYear.fromYear(2024).getLeapMonth() == 0
+    import kst_lunar
+    assert kst_lunar.leap_month(2024) == 0
     with pytest.raises(ValueError, match="윤달이 아닙니다"):
         saju.get_four_pillars(2024, -3, 1, calendar="lunar")
+    # 2028년은 윤5월(6/23~7/21) — KST 기준
+    assert kst_lunar.leap_month(2028) == 5
+    r = saju.get_four_pillars(2028, -5, 1, calendar="lunar")
+    assert r.solar_date == "2028-06-23"
 
 
 def test_boundary_dates_1900_2050():
