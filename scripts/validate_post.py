@@ -67,11 +67,14 @@ SECTION_TONE = {
 }
 TONE_LABEL = {"hamnida": "합니다체", "haeyo": "해요체"}
 TONE_MINORITY_MAX = 0.15
-# 본문 분량(FAQ 제외·공백 포함) — 벤치마크 v1.1 하한(2026-12-24 하향 해제 후 3,000자 기준으로 상향)
-# 정보·지원금·세금·달력·일정 2,200자 이상, 운세·계산기·도구 가이드 1,800자 이상
-MIN_CHARS = {"calendar": 2200, "subsidy": 2200, "schedule": 2200, "trend": 2200, "tools": 1800, "fortune": 1800}
+# 본문 분량(FAQ 제외·공백 포함) — 벤치마크 v1.1 하한(2026-12-25 반려 최소화 기준 상향)
+# 정보·지원금·세금·달력·일정 2,400자 이상, 운세·계산기·도구 가이드 2,000자 이상.
+# 작성 프롬프트(generate.py TARGET_CHARS)는 이 하한보다 넉넉한 3,000~3,600자(운세 2,400~3,000자)를 목표로 한다.
+MIN_CHARS = {"calendar": 2400, "subsidy": 2400, "schedule": 2400, "trend": 2400, "tools": 2000, "fortune": 2000}
 MAX_CHARS = 5000
-H2_MIN, H2_MAX = 4, 9
+# H2 개수는 FAQ 소제목(## 자주 묻는 질문)을 포함해 센다.
+# 3,000~3,600자 글을 H2 간격 450자 이하로 나누려면 본문 소제목 8~9개 + FAQ 1개가 필요하므로 상한을 10으로 둔다.
+H2_MIN, H2_MAX = 5, 10
 H2_MEDIAN_RANGE = (150, 450)
 TABLE_REQUIRED_SECTIONS = {"calendar", "subsidy", "tools"}
 SUMMARY_LINES = 3
@@ -433,7 +436,10 @@ def media_errors(front: dict, body: str, root: Path | str | None = None) -> list
             return
         f = base / url.lstrip("/")
         if not f.is_file():
-            errors.append(f"{label} 파일이 없습니다: {url}")
+            errors.append(
+                f"{label} 파일이 없습니다: {url} — 사진·도표는 파이프라인이 자동 삽입하는 줄만 허용합니다. "
+                "본문에 임의 이미지 줄(예: /assets/images/posts/lead-image.png)을 직접 쓰지 마세요."
+            )
             return
         if f.stat().st_size < 200:
             errors.append(f"{label} 파일이 비어 있습니다: {url}")
@@ -595,11 +601,16 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
     # (3) H2 개수(FAQ 포함) 및 H2 간격
     h2_all = re.findall(r"^##\s+\S", body, re.M)
     if not (H2_MIN <= len(h2_all) <= H2_MAX):
-        errors.append(f"H2 소제목이 {len(h2_all)}개입니다. {H2_MIN}~{H2_MAX}개로 맞춰 주세요.")
+        errors.append(
+            f"H2 소제목이 {len(h2_all)}개입니다. {H2_MIN}~{H2_MAX}개(FAQ 소제목 포함)로 맞춰 주세요."
+        )
     med = h2_median_chars(content_body)
     if med and not (H2_MEDIAN_RANGE[0] <= med <= H2_MEDIAN_RANGE[1]):
+        hint = ""
+        if med > H2_MEDIAN_RANGE[1]:
+            hint = " — 긴 구간은 소제목을 하나 더 나누거나 분량을 줄여 300~430자로 고르게 나누세요."
         errors.append(
-            f"H2 사이 글자 수 중앙값이 {med:.0f}자입니다. {H2_MEDIAN_RANGE[0]}~{H2_MEDIAN_RANGE[1]}자 범위로 맞춰 주세요."
+            f"H2 사이 글자 수 중앙값이 {med:.0f}자입니다. {H2_MEDIAN_RANGE[0]}~{H2_MEDIAN_RANGE[1]}자 범위로 맞춰 주세요{hint}"
         )
 
     # (4) 평균 문장 길이·문단 길이

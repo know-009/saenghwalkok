@@ -82,15 +82,16 @@ def _rate_candidate(fin: dict, kind: str, today: str, y: int) -> dict | None:
         "④ 우대조건이 없는 상품과 기본금리 비교",
         "⑤ 가입 전 확인할 점(예금자보호·중도해지 이율·세금)",
         "⑥ 가입 순서·체크리스트",
-        "⑦ 주의사항",
-        "⑧ FAQ 4개",
+        "⑦ 이자 계산기로 내 이자 확인하기(/tools/deposit-calc/)",
+        "⑧ 주의사항",
+        "⑨ FAQ 4개",
     ]
     notes = (
         f"{today} 조회 기준 금리입니다. 표에는 은행·상품명·기간·기본금리·최고금리 열을 넣으세요. "
         "최고금리와 기본금리를 구분하고, 우대조건이 붙은 상품은 조건을 함께 적으세요. "
         "금리는 수시로 바뀌므로 조회일 기준임을 밝히고 가입 전 공시 확인을 안내하세요. "
-        "본문은 FAQ 제외 원고 기준 4,000자 이상으로 쓰세요. "
-        "## 소제목은 FAQ를 포함해 7개 안팎으로 나누어 각 소제목 사이 글자 수가 450자를 넘지 않게 하세요. "
+        "본문은 FAQ 제외 원고 기준 3,000~3,600자로 쓰세요. "
+        "## 소제목은 본문 8개 + FAQ 1개(총 9개 안팎)로 나누어 각 소제목 사이 글자 수가 300~430자가 되게 하고, 어떤 구간도 450자를 넘기지 마세요. "
         "상품별 우대조건을 2~3문장씩 풀어 설명하고, 가입 전 확인할 점과 주의사항을 충분히 쓰세요. "
         "문장은 30~45자 안팎으로 짧게 끊으세요. "
         "본문에 [금융감독원 금융상품한눈에](https://finlife.fss.or.kr/) 공식 출처 링크를 반드시 넣으세요."
@@ -100,7 +101,7 @@ def _rate_candidate(fin: dict, kind: str, today: str, y: int) -> dict | None:
         source_org="금융감독원 금융상품한눈에", source_url="https://finlife.fss.or.kr/",
         review_days=7, facts=facts, outline=outline, faq=faq, notes=notes,
         constraints=DEFAULT_CONSTRAINTS + ["비교 표(|)를 1개 이상 넣으세요."],
-        extra={"target_chars": [4200, 4700]},
+        extra={"target_chars": [3000, 3600]},
     )
     return {
         "bucket": "schedule",

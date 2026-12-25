@@ -114,6 +114,14 @@ def test_draft_blocked(sample, constants):
     assert any("draft" in e for e in _errs(front, body, constants))
 
 
+def test_blocks_invented_image_directive(sample, constants):
+    """본문에 임의 이미지 지시줄(/assets/images/posts/lead-image.png 등)을 넣으면 명확히 반려한다."""
+    front, body = sample
+    body += "\n![임의 대표 이미지](/assets/images/posts/lead-image.png)\n"
+    errs = _errs(front, body, constants)
+    assert any("파일이 없습니다" in e and "임의 이미지 줄" in e for e in errs), errs
+
+
 def test_cli_exit_codes(tmp_path, capsys):
     assert validate_post.main([str(SAMPLE)]) == 0
     bad = tmp_path / "bad.md"

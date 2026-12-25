@@ -140,3 +140,55 @@ def test_generate_one_stashes_rejected_draft_outside_content(tmp_path, monkeypat
     # no_write면 초안 스테이징도 남기지 않는다.
     rec2 = generate.generate_one(plan_path, no_write=True)
     assert rec2["ok"] is False and "rejected_draft" not in rec2
+
+
+def test_prompts_encode_raised_targets_and_validation_checklist():
+    """2026-12-25 반려 최소화: 프롬프트 목표가 검증 하한보다 넉넉하고, 자주 탈락하는 요소를 명시한다."""
+    for sec in ("calendar", "subsidy", "schedule", "trend"):
+        assert generate.TARGET_CHARS[sec] == (3000, 3600)
+        assert validate_post.MIN_CHARS[sec] == 2400
+        assert generate.TARGET_CHARS[sec][0] - validate_post.MIN_CHARS[sec] >= 500
+    assert generate.TARGET_CHARS["tools"] == (3000, 3600)
+    assert validate_post.MIN_CHARS["tools"] == 2000
+    assert generate.TARGET_CHARS["fortune"] == (2400, 3000)
+    assert validate_post.MIN_CHARS["fortune"] == 2000
+    assert validate_post.H2_MAX >= 10  # 3,000~3,600자를 450자 이하 구간으로 나눌 여유
+
+    plans = sorted(PLAN_DIR.rglob("*.json"))
+    plan = generate.load_plan(plans[0])
+    draft = generate.draft_prompt(plan)
+    review = generate.review_prompt(plan, {"title": "t", "description": "d", "body": "b"})
+    for prompt in (draft, review):
+        for needle in ("lead-image.png", "이미지 줄", "summary", "450자", "표(|)", "FAQ", "공식 출처"):
+            assert needle in prompt, f"프롬프트 누락: {needle}"
+    # 초안 프롬프트에는 이미지 줄 금지가 "절대 쓰지 않는다"로 명시된다
+    assert "절대 쓰지 않는다" in draft and "임의 이미지 경로" in draft
+
+
+def test_first_review_receives_draft_validation_errors(tmp_path, monkeypatch):
+    root = tmp_path / "site"
+    (root / "scripts" / "writers").mkdir(parents=True)
+    (root / "content").mkdir()
+    monkeypatch.setattr(generate, "ROOT", root)
+    monkeypatch.setattr(generate, "SCRIPTS_DIR", root / "scripts")
+    plan = {"slug": "first-review-errors", "section": "fortune", "title": "반려 오류 전달 테스트 제목",
+            "description": "1차 검수에 초안 검증 오류가 전달되는지 확인하는 테스트 설명입니다.",
+            "date": "2026-12-25", "updated": "2026-12-25", "year": 2026,
+            "facts": ["사실 1", "사실 2", "사실 3"]}
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+    art = {"title": "테스트 제목", "description": "테스트 설명", "summary": [],
+           "body": "## 1. 테스트\n\n본문"}
+    prompts = []
+
+    def fake_call(role, prompt, **kw):
+        if role == "review":
+            prompts.append(prompt)
+        return {"ok": True, "text": json.dumps(art, ensure_ascii=False), "provider": "fake", "model": "fake"}
+
+    monkeypatch.setattr(generate.llm, "call", fake_call)
+    monkeypatch.setattr(generate, "attach_media", lambda plan_, art_: "")
+    monkeypatch.setattr(generate, "validate_article", lambda *a, **k: ["검증 실패 테스트"])
+    generate.generate_one(plan_path, no_write=True)
+    assert prompts, "검수 호출이 있어야 한다"
+    assert "검증기에서 잡힌 오류" in prompts[0] and "검증 실패 테스트" in prompts[0]
