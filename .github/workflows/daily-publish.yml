@@ -77,16 +77,22 @@ jobs:
           retention-days: 14
 
       - name: Commit and push published articles
-        if: steps.daily.outputs.has_changes == 'true'
+        if: steps.daily.outputs.has_changes == 'true' || (steps.daily.outputs.status == 'no_published' && steps.daily.outputs.rejected_count != '0')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content assets/images data scripts/writers/plans scripts/writers/runs
+          if [ -d drafts ]; then git add drafts; fi
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "chore(saenghwalkok): 일일 자동 발행 $(date +%F) (${{ steps.daily.outputs.published_count }}편)"
+          if [ "${{ steps.daily.outputs.published_count }}" = "0" ]; then
+            MSG="chore(saenghwalkok): 반려 초안 보관 $(TZ=Asia/Seoul date +%F) (${{ steps.daily.outputs.rejected_count }}건)"
+          else
+            MSG="chore(saenghwalkok): 일일 자동 발행 $(TZ=Asia/Seoul date +%F) (${{ steps.daily.outputs.published_count }}편)"
+          fi
+          git commit -m "$MSG"
           git pull --rebase --autostash origin main
           git push origin main
 
