@@ -42,31 +42,109 @@ EXCLUDE_WORDS: tuple[str, ...] = (
     "우크라이나", "이스라엘", "북한", "트럼프", "바이든",
 )
 
-# 생활·알뜰·세금·경제·소비자·금융·IT 해결법 — 채택 키워드
-INCLUDE_KEYWORDS: tuple[str, ...] = tuple(sorted({
-    # 지원금·복지
-    "지원금", "보조금", "복지", "연금", "건강보험", "건강보험료", "실업급여", "육아", "출산",
-    "주거", "청년", "전세", "월세", "난방비", "도시가스", "전기요금", "가스요금", "교통",
-    "대중교통", "요금", "환급", "감면", "수당", "바우처", "장려금", "근로장려금", "자녀장려금",
-    "부모급여", "아동수당", "기초연금", "기초생활수급", "차상위", "긴급복지", "육아휴직",
-    "출산휴가", "소상공인", "정책자금", "청년도약계좌", "청년내일저축계좌",
-    # 세금·소비
-    "세금", "국세청", "연말정산", "종합소득세", "소득세", "재산세", "자동차세", "주민세",
-    "부가가치세", "양도소득세", "상속세", "증여세", "세액공제", "유류세", "최저임금",
-    "주휴수당", "퇴직금", "연차", "환불", "리콜", "품질비교", "주의보", "경보", "피해",
-    "상품권", "캐시백", "포인트", "알뜰폰", "요금제", "통신비", "구독", "자동결제",
-    # 금융·재테크
-    "주식", "증시", "코스피", "코스닥", "금리", "기준금리", "예금", "적금", "대출", "환율",
-    "세제", "공모주", "청약", "청약홈", "분양", "부동산", "채권", "국채", "펀드",
-    "보험", "실손보험", "카드", "신용카드", "물가", "소비자물가", "국민연금",
-    "한국은행", "금융", "신용점수", "채무조정", "유가", "기름값",
-    # IT·디지털 해결법
+# ---------------------------------------------------------------------------
+# 생활 밀착 가중치 — '사람들이 실제로 검색하고 클릭하는 생활 이슈'를 우선한다
+# ---------------------------------------------------------------------------
+# (2026-12-25) 기존에는 생활·세금·금융·IT 키워드를 한 목록에 두고 똑같이 점수를 줘서
+# Google News 제목 빈도가 큰 반도체·비트코인·AI·코스피가 상위를 차지했다.
+# 이제 키워드마다 '생활 밀착도(life_score)'를 두고 점수 = 신호점수 × 생활 밀착도로 정렬한다.
+
+# 생활 밀착 카테고리(1.0): 돈·제도·안전이 직접 걸린 검색어
+LIFE_KEYWORD_GROUPS: dict[str, tuple[str, ...]] = {
+    "공과금·요금": (
+        "전기요금", "가스요금", "도시가스", "난방비", "수도요금", "관리비", "에너지바우처",
+        "난방", "공과금", "요금",
+    ),
+    "세금·환급": (
+        "연말정산", "종합소득세", "소득세", "재산세", "자동차세", "주민세", "부가가치세",
+        "양도소득세", "상속세", "증여세", "세액공제", "국세청", "세금", "세제", "환급",
+        "감면", "근로장려금", "자녀장려금", "장려금", "유류세",
+    ),
+    "지원금·복지": (
+        "지원금", "보조금", "복지", "실업급여", "육아", "출산", "주거", "청년", "전세",
+        "월세", "수당", "바우처", "부모급여", "아동수당", "기초연금", "기초생활수급",
+        "차상위", "긴급복지", "육아휴직", "출산휴가", "소상공인", "정책자금",
+        "청년도약계좌", "청년내일저축계좌",
+    ),
+    "보험·연금": (
+        "건강보험", "건강보험료", "건보료", "국민연금", "연금", "실손보험", "보험", "4대보험",
+    ),
+    "금리·예적금·대출": (
+        "금리", "기준금리", "예금", "적금", "대출", "주담대", "전세대출", "신용점수", "채무조정",
+    ),
+    "청약·공모주·부동산": ("청약", "청약홈", "분양", "공모주", "부동산"),
+    "통신비·알뜰폰": ("알뜰폰", "요금제", "통신비", "구독", "자동결제"),
+    "최저임금·노무": ("최저임금", "주휴수당", "퇴직금", "연차"),
+    "소비자·리콜": (
+        "리콜", "품질비교", "주의보", "경보", "환불", "상품권", "캐시백", "포인트", "물가",
+        "소비자물가", "소비자", "보이스피싱", "스미싱", "피싱",
+    ),
+    "생활안전·날씨": (
+        "한파", "폭염", "대설", "미세먼지", "황사", "태풍", "장마", "폭우", "폭설",
+        "위기경보", "기상특보", "결빙", "한랭",
+    ),
+}
+
+# 생활 인접(0.5): 생활에 닿지만 이슈성이 옅거나 범용적인 말
+LIFE_ADJACENT_KEYWORDS: tuple[str, ...] = (
+    "피해", "카드", "신용카드", "유가", "기름값", "대중교통", "교통",
+)
+
+# 증시·금융 시장(0.2): 투자·시장 지표 — 생활 이슈 뒤로 밀어 둔다
+MARKET_KEYWORDS: tuple[str, ...] = (
+    "주식", "증시", "코스피", "코스닥", "채권", "국채", "펀드", "환율", "한국은행", "금융",
+)
+
+# 산업·기술 일반(0.12): 생활과 무관한 산업·기술 뉴스가 상위를 차지하지 않게 크게 낮춘다(삭제는 안 함)
+INDUSTRY_TECH_KEYWORDS: tuple[str, ...] = (
     "AI", "인공지능", "반도체", "스마트폰", "아이폰", "갤럭시", "삼성전자", "SK하이닉스",
-    "통신", "5G", "인터넷", "해킹", "보안", "스미싱", "보이스피싱", "피싱", "악성코드",
-    "랜섬웨어", "앱", "구글", "애플", "네이버", "카카오", "클라우드", "로봇", "전기차",
-    "배터리", "데이터", "유튜브", "비밀번호", "계정", "백업", "업데이트", "와이파이",
-    "비트코인", "가상자산",
-}, key=len, reverse=True))
+    "통신", "5G", "인터넷", "해킹", "보안", "악성코드", "랜섬웨어", "앱", "구글", "애플",
+    "네이버", "카카오", "클라우드", "로봇", "전기차", "배터리", "데이터", "유튜브",
+    "비밀번호", "계정", "백업", "업데이트", "와이파이", "비트코인", "가상자산",
+)
+
+LIFE_WEIGHT = 1.0
+LIFE_ADJACENT_WEIGHT = 0.5
+MARKET_WEIGHT = 0.2
+INDUSTRY_TECH_WEIGHT = 0.12
+DEFAULT_WEIGHT = 0.3
+
+
+def _build_keyword_weights() -> dict[str, tuple[float, str]]:
+    weights: dict[str, tuple[float, str]] = {}
+    for cat, words in LIFE_KEYWORD_GROUPS.items():
+        for k in words:
+            weights.setdefault(k, (LIFE_WEIGHT, cat))
+    for k in LIFE_ADJACENT_KEYWORDS:
+        weights.setdefault(k, (LIFE_ADJACENT_WEIGHT, "생활인접"))
+    for k in MARKET_KEYWORDS:
+        weights.setdefault(k, (MARKET_WEIGHT, "증시·금융"))
+    for k in INDUSTRY_TECH_KEYWORDS:
+        weights.setdefault(k, (INDUSTRY_TECH_WEIGHT, "산업·기술"))
+    return weights
+
+
+KEYWORD_WEIGHTS: dict[str, tuple[float, str]] = _build_keyword_weights()
+
+# 채택 키워드 전체 목록(생활 + 인접 + 증시 + 산업기술) — 긴 키워드부터 매칭
+INCLUDE_KEYWORDS: tuple[str, ...] = tuple(sorted(KEYWORD_WEIGHTS, key=len, reverse=True))
+
+# 생활 밀착과 무관한 기업 실적·증시 시황 기사 제목 — 키워드 빈도 집계·기사 수집에서 제외
+MARKET_NOISE_WORDS: tuple[str, ...] = (
+    "뉴욕증시", "뉴욕마켓", "마켓워치", "시황", "영업이익", "실적", "배당", "주가", "시가총액",
+    "시총", "특징주", "상한가", "하한가", "코스피", "코스닥", "나스닥", "다우지수", "증시",
+    "채권 혼조",
+)
+
+# 실제 트래픽(실시간 검색) 신호 — 뉴스 제목 빈도보다 크게 반영한다.
+DAUM_RANK_TIERS: tuple[tuple[int, float], ...] = ((5, 10.0), (10, 6.0), (20, 3.0))
+DAUM_DEFAULT_POINTS = 1.2
+GTRENDS_DEFAULT_POINTS = 4.0
+GTRENDS_TRAFFIC_TIERS: tuple[tuple[int, float], ...] = ((10000, 9.0), (5000, 7.0), (1000, 5.0))
+GTRENDS_LOW_POINTS = 3.0
+GNEWS_POINTS_PER_HIT = 0.3
+GNEWS_MAX_POINTS = 1.5
+GNEWS_TOPIC_BONUS = 0.08
 
 
 def _clean_kw(value: str) -> str:
@@ -80,6 +158,69 @@ def is_excluded(text: str) -> bool:
     return any(w in t for w in EXCLUDE_WORDS)
 
 
+def life_profile(keyword: str) -> tuple[float, str]:
+    """키워드의 생활 밀착도(0~1)와 분류. 가장 긴 일치 키워드 기준(동률이면 높은 가중치)."""
+    kw = _clean_kw(keyword)
+    best: tuple[int, float, str] | None = None
+    for word, (weight, cat) in KEYWORD_WEIGHTS.items():
+        if word in kw:
+            cand = (len(word), weight, cat)
+            if best is None or cand[:2] > best[:2]:
+                best = cand
+    if best is None:
+        return DEFAULT_WEIGHT, "기타"
+    return best[1], best[2]
+
+
+def is_market_noise(text: str) -> bool:
+    """기업 실적·증시 시황 기사 제목인지. 생활 키워드가 함께 있으면 생활 기사로 본다."""
+    t = clean_text(text)
+    if not t or not any(w in t for w in MARKET_NOISE_WORDS):
+        return False
+    return not any(w in t for words in LIFE_KEYWORD_GROUPS.values() for w in words)
+
+
+def _daum_points(rank: int) -> float:
+    for limit, pts in DAUM_RANK_TIERS:
+        if rank <= limit:
+            return pts
+    return DAUM_DEFAULT_POINTS
+
+
+def _traffic_value(traffic: str) -> int:
+    """Google Trends approx_traffic('1000+', '1만+') → 정수."""
+    t = clean_text(traffic).replace(",", "")
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(만|천|K|M)?", t, re.IGNORECASE)
+    if not m:
+        return 0
+    n = float(m.group(1))
+    unit = (m.group(2) or "").upper()
+    if unit == "만":
+        n *= 10000
+    elif unit in ("천", "K"):
+        n *= 1000
+    elif unit == "M":
+        n *= 1000000
+    return int(n)
+
+
+def _trends_points(traffic: str) -> float:
+    n = _traffic_value(traffic)
+    if n <= 0:
+        return GTRENDS_DEFAULT_POINTS
+    for threshold, pts in GTRENDS_TRAFFIC_TIERS:
+        if n >= threshold:
+            return pts
+    return GTRENDS_LOW_POINTS
+
+
+# 부분 문자열 오탐 방지 — 이 결합 안에 들어간 키워드는 다른 뜻이라 매칭하지 않는다
+# (예: '물가' ⊂ '현물가격' — 메모리 현물가 기사는 생활 물가 기사가 아니다)
+FALSE_POSITIVE_COMPOUNDS: dict[str, tuple[str, ...]] = {
+    "물가": ("현물가", "물가격"),
+}
+
+
 def match_keywords(text: str) -> list[str]:
     """제목에서 허용 키워드를 긴 것부터 찾는다(최대 3개)."""
     t = clean_text(text)
@@ -87,7 +228,8 @@ def match_keywords(text: str) -> list[str]:
         return []
     hits: list[str] = []
     for kw in INCLUDE_KEYWORDS:
-        if kw in t and not any(kw in h for h in hits):
+        if kw in t and not any(fc in t for fc in FALSE_POSITIVE_COMPOUNDS.get(kw, ())) \
+                and not any(kw in h for h in hits):
             hits.append(kw)
         if len(hits) >= 3:
             break
@@ -185,7 +327,7 @@ def collect_keyword_articles(keyword: str, *, days: int = 7, limit: int = 30) ->
     arts: list[dict] = []
     for it in parsed:
         title = it["title"]
-        if not title or is_excluded(title) or not it["link"].startswith("https://"):
+        if not title or is_excluded(title) or is_market_noise(title) or not it["link"].startswith("https://"):
             continue
         if title in seen:
             continue
@@ -204,17 +346,25 @@ def collect_keyword_articles(keyword: str, *, days: int = 7, limit: int = 30) ->
 # ---------------------------------------------------------------------------
 
 def extract_issue_keywords(sources: dict) -> list[dict]:
-    """Daum 실시간 트렌드 + Google Trends KR + Google News 토픽에서 생활·경제 키워드를 뽑는다."""
+    """Daum 실시간 트렌드 + Google Trends KR + Google News 토픽에서 생활·경제 키워드를 뽑는다.
+
+    - 트래픽 신호(Daum 실시간 순위·Google Trends 검색량)를 뉴스 제목 빈도보다 크게 반영한다.
+    - 최종 점수 = 신호점수 × 생활 밀착도(1.0 생활 밀착 ~ 0.12 산업·기술).
+    """
     cands: dict[str, dict] = {}
 
     def add(raw_kw: str, origin: str, points: float, sample: dict | None = None) -> None:
         kw = _clean_kw(raw_kw)
         if not allowed_keyword(kw):
             return
-        c = cands.setdefault(kw, {"keyword": kw, "score": 0.0, "origins": [], "samples": []})
+        weight, cat = life_profile(kw)
+        c = cands.setdefault(kw, {"keyword": kw, "score": 0.0, "base_score": 0.0,
+                                  "life_score": weight, "life_category": cat,
+                                  "origins": [], "samples": []})
         if origin not in c["origins"]:
             c["origins"].append(origin)
-        c["score"] += points
+        c["base_score"] += points
+        c["score"] += points * weight
         if sample and len(c["samples"]) < 3:
             c["samples"].append(sample)
 
@@ -224,8 +374,8 @@ def extract_issue_keywords(sources: dict) -> list[dict]:
         if not kw:
             continue
         rank = int(it.get("rank") or 99)
-        pts = 4.0 if rank <= 5 else (2.0 if rank <= 10 else 1.0)
-        add(kw, "daum", pts, {"title": kw, "link": "", "date": "", "media": "Daum 실시간 트렌드"})
+        add(kw, "daum", _daum_points(rank),
+            {"title": kw, "link": "", "date": "", "media": "Daum 실시간 트렌드"})
 
     gt = sources.get("google_trends") or {}
     for it in (gt.get("matched") or []):
@@ -233,8 +383,9 @@ def extract_issue_keywords(sources: dict) -> list[dict]:
         # 트렌드 검색어 자체에 생활·경제 키워드가 들어있을 때만 채택한다(연예·가십 기사로
         # 키워드가 튀지 않도록 뉴스 제목의 단어는 키워드 추출에 쓰지 않는다).
         kws = match_keywords(title)
+        pts = _trends_points(it.get("traffic") or "")
         for kw in kws[:1]:
-            add(kw, "google_trends", 3.0,
+            add(kw, "google_trends", pts,
                 {"title": clip(it.get("title") or title, 120), "link": "",
                  "date": "", "media": "Google Trends KR"})
 
@@ -242,7 +393,7 @@ def extract_issue_keywords(sources: dict) -> list[dict]:
     tally: dict[str, dict] = {}
     for it in (gnews.get("items") or []):
         title = clean_text(it.get("title"))
-        if not title or is_excluded(title):
+        if not title or is_excluded(title) or is_market_noise(title):
             continue
         topic = clean_text(it.get("topic") or "topic")
         kws = it.get("keywords") or match_keywords(title)
@@ -256,13 +407,14 @@ def extract_issue_keywords(sources: dict) -> list[dict]:
     for kw, t in tally.items():
         if not allowed_keyword(kw):
             continue
-        # 토픽 기사 제목에서 뽑은 키워드는 상한을 두고, 긴 키워드(구체적 검색어)에 가중치
+        # 토픽 기사 제목에서 뽑은 키워드는 뉴스 빈도 상한을 낮게 두고, 긴 키워드(구체적 검색어)에 가중치
         spec = 1.0 if len(kw) >= 3 else 0.5
-        pts = min(2.0, 0.5 * t["count"]) * spec + 0.2 * len(t["topics"])
+        pts = min(GNEWS_MAX_POINTS, GNEWS_POINTS_PER_HIT * t["count"]) * spec + GNEWS_TOPIC_BONUS * len(t["topics"])
         add(kw, "gnews_" + "+".join(sorted(t["topics"])[:2]), round(pts, 2), t["samples"][0])
 
     ranked = sorted(cands.values(),
-                    key=lambda c: (-c["score"], -len(c["origins"]), -len(c["keyword"]), c["keyword"]))
+                    key=lambda c: (-c["score"], -c["life_score"], -len(c["origins"]),
+                                   -len(c["keyword"]), c["keyword"]))
     # 더 긴 키워드에 포함되는 짧은 키워드는 중복으로 보고 제거(예: 건강보험 vs 건강보험료)
     keys = [c["keyword"] for c in ranked]
     kept: list[dict] = []
@@ -273,7 +425,8 @@ def extract_issue_keywords(sources: dict) -> list[dict]:
         kept.append(c)
     for i, c in enumerate(kept, 1):
         c["rank"] = i
-        c["score"] = round(c["score"], 1)
+        c["score"] = round(c["score"], 2)
+        c["base_score"] = round(c["base_score"], 2)
     return kept
 
 
@@ -282,8 +435,10 @@ def collect_issue_trends(sources: dict, *, max_keywords: int = 2, per_keyword: i
     out: dict = {"source": "issue_trends", "status": "empty", "count": 0, "keywords": [],
                  "candidates": [], "error": ""}
     ranked = extract_issue_keywords(sources)
-    out["candidates"] = [{"keyword": c["keyword"], "score": c["score"], "origins": c["origins"]}
-                         for c in ranked[:8]]
+    out["candidates"] = [{"keyword": c["keyword"], "score": c["score"], "base_score": c["base_score"],
+                          "life_score": c["life_score"], "life_category": c["life_category"],
+                          "origins": c["origins"]}
+                         for c in ranked[:10]]
     if not ranked:
         out["status"] = "empty"
         return out
@@ -292,7 +447,8 @@ def collect_issue_trends(sources: dict, *, max_keywords: int = 2, per_keyword: i
         kw = cand["keyword"]
         res = collect_keyword_articles(kw, limit=30)
         arts = res.get("articles") or []
-        rec = {"keyword": kw, "score": cand["score"], "origins": cand["origins"],
+        rec = {"keyword": kw, "score": cand["score"], "life_score": cand["life_score"],
+               "life_category": cand["life_category"], "origins": cand["origins"],
                "search_url": res["search_url"], "http": res.get("http"),
                "articles": arts[:max(per_keyword, 3)], "count": len(arts), "error": res.get("error", "")}
         if res.get("error"):

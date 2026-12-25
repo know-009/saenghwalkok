@@ -274,6 +274,116 @@ def test_collect_keyword_articles_uses_free_google_news_search_rss_and_filters(m
     assert out["articles"][0]["media"] == "테스트일보" and out["articles"][0]["date"] == "2026-12-24"
 
 
+def test_life_weighting_puts_life_terms_above_market_and_industry_tech():
+    # 생활 밀착 카테고리(1.0)
+    assert issue_trends.life_profile("연말정산") == (1.0, "세금·환급")
+    assert issue_trends.life_profile("전기요금 인상") == (1.0, "공과금·요금")
+    assert issue_trends.life_profile("건강보험료")[0] == 1.0
+    assert issue_trends.life_profile("국민연금")[0] == 1.0
+    assert issue_trends.life_profile("한파 위기경보 주의 격상") == (1.0, "생활안전·날씨")
+    # 증시·금융 시장(0.2) < 산업·기술(0.12)은 후순위로 낮춰 둔다(삭제는 안 함)
+    w_life, _ = issue_trends.life_profile("전기요금")
+    w_market, cat_market = issue_trends.life_profile("코스피")
+    w_tech, cat_tech = issue_trends.life_profile("반도체")
+    assert cat_market == "증시·금융" and w_market == 0.2
+    assert cat_tech == "산업·기술" and w_tech == 0.12
+    assert w_life > w_market > w_tech
+    for tech in ("SK하이닉스", "삼성전자", "비트코인", "AI", "로봇", "데이터", "아이폰"):
+        assert issue_trends.allowed_keyword(tech)  # 완전 삭제하지는 않는다
+        assert issue_trends.life_profile(tech)[1] == "산업·기술"
+
+
+def test_extract_issue_keywords_ranks_life_keywords_above_tech_despite_news_volume():
+    items = [
+        {"topic": "technology", "title": f"AI 반도체 투자 확대 {i}차", "keywords": ["AI", "반도체"],
+         "link": f"https://news.google.com/rss/articles/t{i}", "date": "2026-12-25", "media": "테크일보"}
+        for i in range(8)
+    ]
+    items.append({"topic": "business", "title": "국민연금 내년 투자 상한 축소", "keywords": ["국민연금"],
+                  "link": "https://news.google.com/rss/articles/l1", "date": "2026-12-25", "media": "테스트일보"})
+    items.append({"topic": "business", "title": "내년 실손보험료 평균 9.2% 오른다", "keywords": ["실손보험"],
+                  "link": "https://news.google.com/rss/articles/l2", "date": "2026-12-25", "media": "테스트일보"})
+    ranked = issue_trends.extract_issue_keywords({"gnews_topics": {"items": items}})
+    kws = [c["keyword"] for c in ranked]
+    # 뉴스 건수는 산업·기술이 4배 많아도 생활 밀착 키워드가 먼저 온다
+    assert set(kws[:2]) == {"국민연금", "실손보험"}
+    assert kws.index("AI") > 1 and kws.index("반도체") > 1
+    by_kw = {c["keyword"]: c for c in ranked}
+    assert by_kw["국민연금"]["life_score"] == 1.0 and by_kw["반도체"]["life_score"] == 0.12
+    assert by_kw["국민연금"]["score"] > by_kw["반도체"]["score"]
+
+
+def test_realtime_traffic_signals_outweigh_news_frequency():
+    assert issue_trends._daum_points(3) == 10.0 and issue_trends._daum_points(15) == 3.0
+    assert issue_trends._trends_points("20000+") == 9.0
+    assert issue_trends._trends_points("1000+") == 5.0
+    assert issue_trends._trends_points("") == 4.0
+    sources = {
+        "daum_trend": {"items": [
+            {"rank": 3, "keyword": "전기요금 인상", "category": "경제", "topics": []},
+            {"rank": 40, "keyword": "가스요금", "category": "경제", "topics": []},
+        ]},
+        "google_trends": {"matched": [
+            {"title": "국민연금", "traffic": "1000+", "topics": [], "news_title": ""},
+            {"title": "연말정산", "traffic": "20000+", "topics": [], "news_title": ""},
+        ]},
+        "gnews_topics": {"items": [
+            {"topic": "technology", "title": f"AI 반도체 로봇 확산 {i}", "keywords": ["AI", "반도체", "로봇"],
+             "link": f"https://news.google.com/rss/articles/x{i}", "date": "2026-12-25", "media": "테크일보"}
+            for i in range(10)
+        ]},
+    }
+    ranked = issue_trends.extract_issue_keywords(sources)
+    kws = [c["keyword"] for c in ranked]
+    assert kws[:3] == ["전기요금 인상", "연말정산", "국민연금"]
+    by_kw = {c["keyword"]: c for c in ranked}
+    assert by_kw["전기요금 인상"]["score"] == 10.0
+    assert by_kw["연말정산"]["score"] == 9.0
+    # 기사 10건짜리 기술 키워드보다 순위가 낮은 실시간 순위 40위 생활 키워드
+    assert kws.index("가스요금") < kws.index("AI") and kws.index("가스요금") < kws.index("반도체")
+    assert by_kw["AI"]["score"] < 1.0
+
+
+def test_market_noise_earnings_and_index_recaps_are_not_picked(monkeypatch):
+    assert issue_trends.is_market_noise("코스피, 0.44% 오른 5,246.43에 마감…코스닥은 0.45% 하락")
+    assert issue_trends.is_market_noise("뉴욕증시, 미-중 무역휴전 연장에 상승 출발")
+    assert issue_trends.is_market_noise("삼성전자 4분기 영업이익 실적 발표")
+    # 생활 키워드가 함께 있으면 생활 기사로 본다
+    assert not issue_trends.is_market_noise("삼성전자 배당 많이 나온다고 좋아했다가 건보료 폭탄 맞은 60대")
+    assert not issue_trends.is_market_noise("내년 실손보험료 평균 9.2% 오른다")
+    # 제목 매칭: '현물가격' 속 '물가'는 오탐
+    assert "물가" not in issue_trends.match_keywords("서버용 DDR5 메모리 현물가격, 고점 대비 40% 하락")
+    assert any("물가" in kw for kw in issue_trends.match_keywords("11월 소비자물가 2.4% 상승"))
+
+    src = {"gnews_topics": {"items": [
+        {"topic": "business", "title": "코스피, 0.44% 오른 5,246.43에 마감…코스닥은 0.45% 하락",
+         "keywords": ["코스피", "코스닥"], "link": "https://news.google.com/rss/articles/m1",
+         "date": "2026-12-25", "media": "테스트일보"},
+        {"topic": "business", "title": "내년 실손보험료 평균 9.2% 오른다", "keywords": ["실손보험"],
+         "link": "https://news.google.com/rss/articles/l1", "date": "2026-12-25", "media": "테스트일보"},
+    ]}}
+    kws = [c["keyword"] for c in issue_trends.extract_issue_keywords(src)]
+    assert "실손보험" in kws and "코스피" not in kws and "코스닥" not in kws
+
+    rss = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>
+      <item><title>코스피, 0.44% 오른 5,246.43에 마감…코스닥은 0.45% 하락 - 테스트일보</title>
+        <link>https://news.google.com/rss/articles/m1</link><pubDate>Thu, 25 Dec 2026 09:00:00 GMT</pubDate>
+        <source url="https://a.kr">테스트일보</source></item>
+      <item><title>내년 실손보험료 평균 9.2% 오른다 - 테스트일보</title>
+        <link>https://news.google.com/rss/articles/l1</link><pubDate>Thu, 25 Dec 2026 09:00:00 GMT</pubDate>
+        <source url="https://a.kr">테스트일보</source></item>
+    </channel></rss>""".encode("utf-8")
+
+    def fake_fetch(url, timeout=25):
+        return {"ok": True, "status": 200, "body": rss, "text": "", "content_type": "application/xml"}
+
+    monkeypatch.setattr(issue_trends, "fetch", fake_fetch)
+    out = issue_trends.collect_keyword_articles("실손보험")
+    titles = [a["title"] for a in out["articles"]]
+    assert "내년 실손보험료 평균 9.2% 오른다" in titles
+    assert all("코스피" not in t for t in titles)
+
+
 def test_run_all_registers_expanded_official_sources_and_issue_trends():
     src = (REPO / "scripts" / "collectors" / "run_all.py").read_text(encoding="utf-8")
     for needle in ("expanded.collect_all_by_key", "gnews_topics", "issue_trends.collect_issue_trends"):
