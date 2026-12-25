@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""저작권 안전 실사 사진 소스 — API 키 없이 쓰는 공개 API만 사용한다.
+"""저작권 안전 무료 스톡(CC0/PD) 사진 소스 — API 키 없이 쓰는 공개 API만 사용한다.
 
-주의(2026-12-25): 무검수 자동 검색으로 1등 결과를 바로 넣는 방식은 폐지했다.
-  * 파이프라인(pipeline.py)은 이 모듈의 find_photo/search_commons로 자동 대표 사진을 고르지 않는다.
-  * 외부 실사 사진은 data/media_specs.json에 `file`로 수동 지정한 경우에만 fetch_commons_file로 확인하고,
-    내려받은 이미지를 Gemini 비전 주제 검수(topic_check=pass)와 중복 검사(manifest SHA-256·출처)를 통과해야 쓴다.
-    실패하면 AI 생성 대표 이미지로 대체한다(scripts/media/ai_image.py).
-  * 기본 라이선스 필터(CC0·Public Domain)는 수동 지정 사진 확인에도 그대로 적용된다.
+소스(2026-12-25 실측):
+  * Openverse(api.openverse.org, CC0/PDM만 필터) — 여러 공개 소스를 모은 집계 API, 키 없음(익명 하루 한도 있음).
+  * Wikimedia Commons(CC0·Public Domain 파일만 insource 필터) — 키 없음, 영문 검색어에 강함.
+
+안전 규칙(2026-12-25 v3 — 무검수 자동 채택 금지):
+  * `search_stock()`은 후보만 모은다. 실제 채택은 pipeline.py의 스톡 게이트가
+    다운로드 → 해상도·품질(엔트로피·표준편차) → Gemini 비전 주제 검수(topic_check=pass, 워터마크·합성 글자·
+    무관한 장면 탈락) → 글 간 SHA-256·외부 출처 중복 차단을 모두 통과해야 한다. 실패하면 AI 생성으로 대체한다.
+  * 라이선스 필터(CC0·Public Domain 계열만)는 모든 경로에 그대로 적용된다.
+  * `data/media_specs.json`의 `file` 수동 지정(cover)은 `fetch_commons_file`로 확인한다.
 """
 from __future__ import annotations
 
@@ -21,6 +25,9 @@ import urllib.request
 USER_AGENT = "SaenghwalkokMediaBot/1.0 (https://koktip.com; rhrms789@gmail.com)"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 OPENVERSE_API = "https://api.openverse.org/v1/images/"
+# 후보 제목·URL에 이런 워터마크성 스톡 에이전시 이름이 보이면 즉시 거른다(CC0여도 워터마크·미리보기 이미지인 경우가 있음).
+REJECT_TERMS = ("shutterstock", "istock", "gettyimages", "alamy", "dreamstime", "depositphotos",
+                "123rf", "watermarked", "stock-photo-preview")
 
 # Wikimedia Commons에서 CC0/PD 파일을 찾는 insource 검색어(파일 문서의 라이선스 틀).
 COMMONS_LICENSE_SOURCES = (
@@ -108,9 +115,13 @@ def _candidate_from_page(page: dict, width: int = 1600) -> dict | None:
     if not thumb:
         return None
     artist = _clean_artist((em.get("Artist") or {}).get("value", ""))
+    title_clean = (page.get("title") or "").replace("File:", "")
+    if any(t in title_clean.lower() for t in REJECT_TERMS):
+        return None
     return {
         "source": "Wikimedia Commons",
-        "title": (page.get("title") or "").replace("File:", ""),
+        "origin": "Wikimedia Commons",
+        "title": title_clean,
         "file_title": page.get("title") or "",
         "page_url": ii.get("descriptionurl") or "",
         "file_url": ii.get("url") or "",
@@ -198,27 +209,62 @@ def search_openverse(query: str, limit: int = 8) -> list[dict]:
         lic = str(r.get("license") or "").lower()
         if lic not in ("cc0", "pdm"):
             continue
-        w, h = int(r.get("width") or 0), int(r.get("height") or 0)
+        w, h = int((r.get("width") or 0)), int((r.get("height") or 0))
         if w < 1200 or h < 630:
             continue
         url = r.get("url")
         if not url:
             continue
+        title = str(r.get("title") or "").strip()
+        if any(t in (title + " " + url).lower() for t in REJECT_TERMS):
+            continue
+        page_url = r.get("foreign_landing_url") or ""
+        ftype = str(r.get("filetype") or "jpg").lower()
         out.append({
             "source": "Openverse",
-            "title": r.get("title") or "",
-            "file_title": r.get("title") or "",
-            "page_url": r.get("foreign_landing_url") or "",
+            "origin": str(r.get("source") or "Openverse")[:40],
+            "title": title,
+            "file_title": title or page_url,
+            "page_url": page_url,
             "file_url": url,
-            "thumb_url": url,
+            "thumb_url": r.get("thumbnail") or url,
             "width": w,
             "height": h,
-            "mime": "image/jpeg",
+            "mime": "image/png" if ftype == "png" else "image/jpeg",
             "license_short": "CC0" if lic == "cc0" else "Public Domain Mark",
             "license_url": r.get("license_url") or "",
-            "artist": (r.get("creator") or "Openverse 기여자")[:60],
+            "artist": (str(r.get("creator") or "") or "Openverse 기여자")[:60],
         })
     return out
+
+
+def search_stock(query: str, limit: int = 8, *, openverse: bool = True, commons: bool = True) -> list[dict]:
+    """무료 스톡(CC0/PD) 통합 검색 — Openverse(집계형, 키 없음) + Wikimedia Commons(키 없음).
+
+    소스별 실패(한도·타임아웃)는 조용히 건너뛰고, URL 기준 중복을 제거한 뒤 점수순으로 돌려준다.
+    어느 후보도 자동 채택하지 않는다 — 호출자가 다운로드·품질·Gemini 비전 검수(topic_check=pass)를 거쳐야 한다.
+    """
+    cands: list[dict] = []
+    if openverse:
+        try:
+            cands += search_openverse(query, limit=max(4, limit // 2))
+        except Exception:  # noqa: BLE001 — 429/네트워크 실패는 건너뛴다
+            pass
+    if commons:
+        try:
+            cands += search_commons(query, limit=limit)
+        except Exception:  # noqa: BLE001
+            pass
+    seen: set[str] = set()
+    uniq: list[dict] = []
+    for c in cands:
+        key = c.get("page_url") or c.get("file_url") or c.get("title") or ""
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        uniq.append(c)
+    uniq.sort(key=score_candidate, reverse=True)
+    return uniq[:limit]
 
 
 def score_candidate(c: dict) -> float:

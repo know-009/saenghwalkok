@@ -310,7 +310,7 @@
 2. **2~3열 → 최소 너비 + 가로 스크롤**: 모바일에서도 가로 표를 유지하되 2열 `min-width: 300px`, 3열 `min-width: 420px`로 셀을 보호하고, 넘치면 `.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }` 안에서만 가로 스크롤한다. 셀에는 `word-break: keep-all`을 적용해 2~3글자씩 세로로 쪼개지지 않게 한다.
 3. **검증**: `scripts/check_layout.py`가 모든 뷰포트에서 표 셀의 뷰포트 이탈·`scrollWidth` 넘침·`data-label` 누락·4열↑ 카드 클래스 누락을 검사하고, 모바일에서는 카드형 `tr`이 블록인지와 줄당 평균 글자 수(2줄 3.5자 미만, 3줄 5자 미만 = 과도한 세로 쪼개짐)를 확인한다.
 
-**본문 이미지 규격 (v1.4 — AI 맞춤 사진 2~3장 + 도표 1장)**
+**본문 이미지 규격 (v1.5 — 무료 스톡 실사 + AI 다중 화풍 + 한글 도표 혼합)**
 
 | 요소 | 규격 |
 | :--- | :--- |
@@ -321,8 +321,9 @@
 | 캡션·출처 | `figcaption { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--color-muted); }` · `.figure-credit`(사진 출처 링크, `--color-muted` 밑줄, `overflow-wrap: anywhere` — 검수 통과한 외부 사진에만 표시, AI 생성 이미지는 출처 캡션 없음) |
 | 파일·매니페스트 | `assets/images/posts/{slug}/cover.jpg`(1200×630) + `photo-1.jpg`(·`photo-2.jpg`, 1024×576) + `diagram-1.svg`(viewBox 폭 400 반응형). 메타·크기·alt·생성 경로(provider/model/prompt)·품질 검사(quality)·Gemini 비전 검수(ai_review)·SHA-256은 `assets/images/posts/manifest.json`에 등록하고 빌더·검증기가 이 파일을 읽는다. 사이트 기본 공유 이미지는 `assets/images/og-default.png` |
 | `og:image` | 글 페이지는 대표 이미지의 절대 URL, 그 밖의 페이지는 `og-default.png`. `twitter:card=summary_large_image` + `og:image:width/height/alt` 동반 |
-| 생성 | `scripts/media/ai_image.py`가 제목·요약·H2로 영문 프롬프트를 만들어 무료 경로로만 생성한다(Cloudflare Workers AI FLUX → Hugging Face FLUX.1-schnell Space → Pollinations 폴백). 프롬프트에는 `no text, no letters, no logos, no watermarks`를 붙여 글자 깨짐을 막는다 |
-| 검증 | `scripts/validate_post.py`가 글당 실제 사진(도표 제외, 대표 포함) **2~3장 + SVG 도표 1장**, alt 5자 이상, 로컬 파일·매니페스트(width/height), AI 생성 이미지의 품질(엔트로피·표준편차)과 비전 검수 기록, 서로 다른 글의 같은 파일(SHA-256)·같은 외부 출처 중복을 검사한다. 외부 실사 사진은 `media_specs.json`에 `file`로 수동 지정 + Gemini 주제 검수(`topic_check=pass`)만 허용하며, 무검수 Wikimedia 자동 검색(`SECTION_DEFAULT_QUERIES`)은 폐지했다 |
+| 생성 | `scripts/media/ai_image.py`가 제목·요약·H2로 영문 프롬프트를 만들어 무료 경로로만 생성한다(Cloudflare Workers AI FLUX → Hugging Face FLUX.1-schnell Space → Pollinations 폴백). 화풍 5종(자연광 생활 실사·수채화 일러스트·플랫 일러스트·3D 아이소메트릭·미니멀 스튜디오 오브젝트)을 글 분야·슬롯별로 돌려 배정하고, `no text, no letters, no logos, no watermarks`를 붙여 글자 깨짐을 막는다 |
+| 무료 스톡 실사 | `scripts/media/sources.py` `search_stock`(Openverse CC0/PDM + Wikimedia Commons CC0/PD, 키 없음). 후보를 다운로드해 해상도·품질(엔트로피·표준편차)·Gemini 비전 주제 검수(`mode=stock`, 워터마크·합성 글자·무관한 장면 탈락)·글 간 중복을 통과한 사진만 `cover-photo`/`photo-stock`으로 채택하고 실패하면 AI로 대체한다. 매니페스트 `posts[slug].mix`에 슬롯별 유형·화풍을 기록 |
+| 검증 | `scripts/validate_post.py`가 글당 실제 사진(도표 제외, 대표 포함) **2~3장 + SVG 도표 1장**, alt 5자 이상, 로컬 파일·매니페스트(width/height), AI 생성 이미지의 품질(엔트로피·표준편차)과 비전 검수 기록, 외부 사진의 `topic_check=pass`, 서로 다른 글의 같은 파일(SHA-256)·같은 외부 출처 중복을 검사한다 |
 
 ```html
 <figure class="post-cover">
@@ -577,3 +578,4 @@ python3 scripts/check_layout.py --shots /tmp/shots   # 화면 캡처 저장(선�
 | v1.2 | 2026-12-24 | **반응형 표 템플릿**: `markdown_lite.py`가 표 열 수(`data-cols`)·열 헤더(`data-label`)·클래스(`table--cards`/`table--scroll`)를 자동 부여. 4열 이상은 모바일(≤719px)에서 행이 세로 카드로 전환(첫 열 제목 강조, 나머지 `data-label`+값), 2~3열은 최소 너비(300/420px)+`.table-wrap` 가로 스크롤. `check_layout.py` 표 셀 검증·고정 샘플·테스트 추가 |
 | v1.3 | 2026-12-24 | **본문 이미지 규격 추가**: `.post-cover`(대표 이미지 1장·`fetchpriority=high`)·`.post-figure`(본문 도표·`loading=lazy`)·`.figure-credit`, `width/height`+`aspect-ratio` CLS 방지, 375px `width:100%` 0-overflow. `og:image`/`twitter:card=summary_large_image` 연결, `assets/images/posts/manifest.json` 매니페스트와 `scripts/media/` 파이프라인(CC0/PD 사진·자체 카드·SVG 도표) 문서화 |
 | v1.4 | 2026-12-25 | **이미지 규격 강화**: 글당 AI 맞춤 실제 사진 2~3장(대표 `cover.jpg` 1200×630 + 본문 `photo-1/2.jpg` 1024×576) + SVG 도표 1장. 무검수 Wikimedia 자동 검색 폐지, 무료 AI 생성(`ai_image.py` — Cloudflare Workers AI FLUX → HF FLUX Space → Pollinations) + Gemini 비전 주제 검수·품질(엔트로피) 검사·중복(SHA-256/외부 출처) 차단. H2 사이 겹치지 않는 자동 배치, 매니페스트에 provider·ai_review·sha256 기록 |
+| v1.5 | 2026-12-25 | **이미지 혼합 파이프라인(앞으로 새 글부터)**: 무료 스톡 실사(Openverse·Wikimedia Commons CC0/PD, `search_stock` + 품질·Gemini 비전 `mode=stock` 검수·중복 차단) + AI 다중 화풍 5종(자연광 실사·수채화·플랫·3D 아이소메트릭·스튜디오 오브젝트, 글마다 슬롯별 순환·한 글 내 중복 금지) + 한글 도표 자동 추론(`cards`/`steps`/`list`, `table` 비교표 추가). 매니페스트 `posts[slug].mix`에 유형·화풍 기록, `daily_pipeline.py` 자동 발행에 그대로 적용. 기존 발행 글 이미지는 변경하지 않음 |

@@ -56,6 +56,68 @@ STYLE_SUFFIX = ("clean editorial photograph, natural soft daylight, shallow dept
                 "muted blue and warm wood palette, high detail")
 NO_TEXT_SUFFIX = ("no text, no letters, no words, no numbers, no signage, no logos, no watermarks, "
                   "no captions, no screens with writing")
+
+# ── AI 다중 화풍 풀(2026-12-25) — 글 한 편 안에서 화풍이 겹치지 않게 돌려 쓴다 ──
+#  * editorial_photo : 자연광 한국 생활 에디토리얼 실사(클로즈업·탑뷰·창가 실내 구도 회전)
+#  * watercolor       : 따뜻한 수채화 생활 일러스트
+#  * flat_illustration: 깔끔한 플랫 벡터 생활 일러스트
+#  * isometric_3d     : 깔끔한 3D 아이소메트릭 오브젝트 씬
+#  * studio_object    : 미니멀 스튜디오 오브젝트 사진
+DEFAULT_AI_STYLE = "editorial_photo"
+AI_STYLES = {
+    "editorial_photo": {
+        "label": "자연광 생활 실사",
+        "suffix": "candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, "
+                  "shallow depth of field, muted warm palette, high detail",
+        "guide": "자연광이 드는 한국 생활 실사 사진(에디토리얼 포토). 클로즈업·탑뷰·창가 실내 중 한 구도",
+        "compositions": ("close-up crop on the main subject", "top-down flat lay composition",
+                         "indoor scene by a sunlit window", "three-quarter angle on a wooden table"),
+    },
+    "watercolor": {
+        "label": "따뜻한 수채화 일러스트",
+        "suffix": "warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, "
+                  "storybook editorial illustration",
+        "guide": "따뜻한 수채화 생활 일러스트(손그림 느낌, 파스텔 톤)",
+        "compositions": ("centered vignette composition", "loose diagonal composition",
+                         "framed rectangular composition", "soft close-up vignette"),
+    },
+    "flat_illustration": {
+        "label": "플랫 생활 일러스트",
+        "suffix": "clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style",
+        "guide": "깔끔한 플랫 벡터 생활 일러스트(둥근 도형, 따뜻한 색감)",
+        "compositions": ("centered icon-like layout", "small grid of related objects",
+                         "wide horizontal layout", "stacked vertical composition"),
+    },
+    "isometric_3d": {
+        "label": "3D 아이소메트릭",
+        "suffix": "clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, "
+                  "pastel warm palette, octane render, minimal scene",
+        "guide": "깔끔한 3D 아이소메트릭 오브젝트/아이콘 씬(클레이·무광 재질, 미니어처 느낌)",
+        "compositions": ("rounded isometric diorama block", "floating platform scene",
+                         "cutaway corner scene", "stacked objects on a small platform"),
+    },
+    "studio_object": {
+        "label": "미니멀 스튜디오 오브젝트",
+        "suffix": "minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, "
+                  "subtle shadow, high detail, centered composition",
+        "guide": "미니멀 스튜디오 오브젝트 사진(단순 배경, 부드러운 그림자, 단일 주제)",
+        "compositions": ("centered on a plain backdrop", "slightly off-center with a long soft shadow",
+                         "on a soft pedestal", "with one small prop beside it"),
+    },
+}
+STYLIZED_AI_STYLES = ("watercolor", "isometric_3d", "flat_illustration", "studio_object")
+
+
+def style_label(style: str | None) -> str:
+    return AI_STYLES.get(str(style or DEFAULT_AI_STYLE), AI_STYLES[DEFAULT_AI_STYLE])["label"]
+
+
+def style_suffix(style: str | None, variant: int = 0) -> str:
+    """화풍별 스타일 문구 + 구도 변형(시드·슬롯에 따라 회전)."""
+    key = style if style in AI_STYLES else DEFAULT_AI_STYLE
+    spec = AI_STYLES[key]
+    comps = spec["compositions"]
+    return f"{spec['suffix']}, {comps[int(variant) % len(comps)]}"
 # 재생성 시 시도 순서대로 덧붙이는 보정 문구(글자·어수선함 제거)
 RETRY_SUFFIXES = (
     "",
@@ -401,16 +463,33 @@ def _parse_json_loose(text: str) -> dict | None:
 
 
 def review_image(image_bytes: bytes, title: str, description: str = "", *, alt: str = "",
-                 models: tuple[str, ...] | None = None, timeout: int = 90) -> dict | None:
-    """Gemini 비전으로 이미지가 글 주제와 어울리는지 판정. 모든 모델 실패 시 None."""
+                 models: tuple[str, ...] | None = None, timeout: int = 90,
+                 mode: str = "ai", expected_style: str = "") -> dict | None:
+    """Gemini 비전으로 이미지가 글 주제와 어울리는지 판정. 모든 모델 실패 시 None.
+
+    mode="ai": AI 생성 이미지 — expected_style 화풍(일러스트·3D 등)은 의도된 것이라 부적합 사유가 아니다.
+    mode="stock": 무료 스톡 실사 후보 — 워터마크·합성 글자·스크린샷·무관한 장면을 더 엄격하게 거른다.
+    """
     key = _env("GEMINI_API_KEY")
     if not key:
         return None
     b64 = base64.b64encode(image_bytes).decode("ascii")
+    style_note = ""
+    mode_text = ""
+    if mode == "stock":
+        mode_text = (
+            "이 이미지는 무료 스톡(CC0/PD) 실사 사진 후보다. 아래 중 하나라도 해당하면 relevant=false·garbled_text=true로 판정하라: "
+            "(1) 글 주제와 무관한 장면, (2) 워터마크·로고·브랜드명·간판·합성 글자·깨진 글자, "
+            "(3) 웹사이트 캡처·도표·스크린샷·콜라주, (4) 기형적 얼굴·손이나 불쾌한 요소, (5) 흐릿하거나 노이즈가 심한 저화질.\n"
+        )
+    elif expected_style and expected_style != DEFAULT_AI_STYLE:
+        style_note = (f"이 이미지는 AI가 '{AI_STYLES.get(expected_style, AI_STYLES[DEFAULT_AI_STYLE])['label']}' 화풍으로 "
+                      "의도해 만든 그림이다. 일러스트·3D·스튜디오 연출 자체는 부적합 사유가 아니다.\n")
     prompt = (
         "너는 블로그 이미지 검수자다. 아래 글에 쓸 이미지가 정말 어울리는지 냉정하게 판정하라.\n"
         f"글 제목: {title}\n글 설명: {description}\n"
         + (f"이미지 용도: {alt}\n" if alt else "")
+        + style_note + mode_text
         + "판정 기준(하나라도 어기면 relevant=false):\n"
           "1) 이미지가 글 주제를 직접 다루거나, 주제를 바로 알아볼 수 있는 상징적 소품·장면으로 표현한다"
           "(예: 예금·금리 글 → 동전·동전 더미·저금통·계산기·은행 창구, 난방비 글 → 라디에이터·담요·김 나는 차). "
@@ -469,38 +548,69 @@ def _clean_korean(text: str, fallback: str, limit: int = 90) -> str:
     return s or fallback
 
 
+def _clean_stock_query(text: str) -> str:
+    """스톡 검색용 영문 키워드 정리(영문·숫자·공백만, 60자 이내)."""
+    s = re.sub(r"[^A-Za-z0-9 ,\-]", " ", str(text or ""))
+    s = " ".join(s.split())[:60].strip(" ,-")
+    return s if len(s) >= 3 else ""
+
+
+def default_slots(n_photos: int) -> list[dict]:
+    """슬롯 스펙을 넘기지 않았을 때의 기본 화풍 배정(대표 실사 + 본문 화풍 순환)."""
+    slots = [{"role": "cover", "style": DEFAULT_AI_STYLE, "kind": "ai"}]
+    for i in range(n_photos):
+        style = STYLIZED_AI_STYLES[i % len(STYLIZED_AI_STYLES)]
+        slots.append({"role": "photo", "style": style, "kind": "ai"})
+    return slots
+
+
 def plan_media(title: str, description: str, summary: list, section_label: str, h2s: list[str],
-               n_photos: int, *, timeout: int = 90) -> dict | None:
-    """Gemini로 글에 맞는 영문 이미지 프롬프트(대표 1 + 본문 n)와 한국어 alt·캡션을 만든다."""
+               n_photos: int, *, slots: list[dict] | None = None, timeout: int = 90) -> dict | None:
+    """Gemini로 글에 맞는 영문 이미지 프롬프트(대표 1 + 본문 n)와 한국어 alt·캡션, 스톡 검색어를 만든다.
+
+    slots: [{"role": "cover"|"photo", "style": 화풍 키}] — 슬롯마다 다른 화풍을 배정하면 Gemini가 그 화풍에 맞춰 기획한다.
+    """
     key = _env("GEMINI_API_KEY")
     if not key:
         return None
+    slots = list(slots or default_slots(n_photos))
+    cover_style = next((s.get("style") for s in slots if s.get("role") == "cover"), DEFAULT_AI_STYLE)
+    photo_styles = [s.get("style") for s in slots if s.get("role") == "photo"][:n_photos]
+    while len(photo_styles) < n_photos:
+        photo_styles.append(STYLIZED_AI_STYLES[len(photo_styles) % len(STYLIZED_AI_STYLES)])
     sum_text = " / ".join(str(s) for s in (summary or [])[:3])
     h2_text = "\n".join(f"- {h}" for h in h2s[:10])
+    style_lines = [f"- 대표(cover): style={cover_style} ({style_label(cover_style)}) — "
+                   f"{AI_STYLES.get(cover_style, AI_STYLES[DEFAULT_AI_STYLE])['guide']}"]
+    for i, st in enumerate(photo_styles, 1):
+        style_lines.append(f"- 본문{ i }(photos[{i - 1}]): style={st} ({style_label(st)}) — "
+                           f"{AI_STYLES.get(st, AI_STYLES[DEFAULT_AI_STYLE])['guide']}")
+    slot_text = "\n".join(style_lines)
     prompt = (
-        "너는 한국 생활정보 블로그 '생활콕'의 이미지 기획자다. 아래 글에 넣을 AI 생성 이미지의 "
-        "영문 프롬프트를 기획하라.\n"
+        "너는 한국 생활정보 블로그 '생활콕'의 이미지 기획자다. 아래 글에 넣을 이미지의 "
+        "영문 프롬프트와 무료 스톡 검색어를 기획하라.\n"
         f"분야: {section_label}\n글 제목: {title}\n글 설명: {description}\n핵심 요약: {sum_text}\n"
         f"본문 소제목:\n{h2_text}\n\n"
-        f"필요한 이미지: 대표(cover) 1장 + 본문(photos) {n_photos}장. 서로 다른 장면으로 구성하라.\n"
+        f"슬롯별 배정 화풍(반드시 지킬 것):\n{slot_text}\n\n"
         "규칙:\n"
-        "1) 프롬프트는 반드시 영어. 실사 에디토리얼 사진 스타일(clean editorial photograph, natural soft daylight, "
-        "shallow depth of field, minimal composition, muted blue and warm wood palette).\n"
+        "1) prompt는 반드시 영어. 각 슬롯의 화풍(실사 사진·수채화·플랫 일러스트·3D 아이소메트릭·스튜디오 오브젝트)에 맞는 "
+        "장면 설명만 쓰고, 화풍 이름은 넣지 않아도 된다. 장면은 서로 완전히 다르게.\n"
         "2) 이미지 안에 글자·숫자·간판·화면·책·신문·로고가 나오지 않는 장면만 고른다. "
-        "글자 없는 사물(동전, 저금통, 화분, 노트북, 계산기, 집 열쇠, 달력 없는 책상, 처마, 산, 해돋이, 씨앗 등) 중심.\n"
-        "3) 한국 생활 정서가 은은하게 느껴지는 소재(한국 은행 창구의 창 없는 내부, 한옥 처마, 설날 풍경, "
-        "아파트 단지 아침, 벚꽃·단풍 등)를 자연스럽게. 실제 기업 로고·브랜드·실제 인물 얼굴 금지.\n"
+        "글자 없는 사물(동전, 저금통, 화분, 노트북, 계산기, 집 열쇠, 서류철, 처마, 산, 해돋이 등) 중심.\n"
+        "3) 한국 생활 정서가 은은하게 느껴지는 소재를 자연스럽게. 실제 기업 로고·브랜드·실제 인물 얼굴 금지.\n"
         "3-1) 각 이미지는 글 제목의 핵심 주제를 직접적으로 드러내는 구체적 소재를 담아라 "
-        "(예: 난방비 지원 → 라디에이터·두꺼운 담요·김 나는 차·서리 낀 창가, 예금·적금·금리 → 동전 더미·저금통·계산기·은행 창구). "
-        "막연한 거실·소파·풍경만 있는 장면은 주제 검수에서 탈락한다.\n"
+        "(예: 난방비 지원 → 라디에이터·두꺼운 담요·김 나는 차·서리 낀 창가, 예금·적금·금리 → 동전 더미·저금통·계산기·은행 창구, "
+        "월세 지원금 → 집 열쇠·계약서 서류철·동전·아파트 창가). 막연한 거실·소파·풍경만 있는 장면은 탈락한다.\n"
         "4) 각 프롬프트 끝에 'no text, no letters, no words, no numbers, no signage, no logos, no watermarks' 포함.\n"
         "5) alt는 한국어 15~45자(이미지 내용 설명), caption은 한국어 40자 이내 문장(마침표).\n"
+        "6) stock_query는 무료 스톡 사진(CC0/PD) 검색에 쓸 영어 키워드 2~4개(예: 'piggy bank coins', 'house keys contract'). "
+        "글 주제와 바로 연결되는 사물 위주로 슬롯마다 다르게.\n"
         "반드시 JSON만:\n"
-        '{"cover": {"prompt": "...", "alt": "...", "caption": "..."}, '
-        '"photos": [{"prompt": "...", "alt": "...", "caption": "..."}]}'
+        '{"cover": {"prompt": "...", "alt": "...", "caption": "...", "stock_query": "..."}, '
+        '"photos": [{"prompt": "...", "alt": "...", "caption": "...", "stock_query": "..."}]}'
     )
     payload = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-               "generationConfig": {"temperature": 0.5, "maxOutputTokens": 1200, "responseMimeType": "application/json"}}
+               "generationConfig": {"temperature": 0.5, "maxOutputTokens": 1400, "responseMimeType": "application/json"}}
     for model in tuple(m for m in _env("GEMINI_PLAN_MODELS").split(",") if m) or DEFAULT_PLAN_MODELS:
         for attempt in range(2):
             try:
@@ -508,12 +618,13 @@ def plan_media(title: str, description: str, summary: list, section_label: str, 
                 obj = _parse_json_loose(_gemini_text(data))
                 if not obj or not isinstance(obj.get("cover"), dict):
                     break
-                cover = _norm_plan_item(obj["cover"], title, "대표 이미지")
-                photos = [_norm_plan_item(p, title, f"본문 사진 {i}")
+                cover = _norm_plan_item(obj["cover"], title, "대표 이미지", style=cover_style)
+                photos = [_norm_plan_item(p, title, f"본문 사진 {i}", style=photo_styles[i - 1])
                           for i, p in enumerate((obj.get("photos") or [])[:n_photos], 1)
                           if isinstance(p, dict)]
                 if cover and photos:
-                    return {"cover": cover, "photos": photos, "model": model, "planned_at": _now_kst()}
+                    return {"cover": cover, "photos": photos, "model": model, "planned_at": _now_kst(),
+                            "slots": slots}
                 break
             except urllib.error.HTTPError as e:
                 if e.code in (500, 502, 503) and attempt == 0:
@@ -525,7 +636,7 @@ def plan_media(title: str, description: str, summary: list, section_label: str, 
     return None
 
 
-def _norm_plan_item(item: dict, title: str, fallback_alt: str) -> dict | None:
+def _norm_plan_item(item: dict, title: str, fallback_alt: str, style: str | None = None) -> dict | None:
     p = " ".join(str(item.get("prompt") or "").split())
     if len(p) < 20:
         return None
@@ -534,15 +645,22 @@ def _norm_plan_item(item: dict, title: str, fallback_alt: str) -> dict | None:
         p = p.rstrip(".") + ", no text, no letters, no words, no numbers, no signage, no logos, no watermarks"
     alt = _clean_korean(item.get("alt"), f"{title} {fallback_alt}", 70)
     caption = _clean_korean(item.get("caption"), "", 70)
-    return {"prompt": p, "alt": alt, "caption": caption}
+    out = {"prompt": p, "alt": alt, "caption": caption,
+           "stock_query": _clean_stock_query(item.get("stock_query") or "")}
+    if style:
+        out["style"] = style
+    return out
 
 
 def revise_prompt(prompt: str, title: str, description: str, alt: str, reason: str, *,
-                  timeout: int = 70) -> str | None:
+                  style: str | None = None, timeout: int = 70) -> str | None:
     """비전 검수에서 부적합 판정을 받은 뒤, 사유를 반영해 영문 프롬프트를 다시 쓴다."""
     key = _env("GEMINI_API_KEY")
     if not key or not reason:
         return None
+    st = style if style in AI_STYLES else DEFAULT_AI_STYLE
+    keep_style = (f"(4) 화풍은 반드시 '{AI_STYLES[st]['label']}' 그대로 유지하라 — "
+                  f"{AI_STYLES[st]['suffix']}. ")
     ask = (
         "너는 한국 생활정보 블로그 '생활콕'의 이미지 기획자다. 아래 AI 생성 이미지가 글 주제와 어울리지 않는다는 "
         "검수 의견을 받았다. 그 사유를 정면으로 해결하는 새 장면을 완전히 다르게 기획하라.\n"
@@ -550,7 +668,7 @@ def revise_prompt(prompt: str, title: str, description: str, alt: str, reason: s
         f"이전 프롬프트: {prompt[:500]}\n검수 의견: {reason[:300]}\n\n"
         "조건: (1) 프롬프트는 반드시 영어. (2) 글 제목의 핵심 주제를 직접적·구체적으로 드러내는 사물·장면을 골라라 "
         "(막연한 실내 풍경·소파·풍경화는 부족하다). (3) 글자·숫자·간판·화면·책·신문·로고·워터마크가 나오지 않게. "
-        "(4) clean editorial photograph, natural soft daylight, shallow depth of field, minimal composition. "
+        + keep_style +
         "(5) 'no text, no letters, no words, no numbers, no signage, no logos, no watermarks' 포함.\n"
         '반드시 JSON만: {"prompt": "..."}'
     )
@@ -561,16 +679,17 @@ def revise_prompt(prompt: str, title: str, description: str, alt: str, reason: s
             obj = _parse_json_loose(_gemini_text(_gemini_call(model, payload, timeout=timeout)))
         except Exception:  # noqa: BLE001
             continue
-        item = _norm_plan_item(obj or {}, title, alt)
+        item = _norm_plan_item(obj or {}, title, alt, style=st)
         if item:
             return item["prompt"]
     return None
 
 
-def final_prompt(base_prompt: str, attempt: int) -> str:
-    """기본 프롬프트 + 스타일/금지 문구 + 재시도 보정."""
+def final_prompt(base_prompt: str, attempt: int, style: str | None = None, variant: int = 0) -> str:
+    """기본 프롬프트 + 화풍별 스타일 문구(구도 변형 포함) + 금지 문구 + 재시도 보정."""
     p = (base_prompt or "").strip()
     suffix = RETRY_SUFFIXES[min(attempt, len(RETRY_SUFFIXES) - 1)]
+    st = style_suffix(style, variant)
     if attempt == 0:
-        return f"{p}, {STYLE_SUFFIX}, {NO_TEXT_SUFFIX}"
-    return f"{p}{suffix}, {STYLE_SUFFIX}, {NO_TEXT_SUFFIX}"
+        return f"{p}, {st}, {NO_TEXT_SUFFIX}"
+    return f"{p}{suffix}, {st}, {NO_TEXT_SUFFIX}"

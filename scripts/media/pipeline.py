@@ -1,18 +1,27 @@
 #!/usr/bin/env python3
-"""생활콕 이미지 파이프라인 — 글마다 AI 맞춤 이미지 2~3장(대표 1 + 본문 1~2) + 도표 1장.
+"""생활콕 이미지 파이프라인 — 글마다 유형 3종을 섞어 2~3장(대표 1 + 본문 1~2) + 한글 도표 1장.
+
+2026-12-25 혼합 파이프라인(앞으로 새로 발행되는 모든 글에 자동 적용):
+  A) 무료 스톡 실사(stock): Openverse·Wikimedia Commons CC0/PD 후보를 영문 핵심어로 검색 →
+     다운로드 → 해상도·품질(엔트로피·표준편차) → Gemini 비전 주제 검수(topic_check=pass, 워터마크·합성 글자·
+     무관한 장면 탈락) → 글 간 SHA-256·외부 출처 중복 차단을 통과한 사진만 채택. 실패하면 AI로 대체.
+  B) AI 다중 화풍(ai): Cloudflare FLUX → HF FLUX Space → Pollinations 무료 경로 + 글 카테고리·슬롯별로
+     5가지 화풍(자연광 생활 실사 · 수채화 일러스트 · 플랫 일러스트 · 3D 아이소메트릭 · 미니멀 스튜디오 오브젝트)을
+     돌려 배정. 한 글 안에서 화풍이 겹치지 않게 한다.
+  C) 한글 인포그래픽 도표(diagram): 핵심 요약·숫자·절차를 담은 반응형 SVG(요약 카드·목록·단계·비교표 등).
+
+슬롯 배정 규칙(plan_mix):
+  - 대표(auto) = 스톡 실사 우선 → 실패 시 AI(자연광 실사; 운세는 수채화) 대체
+  - 본문 사진 1 = AI 화풍(수채화/3D/플랫/스튜디오 중 slug·분야별 순환); 대표가 AI로 대체되면 본문 1도 스톡 시도
+  - 본문 사진 2 = 본문 1과 다른 AI 화풍
+  - 대표가 수동 지정(card·photo)이면 본문 사진은 AI 화풍 순환
 
 흐름:
-  1) resolve_spec: data/media_specs.json의 큐레이션 스펙(없으면 자동 스펙)
-     - 대표 이미지는 기본 'ai' — 글 제목·요약·소개(H2)로 만든 영문 프롬프트로 무료 AI 생성.
-     - 무검수 Wikimedia 검색(SECTION_DEFAULT_QUERIES)은 제거했다.
-       외부 실사 사진은 스펙에 파일을 수동 지정(`file`)한 경우에만 쓰고, 내려받은 이미지를
-       Gemini 비전으로 주제 일치 판정(topic_check=pass)해서 통과한 것만 허용한다.
-       실패하면 AI 대표 이미지로 대체한다.
-  2) ensure_cover / ensure_photos: 무료 AI 생성(Cloudflare Workers AI FLUX → HF FLUX Space →
-     Pollinations 폴백) + 품질 검사(엔트로피·표준편차) + Gemini 비전 주제 검수. 부적합 시 재생성.
+  1) resolve_spec + plan_mix → 슬롯별 유형·화풍 배정
+  2) ensure_cover / ensure_photos: 스톡 게이트 또는 무료 AI 생성·검수(부적합 시 재생성)
        - cover.jpg 1200×630 / photo-1.jpg·photo-2.jpg 1024×576(16:9)
   3) ensure_diagram: 글 핵심 내용을 담은 반응형 SVG 인포그래픽(400px viewBox)
-  4) 매니페스트(assets/images/posts/manifest.json) 갱신 — 모든 이미지의 크기·alt·생성 경로·검수 기록·SHA-256
+  4) 매니페스트 갱신 — 크기·alt·유형(kind)·화풍(style)·생성 경로·검수 기록·SHA-256
   5) 마크다운 front matter에 cover_image, 본문 H2 사이에 겹치지 않게 사진·도표 이미지 줄 삽입(멱등)
 
 사용법:
@@ -26,6 +35,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import os
 import re
 import sys
 import time
@@ -37,7 +47,7 @@ ROOT = SCRIPTS_DIR.parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageOps  # noqa: E402
 
 from media import ai_image, diagrams, manifest as mf, sources, thumbs  # noqa: E402
 
@@ -76,7 +86,20 @@ KEYWORD_EN = {
     "건강보험": "national health insurance", "난방비": "home heating", "전기요금": "electricity bill",
     "육아": "childcare", "출산": "birth", "월세": "monthly rent", "정책": "government policy",
     "복지부": "welfare policy", "대출": "loan", "계산기": "calculator", "일진": "daily almanac",
-    "공휴일": "public holiday", "IPO": "stock IPO", "연금": "pension", "휴가": "vacation",
+    "한국어": "Korean", "신청": "application documents", "메뉴얼": "guide book",
+    "월세": "monthly rent house keys", "전세": "jeonse housing", "청년": "young adult",
+    "통신": "smartphone plan", "환급": "tax refund", "카드": "credit card",
+    "난방": "winter heating radiator", "에너지": "energy saving", "가스": "gas bill stove",
+    "전기": "electricity bill lamp", "건강": "healthy lifestyle", "식단": "healthy meal bowl",
+    "여행": "travel suitcase", "태풍": "stormy sky umbrella", "폭염": "hot summer fan",
+    "한파": "cold winter frost window", "비": "rainy window umbrella", "눈": "snowy winter street",
+    "소득": "income tax documents", "부가세": "vat receipt calculator", "종합소득세": "tax forms calculator",
+    "재산세": "property tax house model", "자동차세": "car key documents", "건강보험": "health insurance card",
+    "연말정산": "year-end tax documents calculator", "지원": "support documents house keys",
+    "공과금": "utility bills envelope", "요금": "bill receipt calculator", "할인": "sale tag shopping bag",
+    "주말": "weekend coffee books", "날씨": "weather window sky", "봄": "spring blossom",
+    "가을": "autumn leaves", "겨울": "winter window warm tea", "여름": "summer lemonade fan",
+    "공휴일": "public holiday calendar", "IPO": "stock IPO", "연금": "pension", "휴가": "vacation",
 }
 SECTION_SCENES = {
     "calendar": [
@@ -111,6 +134,100 @@ SECTION_SCENES = {
     ],
 }
 
+# ── 이미지 유형 3종 혼합 규칙(2026-12-25) ──────────────────────────────────
+#  A) 무료 스톡 실사(stock)  B) AI 다중 화풍(ai + style)  C) 한글 인포그래픽 도표(diagram)
+#  글 한 편의 실제 사진 2~3장이 모두 같은 유형/화풍이 되지 않게 슬롯별로 배정한다.
+STYLIZED_STYLES = ai_image.STYLIZED_AI_STYLES
+SECTION_COVER_FALLBACK_STYLE = {"fortune": "watercolor"}   # 스톡 실패 시 대표 AI 화풍(운세는 수채화)
+STOCK_MODE_ENV = "MEDIA_STOCK"
+MAX_STOCK_QUERIES = 3
+MAX_STOCK_DOWNLOADS = 5
+STOCK_DEFAULT_QUERIES = {
+    "calendar": ["desk calendar coffee cup", "notebook pen wooden desk", "morning kitchen table"],
+    "subsidy": ["house keys contract documents", "piggy bank coins desk", "official documents folder pen"],
+    "trend": ["coffee cup cafe window", "open notebook pen window", "smartphone coffee table"],
+    "schedule": ["piggy bank coins jar", "stacked coins wooden table", "calculator notebook desk"],
+    "fortune": ["full moon night sky", "plum blossom vase", "sunrise mist mountain"],
+    "tools": ["calculator notebook desk", "smartphone tea desk", "coins calculator table"],
+}
+
+
+def stock_enabled() -> bool:
+    """무료 스톡 검색 사용 여부(기본 켜짐, MEDIA_STOCK=0/off로 끔다)."""
+    return str(os.environ.get(STOCK_MODE_ENV, "1")).strip().lower() not in ("0", "off", "false", "no")
+
+
+def _mix_seed(slug: str, section: str) -> int:
+    return int(hashlib.sha256(f"{section}:{slug}".encode("utf-8")).hexdigest()[:8], 16)
+
+
+def plan_mix(slug: str, section: str, n_photos: int, sp: dict) -> dict:
+    """글 한 편의 슬롯별 유형·화풍 배정(결정적·재현 가능).
+
+    - 대표(auto): 스톡 실사 우선 → 실패 시 AI(기본 자연광 실사, 운세는 수채화)
+    - 본문 사진: 화풍 4종(수채화·3D·플랫·스튜디오)을 분야·slug 해시로 회전해 서로 다른 화풍 배정
+    - 대표가 수동 지정(card·photo)이면 본문은 AI 화풍만 쓴다.
+    """
+    ctype = str((sp.get("cover") or {}).get("type") or "ai").strip().lower()
+    seed = _mix_seed(slug, section)
+    rot = list(STYLIZED_STYLES)
+    r = seed % len(rot)
+    rot = rot[r:] + rot[:r]
+    photos = [{"slot": i + 1, "source": "ai", "style": rot[i % len(rot)]} for i in range(n_photos)]
+    if ctype == "card":
+        cover = {"source": "card", "style": "card", "ai_style": ai_image.DEFAULT_AI_STYLE}
+    elif ctype == "photo":
+        cover = {"source": "manual", "style": "real_photo", "ai_style": ai_image.DEFAULT_AI_STYLE}
+    else:
+        ai_style = SECTION_COVER_FALLBACK_STYLE.get(section, ai_image.DEFAULT_AI_STYLE)
+        cover = {"source": "stock", "style": "real_photo", "ai_style": ai_style}
+    return {"cover": cover, "photos": photos, "seed": seed}
+
+
+def _external_keys(meta: dict) -> set[str]:
+    src = str(meta.get("source") or "")
+    if src in ("", "generated", "ai-generated"):
+        return set()
+    return {str(meta.get(k) or "").strip() for k in ("source_title", "source_url", "credit_url") if meta.get(k)}
+
+
+def _stock_key(c: dict) -> str:
+    return f"{c.get('source', '')}:{c.get('page_url') or c.get('file_url') or c.get('file_title') or c.get('title') or ''}"
+
+
+def _stock_conflict(c: dict, manifest: dict, slug: str) -> bool:
+    """다른 글에서 이미 쓰고 있는 외부 사진(같은 파일·같은 출처)인지 확인."""
+    mine = {str(c.get(k) or "").strip() for k in ("file_title", "page_url") if c.get(k)}
+    if not mine:
+        return False
+    for url, e in (manifest.get("images") or {}).items():
+        if not isinstance(e, dict) or e.get("slug") == slug:
+            continue
+        if mine & _external_keys(e):
+            return True
+    return False
+
+
+def _stock_queries(front: dict, section: str, item: dict) -> list[str]:
+    """스톡 검색어 목록 — 기획(stock_query) → 영문 키워드 → 분야 기본 검색어 순."""
+    out: list[str] = []
+    sq = str((item or {}).get("stock_query") or "").strip()
+    if sq:
+        out.append(sq)
+    title = clean_inline(front.get("title", ""))
+    desc = clean_inline(front.get("description", ""))
+    summary = " ".join(clean_inline(s) for s in (front.get("summary") or []) if str(s).strip())
+    kws = [k.strip() for k in _keywords_en(title + " " + desc + " " + summary).split(",") if k.strip()]
+    for k in kws[:2]:
+        if k not in out:
+            out.append(k)
+    for q in STOCK_DEFAULT_QUERIES.get(section, STOCK_DEFAULT_QUERIES["trend"]):
+        if len(out) >= MAX_STOCK_QUERIES:
+            break
+        if q not in out:
+            out.append(q)
+    return out[:MAX_STOCK_QUERIES]
+
 
 def today_kst() -> str:
     return datetime.now(KST).strftime("%Y-%m-%d")
@@ -142,25 +259,46 @@ def auto_cover(front: dict, section: str) -> dict:
 
 
 def auto_diagram(front: dict, section: str) -> dict:
+    """요약 3줄로 본문 한글 인포그래픽을 자동 구성한다.
+
+    숫자·금액이 핵심이면 요약 카드(cards), 제목이 절차·방법을 묻고 있으면 단계(steps), 그 밖에는 번호 목록(list).
+    """
     items = []
+    pairs: list[tuple[str, str]] = []
     for line in front.get("summary") or []:
         s = str(line).strip()
-        if ":" in s:
-            k, v = s.split(":", 1)
-            items.append({"title": k.strip(), "desc": v.strip()})
-        elif "：" in s:
-            k, v = s.split("：", 1)
-            items.append({"title": k.strip(), "desc": v.strip()})
+        sep = ":" if ":" in s else ("：" if "：" in s else "")
+        if sep:
+            k, v = [p.strip() for p in s.split(sep, 1)]
+            items.append({"title": k, "desc": v})
+            pairs.append((k, v))
         elif s:
             items.append({"title": s})
     if not items:
         items = [{"title": front.get("title", "")}]
+    title = front.get("title", "")
+    summary_text = " ".join(str(s) for s in (front.get("summary") or []))
+    caption = "글의 핵심 내용을 도표로 정리했습니다."
+    alt = f"{title} 핵심 요약 도표"
+    numeric = bool(re.search(r"\d[\d,.]*\s*(?:원|만원|억원|천원|%|퍼센트|명|개|회|시간|년|개월|세|%p)", summary_text))
+    if pairs and numeric and len(pairs) == len(items) and len(pairs) <= 4 and all(len(v) <= 24 for _, v in pairs):
+        return {
+            "type": "cards", "title": "한눈에 보기",
+            "items": [{"label": k, "value": v} for k, v in pairs],
+            "alt": alt, "caption": caption,
+        }
+    if pairs and len(pairs) == len(items) >= 2 and re.search(r"(신청|절차|순서|단계|방법|과정|준비)", title):
+        return {
+            "type": "steps", "title": "한눈에 보기",
+            "items": [{"title": k, "desc": v} for k, v in pairs],
+            "alt": alt, "caption": caption,
+        }
     return {
         "type": "list",
         "title": "한눈에 보기",
         "items": items,
-        "alt": f"{front.get('title', '')} 핵심 요약 도표",
-        "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+        "alt": alt,
+        "caption": caption,
     }
 
 
@@ -292,8 +430,19 @@ def _keyword_scene(text: str) -> str | None:
     return None
 
 
-def fallback_plan(front: dict, section: str, body: str, n_photos: int) -> dict:
-    """Gemini 기획 실패 시: 분야별 장면 + 주제 키워드로 영문 프롬프트를 만든다."""
+def _fallback_stock_query(front: dict, section: str, idx: int) -> str:
+    title = clean_inline(front.get("title", ""))
+    desc = clean_inline(front.get("description", ""))
+    summary = " ".join(clean_inline(s) for s in (front.get("summary") or []) if str(s).strip())
+    kws = [k.strip() for k in _keywords_en(title + " " + desc + " " + summary).split(",") if k.strip()]
+    if kws:
+        return kws[idx % len(kws)]
+    defaults = STOCK_DEFAULT_QUERIES.get(section, STOCK_DEFAULT_QUERIES["trend"])
+    return defaults[idx % len(defaults)]
+
+
+def fallback_plan(front: dict, section: str, body: str, n_photos: int, slots: list[dict] | None = None) -> dict:
+    """Gemini 기획 실패 시: 분야별 장면 + 주제 키워드 + 슬롯 화풍으로 영문 프롬프트를 만든다."""
     title = clean_inline(front.get("title", ""))
     desc = clean_inline(front.get("description", ""))
     summary = [clean_inline(s) for s in (front.get("summary") or []) if str(s).strip()]
@@ -302,8 +451,13 @@ def fallback_plan(front: dict, section: str, body: str, n_photos: int) -> dict:
     h2s = content_h2_titles(body)
     seed_off = int(hashlib.sha256(title.encode("utf-8")).hexdigest()[:4], 16) % len(scenes)
     kw_scene = _keyword_scene(title + " " + desc + " " + " ".join(summary))
+    slots = list(slots or ai_image.default_slots(n_photos))
+    cover_style = next((s.get("style") for s in slots if s.get("role") == "cover"), ai_image.DEFAULT_AI_STYLE)
+    photo_styles = [s.get("style") for s in slots if s.get("role") == "photo"][:n_photos]
+    while len(photo_styles) < n_photos:
+        photo_styles.append(STYLIZED_STYLES[len(photo_styles) % len(STYLIZED_STYLES)])
 
-    def one(i: int, alt_fallback: str) -> dict:
+    def one(i: int, alt_fallback: str, style: str) -> dict:
         scene = scenes[(seed_off + i) % len(scenes)]
         if i == 0 and kw_scene:
             scene = kw_scene
@@ -311,32 +465,51 @@ def fallback_plan(front: dict, section: str, body: str, n_photos: int) -> dict:
         prompt = f"{scene}{extra}"
         alt = f"{title} — {alt_fallback}" if title else alt_fallback
         caption = (f"{h2s[i % len(h2s)]} 부분을 설명하는 이미지입니다." if h2s else "글의 내용을 담은 이미지입니다.")
-        return {"prompt": prompt, "alt": clean_inline(alt)[:70], "caption": clean_inline(caption)[:70]}
+        return {"prompt": prompt, "alt": clean_inline(alt)[:70], "caption": clean_inline(caption)[:70],
+                "style": style, "stock_query": _fallback_stock_query(front, section, i)}
 
     return {
-        "cover": one(0, "대표 이미지"),
-        "photos": [one(i + 1, f"본문 사진 {i + 1}") for i in range(n_photos)],
+        "cover": one(0, "대표 이미지", cover_style or ai_image.DEFAULT_AI_STYLE),
+        "photos": [one(i + 1, f"본문 사진 {i + 1}", photo_styles[i]) for i in range(n_photos)],
         "model": "fallback-template",
         "planned_at": today_kst(),
     }
 
 
+def _plan_matches_styles(previous: dict | None, slots: list[dict] | None, n_photos: int) -> bool:
+    if not previous or not isinstance(previous.get("photos"), list) or len(previous["photos"]) < n_photos \
+            or not isinstance(previous.get("cover"), dict):
+        return False
+    if not slots:
+        return True
+    cstyle = next((s.get("style") for s in slots if s.get("role") == "cover"), None)
+    if cstyle and previous["cover"].get("style") and previous["cover"].get("style") != cstyle:
+        return False
+    pstyles = [s.get("style") for s in slots if s.get("role") == "photo"][:n_photos]
+    for i, st in enumerate(pstyles):
+        it = previous["photos"][i]
+        if st and it.get("style") and it.get("style") != st:
+            return False
+    return True
+
+
 def media_plan_for(root: Path, section: str, slug: str, front: dict, body: str, n_photos: int,
-                   previous: dict | None = None) -> dict:
-    """글 이미지 기획(프롬프트·alt·캡션)을 얻는다. 이전 기획이 있고 사진 수가 맞으면 재사용."""
-    if previous and isinstance(previous.get("photos"), list) and len(previous["photos"]) >= n_photos \
-            and isinstance(previous.get("cover"), dict):
+                   previous: dict | None = None, slots: list[dict] | None = None) -> dict:
+    """글 이미지 기획(프롬프트·alt·캡션·스톡 검색어)을 얻는다. 이전 기획이 사진 수·화풍과 맞으면 재사용."""
+    if _plan_matches_styles(previous, slots, n_photos):
         return {"cover": previous["cover"], "photos": previous["photos"][:n_photos],
-                "model": previous.get("model", ""), "planned_at": previous.get("planned_at", "")}
+                "model": previous.get("model", ""), "planned_at": previous.get("planned_at", ""),
+                "slots": previous.get("slots") or slots}
     title = front.get("title", "")
     plan = None
     try:
         plan = ai_image.plan_media(title, front.get("description", ""), front.get("summary") or [],
-                                   SECTION_LABELS.get(section, "생활콕"), content_h2_titles(body), n_photos)
+                                   SECTION_LABELS.get(section, "생활콕"), content_h2_titles(body), n_photos,
+                                   slots=slots)
     except Exception as e:  # noqa: BLE001 — 기획 실패는 폴백 프롬프트로
         print(f"  ! 이미지 기획(Gemini) 실패({type(e).__name__}) — 폴백 프롬프트 사용: {slug}", file=sys.stderr)
     if not plan:
-        plan = fallback_plan(front, section, body, n_photos)
+        plan = fallback_plan(front, section, body, n_photos, slots=slots)
     return plan
 
 
@@ -363,15 +536,16 @@ def _jpeg_bytes(img: Image.Image, quality: int = 82) -> bytes:
 
 
 def _generate_checked(slug: str, seed_index: int, item: dict, gen_w: int, gen_h: int, out_w: int, out_h: int,
-                      title: str, description: str, label: str) -> tuple[Image.Image, dict]:
+                      title: str, description: str, label: str, style: str | None = None) -> tuple[Image.Image, dict]:
     """후보 이미지를 생성 → 품질 검사 → Gemini 비전 주제 검수. 부적합하면 프롬프트를 보정해 재생성."""
     base_prompt = item.get("prompt") or ""
     alt = item.get("alt") or f"{title} {label}"
+    style = style if style in ai_image.AI_STYLES else ai_image.DEFAULT_AI_STYLE
     best: tuple[float, Image.Image, dict] | None = None
     last_reason = "생성 실패"
     cur_prompt = base_prompt
     for attempt in range(4):
-        prompt = ai_image.final_prompt(cur_prompt, attempt)
+        prompt = ai_image.final_prompt(cur_prompt, attempt, style=style, variant=seed_index)
         seed = ai_image.slug_seed(slug, seed_index * 10 + attempt)
         try:
             gen = ai_image.generate_image(prompt, gen_w, gen_h, seed)
@@ -390,10 +564,10 @@ def _generate_checked(slug: str, seed_index: int, item: dict, gen_w: int, gen_h:
             last_reason = f"품질 검사 부적합(entropy={q['entropy']}, stddev={q['stddev']})"
             continue
         raw_jpeg = _jpeg_bytes(img)
-        rv = ai_image.review_image(raw_jpeg, title, description, alt=alt)
+        rv = ai_image.review_image(raw_jpeg, title, description, alt=alt, expected_style=style)
         meta = {
             "provider": gen["provider"], "model": gen["model"], "prompt": prompt, "seed": gen["seed"],
-            "attempt": attempt, "quality": q,
+            "attempt": attempt, "quality": q, "style": style,
             "alt": (rv or {}).get("alt") or alt,
             "caption": (rv or {}).get("caption") or item.get("caption", ""),
             "ai_review": rv if rv is not None else {"ok": True, "skipped": True,
@@ -410,7 +584,7 @@ def _generate_checked(slug: str, seed_index: int, item: dict, gen_w: int, gen_h:
                 best = (score, img, dict(meta, prompt=prompt))
         # 다음 시도: 검수 사유를 반영해 Gemini가 프롬프트를 다시 기획(실패 시 정적 보정 문구만 적용)
         if attempt < 3:
-            revised = ai_image.revise_prompt(cur_prompt, title, description, alt, rv.get("reason", ""))
+            revised = ai_image.revise_prompt(cur_prompt, title, description, alt, rv.get("reason", ""), style=style)
             if revised:
                 cur_prompt = revised
     if best is not None:
@@ -418,16 +592,19 @@ def _generate_checked(slug: str, seed_index: int, item: dict, gen_w: int, gen_h:
     raise ai_image.ImageGenError(f"{label} 생성 실패(4회 재시도): {last_reason}")
 
 
-def _ai_cover(root: Path, section: str, slug: str, front: dict, cover: dict, plan_cover: dict | None) -> dict:
+def _ai_cover(root: Path, section: str, slug: str, front: dict, cover: dict, plan_cover: dict | None,
+              style: str | None = None) -> dict:
     title = front.get("title", "")
     description = front.get("description", "")
+    style = style if style in ai_image.AI_STYLES else ai_image.DEFAULT_AI_STYLE
     item = dict(plan_cover or {})
     if not item.get("prompt"):
         item = fallback_plan(front, section, "", 1)["cover"]
     # AI 생성 이미지는 기획 alt를 우선한다(외부 사진용 스펙 alt가 실제 이미지와 어긌리지 않게)
     item["alt"] = clean_inline(item.get("alt") or cover.get("alt") or f"{title} 대표 이미지")
     item["caption"] = clean_inline(cover.get("caption") or item.get("caption") or "")
-    img, meta = _generate_checked(slug, 0, item, COVER_GEN_W, COVER_GEN_H, COVER_W, COVER_H, title, description, "대표 이미지")
+    img, meta = _generate_checked(slug, 0, item, COVER_GEN_W, COVER_GEN_H, COVER_W, COVER_H, title, description,
+                                  "대표 이미지", style=style)
     alt_final = clean_inline(meta.get("alt") or item["alt"])
     caption_final = clean_inline(meta.get("caption") or item.get("caption", ""))
     sdir = _slug_dir(root, slug)
@@ -438,7 +615,7 @@ def _ai_cover(root: Path, section: str, slug: str, front: dict, cover: dict, pla
     if old.exists():
         old.unlink()
     return {
-        "slug": slug, "section": section, "kind": "cover-ai", "requested_type": "ai",
+        "slug": slug, "section": section, "kind": "cover-ai", "requested_type": "ai", "style": style,
         "width": COVER_W, "height": COVER_H, "alt": alt_final, "caption": caption_final,
         "credit": "", "credit_url": "", "license": "AI 생성(생활콕)", "source": "ai-generated",
         "provider": meta["provider"], "model": meta["model"], "prompt": meta["prompt"], "seed": meta["seed"],
@@ -447,16 +624,19 @@ def _ai_cover(root: Path, section: str, slug: str, front: dict, cover: dict, pla
     }
 
 
-def _ai_photo(root: Path, section: str, slug: str, front: dict, item: dict, index: int) -> dict:
+def _ai_photo(root: Path, section: str, slug: str, front: dict, item: dict, index: int,
+              style: str | None = None) -> dict:
     title = front.get("title", "")
     description = front.get("description", "")
     item = dict(item or {})
+    style = style if style in ai_image.AI_STYLES else item.get("style") or "studio_object"
     if not item.get("prompt"):
-        item = fallback_plan(front, section, "", index)["photos"][index - 1]
+        item = fallback_plan(front, section, "", index, slots=[
+            {"role": "photo", "style": style} for _ in range(index)])["photos"][index - 1]
     item.setdefault("alt", f"{title} 본문 사진 {index}")
     item.setdefault("caption", "")
     img, meta = _generate_checked(slug, index, item, PHOTO_GEN_W, PHOTO_GEN_H, PHOTO_W, PHOTO_H,
-                                  title, description, f"본문 사진 {index}")
+                                  title, description, f"본문 사진 {index}", style=style)
     alt_final = clean_inline(meta.get("alt") or item.get("alt") or f"{title} 본문 사진 {index}")
     caption_final = clean_inline(meta.get("caption") or item.get("caption") or "")
     sdir = _slug_dir(root, slug)
@@ -464,7 +644,7 @@ def _ai_photo(root: Path, section: str, slug: str, front: dict, item: dict, inde
     jpg = sdir / f"photo-{index}.jpg"
     img.save(jpg, format="JPEG", quality=82, optimize=True, progressive=True)
     return {
-        "slug": slug, "section": section, "kind": "photo-ai", "requested_type": "ai",
+        "slug": slug, "section": section, "kind": "photo-ai", "requested_type": "ai", "style": style,
         "width": PHOTO_W, "height": PHOTO_H, "alt": alt_final,
         "caption": caption_final,
         "credit": "", "credit_url": "", "license": "AI 생성(생활콕)", "source": "ai-generated",
@@ -546,6 +726,144 @@ def _photo_cover(root: Path, section: str, slug: str, front: dict, cover: dict) 
     }
 
 
+# ---------------------------------------------------------------------------
+# 유형 A — 무료 스톡 실사 게이트 (후보 → 품질 → 비전 주제 검수 → 중복 차단)
+# ---------------------------------------------------------------------------
+
+def _stock_entry_base(slug: str, section: str, kind: str, width: int, height: int,
+                      res: dict, item: dict, alt_default: str) -> dict:
+    c = res["cand"]
+    rv = res["review"]
+    alt = clean_inline(rv.get("alt") or item.get("alt") or alt_default)
+    caption = clean_inline(rv.get("caption") or item.get("caption") or "")
+    return {
+        "slug": slug, "section": section, "kind": kind, "requested_type": "stock",
+        "style": "real_photo", "width": width, "height": height, "alt": alt, "caption": caption,
+        "credit": sources.credit_text(c), "credit_url": c.get("page_url") or "",
+        "license": c.get("license_short", ""), "license_url": c.get("license_url", ""),
+        "source": c.get("source", ""), "source_origin": c.get("origin", ""),
+        "source_title": c.get("file_title") or c.get("title", ""),
+        "source_url": c.get("page_url") or "", "artist": c.get("artist", ""),
+        "quality": res["quality"], "topic_check": "pass",
+        "verified_by": rv.get("model", "gemini-vision"), "ai_review": rv,
+        "fetched_at": today_kst(),
+    }
+
+
+def _acquire_stock(slug: str, section: str, front: dict, item: dict, out_w: int, out_h: int,
+                   manifest: dict) -> dict | None:
+    """무료 스톡 후보를 검색·다운로드·품질 검사·Gemini 비전 검수를 통과한 하나만 돌려준다.
+
+    통과 기준: CC0/PD(소스 단계) + 해상도 ≥ 목표 + 엔트로피·표준편차 통과 +
+    Gemini 비전(관련성 score≥6, 글자 깨짐·기괴함·워터마크 없음) + 다른 글과 SHA/출처 중복 없음.
+    실패·검수 불가는 None(AI 대체). 탈락 후보는 manifest["stock_rejected"]에 기록해 반복 시도하지 않는다.
+    """
+    if not stock_enabled():
+        return None
+    title = front.get("title", "")
+    description = front.get("description", "")
+    queries = _stock_queries(front, section, item)
+    rejected = manifest.setdefault("stock_rejected", {})
+    stats = manifest.setdefault("stock_stats", {"queries": 0, "reviewed": 0, "passed": 0, "rejected": 0,
+                                                 "download_failed": 0, "vision_unavailable": 0})
+    stats["queries"] = int(stats.get("queries") or 0) + 1
+    cands: list[dict] = []
+    seen_key: set[str] = set()
+    for q in queries:
+        for c in sources.search_stock(q, limit=8):
+            k = _stock_key(c)
+            if k in seen_key:
+                continue
+            seen_key.add(k)
+            cands.append(c)
+    cands.sort(key=sources.score_candidate, reverse=True)
+    tried = 0
+    for c in cands:
+        key = _stock_key(c)
+        if not c or not key or key in rejected:
+            continue
+        if _stock_conflict(c, manifest, slug):
+            rejected[key] = f"다른 글에서 사용 중({today_kst()})"
+            continue
+        if tried >= MAX_STOCK_DOWNLOADS:
+            break
+        tried += 1
+        url = c.get("thumb_url") or c.get("file_url") or ""
+        try:
+            raw = sources.download_bytes(url, timeout=30)
+            im = Image.open(io.BytesIO(raw))
+            im.load()
+            im = ImageOps.exif_transpose(im).convert("RGB")
+        except Exception as e:  # noqa: BLE001 — 다운로드·디코딩 실패 후보는 건너뛴다
+            rejected[key] = f"다운로드 실패({type(e).__name__})"
+            stats["download_failed"] = int(stats.get("download_failed") or 0) + 1
+            continue
+        if im.width < out_w or im.height < out_h:
+            rejected[key] = f"해상도 부족({im.width}x{im.height})"
+            continue
+        fitted = ImageOps.fit(im, (out_w, out_h), method=Image.LANCZOS, centering=(0.5, 0.5))
+        q = ai_image.quality_check(fitted)
+        if not q["ok"]:
+            rejected[key] = f"품질 부적합(entropy={q['entropy']}, stddev={q['stddev']})"
+            stats["rejected"] = int(stats.get("rejected") or 0) + 1
+            continue
+        rv = ai_image.review_image(_jpeg_bytes(fitted), title, description,
+                                   alt=item.get("alt") or title, mode="stock")
+        if rv is None:
+            # 비전 검수 불가 — 무검수 외부 사진은 절대 넣지 않는다(AI 대체)
+            stats["vision_unavailable"] = int(stats.get("vision_unavailable") or 0) + 1
+            print(f"  · {slug} 스톡 검수 불가(Gemini 비전 응답 없음) — AI 대체", file=sys.stderr)
+            return None
+        stats["reviewed"] = int(stats.get("reviewed") or 0) + 1
+        if not rv.get("ok"):
+            rejected[key] = f"비전 검수 탈락(score={rv.get('score')}): {str(rv.get('reason', ''))[:60]}"
+            stats["rejected"] = int(stats.get("rejected") or 0) + 1
+            print(f"  · {slug} 스톡 탈락 {c.get('source', '')} {c.get('title', '')[:30]} — "
+                  f"score={rv.get('score')} {str(rv.get('reason', ''))[:50]}", file=sys.stderr)
+            continue
+        stats["passed"] = int(stats.get("passed") or 0) + 1
+        return {"img": fitted, "cand": c, "quality": q, "review": rv}
+    return None
+
+
+def _stock_cover(root: Path, section: str, slug: str, front: dict, cover: dict, plan_cover: dict | None,
+                 manifest: dict) -> dict | None:
+    item = dict(plan_cover or {})
+    if not item.get("alt"):
+        item["alt"] = clean_inline(cover.get("alt") or f"{front.get('title', '')} 대표 이미지")
+    res = _acquire_stock(slug, section, front, item, COVER_W, COVER_H, manifest)
+    if res is None:
+        return None
+    sdir = _slug_dir(root, slug)
+    sdir.mkdir(parents=True, exist_ok=True)
+    jpg = sdir / "cover.jpg"
+    res["img"].save(jpg, format="JPEG", quality=82, optimize=True, progressive=True)
+    old = sdir / "cover.png"
+    if old.exists():
+        old.unlink()
+    entry = _stock_entry_base(slug, section, "cover-photo", COVER_W, COVER_H, res, item,
+                              f"{front.get('title', '')} 대표 이미지")
+    entry["sha256"] = _sha256(jpg)
+    return entry
+
+
+def _stock_photo(root: Path, section: str, slug: str, front: dict, item: dict, index: int,
+                 manifest: dict) -> dict | None:
+    item = dict(item or {})
+    item.setdefault("alt", clean_inline(f"{front.get('title', '')} 본문 사진 {index}"))
+    res = _acquire_stock(slug, section, front, item, PHOTO_W, PHOTO_H, manifest)
+    if res is None:
+        return None
+    sdir = _slug_dir(root, slug)
+    sdir.mkdir(parents=True, exist_ok=True)
+    jpg = sdir / f"photo-{index}.jpg"
+    res["img"].save(jpg, format="JPEG", quality=82, optimize=True, progressive=True)
+    entry = _stock_entry_base(slug, section, "photo-stock", PHOTO_W, PHOTO_H, res, item,
+                              f"{front.get('title', '')} 본문 사진 {index}")
+    entry["sha256"] = _sha256(jpg)
+    return entry
+
+
 def _reusable(entry: dict | None, url: str | None, root: Path, kind: str) -> bool:
     if not entry or entry.get("kind") != kind or not url:
         return False
@@ -562,15 +880,19 @@ def _reusable(entry: dict | None, url: str | None, root: Path, kind: str) -> boo
         rv = entry.get("ai_review") or {}
         if not (rv.get("ok") or rv.get("skipped")):
             return False
-    elif kind == "cover-photo":
+    elif kind in ("cover-photo", "photo-stock"):
         if entry.get("topic_check") != "pass":
             return False
     return True
 
 
 def ensure_cover(root: Path, section: str, slug: str, front: dict, cover: dict,
-                 manifest: dict, force: bool = False, plan_cover: dict | None = None) -> dict:
-    """대표 이미지 확보. 통과한 기존 이미지가 있으면(force가 아니면) 재사용한다."""
+                 manifest: dict, force: bool = False, plan_cover: dict | None = None,
+                 style: str | None = None) -> dict:
+    """대표 이미지 확보. 통과한 기존 이미지가 있으면(force가 아니면) 재사용한다.
+
+    want="stock"이면 무료 스톡 실사 게이트를 먼저 시도하고, 실패하면 AI(style)로 대체한다.
+    """
     existing = (manifest.get("posts") or {}).get(slug) or {}
     url_existing = existing.get("cover")
     entry_existing = (manifest.get("images") or {}).get(url_existing) if url_existing else None
@@ -588,9 +910,19 @@ def ensure_cover(root: Path, section: str, slug: str, front: dict, cover: dict,
         else:
             entry = _photo_cover(root, section, slug, front, cover)
             if entry is not None:
+                entry.setdefault("style", "real_photo")
                 return entry
             manifest.setdefault("external_rejected", {})[slug] = cover.get("file")
             want = "ai"
+
+    if want == "stock":
+        if not force and entry_existing and entry_existing.get("kind") in ("cover-photo", "cover-ai") \
+                and _reusable(entry_existing, url_existing, root, entry_existing.get("kind")):
+            return entry_existing
+        entry = _stock_cover(root, section, slug, front, cover, plan_cover, manifest)
+        if entry is not None:
+            return entry
+        want = "ai"
 
     if want == "card":
         if not force and entry_existing and entry_existing.get("kind") == "cover-card" \
@@ -603,24 +935,34 @@ def ensure_cover(root: Path, section: str, slug: str, front: dict, cover: dict,
         if cover.get("alt") and not entry_existing.get("alt"):
             entry_existing["alt"] = cover["alt"]
         return entry_existing
-    return _ai_cover(root, section, slug, front, cover, plan_cover)
+    return _ai_cover(root, section, slug, front, cover, plan_cover, style=style)
 
 
 def ensure_photos(root: Path, section: str, slug: str, front: dict, plan_photos: list[dict], n_photos: int,
-                  manifest: dict, force: bool = False) -> list[dict]:
-    """본문 삽입 사진(photo-1.jpg, photo-2.jpg) 확보. 통과한 기존 사진은 재사용한다."""
+                  manifest: dict, force: bool = False, slot_plans: list[dict] | None = None) -> list[dict]:
+    """본문 삽입 사진(photo-1.jpg, photo-2.jpg) 확보. 통과한 기존 사진은 재사용한다.
+
+    slot_plans의 각 슬롯: {"source": "stock"|"ai", "style": 화풍}. stock은 무료 스톡 게이트를 먼저
+    시도하고 실패하면 같은 화풍의 AI로 대체한다.
+    """
     existing = (manifest.get("posts") or {}).get(slug) or {}
     images = manifest.setdefault("images", {})
     entries: list[dict] = []
     for i in range(1, n_photos + 1):
         url = mf.post_image_url(slug, f"photo-{i}.jpg")
         prev = images.get(url)
-        if not force and _reusable(prev, url, root, "photo-ai"):
+        if not force and prev and _reusable(prev, url, root, prev.get("kind") or "photo-ai"):
             prev["url"] = url
             entries.append(prev)
             continue
         item = plan_photos[i - 1] if i - 1 < len(plan_photos) else {}
-        entry = _ai_photo(root, section, slug, front, item, i)
+        slot = slot_plans[i - 1] if slot_plans and i - 1 < len(slot_plans) else {}
+        style = slot.get("style") or item.get("style") or STYLIZED_STYLES[(i - 1) % len(STYLIZED_STYLES)]
+        entry = None
+        if slot.get("source") == "stock":
+            entry = _stock_photo(root, section, slug, front, item, i, manifest)
+        if entry is None:
+            entry = _ai_photo(root, section, slug, front, item, i, style=style)
         entry["url"] = url
         entries.append(entry)
     keep = {e["url"] for e in entries}
@@ -741,7 +1083,7 @@ def insert_directives(body: str, slug: str, items: list[dict]) -> str:
 def attach_post(root: Path, section: str, slug: str, front: dict, body: str, *,
                 spec: dict | None = None, force: bool = False, manifest: dict | None = None,
                 save: bool = True) -> dict:
-    """글 하나에 대표 이미지·본문 사진 1~2장·도표를 만들고 본문(front cover_image + 이미지 줄)을 돌려준다.
+    """글 하나에 대표 이미지·본문 사진 1~2장·한글 도표를 혼합 규칙으로 만들고 본문을 돌려준다.
 
     manifest를 넘기면 호출자가 메모리에서 관리한다(배치 처리용). save=True면 파일에 저장한다.
     """
@@ -757,25 +1099,44 @@ def attach_post(root: Path, section: str, slug: str, front: dict, body: str, *,
     prev_post = manifest["posts"].get(slug) or {}
     n_photos = desired_photo_count(body, (spec or {}).get("photo_count") or sp.get("photo_count"))
 
+    # 슬롯별 유형·화풍 배정(스톡 실사 + AI 다중 화풍 + 도표)
+    mix = plan_mix(slug, section, n_photos, sp)
+    plan_slots = [{"role": "cover", "style": mix["cover"]["ai_style"]}] + [
+        {"role": "photo", "style": ps["style"]} for ps in mix["photos"]]
+
+    prev_cover_entry = manifest["images"].get(prev_post.get("cover")) if prev_post.get("cover") else None
+    need_cover = force or not (prev_cover_entry and _reusable(
+        prev_cover_entry, prev_post.get("cover"), root, prev_cover_entry.get("kind") or ""))
+    need_photos_any = any(
+        not (not force and (manifest["images"].get(mf.post_image_url(slug, f"photo-{i}.jpg")) or {}).get("kind")
+             and _reusable(manifest["images"].get(mf.post_image_url(slug, f"photo-{i}.jpg")),
+                           mf.post_image_url(slug, f"photo-{i}.jpg"), root,
+                           manifest["images"][mf.post_image_url(slug, f"photo-{i}.jpg")].get("kind")))
+        for i in range(1, n_photos + 1))
+
     # 기존에 통과한 이미지가 다 있으면 기획(Gemini)을 다시 부르지 않는다.
     plan = None
     prev_plan = prev_post.get("image_plan") if not force else None
-    need_cover_plan = not (not force and _reusable(manifest["images"].get(prev_post.get("cover")),
-                                                    prev_post.get("cover"), root, "cover-ai"))
-    need_photos_any = any(
-        not (not force and _reusable(manifest["images"].get(mf.post_image_url(slug, f"photo-{i}.jpg")),
-                                     mf.post_image_url(slug, f"photo-{i}.jpg"), root, "photo-ai"))
-        for i in range(1, n_photos + 1))
-    if sp["cover"]["type"] == "ai" or need_photos_any:
-        if need_cover_plan or need_photos_any:
-            plan = media_plan_for(root, section, slug, front, body, n_photos, prev_plan)
+    if need_cover or need_photos_any:
+        plan = media_plan_for(root, section, slug, front, body, n_photos, prev_plan, slots=plan_slots)
     plan_cover = (plan or {}).get("cover")
     plan_photos = (plan or {}).get("photos") or []
 
-    cover_entry = ensure_cover(root, section, slug, front, sp["cover"], manifest, force=force, plan_cover=plan_cover)
+    cover_want = dict(sp["cover"])
+    cover_want["type"] = mix["cover"]["source"] if mix["cover"]["source"] in ("stock", "card", "photo") else "ai"
+    cover_entry = ensure_cover(root, section, slug, front, cover_want, manifest, force=force,
+                               plan_cover=plan_cover, style=mix["cover"]["ai_style"])
     cover_url = mf.post_image_url(slug, "cover.png" if cover_entry["kind"] == "cover-card" else "cover.jpg")
     cover_entry["url"] = cover_url
-    photo_entries = ensure_photos(root, section, slug, front, plan_photos, n_photos, manifest, force=force)
+
+    # 대표 스톡이 없어 AI로 대체됐다면 본문 사진 1도 스톡 실사를 시도해 실사·AI를 섞는다.
+    photo_slots = [dict(x) for x in mix["photos"]]
+    if mix["cover"]["source"] == "stock" and cover_entry.get("kind") == "cover-ai" and photo_slots \
+            and photo_slots[0].get("source") == "ai":
+        photo_slots[0] = {**photo_slots[0], "source": "stock"}
+
+    photo_entries = ensure_photos(root, section, slug, front, plan_photos, n_photos, manifest,
+                                  force=force, slot_plans=photo_slots)
     diagram_entry = ensure_diagram(root, section, slug, sp["diagram"], force=force)
     diagram_url = mf.post_image_url(slug, "diagram-1.svg")
     diagram_entry["url"] = diagram_url
@@ -795,10 +1156,16 @@ def attach_post(root: Path, section: str, slug: str, front: dict, body: str, *,
         "diagram": diagram_url,
         "diagram_type": diagram_entry.get("diagram_type", ""),
         "diagram_alt": diagram_entry.get("alt", ""),
+        "mix": {
+            "cover": {"kind": cover_entry["kind"], "style": cover_entry.get("style", "")},
+            "photos": [{"url": pe["url"], "kind": pe["kind"], "style": pe.get("style", "")} for pe in photo_entries],
+            "diagram": diagram_entry.get("diagram_type", ""),
+        },
     }
     if plan:
         post_meta["image_plan"] = {"cover": plan["cover"], "photos": plan["photos"][:n_photos],
-                                   "model": plan.get("model", ""), "planned_at": plan.get("planned_at", "")}
+                                   "model": plan.get("model", ""), "planned_at": plan.get("planned_at", ""),
+                                   "slots": plan_slots}
     elif prev_post.get("image_plan"):
         post_meta["image_plan"] = prev_post["image_plan"]
     manifest["posts"][slug] = post_meta
@@ -821,6 +1188,7 @@ def attach_post(root: Path, section: str, slug: str, front: dict, body: str, *,
         "cover": cover_entry,
         "photos": photo_entries,
         "diagram": diagram_entry,
+        "mix": post_meta["mix"],
         "manifest": manifest,
     }
 

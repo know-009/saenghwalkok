@@ -4,7 +4,7 @@
 - viewBox 폭 400(모바일 375px 화면에서 약 0.86배로 축소되어 글자가 12px 이상으로 보임)
 - 글자색·배경색은 docs/DESIGN_SYSTEM.md 토큰 값과 같다.
 - 유형: stat(핵심 숫자) · steps(절차) · timeline(일정) · rank(순위·금리 막대)
-        · cards(비교 카드) · list(번호 목록) · grid(띠·분류 칩)
+        · cards(비교 카드) · list(번호 목록) · grid(띠·분류 칩) · table(한글 비교표)
 """
 from __future__ import annotations
 
@@ -337,7 +337,64 @@ RENDERERS = {
     "cards": _cards,
     "list": _list,
     "grid": _grid,
+    "table": None,  # 아래에서 정의
 }
+
+
+def _table(out, items, y, cfg):
+    """한글 비교표(최대 4열) — columns + rows. highlight_col(1부터)는 강조 열."""
+    cols = [str(c) for c in ((cfg.get("columns") or []))][:4]
+    rows = [[str(c) for c in r][:len(cols)] for r in (cfg.get("rows") or []) if r]
+    if len(cols) < 2 or not rows:
+        return _list(out, items, y, cfg)
+    n = len(cols)
+    size = 12.5
+    weights = []
+    for ci in range(n):
+        texts = [cols[ci]] + [(r[ci] if ci < len(r) else "") for r in rows]
+        m = max(tw(t, size) for t in texts)
+        weights.append(max(44.0, min(m, 140.0)) + 14.0)
+    total = sum(weights) or 1.0
+    widths = [CONTENT_W * w / total for w in weights]
+    xs = [PAD]
+    for w in widths[:-1]:
+        xs.append(xs[-1] + w)
+    hl = cfg.get("highlight_col")
+    try:
+        hl = int(hl) if hl else None
+    except (TypeError, ValueError):
+        hl = None
+
+    def row_lines(cells, head):
+        return [wrap(cells[ci] if ci < len(cells) else "", size if not head else 12.0,
+                     widths[ci] - 10, 3) for ci in range(n)]
+
+    def draw(cells, top, head=False, stripe=False):
+        sets = row_lines(cells, head)
+        lines = max(1, max(len(s) for s in sets))
+        h = (lines * 16) + (16 if head else 14)
+        if head:
+            out.append(_rect(PAD, top, CONTENT_W, h, 8, C["primary"]))
+        elif stripe:
+            out.append(_rect(PAD, top, CONTENT_W, h, 6, C["bg_soft"]))
+        for ci in range(n):
+            fill = "#ffffff" if head else (C["primary_dark"] if (hl and ci == hl - 1) or ci == 0 else C["sub"])
+            weight = 800 if head or ci == 0 or (hl and ci == hl - 1) else 400
+            ty = top + (16 if head else 13)
+            for ln in sets[ci]:
+                out.append(_t(xs[ci] + 6, ty, ln, size if not head else 12.0, fill, weight))
+                ty += 16
+        return top + h
+
+    y2 = draw(cols, y, head=True)
+    for ri, r in enumerate(rows):
+        y2 = draw(r, y2, head=False, stripe=(ri % 2 == 1))
+        out.append(f'<line x1="{PAD}" y1="{y2:.1f}" x2="{W - PAD}" y2="{y2:.1f}" '
+                   f'stroke="{C["line"]}" stroke-width="1"/>')
+    return y2 + 8
+
+
+RENDERERS["table"] = _table
 
 
 def build_svg(diagram: dict, section_label: str = "") -> tuple[str, int, int]:

@@ -131,9 +131,9 @@ summary:
 ### 4-1. 이미지(대표 사진·본문 사진·도표) 규칙 — 사이트가 자동으로 넣는다
 
 - 글쓴이(AI 1·2차 단계)는 이미지를 직접 만들거나 HTML `<img>`를 쓰지 않는다. 저장 단계에서 `scripts/media/pipeline.py`가 아래를 자동으로 붙인다.
-  - front matter 마지막 줄 `cover_image: /assets/images/posts/<slug>/cover.jpg` — 글 제목·요약·H2로 만든 영문 프롬프트의 무료 AI 생성 대표 이미지(1200×630).
-  - 본문 H2 사이(도표와 겹치지 않는 자리)에 `![alt](/assets/images/posts/<slug>/photo-1.jpg "캡션.")` 1~2장 + 도표 `![alt](/assets/images/posts/<slug>/diagram-1.svg "캡션.")` 1장 — 사진은 1024×576(16:9), 도표는 핵심 숫자·절차·일정 SVG 인포그래픽(400px viewBox).
-- **무검수 외부 사진 금지**: 예전처럼 `SECTION_DEFAULT_QUERIES`로 Wikimedia를 검색해 1등을 바로 넣지 않는다. 외부 실사 사진은 `data/media_specs.json`에 `file`로 수동 지정한 경우에만 쓰고, Gemini 비전 주제 검수(`topic_check=pass`)와 중복 검사를 통과해야 한다. 실패하면 AI 대표 이미지로 대체된다.
+  - front matter 마지막 줄 `cover_image: /assets/images/posts/<slug>/cover.jpg` — 대표 이미지(1200×630). 새 글은 **무료 스톡 실사(Openverse·Wikimedia Commons CC0/PD) → 실패 시 AI 자연광 실사**를 자동 시도한다.
+  - 본문 H2 사이(도표와 겹치지 않는 자리)에 `![alt](/assets/images/posts/<slug>/photo-1.jpg "캡션.")` 1~2장 + 도표 `![alt](/assets/images/posts/<slug>/diagram-1.svg "캡션.")` 1장 — 사진은 1024×576(16:9). 본문 사진은 AI 화풍 4종(수채화 일러스트·3D 아이소메트릭·플랫 일러스트·미니멀 스튜디오 오브젝트)을 글마다 돌려 쓰고, 한 글 안에서 화풍이 겹치지 않는다. 도표는 핵심 숫자·절차·일정을 담은 한글 인포그래픽(요약 카드·목록·단계·비교표, 400px viewBox)이며 요약에 금액·수치가 있으면 요약 카드, 제목이 방법·절차면 단계로 자동 선택된다.
+- **무검수 외부 사진 금지**: 예전처럼 `SECTION_DEFAULT_QUERIES`로 Wikimedia를 검색해 1등을 바로 넣지 않는다. 자동 스톡 검색(`sources.search_stock`)은 후보만 모으고, 다운로드 → 해상도·품질 → Gemini 비전 주제 검수(`topic_check=pass`, 워터마크·합성 글자·무관한 장면 탈락) → 글 간 SHA-256·출처 중복 차단을 모두 통과한 사진만 쓴다. 실패하거나 검수할 수 없으면 AI 이미지로 대체한다. `data/media_specs.json`의 `file` 수동 지정 대표 사진도 같은 검수를 통과해야 한다.
 - **검수 게이트**(`scripts/validate_post.py`): 글마다 실제 사진(대표 포함, SVG 도표 제외) **최소 2장~최대 3장** + **도표 1장**, `alt` 5자 이상, 로컬 `/assets/images/posts/` 경로·실제 파일 존재·매니페스트(width/height) 등록을 검사한다. 추가로 (1) AI 생성 이미지는 엔트로피·표준편차·파일 크기와 Gemini 비전 주제 검수 기록, (2) 서로 다른 글에 같은 이미지 파일(SHA-256)·같은 외부 출처(`source_title`/`source_url`/`credit_url`)가 쓰이면 실패. 하나라도 걸리면 발행되지 않는다.
 - **생성 경로는 완전 무료만**: `scripts/media/ai_image.py`가 Cloudflare Workers AI FLUX → Hugging Face FLUX.1-schnell Space → Pollinations 순서로 시도한다(키는 환경변수로만, 없으면 다음 경로). 프롬프트에는 `no text, no letters, no words, no numbers, no signage, no logos, no watermarks`를 붙이고, 글자 깨짐·기괴함·주제 불일치가 나오면 프롬프트를 보정해 최대 4회 재생성한다.
 - 이미지 줄의 `alt`·캡션에는 AI 상투어를 쓰지 않고, 캡션은 문장부호로 끝낸다.
@@ -272,3 +272,4 @@ python3 scripts/check_layout.py --zoom    # 320/375/1280 + 200% 확대 + 도구 
 | v1.3 | 2026-12-24 | **3,000자 기준 보강**: 초기 글 17편을 전문 내용(절차·비교표·주의사항·FAQ 5개·공식 출처)으로 보강하고, `validate_post.py` 분량 하한을 `calendar·subsidy·schedule·trend` 2,200자 · `fortune·tools` 1,800자로 상향. `generate.py` 프롬프트도 목표 분량(3,000~3,500자, 운세 2,000~3,000자)·H2 5~7개·문장 30~45자·존댓말 통일 기준으로 맞춤 |
 | v1.4 | 2026-12-24 | **이미지 파이프라인 규칙 추가**: 글당 대표 이미지 1장(CC0/PD 실사 사진 또는 자체 생성 카드) + 본문 SVG 인포그래픽 1장(최소 2장). `scripts/media/`가 생성·삽입하고 `validate_post.py`가 최소 개수·alt·파일 존재·매니페스트를 검증 |
 | v1.5 | 2026-12-25 | **이미지 규칙 강화(무검수 검색 금지)**: 글당 AI 맞춤 사진 2~3장(대표 1200×630 + 본문 1024×576 1~2장) + SVG 도표 1장. `SECTION_DEFAULT_QUERIES` 자동 Wikimedia 검색 제거, 외부 사진은 수동 지정+Gemini 비전 검수 통과분만. AI 생성은 무료 경로(Cloudflare FLUX → HF FLUX Space → Pollinations) + 품질·비전 검수·재생성. 글 간 SHA-256·외부 출처 중복 차단 |
+| v1.6 | 2026-12-25 | **이미지 혼합 규칙(새 글 자동)**: 대표는 무료 스톡 실사 우선→실패 시 AI 실사, 본문은 AI 화풍 4종 순환(한 글 내 화풍 중복 금지), 숫자·절차가 핵심이면 한글 요약 카드·단계 도표 자동 선택. 스톡은 비전 검수 통과분만 |

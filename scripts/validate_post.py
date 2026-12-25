@@ -37,12 +37,12 @@ SECTIONS = ("calendar", "subsidy", "trend", "schedule", "fortune", "tools")
 # 운세·꿈해몽은 계산 데이터(로컬 계산)로 검증하므로 공식 출처 URL 요구에서 제외한다.
 SOURCE_EXEMPT_SECTIONS = {"fortune"}
 
-# ── 이미지 규칙(2026-12-25 v2) — 글마다 AI 맞춤 실제 사진 2~3장(대표 포함) + SVG 도표 1장 ──
+# ── 이미지 규칙(2026-12-25 v3) — 글마다 실제 사진 2~3장(대표 포함: 무료 스톡 실사·AI 다중 화풍) + 한글 SVG 도표 1장 ──
 #  * 실제 사진(SVG 도표 제외) 최소 2장 · 최대 3장(대표 1 + 본문 1~2)
 #  * SVG 인포그래픽 도표 정확히 1장
 #  * 서로 다른 글에 같은 이미지 파일(SHA-256)·같은 외부 사진 출처가 중복되면 실패
 #  * AI 생성 이미지는 품질(엔트로피·표준편차)과 Gemini 비전 주제 검수 기록이 있어야 함
-#  * 외부 사진은 수동 지정 + Gemini 주제 검수(topic_check=pass)만 허용(무검수 검색 금지)
+#  * 외부 사진(Openverse·Wikimedia Commons, 수동 지정 포함)은 Gemini 주제 검수(topic_check=pass)만 허용(무검수 검색 금지)
 MEDIA_MIN_IMAGES = 2
 MEDIA_MAX_IMAGES = 3
 MEDIA_MIN_BODY_IMAGES = 1

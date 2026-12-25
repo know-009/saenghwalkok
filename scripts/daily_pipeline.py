@@ -223,6 +223,16 @@ def cleanup_post_artifacts(root: Path, section: str, slug: str) -> None:
             pass
 
 
+def _post_mix_summary(root: Path, slug: str) -> dict:
+    """발행된 글의 이미지 혼합 구성(실사·AI 화풍·도표)을 리포트용으로 읽는다."""
+    try:
+        manifest = media_manifest.load_manifest(root)
+        meta = (manifest.get("posts") or {}).get(slug) or {}
+        return dict(meta.get("mix") or {})
+    except Exception:  # noqa: BLE001 — 리포트 부가 정보는 실패해도 발행에 영향 없다
+        return {}
+
+
 def _save_run_record(root: Path, record: dict) -> Path | None:
     try:
         runs = Path(root) / "scripts" / "writers" / "runs"
@@ -406,6 +416,7 @@ def run_pipeline(root: Path = ROOT, *, today: str | None = None, count: int = 3,
                     "status": "published", "title": rec.get("final", {}).get("title", plan.get("title", "")),
                     "chars": rec.get("final", {}).get("chars"),
                     "cover_image": rec.get("cover_image"),
+                    "mix": _post_mix_summary(root, slug),
                     "topic_key": cand.get("topic_key")}
             accepted.append(item)
             report["articles"].append(item)

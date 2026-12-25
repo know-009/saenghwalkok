@@ -22,8 +22,11 @@ from media import ai_image, diagrams, manifest as mf, pipeline, thumbs  # noqa: 
 SAMPLE = REPO / "content" / "tools" / "2027-minimum-wage.md"
 
 
-def _patch_ai(monkeypatch):
-    """네트워크 없이 AI 이미지 생성·검수·기획을 흉내 낸다(테스트용)."""
+def _patch_ai(monkeypatch, *, stock: bool = False):
+    """네트워크 없이 AI 이미지 생성·검수·기획을 흉내 낸다(테스트용).
+
+    stock=False(기본)면 무료 스톡 검색을 끈다(MEDIA_STOCK=0 + search_stock 빈 목록).
+    """
     def fake_generate(prompt, width, height, seed, **kw):
         # 호출마다 다른 잡음 이미지(엔트로피·표준편차 충분, 글마다 해시 다름)
         img = Image.effect_noise((width, height), 160).convert("RGB")
@@ -38,6 +41,9 @@ def _patch_ai(monkeypatch):
     monkeypatch.setattr(ai_image, "generate_image", fake_generate)
     monkeypatch.setattr(ai_image, "review_image", fake_review)
     monkeypatch.setattr(ai_image, "plan_media", lambda *a, **k: None)
+    if not stock:
+        monkeypatch.setenv(pipeline.STOCK_MODE_ENV, "0")
+        monkeypatch.setattr(pipeline.sources, "search_stock", lambda *a, **k: [])
 
 
 def _sample():
@@ -378,7 +384,9 @@ def test_auto_spec_and_attach_for_new_post(site_root, monkeypatch):
     sp = pipeline.resolve_spec({"posts": {}}, "brand-new-post", "subsidy", front)
     # 무검수 외부 검색(queries)은 제거 — 기본은 AI 생성
     assert sp["cover"]["type"] == "ai" and "queries" not in sp["cover"]
-    assert sp["diagram"]["type"] == "list" and len(sp["diagram"]["items"]) == 3
+    # 숫자(100만원)가 요약에 있는 새 글은 한글 요약 카드(cards) 도표로 자동 구성된다
+    assert sp["diagram"]["type"] == "cards" and len(sp["diagram"]["items"]) == 3
+    assert sp["diagram"]["items"][1] == {"label": "핵심", "value": "최대 100만원"}
     res = pipeline.attach_post(site_root, "subsidy", "brand-new-post", front,
                                "## 1. 안내\n\n본문입니다.\n\n## 2. 둘째\n\n본문입니다.\n\n## 3. 셋째\n\n본문입니다.\n",
                                spec={"cover": {"type": "card", "title": "새 지원금 안내"}})
@@ -448,3 +456,177 @@ def test_build_renders_cover_figure_diagram_and_og_image(site_root):
     css = (site_root / "public" / "assets" / "style.css").read_text(encoding="utf-8")
     for needle in (".post-cover", ".post-figure", "aspect-ratio: 1200 / 630", ".figure-credit"):
         assert needle in css, needle
+
+
+# ── 2026-12-25 혼합 파이프라인: 무료 스톡 실사 + AI 다중 화풍 + 한글 도표 ──────
+
+def test_ai_style_pool_has_five_styles_with_distinct_prompts():
+    assert len(ai_image.AI_STYLES) >= 5
+    for key in ("editorial_photo", "watercolor", "flat_illustration", "isometric_3d", "studio_object"):
+        assert key in ai_image.AI_STYLES, key
+        assert ai_image.AI_STYLES[key]["label"] and ai_image.AI_STYLES[key]["suffix"]
+    assert set(ai_image.STYLIZED_AI_STYLES) == {"watercolor", "isometric_3d", "flat_illustration", "studio_object"}
+    base = "a piggy bank on a wooden desk"
+    prompts = {st: ai_image.final_prompt(base, 0, style=st) for st in ai_image.AI_STYLES}
+    assert len(set(prompts.values())) == len(ai_image.AI_STYLES)
+    for st, p in prompts.items():
+        assert p.startswith(base) and "no text" in p and "no watermarks" in p
+        assert ai_image.AI_STYLES[st]["suffix"] in p
+    # 구도 변형(variant)이 바뀌면 같은 화풍도 프롬프트가 달라진다
+    v0 = ai_image.final_prompt(base, 0, style="editorial_photo", variant=0)
+    v1 = ai_image.final_prompt(base, 0, style="editorial_photo", variant=1)
+    assert v0 != v1
+
+
+def test_plan_mix_rotates_styles_and_never_repeats_within_post():
+    sp_ai = {"cover": {"type": "ai"}}
+    for slug in ("sample-a", "sample-b", "sample-c", "sample-d"):
+        for n in (1, 2):
+            mix = pipeline.plan_mix(slug, "subsidy", n, sp_ai)
+            assert mix["cover"]["source"] == "stock"
+            styles = [p["style"] for p in mix["photos"]]
+            assert len(styles) == n
+            assert len(set(styles)) == n, f"같은 글에 같은 AI 화풍 중복: {styles}"
+            assert all(s in ai_image.STYLIZED_AI_STYLES for s in styles)
+            assert "editorial_photo" not in styles  # 대표 실사 화풍과 겹치지 않는다
+    # 수동 카드·사진 대표면 본문은 AI만, 운세 대표 AI 대체 화풍은 수채화
+    mix_card = pipeline.plan_mix("x", "tools", 2, {"cover": {"type": "card"}})
+    assert mix_card["cover"]["source"] == "card" and all(p["source"] == "ai" for p in mix_card["photos"])
+    mix_manual = pipeline.plan_mix("x", "tools", 1, {"cover": {"type": "photo"}})
+    assert mix_manual["cover"]["source"] == "manual"
+    assert pipeline.plan_mix("x", "fortune", 1, sp_ai)["cover"]["ai_style"] == "watercolor"
+
+
+def test_auto_diagram_infers_cards_steps_and_list():
+    front_num = {"title": "2027년 청년 지원금", "summary": ["대상: 만 19~34세", "금액: 월 20만원", "기간: 최대 12개월"]}
+    assert pipeline.auto_diagram(front_num, "subsidy")["type"] == "cards"
+    front_steps = {"title": "청년 지원금 신청 방법", "summary": ["1단계: 자격 확인", "2단계: 서류 준비", "3단계: 정부24 신청"]}
+    assert pipeline.auto_diagram(front_steps, "subsidy")["type"] == "steps"
+    front_long = {"title": "생활 정보 안내", "summary": ["대상: 이 문장은 카드의 값으로 쓰기에는 너무 길어서 목록으로 표시해야 합니다", "기타: 확인"]}
+    assert pipeline.auto_diagram(front_long, "trend")["type"] == "list"
+    # 값이 숫자여도 단정하지 않고 설명 문장이 길면 목록 유지
+    front_desc = {"title": "지원 안내", "summary": ["지원 내용: 최대 100만원을 매달 지원하며 조건은 공고를 확인해야 합니다"]}
+    assert pipeline.auto_diagram(front_desc, "subsidy")["type"] == "list"
+
+
+def test_diagram_table_type_builds_korean_compare_svg():
+    svg, w, h = diagrams.build_svg({
+        "type": "table", "title": "2026년 vs 2027년 비교",
+        "columns": ["구분", "2026년", "2027년"],
+        "rows": [["최저임금", "10,320원", "10,700원"], ["월 환산", "2,156,880원", "2,236,300원"]],
+        "highlight_col": 3,
+    }, "무료 도구")
+    root = ET.fromstring(svg)
+    assert root.attrib["viewBox"] == f"0 0 {w} {h}"
+    assert "2026년 vs 2027년 비교" in svg and "10,700원" in svg and "최저임금" in svg
+
+
+def _stock_candidate(name: str, w: int = 2000, h: int = 1400, source: str = "Openverse") -> dict:
+    return {"source": source, "origin": "test", "title": name, "file_title": f"{name}.jpg",
+            "page_url": f"https://example.test/{name}", "file_url": f"https://example.test/{name}.jpg",
+            "thumb_url": f"https://example.test/{name}.jpg", "width": w, "height": h, "mime": "image/jpeg",
+            "license_short": "CC0", "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "artist": "테스트 작가"}
+
+
+def _noise_jpeg(w: int, h: int) -> bytes:
+    # 저주파 노이즈(큰 덩어리) — 축소해도 표준편차가 유지되는 테스트용 가짜 사진
+    small = Image.effect_noise((max(2, w // 16), max(2, h // 16)), 120).convert("RGB")
+    img = small.resize((w, h), Image.BICUBIC)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return buf.getvalue()
+
+
+def test_stock_gate_rejects_vision_failed_candidate_and_accepts_passing_one(site_root, monkeypatch):
+    c_bad, c_good = _stock_candidate("bad-photo"), _stock_candidate("good-photo")
+    monkeypatch.setenv(pipeline.STOCK_MODE_ENV, "1")
+    monkeypatch.setattr(pipeline.sources, "search_stock", lambda q, limit=8: [c_bad, c_good])
+    monkeypatch.setattr(pipeline.sources, "download_bytes", lambda url, timeout=30: _noise_jpeg(1600, 1000))
+    calls = []
+
+    def fake_review(image_bytes, title, description="", *, alt="", mode="ai", expected_style="", **kw):
+        calls.append(mode)
+        if len(calls) == 1:
+            return {"ok": False, "relevant": False, "score": 3, "garbled_text": True, "weird": False,
+                    "reason": "워터마크 있음", "model": "test-vision"}
+        return {"ok": True, "relevant": True, "score": 8, "garbled_text": False, "weird": False,
+                "reason": "관련 있음", "model": "test-vision", "alt": "동전과 저금통이 놓인 책상",
+                "caption": "저축을 상징하는 소품입니다."}
+
+    monkeypatch.setattr(ai_image, "review_image", fake_review)
+    manifest = mf.empty_manifest()
+    front = {"title": "2027년 적금 금리 비교", "description": "적금 금리를 비교합니다."}
+    res = pipeline._acquire_stock("new-slug", "schedule", front, {"alt": "동전 저금통"}, 1200, 630, manifest)
+    assert res is not None and res["cand"]["file_title"] == "good-photo.jpg"
+    assert calls == ["stock", "stock"]
+    assert manifest["stock_stats"]["reviewed"] == 2 and manifest["stock_stats"]["passed"] == 1
+    assert manifest["stock_stats"]["rejected"] == 1
+    assert any("비전 검수 탈락" in v for v in manifest["stock_rejected"].values())
+
+
+def test_stock_gate_never_uses_photo_when_vision_unavailable(site_root, monkeypatch):
+    monkeypatch.setenv(pipeline.STOCK_MODE_ENV, "1")
+    monkeypatch.setattr(pipeline.sources, "search_stock", lambda q, limit=8: [_stock_candidate("x-photo")])
+    monkeypatch.setattr(pipeline.sources, "download_bytes", lambda url, timeout=30: _noise_jpeg(1600, 1000))
+    monkeypatch.setattr(ai_image, "review_image", lambda *a, **k: None)
+    manifest = mf.empty_manifest()
+    res = pipeline._acquire_stock("slug", "subsidy", {"title": "지원금"}, {}, 1200, 630, manifest)
+    assert res is None
+    assert manifest["stock_stats"]["vision_unavailable"] == 1
+
+
+def test_attach_new_post_mixes_stock_ai_styles_and_diagram(site_root, monkeypatch):
+    monkeypatch.setenv(pipeline.STOCK_MODE_ENV, "1")
+    _patch_ai(monkeypatch, stock=False)
+    monkeypatch.setenv(pipeline.STOCK_MODE_ENV, "1")
+    cand = _stock_candidate("house-keys-desk")
+    monkeypatch.setattr(pipeline.sources, "search_stock", lambda q, limit=8: [cand])
+    monkeypatch.setattr(pipeline.sources, "download_bytes", lambda url, timeout=30: _noise_jpeg(1600, 1000))
+    monkeypatch.setattr(ai_image, "review_image", lambda image_bytes, title, description="", *, alt="", mode="ai",
+                        expected_style="", **kw: {"ok": True, "relevant": True, "score": 9, "garbled_text": False,
+                                                  "weird": False, "reason": "통과", "model": "test-vision"})
+    body = "\n\n".join(f"## {i}. 소제목 {i}\n\n본문 문단입니다." for i in range(1, 8)) + "\n"
+    front = {"title": "2027년 청년 월세 지원금 신청 방법", "description": "청년 월세 지원금 대상과 금액을 정리했습니다.",
+             "summary": ["대상: 만 19~34세 무주택 청년", "지원: 월 최대 20만원", "신청: 정부24"]}
+    res = pipeline.attach_post(site_root, "subsidy", "new-mixed-post", front, body)
+    mix = res["mix"]
+    # 대표 = 무료 스톡 실사, 본문 2장 = 서로 다른 AI 화풍, 도표 = 한글 인포그래픽
+    assert mix["cover"]["kind"] == "cover-photo" and mix["cover"]["style"] == "real_photo"
+    kinds = [p["kind"] for p in mix["photos"]]
+    styles = [p["style"] for p in mix["photos"]]
+    assert kinds == ["photo-ai", "photo-ai"]
+    assert len(set(styles)) == 2 and "real_photo" not in styles and "editorial_photo" not in styles
+    assert mix["diagram"] in diagrams.RENDERERS
+    # 매니페스트: 스톡은 출처·라이선스·비전 검수 기록, AI는 화풍·품질·검수 기록
+    m = mf.load_manifest(site_root)
+    cover = m["images"][res["cover_image"]]
+    assert cover["source"] == "Openverse" and cover["topic_check"] == "pass" and cover["credit"].startswith("사진: ")
+    assert cover["license"] == "CC0" and len(cover["sha256"]) == 64
+    for u, st in zip(m["posts"]["new-mixed-post"]["photos"], styles):
+        e = m["images"][u]
+        assert e["kind"] == "photo-ai" and e["style"] == st and e["ai_review"]["ok"] is True
+    # 본문에 대표·사진 2장·도표가 마크다운 지시줄로 들어가고 검증기 이미지 게이트를 통과한다
+    assert res["body"].count("photo-") == 2 and "diagram-1.svg" in res["body"]
+    errs = validate_post.media_errors({"cover_image": res["cover_image"]}, res["body"], site_root)
+    assert errs == [], errs
+
+
+def test_attach_new_post_falls_back_to_ai_and_tries_stock_on_first_body_photo(site_root, monkeypatch):
+    _patch_ai(monkeypatch, stock=False)
+    monkeypatch.setenv(pipeline.STOCK_MODE_ENV, "1")
+    monkeypatch.setattr(pipeline.sources, "search_stock", lambda q, limit=8: [])
+    body = "## 1. 하나\n\n본문\n\n## 2. 둘\n\n본문\n"
+    front = {"title": "2027년 생활 요금 안내", "description": "요금 인상 내용을 정리했습니다.",
+             "summary": ["인상: 평균 3.2%", "시행: 1월 1일", "확인: 공식 공고"]}
+    res = pipeline.attach_post(site_root, "trend", "fallback-post", front, body)
+    mix = res["mix"]
+    assert mix["cover"]["kind"] == "cover-ai" and mix["cover"]["style"] == "editorial_photo"
+    assert mix["photos"][0]["kind"] == "photo-ai"
+    assert mix["photos"][0]["style"] != mix["cover"]["style"]
+    # 다시 실행해도(force 아님) 같은 이미지를 재사용하고 마크다운은 변하지 않는다
+    text1 = (site_root / "content" / "subsidy" / "new-mixed-post.md") if False else None
+    m1 = json.dumps(mf.load_manifest(site_root)["posts"]["fallback-post"], sort_keys=True)
+    res2 = pipeline.attach_post(site_root, "trend", "fallback-post", front, body)
+    m2 = json.dumps(mf.load_manifest(site_root)["posts"]["fallback-post"], sort_keys=True)
+    assert m1 == m2 and res2["mix"] == res["mix"]
