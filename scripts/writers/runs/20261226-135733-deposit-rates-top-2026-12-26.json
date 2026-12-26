@@ -1,0 +1,141 @@
+{
+  "slug": "deposit-rates-top-2026-12-26",
+  "section": "schedule",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-26/02-deposit-rates-top-2026-12-26.json",
+  "started_at": "2026-12-26T13:52:16+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.73,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/deposit-rates-top-2026-12-26/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.05,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "AI 상투 문구 감지: '따라서'",
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.07,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.45,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.87,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": false,
+      "errors": [
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    },
+    {
+      "step": "review_5",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.39,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_5",
+      "ok": false,
+      "errors": [
+        "AI 상투 문구 감지: '제공합니다'"
+      ]
+    }
+  ],
+  "ok": false,
+  "draft_errors": [
+    "본문 분량이 1534자로 schedule 최소 기준 2400자에 모자랍니다(FAQ 제외·공백 포함).",
+    "AI 상투 문구 감지: '제공합니다'"
+  ],
+  "draft": {
+    "title": "2026년 12월 26일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
+    "description": "금융감독원 금융상품한눈에에서 2026-12-26 조회한 은행권 정기예금 158개 금리 옵션 중 최고금리 상위 8개의 기본금리·우대조건을 안내합니다.",
+    "chars": 2432
+  },
+  "final_errors": [
+    "AI 상투 문구 감지: '제공합니다'"
+  ],
+  "metrics": {
+    "chars": 3322,
+    "paragraphs": 18,
+    "sentences": 80,
+    "avg_sentence_len": 40.1,
+    "long_sentences_over_80": 4,
+    "paragraphs_over_4_sentences": 7
+  },
+  "final": {
+    "title": "2026년 12월 26일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
+    "description": "금융감독원 금융상품한눈에에서 2026-12-26 조회한 은행권 정기예금 158개 금리 옵션 중 최고금리 상위 8개의 기본금리와 우대조건을 확인합니다.",
+    "chars": 3322
+  },
+  "error": "검증 실패로 저장하지 않음",
+  "rejected_draft": "scripts/writers/drafts/2026-12-26/deposit-rates-top-2026-12-26.rejected.md",
+  "finished_at": "2026-12-26T13:57:33+09:00"
+}

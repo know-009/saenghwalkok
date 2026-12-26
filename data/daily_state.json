@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-25T01:02:06+09:00",
+  "updated_at": "2026-12-26T14:45:02+09:00",
   "published": {
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
@@ -28,6 +28,15 @@
       "date": "2026-12-25",
       "topic_key": "deposit-rates:2026-12-25",
       "published_at": "2026-12-25T01:02:06+09:00"
+    },
+    "issue-brief-2026-12-26": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "2026년 12월 26일 생활·경제 이슈 — 금리 핵심 정리",
+      "url": "/trend/issue-brief-2026-12-26/",
+      "date": "2026-12-26",
+      "topic_key": "issue:3d149468a529c678",
+      "published_at": "2026-12-26T14:45:02+09:00"
     }
   },
   "topic_keys": {
@@ -41,7 +50,39 @@
     "fortune:2026-12-24": "seed:2026-12-24:daily-fortune-2026-12-24",
     "saving-rates:2026-12-25": "saving-rates-top-2026-12-25",
     "fortune:2026-12-25": "daily-fortune-2026-12-25",
-    "deposit-rates:2026-12-25": "deposit-rates-top-2026-12-25"
+    "deposit-rates:2026-12-25": "deposit-rates-top-2026-12-25",
+    "issue:3d149468a529c678": "issue-brief-2026-12-26"
   },
-  "failures": {}
+  "failures": {
+    "deposit-rates-top-2026-12-26": {
+      "date": "2026-12-26",
+      "section": "schedule",
+      "reason": "AI 상투 문구 감지: '제공합니다'",
+      "at": "2026-12-26T14:45:02+09:00"
+    },
+    "daily-fortune-2026-12-26": {
+      "date": "2026-12-26",
+      "section": "fortune",
+      "reason": "본문 분량이 1991자로 fortune 최소 기준 2000자에 모자랍니다(FAQ 제외·공백 포함).",
+      "at": "2026-12-26T14:45:02+09:00"
+    },
+    "policy-digest-2026-12-26": {
+      "date": "2026-12-26",
+      "section": "trend",
+      "reason": "본문 분량이 2230자로 trend 최소 기준 2400자에 모자랍니다(FAQ 제외·공백 포함).",
+      "at": "2026-12-26T14:45:02+09:00"
+    },
+    "saving-rates-top-2026-12-26": {
+      "date": "2026-12-26",
+      "section": "schedule",
+      "reason": "AI 상투 문구 감지: '물론'",
+      "at": "2026-12-26T14:45:02+09:00"
+    },
+    "finance-brief-2026-12-26": {
+      "date": "2026-12-26",
+      "section": "trend",
+      "reason": "본문 분량이 1868자로 trend 최소 기준 2400자에 모자랍니다(FAQ 제외·공백 포함).",
+      "at": "2026-12-26T14:45:02+09:00"
+    }
+  }
 }

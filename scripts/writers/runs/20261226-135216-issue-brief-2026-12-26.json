@@ -1,0 +1,88 @@
+{
+  "slug": "issue-brief-2026-12-26",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-26/01-issue-brief-2026-12-26.json",
+  "started_at": "2026-12-26T13:48:01+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 10.36,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-brief-2026-12-26/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.74,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문 분량이 2398자로 trend 최소 기준 2400자에 모자랍니다(FAQ 제외·공백 포함)."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.76,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "H2 소제목이 11개입니다. 5~10개(FAQ 소제목 포함)로 맞춰 주세요.",
+    "AI 상투 문구 감지: '이처럼'"
+  ],
+  "draft": {
+    "title": "2026년 12월 26일 생활·경제 이슈 — 금리 핵심 정리",
+    "description": "오늘 많이 찾는 '금리' 관련 기사 8건과 공식 기관 자료를 교차 확인해 날짜·수치·원인만 골라 정리했어요.",
+    "chars": 4455
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 4441,
+    "paragraphs": 18,
+    "sentences": 68,
+    "avg_sentence_len": 63.8,
+    "long_sentences_over_80": 12,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 26일 생활·경제 이슈 — 금리 핵심 정리",
+    "description": "오늘 많이 찾는 '금리' 관련 기사 8건과 공식 기관 자료를 교차 확인해 날짜·수치·원인만 골라 정리했어요.",
+    "chars": 4441
+  },
+  "written": "content/trend/issue-brief-2026-12-26.md",
+  "cover_image": "/assets/images/posts/issue-brief-2026-12-26/cover.jpg",
+  "finished_at": "2026-12-26T13:52:16+09:00"
+}
