@@ -92,6 +92,98 @@ def test_ai_cliche_phrase_is_warning_not_rejection(sample, constants):
     assert any("결론적으로" in w for w in warns), warns
 
 
+def test_ai_meta_instruction_phrase_is_rejected(sample, constants):
+    """AI 작업 지시·메타 문구(팩트 카드·프롬프트·작성 지침·가이드라인·검증기)가 본문에 새면 반려한다."""
+    for sentence in (
+        "팩트 카드에 없는 내용은 임의로 해석하지 않는 것이 가장 안전합니다.",
+        "이 문장은 프롬프트 지시를 반영한 결과입니다.",
+        "작성 지침을 그대로 따른 문장입니다.",
+        "가이드라인에 맞춰 소제목을 붙였습니다.",
+        "검증기를 통과한 글입니다.",
+    ):
+        front, body = sample
+        errs = _errs(front, body + "\n" + sentence + "\n", constants)
+        assert any("AI 작업 지시" in e for e in errs), (sentence, errs)
+
+
+def test_strip_ai_meta_leaks_drops_only_the_leaking_sentence():
+    para = (
+        "발표 시점과 실제 시행 시점에 미세한 차이가 있을 수 있어요. "
+        "세부적인 지원 기준이나 대상은 개별 공고를 꼭 확인해야 해요. "
+        "팩트 카드에 없는 내용은 임의로 해석하지 않는 것이 가장 안전해요. "
+        "정확한 사실관계를 확인하는 태도가 무엇보다 필요해요."
+    )
+    body = (
+        "## 정리\n\n" + para + "\n\n"
+        "![사진](/assets/images/posts/x/photo-1.jpg)\n\n"
+        "프롬프트에 따라 작성한 문장입니다."
+    )
+    out = validate_post.strip_ai_meta_leaks(body)
+    assert "팩트 카드" not in out and "임의로 해석하지" not in out
+    assert "발표 시점과 실제 시행 시점에" in out
+    assert "정확한 사실관계를 확인하는 태도" in out
+    assert "![사진](/assets/images/posts/x/photo-1.jpg)" in out  # 이미지 줄은 그대로 둔다
+    assert "프롬프트" not in out
+    # 남은 문장이 없는 줄은 통째로 사라지고 빈 줄이 3줄 이상 이어지지 않는다.
+    assert "\n\n\n" not in out
+
+
+def test_sanitize_article_strips_ai_meta_phrases_in_all_fields():
+    art = validate_post.sanitize_article(
+        {
+            "title": "적금 금리 안내",
+            "description": "프롬프트에 맞춰 쓴 요약입니다.",
+            "summary": ["팩트 카드에 근거한 요약입니다.", "최고금리는 10%입니다.", "가입 전 공시를 확인하세요."],
+            "body": "## 1. 요약\n\n조건을 확인해요. 작성 지침을 따른 문장이에요.",
+        },
+        section="trend",
+    )
+    assert "프롬프트" not in art["description"]
+    assert art["summary"][0] == "" and art["summary"][1] == "최고금리는 10%입니다."
+    assert "작성 지침" not in art["body"] and "조건을 확인해요" in art["body"]
+    assert validate_post.find_ai_meta_leaks(art["body"]) == []
+
+
+def test_h2_body_bank_mismatch_is_rejected():
+    """'## 케이뱅크 적금 …' 아래에 농협은행 문단이 먼저 오면 소제목-본문 불일치로 잡는다."""
+    bad = (
+        "## 케이뱅크 궁금한 적금 랜덤 우대 방식\n\n"
+        "농협은행의 NH1934월복리적금은 기본금리 2.9%에 최고 6.4%를 적용합니다.\n\n"
+        "케이뱅크의 궁금한 적금은 입금할 때마다 랜덤 우대금리를 줍니다.\n"
+    )
+    errs = validate_post.h2_body_mismatch_errors(bad)
+    assert any("소제목-본문 불일치" in e and "케이뱅크" in e and "농협은행" in e for e in errs), errs
+    good = (
+        "## 케이뱅크 궁금한 적금 랜덤 우대 방식\n\n"
+        "케이뱅크의 궁금한 적금은 입금할 때마다 랜덤 우대금리를 줍니다.\n\n"
+        "농협은행의 NH1934월복리적금은 기본금리 2.9%에 최고 6.4%를 적용합니다.\n"
+    )
+    assert validate_post.h2_body_mismatch_errors(good) == []
+    # 첫 문단이 두 은행을 함께 비교하면 불일치가 아니다.
+    compare = "## 케이뱅크 궁금한 적금 랜덤 우대 방식\n\n케이뱅크와 비교하면 농협은행 상품은 기간이 깁니다.\n"
+    assert validate_post.h2_body_mismatch_errors(compare) == []
+    # 소제목에 은행이 둘 이상이면(비교 소제목) 검사하지 않는다.
+    multi = "## 토스뱅크와 케이뱅크 주요 상품 조건\n\n농협은행의 상품입니다.\n"
+    assert validate_post.h2_body_mismatch_errors(multi) == []
+    # 일반 명칭(지방은행)은 기관으로 세지 않는다.
+    generic = "## 수협은행 및 지방은행 특판 조건\n\n농협은행 상품 설명입니다.\n"
+    assert validate_post.h2_body_mismatch_errors(generic) == ["소제목-본문 불일치: '수협은행 및 지방은행 특판 조건' 소제목 아래 첫 문단이 "
+                                                           "다른 은행(농협은행) 이야기로 시작합니다 — 소제목에 쓴 '수협은행' 내용을 "
+                                                           "바로 아래에 쓰거나 소제목을 본문에 맞게 고치세요."]
+
+
+def test_validate_text_reports_h2_body_mismatch(sample, constants):
+    front, body = sample
+    sec = (
+        "## 7. 케이뱅크 궁금한 적금 랜덤 우대\n\n"
+        "농협은행의 NH1934월복리적금은 기본금리 2.9%에 최고 6.4%를 적용합니다.\n\n"
+        "케이뱅크의 궁금한 적금은 입금할 때마다 랜덤 우대금리를 줍니다.\n\n"
+    )
+    body2 = body.replace("## 자주 묻는 질문 (FAQ)", sec + "## 자주 묻는 질문 (FAQ)")
+    errs = _errs(front, body2, constants)
+    assert any("소제목-본문 불일치" in e and "케이뱅크" in e for e in errs), errs
+
+
 def test_sanitize_light_cliches_by_tone():
     """'제공합니다'·'물론' 같은 가벼운 표현은 톤에 맞게 자동 치환한다."""
     src = "은행이 우대 이율을 제공합니다. 물론, 조건을 채워야 합니다."

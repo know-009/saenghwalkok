@@ -45,6 +45,11 @@ REPORT_REL = Path("data") / "daily_reports"
 DRAFTS_REJECTED_REL = Path("drafts") / "rejected"
 # 목표 편수(count) 밖 예비 후보로 추가 시도할 수 있는 상한(무한 루프·과도한 LLM 비용 방지).
 FALLBACK_EXTRA_ATTEMPTS = 3
+# count=2~3 요청 시에는 최소 2편(MIN_PUBLISHED_TARGET)을 보장하기 위해
+# 예비 후보를 후보 소진 또는 이 하루 상한까지 이어서 시도한다.
+# (예전 count+3 상한은 예: count=3→6회에서 예비 후보가 남아 있어도 일찍 멈췄다.)
+MAX_DAILY_ATTEMPTS = 12
+MIN_PUBLISHED_TARGET = 2
 
 
 def now_kst() -> datetime:
@@ -455,7 +460,11 @@ def run_pipeline(root: Path = ROOT, *, today: str | None = None, count: int = 3,
     reserve_pool = [c for c in available if (c["plan"]["section"], c["plan"]["slug"]) not in chosen]
     reserve = select_daily(reserve_pool, len(reserve_pool), today) if reserve_pool else []
     queue = selected + reserve
-    max_attempts = min(len(queue), count + FALLBACK_EXTRA_ATTEMPTS)
+    if count >= MIN_PUBLISHED_TARGET:
+        # count=2~3이면 최소 2편이 채워질 때까지 예비 후보를 후보 소진/하루 상한까지 시도한다.
+        max_attempts = min(len(queue), MAX_DAILY_ATTEMPTS)
+    else:
+        max_attempts = min(len(queue), count + FALLBACK_EXTRA_ATTEMPTS)
     report["candidates"]["reserve"] = [
         {"slug": c["plan"]["slug"], "section": c["plan"]["section"], "bucket": c.get("bucket"),
          "topic_key": c.get("topic_key")} for c in reserve

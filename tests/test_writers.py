@@ -192,3 +192,47 @@ def test_first_review_receives_draft_validation_errors(tmp_path, monkeypatch):
     generate.generate_one(plan_path, no_write=True)
     assert prompts, "검수 호출이 있어야 한다"
     assert "검증기에서 잡힌 오류" in prompts[0] and "검증 실패 테스트" in prompts[0]
+
+
+def test_prompts_ban_ai_meta_phrases_and_h2_body_mismatch():
+    plans = sorted(PLAN_DIR.rglob("*.json"))
+    plan = generate.load_plan(plans[0])
+    prompts = (generate.draft_prompt(plan),
+               generate.review_prompt(plan, {"title": "t", "description": "d", "body": "b"}))
+    for prompt in prompts:
+        for needle in ("소제목-본문 일치", "소제목", "팩트 카드", "프롬프트", "작성 지침", "가이드라인", "검증기", "케이뱅크"):
+            assert needle in prompt, f"프롬프트 누락: {needle}"
+        assert "불일치" in prompt
+
+
+def test_generate_one_strips_ai_meta_phrases_before_validate(tmp_path, monkeypatch):
+    root = tmp_path / "site"
+    (root / "scripts" / "writers").mkdir(parents=True)
+    (root / "content").mkdir()
+    monkeypatch.setattr(generate, "ROOT", root)
+    monkeypatch.setattr(generate, "SCRIPTS_DIR", root / "scripts")
+    plan = {"slug": "meta-leak-sample", "section": "fortune", "title": "AI 메타 문구 제거 테스트 제목",
+            "description": "생성 후처리에서 AI 메타 문구가 지워지는지 확인하는 테스트 설명입니다.",
+            "date": "2026-12-26", "updated": "2026-12-26", "year": 2026,
+            "facts": ["사실 1", "사실 2", "사실 3"]}
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+    art = {"title": "테스트 제목", "description": "테스트 설명", "summary": ["팩트 카드에 근거한 요약입니다."],
+           "body": "## 1. 테스트\n\n본문 문장입니다. 팩트 카드에 없는 내용은 임의로 해석하지 않습니다."}
+    captured: dict = {}
+
+    def fake_call(role, prompt, **kw):
+        return {"ok": True, "text": json.dumps(art, ensure_ascii=False), "provider": "fake", "model": "fake"}
+
+    def fake_validate(plan_, art_, constants_, cover_image=None):
+        captured["body"] = art_["body"]
+        captured["summary"] = list(art_.get("summary") or [])
+        return ["검증 실패 테스트"]
+
+    monkeypatch.setattr(generate.llm, "call", fake_call)
+    monkeypatch.setattr(generate, "attach_media", lambda plan_, art_: "")
+    monkeypatch.setattr(generate, "validate_article", fake_validate)
+    generate.generate_one(plan_path, no_write=True)
+    assert "팩트 카드" not in captured["body"]
+    assert "본문 문장입니다." in captured["body"]
+    assert "팩트 카드" not in " ".join(captured["summary"])

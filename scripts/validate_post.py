@@ -249,6 +249,77 @@ def sentence_metrics(body: str) -> tuple[float, int]:
     return avg, max_para
 
 
+# ── 소제목(H2)-본문 불일치 가벼운 검사 ─────────────────────────────────
+# 소제목에 특정 은행을 하나만 쓴 경우, 그 아래 첫 산문 문단이 다른 은행 이야기로 시작하면
+# 불일치로 본다(예: '## 케이뱅크 궁금한 적금 …' 아래 '농협은행의 …' 문단).
+# '지방은행·시중은행' 같은 일반 명칭은 기관으로 세지 않아 오탐을 줄인다.
+_BANK_ENTITY_RE = re.compile(r"([가-힣A-Za-z]{2,12}?(?:은행|뱅크))")
+_GENERIC_BANK_NAMES = {
+    "지방은행", "시중은행", "저축은행", "은행", "인터넷은행", "특수은행", "상업은행", "국책은행",
+}
+
+
+def _bank_entities(text: str) -> list[str]:
+    out: list[str] = []
+    for m in _BANK_ENTITY_RE.finditer(text):
+        name = m.group(1)
+        if name in _GENERIC_BANK_NAMES:
+            continue
+        if name not in out:
+            out.append(name)
+    return out
+
+
+def h2_body_mismatch_errors(body: str) -> list[str]:
+    """H2 소제목과 바로 아래 첫 문단의 대상(은행)이 어긋나는지 가볍게 점검한다."""
+    errors: list[str] = []
+    sections: list[tuple[str, list[str]]] = []
+    cur_heading: str | None = None
+    cur_lines: list[str] = []
+    for line in body.replace("\r\n", "\n").split("\n"):
+        if re.match(r"^##\s+\S", line):
+            if cur_heading is not None:
+                sections.append((cur_heading, cur_lines))
+            cur_heading = line[2:].strip()
+            cur_lines = []
+        elif cur_heading is not None:
+            cur_lines.append(line)
+    if cur_heading is not None:
+        sections.append((cur_heading, cur_lines))
+    for heading, sec_lines in sections:
+        if FAQ_HEADING_RE.match("## " + heading):
+            continue
+        ents = _bank_entities(heading)
+        if len(ents) != 1:
+            continue
+        bank = ents[0]
+        para: list[str] = []
+        for ln in sec_lines:
+            s = ln.strip()
+            if not s:
+                if para:
+                    break
+                continue
+            if (s.startswith(("#", "|", "<", "!")) or IMAGE_LINE_RE.match(s)
+                    or re.match(r"^(?:[-*+]|\d+\.)\s+", s)):
+                if para:
+                    break
+                continue
+            para.append(s)
+        if not para:
+            continue
+        first_para = " ".join(para)
+        if bank in first_para:
+            continue
+        others = [e for e in _bank_entities(first_para) if e != bank]
+        if others:
+            errors.append(
+                f"소제목-본문 불일치: '{heading}' 소제목 아래 첫 문단이 다른 은행({', '.join(others)}) "
+                f"이야기로 시작합니다 — 소제목에 쓴 '{bank}' 내용을 바로 아래에 쓰거나 소제목을 본문에 맞게 고치세요."
+            )
+    return errors
+
+
 def h2_median_chars(content_body: str) -> float:
     # 이미지 지시줄(사진·도표)은 사이트가 자동 삽입하므로 H2 간 분량 계산에서는 뺀다(alt·캡션 글자가 섞이지 않게).
     body = "\n".join(ln for ln in content_body.split("\n") if not IMAGE_LINE_RE.match(ln.strip()))
@@ -287,6 +358,93 @@ CLICHE_SOFT_REPLACEMENTS = {
 }
 # 문장 첫머리 군더더기 '물론,' — '~은 물론 ~도' 구성은 자연스러운 한국어라 건드리지 않는다.
 _INITIAL_MULLON_RE = re.compile(r"(^|[.!?]\s+|\n\s*)물론[,，]?\s+")
+
+# AI 작업 지시·메타 문구 혼입(2026-12-26) — 프롬프트·작성 지침·팩트 카드 같은 내부 용어가
+# 본문에 새어 나오면 독자에게는 의미 없는 문장이므로 반려(hard error)하고,
+# 생성 후처리(strip_ai_meta_leaks)에서 해당 문장을 안전하게 지운다.
+AI_META_LEAK_PATTERNS: list[tuple[str, str]] = [
+    (r"팩트\s*카드", "팩트 카드"),
+    (r"프롬프트", "프롬프트"),
+    (r"작성\s*지침", "작성 지침"),
+    (r"가이드라인", "가이드라인"),
+    (r"검증기", "검증기"),
+    (r"프론트\s*매터|front\s*matter", "front matter"),
+    (r"JSON\s*(?:객체|형식|스펙)", "JSON 형식"),
+    (r"임의로\s*(?:해석|만들|지어|추가|쓰)", "임의로 해석·생성"),
+    (r"지어내지\s*(?:마|말)", "지어내지 마세요"),
+    (r"근거로\s*쓰세요", "근거로 쓰세요"),
+    (r"시스템\s*(?:지시|명령|프롬프트)", "시스템 지시"),
+    (r"요약에\s*없으면", "요약에 없으면"),
+]
+_META_SENT_SPLIT_RE = re.compile(r"(?<=[.!?。！？])\s+")
+
+
+def _has_ai_meta_leak(sentence: str) -> bool:
+    return any(re.search(pat, sentence, re.I) for pat, _ in AI_META_LEAK_PATTERNS)
+
+
+def find_ai_meta_leaks(text: str) -> list[tuple[str, str]]:
+    """AI 작업 지시·메타 문구('팩트 카드'·'프롬프트' 등)가 새어 나온 문장을 찾는다.
+
+    같은 라벨은 첫 문장만 보고해 오류 목록이 길어지지 않게 한다. 이미지 줄·코드 펜스는 건너뛴다.
+    """
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    in_fence = False
+    for raw in (text or "").replace("\r\n", "\n").split("\n"):
+        s = raw.strip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or not s or IMAGE_LINE_RE.match(s):
+            continue
+        for sent in _META_SENT_SPLIT_RE.split(s):
+            sent = sent.strip()
+            if not sent or not _has_ai_meta_leak(sent):
+                continue
+            for pat, label in AI_META_LEAK_PATTERNS:
+                if label in seen or not re.search(pat, sent, re.I):
+                    continue
+                seen.add(label)
+                found.append((label, sent[:90]))
+    return found
+
+
+def strip_ai_meta_leaks(text: str) -> str:
+    """AI 작업 지시·메타 문구가 섞인 문장을 생성 후처리에서 제거한다(제목·설명·요약·본문 공통).
+
+    - 이미지 줄·표 행·소제목(#)·코드 펜스는 건드리지 않는다(검증기가 별도로 차단).
+    - 목록·인용 줄은 접두어를 살리고 문제 문장만 지운다.
+    - 한 줄의 모든 문장이 지워지면 그 줄을 비우고, 3줄 이상 연속 빈 줄은 2줄로 줄인다.
+    """
+    if not text or not _has_ai_meta_leak(text):
+        return text
+    out: list[str] = []
+    in_fence = False
+    for raw in text.replace("\r\n", "\n").split("\n"):
+        s = raw.strip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            out.append(raw)
+            continue
+        if in_fence or not s or IMAGE_LINE_RE.match(s) or s.startswith(("#", "|")):
+            out.append(raw)
+            continue
+        prefix = ""
+        body_line = raw
+        m = re.match(r"^(\s*(?:[-*+]|\d+\.)\s+|>\s?)", raw)
+        if m:
+            prefix = m.group(1)
+            body_line = raw[len(prefix):]
+        sents = [x for x in _META_SENT_SPLIT_RE.split(body_line) if x.strip()]
+        kept = [x.strip() for x in sents if not _has_ai_meta_leak(x)]
+        if len(kept) == len(sents):
+            out.append(raw)
+        elif kept:
+            out.append(prefix + " ".join(kept).strip())
+        # kept가 비면 그 줄은 지운다.
+    result = re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+    return result + ("\n" if text.endswith("\n") else "")
 
 
 def load_constants(path: Path | str | None = None) -> list[dict]:
@@ -663,6 +821,17 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
     if faq_items and len(faq_items) < 3:
         errors.append(f"FAQ 항목이 {len(faq_items)}개입니다. 3개 이상으로 채워 주세요.")
 
+    # (6-1) AI 작업 지시·메타 문구 혼입 금지(팩트 카드·프롬프트·작성 지침·가이드라인·검증기 등)
+    summary_text = "\n".join(str(s) for s in summary) if isinstance(summary, list) else ""
+    for label, snippet in find_ai_meta_leaks("\n".join(x for x in (title, desc, summary_text, body) if x)):
+        errors.append(
+            f"AI 작업 지시·메타 문구가 본문에 남아 있습니다('{label}'): “{snippet}” — "
+            "이런 내부 지시 문구는 지우고, 독자에게 필요한 확인 안내로 다시 쓰세요."
+        )
+
+    # (6-2) 소제목(H2)-본문 불일치 가벼운 검사(특정 은행 소제목 아래 다른 은행 첫 문단)
+    errors.extend(h2_body_mismatch_errors(body))
+
     # (7) 외부 공식 출처 링크(본문 링크 1개 이상, 운세 예외)
     if section not in SOURCE_EXEMPT_SECTIONS:
         ext_links = re.findall(r"\]\((https://[^)\s]+)\)", body)
@@ -752,14 +921,14 @@ def sanitize_ai_cliches(text: str, tone: str = "") -> str:
 
 
 def sanitize_article(art: dict, section: str = "") -> dict:
-    """초안 dict(title·description·summary·body)의 가벼운 AI 상투 표현을 일괄 정리한다."""
+    """초안 dict(title·description·summary·body)의 AI 상투 표현·AI 메타 지시 문구를 일괄 정리한다."""
     tone = SECTION_TONE.get(section, "")
     out = dict(art)
     for key in ("title", "description", "body"):
         if isinstance(out.get(key), str):
-            out[key] = sanitize_ai_cliches(out[key], tone)
+            out[key] = strip_ai_meta_leaks(sanitize_ai_cliches(out[key], tone))
     if isinstance(out.get("summary"), list):
-        out["summary"] = [sanitize_ai_cliches(str(s), tone) for s in out["summary"]]
+        out["summary"] = [strip_ai_meta_leaks(sanitize_ai_cliches(str(s), tone)) for s in out["summary"]]
     return out
 
 

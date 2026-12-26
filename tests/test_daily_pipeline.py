@@ -461,7 +461,8 @@ def test_rejected_candidate_falls_back_to_reserve_until_count_reached(tmp_path):
     assert rep["published_slugs"] == expected_slugs
     assert rep["attempts"] == 3 and rep["fallback_used"] == 1
     assert seen == [fail_slug, selected[1]["plan"]["slug"], reserve[0]["plan"]["slug"]]
-    assert rep["candidates"]["max_attempts"] == 5  # count 2 + 예비 여유 3
+    # count=2~3 요청은 최소 2편 보장을 위해 예비 후보를 하루 상한(MAX_DAILY_ATTEMPTS)까지 시도한다.
+    assert rep["candidates"]["max_attempts"] == min(len(available), daily_pipeline.MAX_DAILY_ATTEMPTS) == 12
     assert [c["slug"] for c in rep["candidates"]["reserve"]][0] == reserve[0]["plan"]["slug"]
     rejected = [a for a in rep["articles"] if not a["ok"]]
     assert [a["slug"] for a in rejected] == [fail_slug]
@@ -538,6 +539,81 @@ def test_fallback_stops_when_reserve_candidates_exhausted(tmp_path):
     assert rep["attempts"] == 2 and rep["fallback_used"] == 1
     assert set(seen) == keep
     assert len(rep["articles"]) == 2
+
+
+def test_count_3_keeps_trying_reserve_past_old_cap_until_three_published(tmp_path):
+    """count=3: 예전 상한(6회)에서 멈추지 않고 예비 후보를 이어서 시도해 3편을 채운다."""
+    root = _prep_root(tmp_path)
+    daily_pipeline.save_state(root, daily_pipeline.default_state())
+    available, _ = daily_pipeline.filter_candidates(
+        sectors.build_candidates(sample_collected(), TODAY), daily_pipeline.default_state(), root, TODAY)
+    selected = daily_pipeline.select_daily(available, 3, TODAY)
+    chosen = {(c["plan"]["section"], c["plan"]["slug"]) for c in selected}
+    reserve_pool = [c for c in available if (c["plan"]["section"], c["plan"]["slug"]) not in chosen]
+    reserve = daily_pipeline.select_daily(reserve_pool, len(reserve_pool), TODAY)
+    queue_slugs = [c["plan"]["slug"] for c in selected + reserve]
+    # 앞 5개(선택 3 + 예비 2)가 반려되면 예전 상한(3+3=6회)으로는 1편만 채우고 멈췄다.
+    fail_slugs = set(queue_slugs[:5])
+    seen: list[str] = []
+
+    def gen(plan_path, **kw):
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+        slug, section = plan["slug"], plan["section"]
+        seen.append(slug)
+        if slug in fail_slugs:
+            return {"ok": False, "slug": slug, "section": section, "error": "LLM 실패", "final_errors": ["실패"]}
+        (root / "content" / section).mkdir(parents=True, exist_ok=True)
+        (root / "content" / section / f"{slug}.md").write_text("## 1. 테스트\n\n본문", encoding="utf-8")
+        return {"ok": True, "slug": slug, "section": section,
+                "final": {"title": plan["title"], "chars": 3000}, "cover_image": ""}
+
+    rep = daily_pipeline.run_pipeline(root, today=TODAY, count=3, skip_collect=True, generate_fn=gen,
+                                      validate_fn=lambda p: [], skip_build=True, skip_tests=True,
+                                      skip_layout=True)
+    assert rep["status"] == "published"
+    assert rep["published_count"] == 3
+    assert rep["candidates"]["max_attempts"] == min(len(available), daily_pipeline.MAX_DAILY_ATTEMPTS)
+    assert rep["candidates"]["max_attempts"] > 6
+    assert rep["attempts"] == 8  # 5건 반려 + 3건 통과
+    assert rep["fallback_used"] == 5
+    assert seen == queue_slugs[:8]
+
+
+def test_count_3_single_pass_out_of_exhausted_queue_still_publishes(tmp_path):
+    """일부(대다수) 글이 반려돼도 통과한 글이 1편 이상이면 정상 발행된다."""
+    root = _prep_root(tmp_path)
+    keep = {"deposit-rates-top-2026-12-25", "saving-rates-top-2026-12-25", "daily-fortune-2026-12-25"}
+    st = daily_pipeline.default_state()
+    for c in sectors.build_candidates(sample_collected(), TODAY):
+        if c["plan"]["slug"] not in keep:
+            st["topic_keys"][c["topic_key"]] = "seed"
+    daily_pipeline.save_state(root, st)
+    available, _ = daily_pipeline.filter_candidates(
+        sectors.build_candidates(sample_collected(), TODAY), st, root, TODAY)
+    queue = daily_pipeline.select_daily(available, len(available), TODAY)
+    pass_slug = queue[-1]["plan"]["slug"]
+    seen: list[str] = []
+
+    def gen(plan_path, **kw):
+        plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+        slug, section = plan["slug"], plan["section"]
+        seen.append(slug)
+        if slug != pass_slug:
+            return {"ok": False, "slug": slug, "section": section, "error": "LLM 실패", "final_errors": ["실패"]}
+        (root / "content" / section).mkdir(parents=True, exist_ok=True)
+        (root / "content" / section / f"{slug}.md").write_text("## 1. 테스트\n\n본문", encoding="utf-8")
+        return {"ok": True, "slug": slug, "section": section,
+                "final": {"title": plan["title"], "chars": 3000}, "cover_image": ""}
+
+    rep = daily_pipeline.run_pipeline(root, today=TODAY, count=3, skip_collect=True, generate_fn=gen,
+                                      validate_fn=lambda p: [], skip_build=True, skip_tests=True,
+                                      skip_layout=True)
+    assert rep["status"] == "published"
+    assert rep["published_count"] == 1
+    assert rep["published_slugs"] == [pass_slug]
+    assert rep["has_changes"] is True
+    assert rep["attempts"] == len(available) == 3
+    assert seen[-1] == pass_slug
 
 
 def test_pipeline_archives_generator_staging_draft(tmp_path):
