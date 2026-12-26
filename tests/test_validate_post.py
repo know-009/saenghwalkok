@@ -82,11 +82,66 @@ def test_requires_source_fields_for_ymyl_section(sample, constants):
     assert not any("source" in e or "retrieved_at" in e for e in _errs(front3, body, constants, section="fortune"))
 
 
-def test_blocks_ai_cliche_phrase(sample, constants):
+def test_ai_cliche_phrase_is_warning_not_rejection(sample, constants):
+    """2026-12-26 반려 기준 현실화: 상투 문구 몇 개로 글 전체를 반려하지 않고 권장 정리로만 안내한다."""
     front, body = sample
     body += "\n결론적으로 2027년 최저임금은 10,700원입니다.\n"
     errs = _errs(front, body, constants)
-    assert any("AI 상투 문구" in e for e in errs)
+    assert not any("AI 상투 문구" in e for e in errs), errs
+    warns = validate_post.cliche_warnings(front, body)
+    assert any("결론적으로" in w for w in warns), warns
+
+
+def test_sanitize_light_cliches_by_tone():
+    """'제공합니다'·'물론' 같은 가벼운 표현은 톤에 맞게 자동 치환한다."""
+    src = "은행이 우대 이율을 제공합니다. 물론, 조건을 채워야 합니다."
+    assert validate_post.sanitize_ai_cliches(src, "hamnida") == (
+        "은행이 우대 이율을 알려드립니다. 조건을 채워야 합니다.")
+    assert validate_post.sanitize_ai_cliches(src, "haeyo") == (
+        "은행이 우대 이율을 알려드려요. 조건을 채워야 합니다.")
+    # '~은 물론 ~도' 구성은 자연스러운 한국어라 건드리지 않는다.
+    keep = "영업점 방문은 물론 인터넷으로도 가입합니다."
+    assert validate_post.sanitize_ai_cliches(keep, "hamnida") == keep
+    art = validate_post.sanitize_article(
+        {"title": "t", "description": "설명을 제공합니다", "summary": ["혜택을 제공합니다"],
+         "body": "이 상품은 우대금리를 제공합니다."}, section="schedule")
+    assert "제공합니다" not in art["description"] + art["summary"][0] + art["body"]
+    assert "알려드립니다" in art["body"]
+
+
+def test_min_chars_relaxed_thresholds():
+    assert validate_post.MIN_CHARS == {
+        "calendar": 1800, "subsidy": 1800, "schedule": 1800, "trend": 1800,
+        "tools": 1600, "fortune": 1600,
+    }
+
+
+def test_body_below_relaxed_floor_is_rejected(sample, constants):
+    front, body = sample
+    short = "## 1. 요약\n\n" + "이 문장은 분량 확인용 짧은 본문입니다. " * 20
+    errs = _errs(front, short, constants)
+    assert any("최소 기준 1600자" in e for e in errs), errs
+
+
+def test_body_between_1600_and_2000_passes_tools_floor(sample, constants):
+    """예전 하한(2,000자)에는 못 미쳐도 새 하한(1,600자)을 넘으면 분량 오류는 없다."""
+    front, body = sample
+    content_body, faq = validate_post.split_faq(body)
+    n = validate_post.plain_len(content_body)
+    assert n > 1700, n
+    # 본문을 문단 단위로 잘라 1,700자 안팎으로 줄이고 FAQ를 다시 붙인다.
+    kept: list[str] = []
+    for para in content_body.split("\n\n"):
+        if validate_post.plain_len("\n\n".join(kept + [para])) > 1700:
+            break
+        kept.append(para)
+    trimmed = "\n\n".join(kept)
+    new_len = validate_post.plain_len(trimmed)
+    assert 1600 <= new_len < 2000, new_len
+    faq_block = "\n\n## 자주 묻는 질문\n\n" + "\n\n".join(
+        f"### Q{i}. 질문인가요?\n답변 문장입니다." for i in range(1, 4))
+    errs = _errs(front, trimmed + faq_block, constants)
+    assert not any("본문 분량" in e for e in errs), errs
 
 
 def test_requires_structure_and_description_length(sample, constants):

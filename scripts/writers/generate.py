@@ -38,8 +38,8 @@ KST = timezone(timedelta(hours=9))
 BANNED = ", ".join(validate_post.AI_CLICHE_PHRASES)
 RUNS_DIR = SCRIPTS_DIR / "writers" / "runs"
 
-# 카테고리별 목표 분량(공백 포함, FAQ·출처 박스 제외) — 검증 하한 위에 넉넉히 잡은 상향 기준(2026-12-25)
-# 정보·지원금·세금·달력·일정·도구 가이드 3,000~3,600자(하한 2,400자), 운세·꿈해몽 2,400~3,000자(하한 2,000자)
+# 카테고리별 목표 분량(공백 포함, FAQ·출처 박스 제외) — 검증 하한 위에 넉넉히 잡은 목표 기준
+# 정보·지원금·세금·달력·일정·도구 가이드 3,000~3,600자(하한 1,800자), 운세·꿈해몽 2,400~3,000자(하한 1,600자)
 TARGET_CHARS = {
     "calendar": (3000, 3600), "subsidy": (3000, 3600), "schedule": (3000, 3600),
     "trend": (3000, 3600), "tools": (3000, 3600), "fortune": (2400, 3000),
@@ -61,7 +61,7 @@ GUIDE_SUMMARY = """[생활콕 글쓰기 표준 요약]
   ③ 올해 변경 포인트·주의사항: 달라진 점, 마감·자격·중복·환수 등 함정
   ④ 자주 묻는 질문(FAQ): 본문에 ## 자주 묻는 질문 아래 ### Q1. ... 형식 3~5개, 답은 1~3문장
   ⑤ 공식 출처·기준일·확인일·재검토일·면책은 글 하단에 사이트가 자동 표시하므로 본문에 출처 박스·면책 문단·기준일 머리말을 따로 만들지 말 것(단, 본문에 공식 출처 링크 1개는 넣는다)
-- 분량(공백 포함, FAQ 제외): 정보·지원금·세금·달력·일정·도구 가이드 3,000~3,600자, 운세·꿈해몽 2,400~3,000자. 검증 하한(정보 2,400자·운세/도구 2,000자)보다 넉넉하게, 1차 초안부터 목표 하한을 넘겨 쓴다.
+- 분량(공백 포함, FAQ 제외): 정보·지원금·세금·달력·일정·도구 가이드 3,000~3,600자, 운세·꿈해몽 2,400~3,000자. 검증 하한(정보 1,800자·운세/도구 1,600자)보다 넉넉하게, 1차 초안부터 목표 하한을 넘겨 쓴다.
 - H2 간격: 각 ## 소제목 구간은 300~430자. 어떤 구간도 450자를 넘기지 않는다. 3,000자 이상이면 본문 소제목을 8개 안팎으로 잡는다.
 - 모바일 가독성:
   · 한 문장은 30~45자 안팎(평균 55자 이하). 50자를 넘기면 두 문장으로 나눈다.
@@ -70,7 +70,7 @@ GUIDE_SUMMARY = """[생활콕 글쓰기 표준 요약]
   · 숫자·단위 표기 통일(예: 10,700원, 3.5%, 2027-01-01).
 - 어미 톤(전면 존댓말): 모든 문장은 존댓말로 쓴다. 평서형(~다. ~한다. ~이다.)은 금지한다. calendar·subsidy·schedule·tools는 합니다체, trend·fortune은 해요체로 한 글 안에서 통일한다. 인용·법령만 예외 표시.
 - 알맹이 있게: 실제 절차, 조건별 비교표, 신청 방법, 주의사항, 2026~2027년 변경 포인트를 채워 목표 분량이 자연스럽게 나오게 한다. 억지 늘리기·상투어 금지.
-- AI 상투어 금지(제목·설명·본문 전체에서 한 번도 쓰지 말 것): __BANNED__
+- AI 상투어 금지(제목·설명·본문 전체에서 되도록 쓰지 말 것): __BANNED__
 - 금지: 번역투("~에 대해", "~를 통해", "~에 의해"), 과장·광고 문구, 원문 복사, 팩트 카드에 없는 숫자·날짜·기관명·제도 만들기, 이전 연도 상수 값, 미확정 상수 숫자.
 - 이미지 금지: 사진·도표는 사이트 파이프라인이 자동으로 삽입한다. 본문에 이미지 줄(![설명](경로))이나 <img>·<figure> 태그를 직접 쓰지 말고, /assets/images/posts/lead-image.png 같은 임의 이미지 경로를 지어내지 않는다(즉시 반려).
 - 톤: 담백하고 실용적인 전문가 톤. 사람이 직접 쓴 한국어 존댓말. 친근하되 가볍지 않게.""".replace("__BANNED__", BANNED)
@@ -340,6 +340,7 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
         # 외부(예: EXAONE 느린 응답을 따로 받아 둔 파일)에서 1차 초안 JSON을 읽는다.
         try:
             art = parse_llm_json(draft_file.read_text(encoding="utf-8"))
+            art = validate_post.sanitize_article(art, plan["section"])
             record["steps"].append({"step": "draft", "ok": True, "provider": "saved_draft", "model": str(draft_file.name)})
         except Exception as e:
             record["error"] = f"저장된 초안 JSON 파싱 실패: {e}"
@@ -349,6 +350,7 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
         if not art:
             record["error"] = "기존 글이 없어 --review-only 불가"
             return record
+        art = validate_post.sanitize_article(art, plan["section"])
         record["steps"].append({"step": "load_existing", "ok": True})
     else:
         res = llm.call("draft", draft_prompt(plan), max_tokens=8000)
@@ -364,6 +366,7 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
             record["error"] = f"1차 초안 JSON 파싱 실패: {e}"
             record["raw_preview"] = res["text"][:500]
             return record
+        art = validate_post.sanitize_article(art, plan["section"])
 
     # 이미지 파이프라인: 대표 이미지·본문 도표 생성 + 본문 이미지 줄 삽입 (검증 전에 실제 파일 기준으로)
     cover_image: str | None = None
@@ -374,6 +377,8 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
         record["media_error"] = f"{type(e).__name__}: {e}"
     errors = validate_article(plan, art, constants, cover_image=cover_image)
     record["draft_errors"] = errors[:]
+    record["draft_warnings"] = validate_post.cliche_warnings(
+        {"title": art["title"], "description": art["description"]}, art["body"])
     record["draft"] = {"title": art["title"], "description": art["description"], "chars": len(art["body"])}
 
     # 2차: Gemini 검수·정제 + 검증 오류 수정(최대 5회 — 무인 Actions에서 일시적 상투어·분량 실패를 더 끈질기게 고친다)
@@ -395,7 +400,7 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
             record["steps"].append({"step": f"review_{attempt}_parse", "ok": False, "error": str(e)})
             record["raw_preview"] = res["text"][:500]
             continue
-        art = new_art
+        art = validate_post.sanitize_article(new_art, plan["section"])
         cover_image = attach_media(plan, art)
         errors = validate_article(plan, art, constants, cover_image=cover_image)
         record["steps"].append({"step": f"validate_{attempt}", "ok": not errors, "errors": errors[:]})

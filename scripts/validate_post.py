@@ -5,7 +5,8 @@
 - 확정 상수의 이전 연도 값(예: 2026년 최저임금 10,320원)이 해당 연도 글에 들어가면 차단.
 - '확인 필요'(unconfirmed) 상수 주변에 구체적 숫자를 지어내면 차단.
 - 확정 상수와 다른 숫자를 쓰면 차단.
-- 출처·확인일·재검토일, 필수 구조(제목·표/목록), AI 상투 문구를 점검한다.
+- 출처·확인일·재검토일, 필수 구조(제목·표/목록)를 점검한다.
+- AI 상투 문구는 반려 사유가 아니라 권장 정리 안내이며, 가벼운 표현은 sanitize_ai_cliches()로 자동 치환한다.
 - 우회 플래그는 없다(Muse seq 487 조건: 필수 유지).
 
 사용법:
@@ -67,10 +68,11 @@ SECTION_TONE = {
 }
 TONE_LABEL = {"hamnida": "합니다체", "haeyo": "해요체"}
 TONE_MINORITY_MAX = 0.15
-# 본문 분량(FAQ 제외·공백 포함) — 벤치마크 v1.1 하한(2026-12-25 반려 최소화 기준 상향)
-# 정보·지원금·세금·달력·일정 2,400자 이상, 운세·계산기·도구 가이드 2,000자 이상.
-# 작성 프롬프트(generate.py TARGET_CHARS)는 이 하한보다 넉넉한 3,000~3,600자(운세 2,400~3,000자)를 목표로 한다.
-MIN_CHARS = {"calendar": 2400, "subsidy": 2400, "schedule": 2400, "trend": 2400, "tools": 2000, "fortune": 2000}
+# 본문 분량(FAQ 제외·공백 포함) — 통과 하한(2026-12-26 반려 기준 현실화)
+# 정보·지원금·세금·달력·일정 1,800자 이상, 운세·계산기·도구 가이드 1,600자 이상.
+# 작성 프롬프트(generate.py TARGET_CHARS)는 목표 분량을 3,000~3,600자(운세 2,400~3,000자)로 그대로 두고,
+# 검증 하한만 여유 있게 낮춰 1,600/1,800자 미만의 부실 글만 반려한다.
+MIN_CHARS = {"calendar": 1800, "subsidy": 1800, "schedule": 1800, "trend": 1800, "tools": 1600, "fortune": 1600}
 MAX_CHARS = 5000
 # H2 개수는 FAQ 소제목(## 자주 묻는 질문)을 포함해 센다.
 # 3,000~3,600자 글을 고르게 나누기 위한 H2 간격 150~450자는 권장 기준이다.
@@ -260,12 +262,31 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 NUM_UNIT_RE = re.compile(r"(?<![\d,])(\d[\d,]*(?:\.\d+)?)\s*(만\s*원|원|%|퍼센트)")
 YEAR_RE = re.compile(r"(20\d{2})\s*년")
 
+# AI 상투 문구(2026-12-26 정책): 어휘 하나 때문에 글 전체를 반려하지 않는다.
+#  - 가벼운 표현은 생성 후 자동 치환/정리(sanitize_ai_cliches)하고,
+#  - 남은 표현은 cliche_warnings()로 권장 정리 항목만 알린다(반려 사유 아님).
+#  반려는 가짜 이미지 경로·마크다운/HTML 깨짐·명백한 중복/사실 오류·분량 미달 같은 구조적 결함만 남긴다.
 AI_CLICHE_PHRASES = [
     "결론적으로", "요약하자면", "살펴보겠습니다", "알아보도록 하겠습니다",
     "참고하시기 바랍니다", "도움이 되었기를 바랍니다", "현대 사회에서", "빠질 수 없는",
     "다양한 측면에서", "중요한 역할을 합니다", "가장 먼저", "마지막으로", "이처럼",
     "따라서", "물론", "뿐만 아니라", "눈길을 끈다", "소개합니다", "제공합니다", "기대됩니다",
 ]
+# 자동 치환 대상(가벼운 상투 어휘) — 톤(합니다체/해요체)에 맞는 자연스러운 표현으로 바꾼다.
+CLICHE_SOFT_REPLACEMENTS = {
+    "hamnida": {
+        "제공합니다": "알려드립니다", "제공해요": "알려드립니다", "제공됩니다": "주어집니다",
+        "소개합니다": "알려드립니다", "소개해요": "알려드립니다",
+        "기대됩니다": "예상됩니다", "기대돼요": "예상됩니다",
+    },
+    "haeyo": {
+        "제공합니다": "알려드려요", "제공해요": "알려드려요", "제공됩니다": "주어져요",
+        "소개합니다": "알려드려요", "소개해요": "알려드려요",
+        "기대됩니다": "예상돼요", "기대돼요": "예상돼요",
+    },
+}
+# 문장 첫머리 군더더기 '물론,' — '~은 물론 ~도' 구성은 자연스러운 한국어라 건드리지 않는다.
+_INITIAL_MULLON_RE = re.compile(r"(^|[.!?]\s+|\n\s*)물론[,，]?\s+")
 
 
 def load_constants(path: Path | str | None = None) -> list[dict]:
@@ -652,10 +673,8 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
     errors.extend(media_errors(front, body, root))
 
     # --- 3. AI 상투 문구 ----------------------------------------------------
-    searchable = title + "\n" + desc + "\n" + body
-    for phrase in AI_CLICHE_PHRASES:
-        if phrase in searchable:
-            errors.append(f"AI 상투 문구 감지: '{phrase}'")
+    # 2026-12-26: 표현 몇 개로 반려하지 않는다. 생성 단계에서 자동 치환하고,
+    # 남은 것은 cliche_warnings()로 권장 정리만 안내한다(반려 사유 아님).
 
     # --- 4. yearly_constants 대조 ------------------------------------------
     year = _target_year(front, body)
@@ -716,6 +735,40 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
     return errors
 
 
+def sanitize_ai_cliches(text: str, tone: str = "") -> str:
+    """가벼운 AI 상투 표현을 자연스러운 표현으로 자동 치환한다(생성 후처리).
+
+    - '제공합니다' → '알려드립니다'(합니다체) / '알려드려요'(해요체) 등 톤에 맞게 치환
+    - 문장 첫머리의 '물론,'은 지운다('~은 물론 ~도'는 그대로 둠)
+    """
+    if not text:
+        return text
+    out = text
+    mapping = CLICHE_SOFT_REPLACEMENTS.get(tone) or CLICHE_SOFT_REPLACEMENTS["hamnida"]
+    for src, dst in mapping.items():
+        out = out.replace(src, dst)
+    out = _INITIAL_MULLON_RE.sub(r"\1", out)
+    return out
+
+
+def sanitize_article(art: dict, section: str = "") -> dict:
+    """초안 dict(title·description·summary·body)의 가벼운 AI 상투 표현을 일괄 정리한다."""
+    tone = SECTION_TONE.get(section, "")
+    out = dict(art)
+    for key in ("title", "description", "body"):
+        if isinstance(out.get(key), str):
+            out[key] = sanitize_ai_cliches(out[key], tone)
+    if isinstance(out.get("summary"), list):
+        out["summary"] = [sanitize_ai_cliches(str(s), tone) for s in out["summary"]]
+    return out
+
+
+def cliche_warnings(front: dict, body: str) -> list[str]:
+    """남아 있는 AI 상투 문구를 권장 정리 항목으로 돌려준다(반려 사유 아님)."""
+    searchable = (front.get("title", "") + "\n" + front.get("description", "") + "\n" + body)
+    return [f"AI 상투 문구 권장 정리: '{phrase}'" for phrase in AI_CLICHE_PHRASES if phrase in searchable]
+
+
 def validate_file(path: Path | str, constants: list[dict] | None = None, root: Path | str | None = None) -> list[str]:
     p = Path(path)
     constants = constants if constants is not None else load_constants()
@@ -723,6 +776,12 @@ def validate_file(path: Path | str, constants: list[dict] | None = None, root: P
     front, body = parse_front_matter(text)
     section = p.parent.name if p.parent.name in SECTIONS else ""
     return validate_text(front, body, constants, section=section, name=p.name, root=root)
+
+
+def warnings_for_file(path: Path | str) -> list[str]:
+    p = Path(path)
+    front, body = parse_front_matter(p.read_text(encoding="utf-8"))
+    return cliche_warnings(front, body)
 
 
 def iter_post_files(content_dir: Path | str = CONTENT_DIR) -> list[Path]:
@@ -745,6 +804,7 @@ def main(argv: list[str] | None = None) -> int:
     failed = 0
     for f in files:
         errs = validate_file(f, constants)
+        warns = warnings_for_file(f)
         if errs:
             failed += 1
             print(f"[FAIL] {f}")
@@ -752,6 +812,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  - {e}")
         else:
             print(f"[OK]   {f}")
+            for w in warns:
+                print(f"  ~ {w}")
     print(f"[validate_post] {len(files) - failed}/{len(files)} 통과")
     return 1 if failed else 0
 

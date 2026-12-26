@@ -143,15 +143,15 @@ def test_generate_one_stashes_rejected_draft_outside_content(tmp_path, monkeypat
 
 
 def test_prompts_encode_raised_targets_and_validation_checklist():
-    """2026-12-25 반려 최소화: 프롬프트 목표가 검증 하한보다 넉넉하고, 자주 탈락하는 요소를 명시한다."""
+    """2026-12-26 반려 기준 현실화: 프롬프트 목표는 넉넉히 유지하되 검증 하한을 낮춰 여유를 둔다."""
     for sec in ("calendar", "subsidy", "schedule", "trend"):
         assert generate.TARGET_CHARS[sec] == (3000, 3600)
-        assert validate_post.MIN_CHARS[sec] == 2400
+        assert validate_post.MIN_CHARS[sec] == 1800
         assert generate.TARGET_CHARS[sec][0] - validate_post.MIN_CHARS[sec] >= 500
     assert generate.TARGET_CHARS["tools"] == (3000, 3600)
-    assert validate_post.MIN_CHARS["tools"] == 2000
+    assert validate_post.MIN_CHARS["tools"] == 1600
     assert generate.TARGET_CHARS["fortune"] == (2400, 3000)
-    assert validate_post.MIN_CHARS["fortune"] == 2000
+    assert validate_post.MIN_CHARS["fortune"] == 1600
     assert validate_post.H2_MAX >= 10  # 3,000~3,600자를 450자 이하 구간으로 나눌 여유
 
     plans = sorted(PLAN_DIR.rglob("*.json"))

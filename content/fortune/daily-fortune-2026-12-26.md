@@ -34,7 +34,7 @@ cover_image: /assets/images/posts/daily-fortune-2026-12-26/cover.jpg
 
 새로운 시작이나 가벼운 산책과 스트레칭도 기운을 맑게 해 줘요. 배움과 독서처럼 내면을 채우는 활동에도 좋은 에너지가 깃들어요.
 
-![테이블 위에 놓인 도자기 오브제와 그릇](/assets/images/posts/daily-fortune-2026-12-26/photo-1.jpg "따뜻한 질감의 도자기 오브제들이 차분한 분위기를 자아냅니다.")
+![따뜻한 수채화풍의 블록과 잎사귀 일러스트](/assets/images/posts/daily-fortune-2026-12-26/photo-1.jpg "차분하고 따뜻한 느낌을 주는 수채화 일러스트 이미지입니다.")
 
 ## 조심해야 할 점과 마음가짐
 
@@ -61,7 +61,7 @@ cover_image: /assets/images/posts/daily-fortune-2026-12-26/cover.jpg
 | 개띠 | 같은 띠 | 소길 | 작은 기회가 보이니 가까운 사람과 대화해 보세요 |
 | 돼지띠 | 무난 | 보통 | 차분한 감정으로 고정비와 예산을 확인해 보세요 |
 
-![나무 테이블 위에 놓인 다육이 미니 화분과 오브젝트들](/assets/images/posts/daily-fortune-2026-12-26/photo-2.jpg "차분하고 아기자기한 오브젝트들이 행운의 분위기를 더해줍니다.")
+![네잎클로버와 금화가 담긴 3D 선물 상자 일러스트](/assets/images/posts/daily-fortune-2026-12-26/photo-2.jpg "행운을 상징하는 소품들이 담긴 일러스트입니다.")
 
 ## 띠별 맞춤 조언과 실천 팁
 
