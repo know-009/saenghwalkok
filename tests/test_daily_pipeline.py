@@ -577,10 +577,14 @@ def test_rejected_draft_archived_outside_content_and_never_built(tmp_path):
     import shutil
     import build as site_build
 
-    day = "2026-12-26"  # 복사한 실제 content/에 아직 없는 날짜
+    # 실제 content/를 복사하면 그날 이미 발행된 daily-fortune-<날짜>.md 등과 슬러그가 부딪혀
+    # 날짜에 따라 no_candidates로 실패한다. content/는 비운 격리 fixture로 두고,
+    # 실제 콘텐츠와 겹치지 않는 먼 미래 날짜를 쓴다(2099년은 사주 계산 범위 밖이라 2030년 사용).
+    day = "2030-12-31"
     root = tmp_path / "site"
-    for name in ("content", "data", "templates", "assets"):
+    for name in ("data", "templates", "assets"):
         shutil.copytree(REPO / name, root / name)
+    (root / "content").mkdir()
     (root / "data" / "db.json").write_text(
         json.dumps({"schema": 1, "engine_version": "", "global_hash": "", "pages": {}}), encoding="utf-8")
     (root / "data" / "collected" / f"{day}.json").write_text(

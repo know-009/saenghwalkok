@@ -73,9 +73,10 @@ TONE_MINORITY_MAX = 0.15
 MIN_CHARS = {"calendar": 2400, "subsidy": 2400, "schedule": 2400, "trend": 2400, "tools": 2000, "fortune": 2000}
 MAX_CHARS = 5000
 # H2 개수는 FAQ 소제목(## 자주 묻는 질문)을 포함해 센다.
-# 3,000~3,600자 글을 H2 간격 450자 이하로 나누려면 본문 소제목 8~9개 + FAQ 1개가 필요하므로 상한을 10으로 둔다.
+# 3,000~3,600자 글을 고르게 나누기 위한 H2 간격 150~450자는 권장 기준이다.
+# 2026-12-26 근 님 지시("소제목길이는 통과시켜")로 H2 사이 글자 수 검사는 반려(hard error)에서 뺐다.
 H2_MIN, H2_MAX = 5, 10
-H2_MEDIAN_RANGE = (150, 450)
+H2_MEDIAN_RANGE = (150, 450)  # 권장 범위(검증 차단 항목 아님)
 TABLE_REQUIRED_SECTIONS = {"calendar", "subsidy", "tools"}
 SUMMARY_LINES = 3
 SUMMARY_LINE_MAX = 60
@@ -604,14 +605,7 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
         errors.append(
             f"H2 소제목이 {len(h2_all)}개입니다. {H2_MIN}~{H2_MAX}개(FAQ 소제목 포함)로 맞춰 주세요."
         )
-    med = h2_median_chars(content_body)
-    if med and not (H2_MEDIAN_RANGE[0] <= med <= H2_MEDIAN_RANGE[1]):
-        hint = ""
-        if med > H2_MEDIAN_RANGE[1]:
-            hint = " — 긴 구간은 소제목을 하나 더 나누거나 분량을 줄여 300~430자로 고르게 나누세요."
-        errors.append(
-            f"H2 사이 글자 수 중앙값이 {med:.0f}자입니다. {H2_MEDIAN_RANGE[0]}~{H2_MEDIAN_RANGE[1]}자 범위로 맞춰 주세요{hint}"
-        )
+    # (3-1) H2 사이 글자 수 간격(150~450자)은 권장 사항이며 반려 기준으로 쓰지 않는다(2026-12-26).
 
     # (4) 평균 문장 길이·문단 길이
     avg_sent, max_para = sentence_metrics(body)

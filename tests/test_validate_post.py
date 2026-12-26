@@ -134,6 +134,23 @@ def test_cli_exit_codes(tmp_path, capsys):
     assert "[FAIL]" in out and "이전 연도 값" in out
 
 
+def test_h2_spacing_over_450_is_not_rejected(sample, constants):
+    """2026-12-26 지시: H2 사이 글자 수 제한은 권장일 뿐 반려하지 않는다."""
+    front, body = sample
+    pad = "구간 분량이 길어져도 소제목 길이 제한으로 반려하지 않는지 확인합니다."
+    out: list[str] = []
+    for line in body.splitlines():
+        out.append(line)
+        if line.startswith("## ") and "자주 묻는 질문" not in line:
+            out.extend(["", pad, "", pad, "", pad])
+    body2 = "\n".join(out) + "\n"
+    content_body, _ = validate_post.split_faq(body2)
+    assert validate_post.h2_median_chars(content_body) > validate_post.H2_MEDIAN_RANGE[1]
+    errs = _errs(front, body2, constants)
+    assert not any("중앙값" in e for e in errs), errs
+    assert errs == [], errs
+
+
 def test_iter_post_files_finds_sample():
     files = validate_post.iter_post_files()
     assert SAMPLE in files
