@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m2-4",
   "global_hash": "8cd2ec40f6ce29ee8b1e8022adcd9831",
-  "updated_at": "2026-12-26T15:00:05+09:00",
+  "updated_at": "2026-12-27T06:53:19+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -10,7 +10,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "페이지를 찾을 수 없습니다",
-      "fingerprint": "9c04d5a78b39bbc08011efb1be95367e"
+      "fingerprint": "feff7eb439575c2cd2615715e3cafb62"
     },
     "about/index.html": {
       "url": "/about/",
@@ -66,7 +66,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027 정미년 띠별 운세 — 12띠 흐름과 삼재 띠 총정리",
-      "fingerprint": "01a93cb467eaf740e4ebe2d66eb741ce"
+      "fingerprint": "f2e2a22ab59a661cd548b8d0b69c0a67"
     },
     "fortune/2027-samjae-zodiac-guide/index.html": {
       "url": "/fortune/2027-samjae-zodiac-guide/",
@@ -74,7 +74,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 삼재 띠와 계산법 — 들삼재·울삼재·날삼재 3년 흐름",
-      "fingerprint": "ed7fcb7ac79b9c0cd6c5c335582fa241"
+      "fingerprint": "113ee7425c9d3684681e441444a4c6df"
     },
     "fortune/daily-fortune-2026-12-25/index.html": {
       "url": "/fortune/daily-fortune-2026-12-25/",
@@ -82,7 +82,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 오늘의 일진·띠별 운세 — 癸酉일",
-      "fingerprint": "878f4d71331a7f3ecc04f8008a0ea459"
+      "fingerprint": "6819bc9d2aca473ffdd57b0c087082ce"
     },
     "fortune/daily-fortune-2026-12-26/index.html": {
       "url": "/fortune/daily-fortune-2026-12-26/",
@@ -90,7 +90,15 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 오늘의 일진·띠별 운세 — 甲戌일",
-      "fingerprint": "291af77cbe47eb60fa59393898b6bc50"
+      "fingerprint": "5ac1ec72a2257b42f71baf9d1c5af2a2"
+    },
+    "fortune/daily-fortune-2026-12-27/index.html": {
+      "url": "/fortune/daily-fortune-2026-12-27/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-27",
+      "title": "2026년 12월 27일 오늘의 일진·띠별 운세 — 乙亥일 행운 요소",
+      "fingerprint": "f66e2c7da7c051860b50006dfe5e70b5"
     },
     "fortune/daily/index.html": {
       "url": "/fortune/daily/",
@@ -106,7 +114,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "꿈해몽 상징 24종, 돼지·뱀·이·물 꿈의 기본 의미",
-      "fingerprint": "330fefee1f6e5d0a711ad4b669267bac"
+      "fingerprint": "dbe2fa638f8509f611759b1933288f4b"
     },
     "fortune/dream/index.html": {
       "url": "/fortune/dream/",
@@ -122,15 +130,15 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "일진·사주·만세력 보는 법 — 오늘의 운세와 간편 사주 활용 가이드",
-      "fingerprint": "83c89a32098325a5514eddb8996934ae"
+      "fingerprint": "e9be558dcfbca77566b7c120357eb125"
     },
     "fortune/index.html": {
       "url": "/fortune/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2026-12-26",
+      "lastmod": "2026-12-27",
       "title": "운세·꿈해몽",
-      "fingerprint": "f83b847a165cbde5c243cffecc2f7d01"
+      "fingerprint": "f68b891ec7bdbeef4ba5a0754bebd2f7"
     },
     "fortune/saju/index.html": {
       "url": "/fortune/saju/",
@@ -144,9 +152,9 @@
       "url": "/",
       "type": "index",
       "indexable": true,
-      "lastmod": "2026-12-26",
+      "lastmod": "2026-12-27",
       "title": "생활콕",
-      "fingerprint": "953397fb195f86e9d0556accc95914a3"
+      "fingerprint": "6c6f474f145afce70f790b6b361a5c2b"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -162,7 +170,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 12월 24일 정기예금 금리 비교 — SC제일·전북·부산은행 상위권",
-      "fingerprint": "71770b3fb615fde821977488704dd7a3"
+      "fingerprint": "d03440997a66651dfdbbe9075a068745"
     },
     "schedule/2026-saving-rates-top/index.html": {
       "url": "/schedule/2026-saving-rates-top/",
@@ -170,7 +178,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 12월 적금 금리 상위 — 토스뱅크·케이뱅크·카카오뱅크",
-      "fingerprint": "c2686076ffce5f913f965de8adbb83b7"
+      "fingerprint": "11c163a867ab27fe74c7cd75a0e0f6a0"
     },
     "schedule/2027-january-ipo-schedule/index.html": {
       "url": "/schedule/2027-january-ipo-schedule/",
@@ -178,7 +186,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 1월 공모주 청약 일정 9종목 — 희망 공모가·주간사 정리",
-      "fingerprint": "f737a8d8b9af6db70cc932243da5ff09"
+      "fingerprint": "15beb56072db733c919cfca5529bae9c"
     },
     "schedule/deposit-rates-top-2026-12-25/index.html": {
       "url": "/schedule/deposit-rates-top-2026-12-25/",
@@ -186,7 +194,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
-      "fingerprint": "ce109f614e3e599cd251594344e8a717"
+      "fingerprint": "b50418b381cf7baf11592969ab0e1ac7"
     },
     "schedule/deposit-rates-top-2026-12-26/index.html": {
       "url": "/schedule/deposit-rates-top-2026-12-26/",
@@ -194,15 +202,23 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
-      "fingerprint": "d443e422d914d0f259b7a74116d504bf"
+      "fingerprint": "419751a04f7435a16945f2c6f47b8028"
+    },
+    "schedule/deposit-rates-top-2026-12-27/index.html": {
+      "url": "/schedule/deposit-rates-top-2026-12-27/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-27",
+      "title": "2026년 12월 27일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
+      "fingerprint": "37483d53981213dcf73b0d9a1f635cbd"
     },
     "schedule/index.html": {
       "url": "/schedule/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2026-12-26",
+      "lastmod": "2026-12-27",
       "title": "금융·일정",
-      "fingerprint": "bdcba65b7689aa9ed124974e43931c66"
+      "fingerprint": "5d243bbb4d5f0492fe0befd2a05d6674"
     },
     "schedule/saving-rates-top-2026-12-25/index.html": {
       "url": "/schedule/saving-rates-top-2026-12-25/",
@@ -210,7 +226,15 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10%",
-      "fingerprint": "0cb05de3ecd69000cb96851c78d32c2e"
+      "fingerprint": "380a3e3a216c1eb83a9864ce37c4cf10"
+    },
+    "schedule/saving-rates-top-2026-12-27/index.html": {
+      "url": "/schedule/saving-rates-top-2026-12-27/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-27",
+      "title": "2026년 12월 27일 적금 금리 상위 비교 — 토스뱅크 최고 10%",
+      "fingerprint": "37b6d38ffc1b5bf7417256731b3c0366"
     },
     "subsidy/birth-childcare-support-2026/index.html": {
       "url": "/subsidy/birth-childcare-support-2026/",
@@ -362,7 +386,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 국민연금 국내주식 투자 비중 축소와 출산 인정 기간 확대 소식이에요",
-      "fingerprint": "910e685cbc1b1ade1e62e42c1cee6ba7"
+      "fingerprint": "6548be4528b4db93d94666157ea297a4"
     },
     "trend/issue-brief-2026-12-26/index.html": {
       "url": "/trend/issue-brief-2026-12-26/",

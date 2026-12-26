@@ -1,0 +1,30 @@
+{
+  "slug": "issue-brief-2026-12-27",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-27/01-issue-brief-2026-12-27.json",
+  "started_at": "2026-12-27T06:34:26+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 38.45,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "HTTP 429: {\"error\":{\"message\":\"service is busy, please retry later\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    }
+  ],
+  "ok": false,
+  "error": "1차 초안 JSON 파싱 실패: JSON 객체를 찾지 못했습니다",
+  "raw_preview": "```json\n{\n  \"title\": \"2026년 12월 27일 물가 이슈 정리 및 다음 주 생산 소비 투자 지표 전망\",\n  \"description\": \"오늘 많이 찾는 물가 관련 기사 8건과 한국은행 공식 자료를 교차 확인해 반도체 영향, 미국 물가 전망, 도쿄 소비자물가 상승 소식을 정리했어요.\",\n  \"summary\": [\n    \"2026년 12월 27일 기준 물가와 경제 지표를 확인하려는 분\",\n    \"생산자물가 하락에도 반도체 등 금리 변수와 고물가 우려 지속\",\n    \"다음 주 발표될 올해 최종 물가와 생산 소비 투자 반등 여부\"\n  ],\n  \"body\": \"## 2026년 12월 27일 실시간 물가 이슈 흐름\\n\\n오늘 오전부터 실시간 검색 트렌드에서 물가 키워드가 주목을 받고 있어요. 2026-12-26 조선비즈 보도에 따르면 반도체가 물가를 높이는 주요 요인이 되었다고 해요. \\n\\n이것이 전 세계 금리 결정의 핵심적인 변수로 떠오르면서 경제 전반에 긴장감을 ",
+  "finished_at": "2026-12-27T06:35:06+09:00"
+}

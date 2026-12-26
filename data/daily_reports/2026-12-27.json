@@ -1,0 +1,493 @@
+{
+  "date": "2026-12-27",
+  "started_at": "2026-12-27T06:30:39+09:00",
+  "status": "published",
+  "count_requested": 3,
+  "collect": {
+    "finlife": {
+      "status": "ok",
+      "deposit_status": "ok",
+      "deposit_count": 158,
+      "saving_status": "ok",
+      "saving_count": 182
+    },
+    "gov24": {
+      "status": "ok",
+      "http": 200,
+      "count": 1849,
+      "total_count": 10852,
+      "fetched_count": 10852,
+      "matched_count": 6839
+    },
+    "opendart": {
+      "status": "ok",
+      "http": 200,
+      "major_total": 218,
+      "offering_total": 469,
+      "ipo_matched": 2
+    },
+    "mohw_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "mohw_notice": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "korea_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "korea_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ipo38": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "google_trends": {
+      "status": "ok",
+      "http": 200,
+      "count": 1,
+      "raw_count": 10
+    },
+    "daum_trend": {
+      "status": "ok",
+      "http": 200,
+      "raw_count": 15
+    },
+    "bok_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 99
+    },
+    "bok_monetary": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_econ": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_meeting": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "moel_notice": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "moel_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "moel_lawinfo": {
+      "status": "ok",
+      "http": 200,
+      "count": 9
+    },
+    "mss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 19
+    },
+    "mss_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "mois_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 26
+    },
+    "mofe_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 40
+    },
+    "mfds_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 29
+    },
+    "consumer24_compare": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "consumer24_general": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "consumer24_food": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "molit_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fsc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_alert": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nts_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ftc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "motie_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kca_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "nhis_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nps_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kostat_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ulsan_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "bizinfo_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 15
+    },
+    "kstartup_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 22
+    },
+    "gnews_topics": {
+      "status": "ok",
+      "count": 103,
+      "raw_count": 264,
+      "kept_by_topic": {
+        "business": 38,
+        "technology": 41,
+        "health": 3,
+        "science": 21
+      }
+    },
+    "issue_trends": {
+      "status": "ok",
+      "count": 16,
+      "issue_keywords": [
+        "물가",
+        "국민연금"
+      ],
+      "issue_articles": [
+        8,
+        8
+      ]
+    }
+  },
+  "candidates": {
+    "total": 13,
+    "available": 9,
+    "skipped": [
+      {
+        "slug": "subsidy-digest-2026-12-27",
+        "section": "subsidy",
+        "reason": "topic_duplicate",
+        "topic_key": "subsidy:14dfa44d6c44dc2a"
+      },
+      {
+        "slug": "ipo-upcoming-2026-12-27",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "ipo:5a9026628670b81d"
+      },
+      {
+        "slug": "dart-disclosures-2026-12-27",
+        "section": "trend",
+        "reason": "topic_duplicate",
+        "topic_key": "dart:c9342c789f42b8b1"
+      },
+      {
+        "slug": "mohw-briefing-2026-12-27",
+        "section": "trend",
+        "reason": "topic_duplicate",
+        "topic_key": "mohw:d19f209ba56d4cb8"
+      }
+    ],
+    "selected": [
+      {
+        "slug": "issue-brief-2026-12-27",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "issue:9ff2f47d88ae9906"
+      },
+      {
+        "slug": "deposit-rates-top-2026-12-27",
+        "section": "schedule",
+        "bucket": "schedule",
+        "topic_key": "deposit-rates:2026-12-27"
+      },
+      {
+        "slug": "daily-fortune-2026-12-27",
+        "section": "fortune",
+        "bucket": "fortune",
+        "topic_key": "fortune:2026-12-27"
+      }
+    ],
+    "errors": [],
+    "reserve": [
+      {
+        "slug": "policy-digest-2026-12-27",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "policy:ed8a70b76a7acbf5"
+      },
+      {
+        "slug": "saving-rates-top-2026-12-27",
+        "section": "schedule",
+        "bucket": "schedule",
+        "topic_key": "saving-rates:2026-12-27"
+      },
+      {
+        "slug": "finance-brief-2026-12-27",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "finance-brief:2cb5465ca6eedd7a"
+      },
+      {
+        "slug": "work-biz-brief-2026-12-27",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "work-biz-brief:e94766b89680dc0a"
+      },
+      {
+        "slug": "consumer-brief-2026-12-27",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "consumer-brief:6ac4bb39fa1f081a"
+      },
+      {
+        "slug": "housing-welfare-brief-2026-12-27",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "housing-welfare-brief:c59002d3f5fb6b8e"
+      }
+    ],
+    "max_attempts": 9
+  },
+  "articles": [
+    {
+      "slug": "issue-brief-2026-12-27",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": false,
+      "status": "rejected",
+      "errors": [
+        "1차 초안 JSON 파싱 실패: JSON 객체를 찾지 못했습니다"
+      ],
+      "topic_key": "issue:9ff2f47d88ae9906"
+    },
+    {
+      "slug": "deposit-rates-top-2026-12-27",
+      "section": "schedule",
+      "bucket": "schedule",
+      "ok": true,
+      "status": "published",
+      "title": "2026년 12월 27일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
+      "chars": 5546,
+      "cover_image": "/assets/images/posts/deposit-rates-top-2026-12-27/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/deposit-rates-top-2026-12-27/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/deposit-rates-top-2026-12-27/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "deposit-rates:2026-12-27"
+    },
+    {
+      "slug": "daily-fortune-2026-12-27",
+      "section": "fortune",
+      "bucket": "fortune",
+      "ok": true,
+      "status": "published",
+      "title": "2026년 12월 27일 오늘의 일진·띠별 운세 — 乙亥일 행운 요소",
+      "chars": 5375,
+      "cover_image": "/assets/images/posts/daily-fortune-2026-12-27/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "watercolor"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-27/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          },
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-27/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "fortune:2026-12-27"
+    },
+    {
+      "slug": "policy-digest-2026-12-27",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": false,
+      "status": "rejected",
+      "errors": [
+        "1차 초안 JSON 파싱 실패: Extra data: line 10 column 3 (char 5079)"
+      ],
+      "topic_key": "policy:ed8a70b76a7acbf5"
+    },
+    {
+      "slug": "saving-rates-top-2026-12-27",
+      "section": "schedule",
+      "bucket": "schedule",
+      "ok": true,
+      "status": "published",
+      "title": "2026년 12월 27일 적금 금리 상위 비교 — 토스뱅크 최고 10%",
+      "chars": 5779,
+      "cover_image": "/assets/images/posts/saving-rates-top-2026-12-27/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/saving-rates-top-2026-12-27/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/saving-rates-top-2026-12-27/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "saving-rates:2026-12-27"
+    }
+  ],
+  "checks": {
+    "build": {
+      "rc": 0,
+      "tail": "[build] 완료: 전체 50페이지 · 생성 50 · 증분 스킵 0 · 삭제 0 · 정적파일 갱신 107 → /home/runner/work/saenghwalkok/saenghwalkok/public"
+    },
+    "pytest": {
+      "rc": 0,
+      "tail": "........................................................................ [ 23%]\n........................................................................ [ 46%]\n........................................................................ [ 69%]\n........................................................................ [ 92%]\n........................                                                 [100%]\n312 passed in 15.46s"
+    },
+    "layout": {
+      "rc": 0,
+      "tail": "{\n \"pages\": 50,\n \"stress_fixture\": true,\n \"viewports\": [\n  \"320x640\",\n  \"375x812\",\n  \"1280x900\"\n ],\n \"zoom200\": false,\n \"checks\": 153,\n \"table_checks\": {\n  \"tables\": 114,\n  \"cells\": 2956,\n  \"card_tables\": 72,\n  \"scroll_tables\": 42,\n  \"images\": 273\n },\n \"tool_checks\": 67,\n \"keyboard_tab_steps\": 8,\n \"keyboard_focus_path\": [\n  \"a.skip-link\",\n  \"a.logo\",\n  \"button.header-search\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\"\n ],\n \"failures\": 0,\n \"details\": []\n}"
+    }
+  },
+  "published_count": 3,
+  "published_slugs": [
+    "deposit-rates-top-2026-12-27",
+    "daily-fortune-2026-12-27",
+    "saving-rates-top-2026-12-27"
+  ],
+  "has_changes": true,
+  "attempts": 5,
+  "fallback_used": 2,
+  "drafts_rejected": [
+    {
+      "slug": "issue-brief-2026-12-27",
+      "section": "trend",
+      "has_draft": false,
+      "md": "",
+      "meta": "drafts/rejected/2026-12-27/issue-brief-2026-12-27.meta.json"
+    },
+    {
+      "slug": "policy-digest-2026-12-27",
+      "section": "trend",
+      "has_draft": false,
+      "md": "",
+      "meta": "drafts/rejected/2026-12-27/policy-digest-2026-12-27.meta.json"
+    }
+  ],
+  "indexnow": {
+    "ok": null,
+    "deferred": true,
+    "status": null,
+    "sent": 0,
+    "urls": [
+      "https://koktip.com/",
+      "https://koktip.com/schedule/",
+      "https://koktip.com/schedule/deposit-rates-top-2026-12-27/",
+      "https://koktip.com/fortune/",
+      "https://koktip.com/fortune/daily-fortune-2026-12-27/",
+      "https://koktip.com/schedule/saving-rates-top-2026-12-27/"
+    ],
+    "error": ""
+  },
+  "finished_at": "2026-12-27T06:54:03+09:00"
+}

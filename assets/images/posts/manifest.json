@@ -1283,6 +1283,148 @@
       "generated_at": "2026-12-26",
       "url": "/assets/images/posts/daily-fortune-2026-12-26/photo-2.jpg"
     },
+    "/assets/images/posts/daily-fortune-2026-12-27/cover.jpg": {
+      "slug": "daily-fortune-2026-12-27",
+      "section": "fortune",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1200,
+      "height": 630,
+      "alt": "창가 책상 위에 놓인 노트와 화분, 무드등",
+      "caption": "차분한 창가 책상에서 오늘의 운세를 정리합니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "A warm watercolor illustration of a wooden desk with a small glowing lantern, an open empty notebook, a steaming ceramic mug, and green house plants near a sunlit window, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, centered vignette composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 2043438823,
+      "quality": {
+        "ok": true,
+        "entropy": 7.38,
+        "stddev": 45.4,
+        "mean": 113.7,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "차분한 분위기의 창가 책상과 노트, 식물들이 배치되어 있어 운세나 일상을 기록하는 글의 감성에 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T06:40:57+09:00",
+        "alt": "창가 책상 위에 놓인 노트와 화분, 무드등",
+        "caption": "차분한 창가 책상에서 오늘의 운세를 정리합니다."
+      },
+      "sha256": "ff8026c902036b7265f34ceb9217b603226a9a945e7b38969bc38988111276aa",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/daily-fortune-2026-12-27/cover.jpg"
+    },
+    "/assets/images/posts/daily-fortune-2026-12-27/diagram-1.svg": {
+      "slug": "daily-fortune-2026-12-27",
+      "section": "fortune",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "2026년 12월 27일 오늘의 일진·띠별 운세 — 乙亥일 행운 요소 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/daily-fortune-2026-12-27/diagram-1.svg"
+    },
+    "/assets/images/posts/daily-fortune-2026-12-27/photo-1.jpg": {
+      "slug": "daily-fortune-2026-12-27",
+      "section": "fortune",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "초록색 그릇 안에 담긴 싱그러운 초록 잎사귀와 식물 일러스트",
+      "caption": "수생목의 기운을 담은 초록빛 식물 일러스트입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "A warm watercolor illustration of a lush green bamboo shoot growing upward out of clear rippling water in a ceramic bowl, symbolizing the flow of water nourishing wood, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, simple still life with a few objects on an empty plain background, clean uncluttered scene, no typography, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, loose diagonal composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 986196603,
+      "quality": {
+        "ok": true,
+        "entropy": 7.54,
+        "stddev": 55.4,
+        "mean": 97.5,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "을해일의 수생목 기운을 상징하는 식물과 잎사귀가 담긴 그릇 일러스트로 운세 글의 분위기에 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T06:43:22+09:00",
+        "alt": "초록색 그릇 안에 담긴 싱그러운 초록 잎사귀와 식물 일러스트",
+        "caption": "수생목의 기운을 담은 초록빛 식물 일러스트입니다."
+      },
+      "sha256": "5feaa8e763ac0a51fe9d34412c904c24ccefe6f3b8229d625613efb4bc2b30d2",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/daily-fortune-2026-12-27/photo-1.jpg"
+    },
+    "/assets/images/posts/daily-fortune-2026-12-27/photo-2.jpg": {
+      "slug": "daily-fortune-2026-12-27",
+      "section": "fortune",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "12간지 동물 조형물이 둘러선 원형 운세 오브젝트",
+      "caption": "12띠별 운세와 행운 요소를 상징하는 원형 조형물입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "A clean 3D isometric render of a traditional oriental compass surrounded by twelve distinct cute zodiac animal figurines arranged in a circle, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, absolutely no writing or symbols anywhere, plain blank surfaces, avoid books newspapers signs screens, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, cutaway corner scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 2052543547,
+      "quality": {
+        "ok": true,
+        "entropy": 7.14,
+        "stddev": 36.0,
+        "mean": 137.8,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "12띠별 운세를 상징하는 3D 동물 조형물과 중앙의 황금 장식이 원형 제단 위에 배치되어 있어 띠별 운세 글의 상징적 이미지로 적합합니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T06:44:57+09:00",
+        "alt": "12간지 동물 조형물이 둘러선 원형 운세 오브젝트",
+        "caption": "12띠별 운세와 행운 요소를 상징하는 원형 조형물입니다."
+      },
+      "sha256": "31b07b1169b1905367be62e5d63fc4b0fe124f98f368e88f8d43c279ea3982d1",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/daily-fortune-2026-12-27/photo-2.jpg"
+    },
     "/assets/images/posts/dart-weekly-disclosures-2026-12-24/cover.jpg": {
       "slug": "dart-weekly-disclosures-2026-12-24",
       "section": "trend",
@@ -1751,6 +1893,148 @@
       "sha256": "e9cfb14d8e52b2bff2010f2bf8df29ccc269f2a82f863b115de7774aa598833e",
       "generated_at": "2026-12-26",
       "url": "/assets/images/posts/deposit-rates-top-2026-12-26/photo-2.jpg"
+    },
+    "/assets/images/posts/deposit-rates-top-2026-12-27/cover.jpg": {
+      "slug": "deposit-rates-top-2026-12-27",
+      "section": "schedule",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "햇살이 비치는 책상 위에 놓인 동전 탑과 계산기",
+      "caption": "따스한 햇살 아래 계산기와 동전이 놓여 있습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "huggingface-space",
+      "model": "FLUX.1-schnell (HF Space)",
+      "prompt": "A neat stack of shiny silver coins and a sleek vintage calculator sitting on a clean wooden desk near a sunlit window, natural morning light casting soft shadows, cozy domestic atmosphere, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, close-up crop on the main subject, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1248758899,
+      "quality": {
+        "ok": true,
+        "entropy": 7.68,
+        "stddev": 77.4,
+        "mean": 131.5,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "예금 금리 주제에 어울리는 계산기와 동전 더미가 자연스럽게 배치되어 있으며 화질과 구도가 훌륭함.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T06:36:58+09:00",
+        "alt": "햇살이 비치는 책상 위에 놓인 동전 탑과 계산기",
+        "caption": "따스한 햇살 아래 계산기와 동전이 놓여 있습니다."
+      },
+      "sha256": "bee45f77ecc5245a848028f0091c871ce619261bd4b613112343174f8e026cc0",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/deposit-rates-top-2026-12-27/cover.jpg"
+    },
+    "/assets/images/posts/deposit-rates-top-2026-12-27/diagram-1.svg": {
+      "slug": "deposit-rates-top-2026-12-27",
+      "section": "schedule",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "2026년 12월 27일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25% 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/deposit-rates-top-2026-12-27/diagram-1.svg"
+    },
+    "/assets/images/posts/deposit-rates-top-2026-12-27/photo-1.jpg": {
+      "slug": "deposit-rates-top-2026-12-27",
+      "section": "schedule",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1024,
+      "height": 576,
+      "alt": "분홍색 배경 위에 놓인 하얀색 저금통과 동전",
+      "caption": "정기예금 금리 정보를 담은 저금통과 동전의 미니멀한 스튜디오 연출입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "huggingface-space",
+      "model": "FLUX.1-schnell (HF Space)",
+      "prompt": "A minimalist ceramic piggy bank and a single metal coin placed on a solid pastel background with gentle studio lighting and soft shadows, clean modern composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, slightly off-center with a long soft shadow, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 2051591467,
+      "quality": {
+        "ok": true,
+        "entropy": 5.22,
+        "stddev": 18.3,
+        "mean": 223.4,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "예금 금리 주제에 어울리는 저금통과 동전 오브젝트를 깔끔하게 표현함.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T06:37:20+09:00",
+        "alt": "분홍색 배경 위에 놓인 하얀색 저금통과 동전",
+        "caption": "정기예금 금리 정보를 담은 저금통과 동전의 미니멀한 스튜디오 연출입니다."
+      },
+      "sha256": "3d514d1a48255816954230ff403160301a0b7d5ec944a5d035bc314cab36497f",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/deposit-rates-top-2026-12-27/photo-1.jpg"
+    },
+    "/assets/images/posts/deposit-rates-top-2026-12-27/photo-2.jpg": {
+      "slug": "deposit-rates-top-2026-12-27",
+      "section": "schedule",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "책상 위에 놓인 핑크색과 하얀색 저금통과 스탠드 조명",
+      "caption": "따뜻한 조명 아래 저금통과 공책이 놓여 있는 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "Warm watercolor illustration of a shiny metallic coin stack standing beside a glowing piggy bank on a soft wooden desktop, gentle hand-painted brush textures, visible paper grain, cozy pastel palette, storybook editorial illustration, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, simple still life with a few objects on an empty plain background, clean uncluttered scene, no typography, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, framed rectangular composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1911651506,
+      "quality": {
+        "ok": true,
+        "entropy": 6.94,
+        "stddev": 36.6,
+        "mean": 118.5,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "저금통이 놓여 있는 따뜻한 분위기의 책상 풍경으로, 저축과 예금 관련 글에 자연스럽게 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T06:38:18+09:00",
+        "alt": "책상 위에 놓인 핑크색과 하얀색 저금통과 스탠드 조명",
+        "caption": "따뜻한 조명 아래 저금통과 공책이 놓여 있는 모습입니다."
+      },
+      "sha256": "cc7243a34aa80b4ab497e22465cab03642c937f6065f665addbcb5c108211486",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/deposit-rates-top-2026-12-27/photo-2.jpg"
     },
     "/assets/images/posts/dream-symbols-24/cover.jpg": {
       "slug": "dream-symbols-24",
@@ -2523,6 +2807,148 @@
       "generated_at": "2026-12-25",
       "url": "/assets/images/posts/saving-rates-top-2026-12-25/photo-1.jpg"
     },
+    "/assets/images/posts/saving-rates-top-2026-12-27/cover.jpg": {
+      "slug": "saving-rates-top-2026-12-27",
+      "section": "schedule",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "창가 책상 위에 놓인 저금통과 서류",
+      "caption": "따스한 햇살이 드는 책상 위에 저금통과 서류가 놓여 있습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "A top-down view of a neatly organized wooden desk by a window with natural morning light streaming in, featuring a shiny ceramic piggy bank, a stack of stacked metal coins, and a classic calculator resting on a clean notepad, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, close-up crop on the main subject, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1580472046,
+      "quality": {
+        "ok": true,
+        "entropy": 7.51,
+        "stddev": 70.0,
+        "mean": 93.9,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "책상 위에 저금통과 서류가 놓여 있어 금융 및 적금 관련 블로그 포스팅에 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T06:49:47+09:00",
+        "alt": "창가 책상 위에 놓인 저금통과 서류",
+        "caption": "따스한 햇살이 드는 책상 위에 저금통과 서류가 놓여 있습니다."
+      },
+      "sha256": "d622904cc63ec7e62fc841a4c9cca8d7112a2cb21e1a1f6f0a54b6c6c6560529",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/saving-rates-top-2026-12-27/cover.jpg"
+    },
+    "/assets/images/posts/saving-rates-top-2026-12-27/diagram-1.svg": {
+      "slug": "saving-rates-top-2026-12-27",
+      "section": "schedule",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "2026년 12월 27일 적금 금리 상위 비교 — 토스뱅크 최고 10% 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/saving-rates-top-2026-12-27/diagram-1.svg"
+    },
+    "/assets/images/posts/saving-rates-top-2026-12-27/photo-1.jpg": {
+      "slug": "saving-rates-top-2026-12-27",
+      "section": "schedule",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1024,
+      "height": 576,
+      "alt": "하얀색 바탕에 회색 버튼이 배치된 미니멀한 계산기 미니어처",
+      "caption": "금융 상품 계산과 금리 비교를 상징하는 미니멀한 계산기 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "A minimal studio product photograph of a modern matte white digital financial calculator displaying a distinct 10 percent rate symbol screen, placed neatly on a plain soft pastel grey backdrop with gentle diffused lighting, subtle shadow, centered composition, high detail, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, absolutely no writing or symbols anywhere, plain blank surfaces, avoid books newspapers signs screens, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, slightly off-center with a long soft shadow, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1688926874,
+      "quality": {
+        "ok": true,
+        "entropy": 6.26,
+        "stddev": 31.9,
+        "mean": 161.5,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "금융 및 계산을 상징하는 계산기 오브젝트로 적금 금리 비교 글의 주제에 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T06:51:17+09:00",
+        "alt": "하얀색 바탕에 회색 버튼이 배치된 미니멀한 계산기 미니어처",
+        "caption": "금융 상품 계산과 금리 비교를 상징하는 미니멀한 계산기 모습입니다."
+      },
+      "sha256": "35b942dbb2546e0d8468efbe9c7c306c96108c7b9885f41bb5d77243e892de0d",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/saving-rates-top-2026-12-27/photo-1.jpg"
+    },
+    "/assets/images/posts/saving-rates-top-2026-12-27/photo-2.jpg": {
+      "slug": "saving-rates-top-2026-12-27",
+      "section": "schedule",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "분홍색 저금통과 주변에 쌓인 금색 동전 더미",
+      "caption": "저금통과 동전들이 저축의 의미를 잘 전달합니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "A warm watercolor illustration of a wooden desk featuring a ceramic piggy bank with shining metallic coins spilling out next to a stack of glowing growth-bar charts drawn on simple paper, soft hand-painted brush textures, visible paper grain, gentle pastel palette, storybook editorial illustration, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, absolutely no writing or symbols anywhere, plain blank surfaces, avoid books newspapers signs screens, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, framed rectangular composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1666230667,
+      "quality": {
+        "ok": true,
+        "entropy": 7.18,
+        "stddev": 54.8,
+        "mean": 89.0,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "적금 및 저축을 상징하는 저금통과 동전 더미가 포함되어 있어 금융 관련 글에 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T06:52:55+09:00",
+        "alt": "분홍색 저금통과 주변에 쌓인 금색 동전 더미",
+        "caption": "저금통과 동전들이 저축의 의미를 잘 전달합니다."
+      },
+      "sha256": "0d49e27635175327e464937f509453fc12fdd5df315444a44c9cc72b8114fa06",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/saving-rates-top-2026-12-27/photo-2.jpg"
+    },
     "/assets/images/posts/winter-energy-support-2026/cover.jpg": {
       "slug": "winter-energy-support-2026",
       "section": "subsidy",
@@ -3055,6 +3481,83 @@
         ]
       }
     },
+    "daily-fortune-2026-12-27": {
+      "section": "fortune",
+      "cover": "/assets/images/posts/daily-fortune-2026-12-27/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "창가 책상 위에 놓인 노트와 화분, 무드등",
+      "photos": [
+        "/assets/images/posts/daily-fortune-2026-12-27/photo-1.jpg",
+        "/assets/images/posts/daily-fortune-2026-12-27/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "초록색 그릇 안에 담긴 싱그러운 초록 잎사귀와 식물 일러스트",
+        "12간지 동물 조형물이 둘러선 원형 운세 오브젝트"
+      ],
+      "diagram": "/assets/images/posts/daily-fortune-2026-12-27/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "2026년 12월 27일 오늘의 일진·띠별 운세 — 乙亥일 행운 요소 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "watercolor"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-27/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          },
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-27/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "A warm watercolor illustration of a wooden desk with a small glowing lantern, an open empty notebook, a steaming ceramic mug, and green house plants near a sunlit window, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+          "alt": "따뜻한 수채화풍의 창가 책상과 찻잔",
+          "caption": "을해일의 따뜻하고 유연한 기운을 담은 수채화 일러스트입니다.",
+          "stock_query": "watercolor cozy desk plant",
+          "style": "watercolor"
+        },
+        "photos": [
+          {
+            "prompt": "A warm watercolor illustration of delicate blue and green leaves intertwining gently, symbolizing natural flow and harmony, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "수생목의 흐름을 표현한 식물 수채화",
+            "caption": "유연한 성장을 상징하는 자연의 푸른 잎사귀입니다.",
+            "stock_query": "watercolor green leaves plant",
+            "style": "watercolor"
+          },
+          {
+            "prompt": "A clean 3D isometric miniature scene of a lucky golden clover, a small wooden treasure box, and smooth colored stones on a pastel floor, matte clay material, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "행운의 요소를 표현한 3D 아이소메트릭 오브젝트",
+            "caption": "오늘의 행운을 불러오는 상징적인 아이템들입니다.",
+            "stock_query": "isometric lucky clover box",
+            "style": "isometric_3d"
+          }
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "planned_at": "2026-12-27T06:40:27+09:00",
+        "slots": [
+          {
+            "role": "cover",
+            "style": "watercolor"
+          },
+          {
+            "role": "photo",
+            "style": "watercolor"
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d"
+          }
+        ]
+      }
+    },
     "dart-weekly-disclosures-2026-12-24": {
       "section": "trend",
       "cover": "/assets/images/posts/dart-weekly-disclosures-2026-12-24/cover.jpg",
@@ -3216,6 +3719,83 @@
         ],
         "model": "gemini-3.5-flash-lite",
         "planned_at": "2026-12-26T14:54:49+09:00",
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo"
+          },
+          {
+            "role": "photo",
+            "style": "studio_object"
+          },
+          {
+            "role": "photo",
+            "style": "watercolor"
+          }
+        ]
+      }
+    },
+    "deposit-rates-top-2026-12-27": {
+      "section": "schedule",
+      "cover": "/assets/images/posts/deposit-rates-top-2026-12-27/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "햇살이 비치는 책상 위에 놓인 동전 탑과 계산기",
+      "photos": [
+        "/assets/images/posts/deposit-rates-top-2026-12-27/photo-1.jpg",
+        "/assets/images/posts/deposit-rates-top-2026-12-27/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "분홍색 배경 위에 놓인 하얀색 저금통과 동전",
+        "책상 위에 놓인 핑크색과 하얀색 저금통과 스탠드 조명"
+      ],
+      "diagram": "/assets/images/posts/deposit-rates-top-2026-12-27/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "2026년 12월 27일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25% 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/deposit-rates-top-2026-12-27/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/deposit-rates-top-2026-12-27/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "list"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "A neat stack of shiny silver coins and a sleek vintage calculator sitting on a clean wooden desk near a sunlit window, natural morning light casting soft shadows, cozy domestic atmosphere, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+          "alt": "햇살이 드는 책상 위에 놓인 동전과 계산기",
+          "caption": "정기예금 금리 비교와 자산 관리를 준비하는 차분한 아침 시간입니다.",
+          "stock_query": "coins calculator wooden desk",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "prompt": "A minimalist ceramic piggy bank and a single metal coin placed on a solid pastel background with gentle studio lighting and soft shadows, clean modern composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "미니멀한 디자인의 저금통과 동전 오브젝트",
+            "caption": "안전한 자산 형성을 위한 정기예금 상품들을 꼼꼼하게 비교해보세요.",
+            "stock_query": "piggy bank studio minimal",
+            "style": "studio_object"
+          },
+          {
+            "prompt": "Watercolor illustration of a small potted green plant and a brass house key resting on a pastel wooden table, warm and cozy handmade touch, gentle pastel tones, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "따뜻한 수채화로 표현한 열쇠와 화분 일러스트",
+            "caption": "우대 조건을 꼼꼼히 확인하고 나에게 맞는 최적의 예금을 선택하세요.",
+            "stock_query": "watercolor plant key cozy",
+            "style": "watercolor"
+          }
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "planned_at": "2026-12-27T06:36:33+09:00",
         "slots": [
           {
             "role": "cover",
@@ -3541,6 +4121,83 @@
         "planned_at": "2026-12-25T04:15:18+09:00"
       }
     },
+    "saving-rates-top-2026-12-27": {
+      "section": "schedule",
+      "cover": "/assets/images/posts/saving-rates-top-2026-12-27/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "창가 책상 위에 놓인 저금통과 서류",
+      "photos": [
+        "/assets/images/posts/saving-rates-top-2026-12-27/photo-1.jpg",
+        "/assets/images/posts/saving-rates-top-2026-12-27/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "하얀색 바탕에 회색 버튼이 배치된 미니멀한 계산기 미니어처",
+        "분홍색 저금통과 주변에 쌓인 금색 동전 더미"
+      ],
+      "diagram": "/assets/images/posts/saving-rates-top-2026-12-27/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "2026년 12월 27일 적금 금리 상위 비교 — 토스뱅크 최고 10% 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/saving-rates-top-2026-12-27/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/saving-rates-top-2026-12-27/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "list"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "A top-down view of a neatly organized wooden desk by a window with natural morning light streaming in, featuring a shiny ceramic piggy bank, a stack of stacked metal coins, and a classic calculator resting on a clean notepad, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+          "alt": "자연광이 드는 책상 위에 놓인 저금통과 동전, 계산기의 모습",
+          "caption": "따스한 햇살이 비치는 창가에 저금통과 동전이 놓여 있어 저축의 설렘을 더합니다.",
+          "stock_query": "piggy bank coins calculator top view",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "prompt": "A minimalist studio object photograph of a single golden coin dropping neatly into a modern matte white ceramic savings jar against a soft pastel beige background with gentle shadows, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "하얀색 세라믹 저금통에 동전이 들어가는 미니멀한 스튜디오 사진",
+            "caption": "단순한 배경 속에서 동전이 쌓여가는 모습을 미니멀한 스튜디오 컷으로 담았습니다.",
+            "stock_query": "ceramic jar coin minimalist studio",
+            "style": "studio_object"
+          },
+          {
+            "prompt": "A warm watercolor illustration of a cozy wooden desktop with a small potted green plant, a retro metal piggy bank, and a pair of round reading glasses painted in soft pastel tones with gentle brush strokes, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "초록색 화분과 저금통이 그려진 따뜻한 감성의 수채화 일러스트",
+            "caption": "아늑한 분위기의 수채화 일러스트가 자산 관리에 대한 따뜻한 감성을 전합니다.",
+            "stock_query": "watercolor piggy bank plant pastel",
+            "style": "watercolor"
+          }
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "planned_at": "2026-12-27T06:48:16+09:00",
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo"
+          },
+          {
+            "role": "photo",
+            "style": "studio_object"
+          },
+          {
+            "role": "photo",
+            "style": "watercolor"
+          }
+        ]
+      }
+    },
     "winter-energy-support-2026": {
       "section": "subsidy",
       "cover": "/assets/images/posts/winter-energy-support-2026/cover.jpg",
@@ -3635,14 +4292,24 @@
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:16533-Freiberg-1913-Rathaus-Br%C3%BCck_%26_Sohn_Kunstverlag.jpg": "비전 검수 탈락(score=0): 이미지 상단과 건물 벽면에 'Freiberg i. Sa.' 및 'SPARKASSE' 등의 글자가 포함되어 있",
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:15671-Freiberg-1913-Rathaus-Br%C3%BCck_%26_Sohn_Kunstverlag.jpg": "비전 검수 탈락(score=1): 이미지 내에 'SPARKASSE' 등 글자와 간판이 있으며, 정기예금 금리라는 글 주제와 맞지 않는 과거 유",
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:21854-Altmittweida-1921-Gemeindeamt-Br%C3%BCck_%26_Sohn_Kunstverlag.jpg": "비전 검수 탈락(score=2): 예금 금리를 다루는 글인데, 과거 독일의 건물(스파카세 글자 및 제목 포함)을 찍은 엽서 사진으로 글 주제와",
-    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Anne_Hecht,_-ScienceWoman_(16688144349).jpg": "비전 검수 탈락(score=1): 운세 글에 어울리지 않는 실사 인물 사진이며 손가락 등 형태가 어색합니다."
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Anne_Hecht,_-ScienceWoman_(16688144349).jpg": "비전 검수 탈락(score=1): 운세 글에 어울리지 않는 실사 인물 사진이며 손가락 등 형태가 어색합니다.",
+    "Openverse:https://commons.wikimedia.org/w/index.php?curid=48684861": "다운로드 실패(HTTPError)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Caixa_d%27Estalvis_de_Sabadell_1.jpg": "비전 검수 탈락(score=1): 예금 금리 주제와 무관한 실내 동상 및 스테인드글라스 이미지이며 조형물에 글자가 포함되어 있습니다.",
+    "Openverse:https://stocksnap.io/photo/flower-pink-T6OGM9KCLJ": "해상도 부족(600x400)",
+    "Openverse:https://www.rawpixel.com/image/2297904/free-illustration-image-leaf-branch-plant": "해상도 부족(600x400)",
+    "Openverse:https://www.rawpixel.com/image/2289609/free-illustration-image-peach-fruit-watercolor": "해상도 부족(600x428)",
+    "Openverse:https://www.rawpixel.com/image/28011540/still-life-with-flowers-ca-1938-anny-dollschein": "해상도 부족(600x485)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Evolution_of_the_MRO_rate_and_the_HICP_for_the_EU.png": "품질 부적합(entropy=1.66, stddev=15.9)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Inflation-Indexed_Government_Bond_Yield.png": "품질 부적합(entropy=1.81, stddev=26.7)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Figure_2_Design_Elements_of_the_Treasury_2-Year_Floating_Rate_Note_(14310480008).jpg": "품질 부적합(entropy=3.51, stddev=30.5)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:InterestRatesSwaps2.JPG": "비전 검수 탈락(score=1): 이미지 내에 'INTEREST RATE SWAPS' 등의 표와 깨진 글자들이 가득하여 금융 적금 글의 일러스"
   },
   "stock_stats": {
-    "queries": 18,
-    "reviewed": 35,
+    "queries": 24,
+    "reviewed": 37,
     "passed": 1,
-    "rejected": 39,
-    "download_failed": 14,
+    "rejected": 44,
+    "download_failed": 15,
     "vision_unavailable": 0
   }
 }
