@@ -1,22 +1,22 @@
 {
  "date": "2026-12-27",
- "started_at": "2026-12-27T19:40:53+09:00",
+ "started_at": "2026-12-27T20:10:33+09:00",
  "count_requested": 1,
  "selected": [
-  "policy-digest-2026-12-27"
+  "yearend-tax-2026-december-checklist"
  ],
  "results": [
   {
    "date": "2026-12-27",
-   "slug": "policy-digest-2026-12-27",
-   "section": "trend",
+   "slug": "yearend-tax-2026-december-checklist",
+   "section": "subsidy",
    "status": "failed",
-   "started_at": "2026-12-27T19:40:53+09:00",
-   "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
-   "post_url": "https://koktip.com/trend/policy-digest-2026-12-27/",
+   "started_at": "2026-12-27T20:10:33+09:00",
+   "title": "연말정산 12월 31일 전 챙길 절세 꿀팁 — 연금저축·IRP 900만원",
+   "post_url": "https://koktip.com/subsidy/yearend-tax-2026-december-checklist/",
    "script": {
     "cuts": 6,
-    "title": "2027년 정부 정책 3가지! 부탄가스 면제 연장과 세금 혜택",
+    "title": "12월 31일 마감! 연말정산 900만 원 챙겨서 148만 원 받는 법",
     "llm": {
      "provider": "gemini",
      "model": "gemini-3-flash-preview",
@@ -24,149 +24,71 @@
      "errors_seen": []
     }
    },
+   "comment": {
+    "style": "next_topic",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n다음엔 어떤 주제를 정리해 드릴까요? 연말정산 절세 관련 궁금한 점을 댓글로 남겨 주세요!"
+   },
    "attempts": [
     {
      "attempt": 1,
-     "tts_model": "gemini-3.8-flash-lite-tts",
-     "tts_elapsed": 8.6,
-     "wav_duration": 45.06,
+     "tts_model": "reused",
+     "tts_elapsed": 0,
+     "wav_duration": 60.75,
      "whisper_model": "whisper-large-v3",
      "alignment": {
-      "similarity": 1.0,
+      "similarity": 0.5438,
       "similarity_min": 0.97,
-      "omitted_count": 0,
-      "omitted_chars": 0,
-      "omitted_rate": 0.0,
-      "extra_count": 0,
-      "substituted_count": 0,
-      "pass_omission_zero": true,
-      "pass_similarity": true,
-      "pass": true,
-      "expected_chars": 234,
-      "got_chars": 234,
-      "whisper_raw": "서귀포우박피해부터가스비소식까지2027년바뀌는정책핵심만빠르게알려드려요서귀포우박피해지역은특별재난지역으로선포되어국세납부기한이최대2년까지연장됩니다물가부담을줄여주는부탄가스판매부과금면제가내년2월까지2개월더연장됩니다2027년부터장애인고용부담금기초액이134만2000원으로인상되니미리확인하세요철도안전시스템도입과예술인돌봄지원까지바뀐정책들꼼꼼히챙겨서혜택누리세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
-      "cuts_found": 6,
+      "coverage": 0.636,
+      "precision": 0.475,
+      "omitted_count": 1,
+      "omitted_chars": 2,
+      "omitted_rate": 0.0084,
+      "substituted_expected_chars": 85,
+      "extra_count": 2,
+      "substituted_count": 20,
+      "pass_omission_zero": false,
+      "pass_similarity": false,
+      "pass": false,
+      "expected_chars": 239,
+      "got_chars": 320,
+      "whisper_raw": "12월31일지나면끝입니다연말정산100만원넘게더받는법지금바로확인하세요연금저축과아이알피에900만원을채우면최대148만5000원을환급받습니다금융사마감시간을꼭확인하세요월세사시는분들은최대170만원까지돌려받습니다오피스텔과고시원도가능하니이체내역을미리챙기세요카드사용액이연봉의25퍼센트를넘었나요이제부터는공제율이높은체크카드나현금을쓰는게훨씬유리합니다올해혼인신고를했다면100만원의세액공제가추가됩니다맞벌이부부라면각각받을수있는지도꼭체크해보세요모든납입과결제는12월31일까지마쳐야합니다늦지않게준비해서내년에13월의월급꼭챙기세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+      "cuts_found": 1,
       "cuts_total": 6
      },
-     "cuts": [
-      {
-       "id": "s1_hook",
-       "dur": 5.994,
-       "tail_db": -64.6,
-       "head_db": -75.4,
-       "pass": true
-      },
-      {
-       "id": "s2",
-       "dur": 6.393,
-       "tail_db": -70.1,
-       "head_db": -71.7,
-       "pass": true
-      },
-      {
-       "id": "s3",
-       "dur": 6.0,
-       "tail_db": -65.8,
-       "head_db": -85.7,
-       "pass": true
-      },
-      {
-       "id": "s4",
-       "dur": 6.176,
-       "tail_db": -32.1,
-       "head_db": -83.5,
-       "pass": false
-      },
-      {
-       "id": "s5",
-       "dur": 6.517,
-       "tail_db": -63.4,
-       "head_db": -49.3,
-       "pass": true
-      },
-      {
-       "id": "s6_outro",
-       "dur": 6.201,
-       "tail_db": -50.8,
-       "head_db": -68.9,
-       "pass": true
-      }
-     ],
-     "failure": "tail_clip"
+     "failure": "alignment"
     },
     {
      "attempt": 2,
-     "tts_model": "gemini-3.8-flash-lite-tts",
-     "tts_elapsed": 6.3,
-     "wav_duration": 49.88,
+     "tts_model": "reused",
+     "tts_elapsed": 0,
+     "wav_duration": 64.04,
      "whisper_model": "whisper-large-v3",
      "alignment": {
-      "similarity": 1.0,
+      "similarity": 0.536,
       "similarity_min": 0.97,
-      "omitted_count": 0,
-      "omitted_chars": 0,
-      "omitted_rate": 0.0,
-      "extra_count": 0,
-      "substituted_count": 0,
-      "pass_omission_zero": true,
-      "pass_similarity": true,
-      "pass": true,
-      "expected_chars": 234,
-      "got_chars": 234,
-      "whisper_raw": "서귀포우박피해부터가스비소식까지2027년바뀌는정책핵심만빠르게알려드려요서귀포우박피해지역은특별재난지역으로선포되어국세납부기한이최대2년까지연장됩니다물가부담을줄여주는부탄가스판매부과금면제가내년2월까지2개월더연장됩니다2027년부터장애인고용부담금기초액이134만2000원으로인상되니미리확인하세요철도안전시스템도입과예술인돌봄지원까지바뀐정책들꼼꼼히챙겨서혜택누리세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
-      "cuts_found": 6,
+      "coverage": 0.6234,
+      "precision": 0.47,
+      "omitted_count": 1,
+      "omitted_chars": 2,
+      "omitted_rate": 0.0084,
+      "substituted_expected_chars": 88,
+      "extra_count": 2,
+      "substituted_count": 20,
+      "pass_omission_zero": false,
+      "pass_similarity": false,
+      "pass": false,
+      "expected_chars": 239,
+      "got_chars": 317,
+      "whisper_raw": "12월31일지나면끝입니다연말정산100만원넘게더받는법지금바로확인하세요연금저축과아이알피에900만원을채우면최대148만5000원을환급받습니다금융사마감시간을꼭확인하세요월세사시는분들은최대170만원까지돌려받습니다오피스텔과고시원도가늠하니이체내역을미리챙기세요카드사용액이연봉의25를넘었나요이제부터는공제율이높은체크카드나현금을쓰는게훨씬유리합니다올해혼인신고를했다면100만원의세액공제가추가됩니다맞벌이부부라면각각받을수있는지도꼭체크해보세요모든납입과결제는12월31일까지마쳐야합니다늦지않게준비해서내년에13월의월급꼭챙기세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+      "cuts_found": 1,
       "cuts_total": 6
      },
-     "cuts": [
-      {
-       "id": "s1_hook",
-       "dur": 6.549,
-       "tail_db": -64.1,
-       "head_db": -73.3,
-       "pass": true
-      },
-      {
-       "id": "s2",
-       "dur": 6.735,
-       "tail_db": -54.5,
-       "head_db": -74.7,
-       "pass": true
-      },
-      {
-       "id": "s3",
-       "dur": 6.166,
-       "tail_db": -29.3,
-       "head_db": -57.0,
-       "pass": false
-      },
-      {
-       "id": "s4",
-       "dur": 7.657,
-       "tail_db": -61.4,
-       "head_db": -43.9,
-       "pass": true
-      },
-      {
-       "id": "s5",
-       "dur": 6.176,
-       "tail_db": -58.7,
-       "head_db": -103.1,
-       "pass": true
-      },
-      {
-       "id": "s6_outro",
-       "dur": 6.843,
-       "tail_db": -40.0,
-       "head_db": -73.3,
-       "pass": false
-      }
-     ],
-     "failure": "tail_clip"
+     "failure": "alignment"
     }
    ],
    "error": "audio_verify_failed"
   }
  ],
  "status": "failed",
- "finished_at": "2026-12-27T19:41:29+09:00"
+ "finished_at": "2026-12-27T20:10:38+09:00"
 }

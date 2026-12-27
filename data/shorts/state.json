@@ -1,22 +1,25 @@
 {
  "failures": {
-  "2026-12-27:policy-digest-2026-12-27": {
-   "at": "2026-12-27T19:41:29+09:00",
+  "2026-12-27:yearend-tax-2026-december-checklist": {
+   "at": "2026-12-27T20:10:38+09:00",
    "attempts": [
-    "tail_clip",
-    "tail_clip"
+    "alignment",
+    "alignment"
    ],
    "reason": "audio_verify_failed"
   }
  },
  "tts_calls": {
   "2026-12-27": {
-   "gemini-3.8-flash-lite-tts": 2,
+   "gemini-3.8-flash-lite-tts": 7,
    "gemini-3.8-flash-tts": 1
   }
  },
  "tts_exhausted": {
   "2026-12-27": {
+   "gemini-3.8-flash-lite-tts": {
+    "reason": "HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
+   },
    "gemini-3.8-flash-tts": {
     "reason": "HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
    }
@@ -41,6 +44,25 @@
    "uploaded_at": "2026-12-27T19:32:58+09:00",
    "url": "https://youtube.com/shorts/mGzoLe4dy3s",
    "video_id": "mGzoLe4dy3s"
+  },
+  "2026-12-27:policy-digest-2026-12-27": {
+   "bytes": 5099760,
+   "comment_id": null,
+   "comment_status": "scope_required",
+   "comment_style": "next_topic",
+   "comment_text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n정부정책 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!",
+   "date": "2026-12-27",
+   "duration": "PT39S",
+   "post_url": "https://koktip.com/trend/policy-digest-2026-12-27/",
+   "privacy": "public",
+   "slug": "policy-digest-2026-12-27",
+   "title": "2027년 정부 정책 3가지! 부탄가스 면제 연장과 세금 혜택 #Shorts",
+   "tts_model": "reused",
+   "upload_status": "processed",
+   "uploaded_at": "2026-12-27T20:10:25+09:00",
+   "url": "https://youtube.com/shorts/hB1eV9gyp9M",
+   "video_id": "hB1eV9gyp9M",
+   "whisper_model": "whisper-large-v3"
   }
  },
  "version": 1

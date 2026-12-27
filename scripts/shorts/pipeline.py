@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -65,6 +66,26 @@ def _write_json(path: Path, data) -> None:
 
 
 # ---------------------------------------------------------------- 글 1편 처리
+def _reusable_wavs(work: Path, tts_sha: str) -> tuple[list[Path], str]:
+    """--resume 시 재사용할 TTS wav 목록과 이유를 돌려준다.
+
+    tts_source.json 에 적힌 대본 해시와 지금 대본이 다르면(대본이 새로 생성돼 덮어쓴 경우) 재사용하지 않는다.
+    (실사고 2026-12-27: 재실행이 script.json 만 덮어써 기존 wav 와 짝이 맞지 않았음)
+    """
+    wavs = sorted(work.glob("full_1.0x_try*.wav"))[: config.AUDIO_ATTEMPTS]
+    if not wavs:
+        return [], "none"
+    src_file = work / "tts_source.json"
+    if src_file.is_file():
+        try:
+            src = json.loads(src_file.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            src = {}
+        if src.get("tts_hash") and src["tts_hash"] != tts_sha:
+            return [], "hash_mismatch"
+    return wavs, "ok"
+
+
 def _load_resumed_script(work: Path) -> dict | None:
     p = work / "script.json"
     if not p.is_file():
@@ -123,9 +144,14 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
 
     # 2) TTS → Whisper 검수 → 컷 분할·잘림 검수 (최대 AUDIO_ATTEMPTS 회)
     #    --resume 이고 작업 폴더에 이미 만든 TTS wav 가 있으면 TTS 를 다시 호출하지 않고 그 오디오로 검수한다.
-    reused_wavs = sorted(work.glob("full_1.0x_try*.wav"))[: config.AUDIO_ATTEMPTS] if resume else []
-    if reused_wavs:
-        log(f"[pipeline] {slug}: 기존 TTS 오디오 {len(reused_wavs)}개 재사용 (새 TTS 호출 0회)")
+    tts_sha = hashlib.sha256(full_text.encode("utf-8")).hexdigest()[:16]
+    reused_wavs: list[Path] = []
+    if resume:
+        reused_wavs, reuse_reason = _reusable_wavs(work, tts_sha)
+        if reuse_reason == "hash_mismatch":
+            log(f"[pipeline] {slug}: 기존 TTS 오디오는 다른 대본용(해시 불일치) → 재사용 안 함")
+        elif reused_wavs:
+            log(f"[pipeline] {slug}: 기존 TTS 오디오 {len(reused_wavs)}개 재사용 (새 TTS 호출 0회)")
     attempts: list[dict] = []
     chosen: dict | None = None
     for attempt in range(1, config.AUDIO_ATTEMPTS + 1):
@@ -142,6 +168,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
                 result.update(status="quota", error=str(e)[:300])
                 shorts_state.record_failure(state, date, slug, "tts_quota", {"at": now_iso(), "error": result["error"]})
                 return result
+            _write_json(work / "tts_source.json", {"tts_hash": tts_sha, "wav": wav.name, "model": tinfo.get("model")})
         att: dict = {"attempt": attempt, "tts_model": tinfo["model"], "tts_elapsed": tinfo.get("elapsed"),
                      "wav_duration": tinfo.get("duration")}
         try:

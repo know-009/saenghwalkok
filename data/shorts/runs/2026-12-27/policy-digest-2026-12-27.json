@@ -2,8 +2,8 @@
  "date": "2026-12-27",
  "slug": "policy-digest-2026-12-27",
  "section": "trend",
- "status": "failed",
- "started_at": "2026-12-27T19:40:53+09:00",
+ "status": "uploaded",
+ "started_at": "2026-12-27T20:09:09+09:00",
  "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
  "post_url": "https://koktip.com/trend/policy-digest-2026-12-27/",
  "script": {
@@ -16,19 +16,28 @@
    "errors_seen": []
   }
  },
+ "comment": {
+  "style": "next_topic",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n정부정책 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!",
+  "status": "scope_required",
+  "comment_id": null
+ },
  "attempts": [
   {
    "attempt": 1,
-   "tts_model": "gemini-3.8-flash-lite-tts",
-   "tts_elapsed": 8.6,
+   "tts_model": "reused",
+   "tts_elapsed": 0,
    "wav_duration": 45.06,
    "whisper_model": "whisper-large-v3",
    "alignment": {
     "similarity": 1.0,
     "similarity_min": 0.97,
+    "coverage": 1.0,
+    "precision": 1.0,
     "omitted_count": 0,
     "omitted_chars": 0,
     "omitted_rate": 0.0,
+    "substituted_expected_chars": 0,
     "extra_count": 0,
     "substituted_count": 0,
     "pass_omission_zero": true,
@@ -43,118 +52,105 @@
    "cuts": [
     {
      "id": "s1_hook",
-     "dur": 5.994,
-     "tail_db": -64.6,
+     "dur": 6.057,
+     "tail_db": -180.0,
      "head_db": -75.4,
+     "decay_db": -58.3,
      "pass": true
     },
     {
      "id": "s2",
-     "dur": 6.393,
-     "tail_db": -70.1,
+     "dur": 6.46,
+     "tail_db": -180.0,
      "head_db": -71.7,
+     "decay_db": -65.5,
      "pass": true
     },
     {
      "id": "s3",
-     "dur": 6.0,
-     "tail_db": -65.8,
+     "dur": 6.067,
+     "tail_db": -180.0,
      "head_db": -85.7,
+     "decay_db": -60.5,
      "pass": true
     },
     {
      "id": "s4",
-     "dur": 6.176,
-     "tail_db": -32.1,
+     "dur": 6.274,
+     "tail_db": -180.0,
      "head_db": -83.5,
-     "pass": false
+     "decay_db": -69.8,
+     "pass": true
     },
     {
      "id": "s5",
-     "dur": 6.517,
-     "tail_db": -63.4,
-     "head_db": -49.3,
+     "dur": 6.051,
+     "tail_db": -180.0,
+     "head_db": -105.7,
+     "decay_db": -56.8,
      "pass": true
     },
     {
      "id": "s6_outro",
-     "dur": 6.201,
-     "tail_db": -50.8,
+     "dur": 6.259,
+     "tail_db": -180.0,
      "head_db": -68.9,
+     "decay_db": -37.0,
      "pass": true
     }
-   ],
-   "failure": "tail_clip"
-  },
-  {
-   "attempt": 2,
-   "tts_model": "gemini-3.8-flash-lite-tts",
-   "tts_elapsed": 6.3,
-   "wav_duration": 49.88,
-   "whisper_model": "whisper-large-v3",
-   "alignment": {
-    "similarity": 1.0,
-    "similarity_min": 0.97,
-    "omitted_count": 0,
-    "omitted_chars": 0,
-    "omitted_rate": 0.0,
-    "extra_count": 0,
-    "substituted_count": 0,
-    "pass_omission_zero": true,
-    "pass_similarity": true,
-    "pass": true,
-    "expected_chars": 234,
-    "got_chars": 234,
-    "whisper_raw": "서귀포우박피해부터가스비소식까지2027년바뀌는정책핵심만빠르게알려드려요서귀포우박피해지역은특별재난지역으로선포되어국세납부기한이최대2년까지연장됩니다물가부담을줄여주는부탄가스판매부과금면제가내년2월까지2개월더연장됩니다2027년부터장애인고용부담금기초액이134만2000원으로인상되니미리확인하세요철도안전시스템도입과예술인돌봄지원까지바뀐정책들꼼꼼히챙겨서혜택누리세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
-    "cuts_found": 6,
-    "cuts_total": 6
-   },
-   "cuts": [
-    {
-     "id": "s1_hook",
-     "dur": 6.549,
-     "tail_db": -64.1,
-     "head_db": -73.3,
-     "pass": true
-    },
-    {
-     "id": "s2",
-     "dur": 6.735,
-     "tail_db": -54.5,
-     "head_db": -74.7,
-     "pass": true
-    },
-    {
-     "id": "s3",
-     "dur": 6.166,
-     "tail_db": -29.3,
-     "head_db": -57.0,
-     "pass": false
-    },
-    {
-     "id": "s4",
-     "dur": 7.657,
-     "tail_db": -61.4,
-     "head_db": -43.9,
-     "pass": true
-    },
-    {
-     "id": "s5",
-     "dur": 6.176,
-     "tail_db": -58.7,
-     "head_db": -103.1,
-     "pass": true
-    },
-    {
-     "id": "s6_outro",
-     "dur": 6.843,
-     "tail_db": -40.0,
-     "head_db": -73.3,
-     "pass": false
-    }
-   ],
-   "failure": "tail_clip"
+   ]
   }
  ],
- "error": "audio_verify_failed"
+ "verify": {
+  "alignment": {
+   "similarity": 1.0,
+   "similarity_min": 0.97,
+   "coverage": 1.0,
+   "precision": 1.0,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 0,
+   "extra_count": 0,
+   "substituted_count": 0,
+   "pass_omission_zero": true,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 234,
+   "got_chars": 234,
+   "whisper_raw": "서귀포우박피해부터가스비소식까지2027년바뀌는정책핵심만빠르게알려드려요서귀포우박피해지역은특별재난지역으로선포되어국세납부기한이최대2년까지연장됩니다물가부담을줄여주는부탄가스판매부과금면제가내년2월까지2개월더연장됩니다2027년부터장애인고용부담금기초액이134만2000원으로인상되니미리확인하세요철도안전시스템도입과예술인돌봄지원까지바뀐정책들꼼꼼히챙겨서혜택누리세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+   "cuts_found": 6,
+   "cuts_total": 6
+  },
+  "audio_models": {
+   "tts": "reused",
+   "whisper": "whisper-large-v3"
+  }
+ },
+ "video": {
+  "mp4": "../../scratch/shorts_work_test/2026-12-27/policy-digest-2026-12-27/policy-digest-2026-12-27_shorts.mp4",
+  "duration": 38.968,
+  "bytes": 5099760,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook.png": "../../scratch/shorts_work_test/2026-12-27/policy-digest-2026-12-27/frames/verify_hook.png",
+   "verify_body.png": "../../scratch/shorts_work_test/2026-12-27/policy-digest-2026-12-27/frames/verify_body.png"
+  }
+ },
+ "youtube": {
+  "title": "2027년 정부 정책 3가지! 부탄가스 면제 연장과 세금 혜택 #Shorts",
+  "tags": [
+   "정부정책",
+   "세금연장",
+   "부탄가스",
+   "생활정보",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "hB1eV9gyp9M",
+ "video_url": "https://youtube.com/shorts/hB1eV9gyp9M",
+ "upload_status": "processed"
 }

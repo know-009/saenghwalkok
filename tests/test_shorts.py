@@ -583,6 +583,18 @@ def test_pipeline_no_posts(tmp_path):
     assert report["status"] == "no_posts"
 
 
+def test_reusable_wavs_checks_script_hash(tmp_path):
+    work = tmp_path / "w"
+    work.mkdir()
+    assert pipeline._reusable_wavs(work, "abc") == ([], "none")
+    (work / "full_1.0x_try1.wav").write_bytes(b"RIFF")
+    wavs, reason = pipeline._reusable_wavs(work, "abc")      # 옛 작업 폴더(해시 기록 없음) → 재사용
+    assert reason == "ok" and len(wavs) == 1
+    (work / "tts_source.json").write_text(json.dumps({"tts_hash": "abc"}), encoding="utf-8")
+    assert pipeline._reusable_wavs(work, "abc")[1] == "ok"
+    assert pipeline._reusable_wavs(work, "def") == ([], "hash_mismatch")   # 다른 대본용 오디오는 재사용 안 함
+
+
 def test_pipeline_resume_reuses_script_and_audio(tmp_path, monkeypatch):
     _make_site(tmp_path)
     work = tmp_path / "work"
