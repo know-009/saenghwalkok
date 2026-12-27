@@ -1,0 +1,142 @@
+{
+  "slug": "finance-brief-2026-12-27",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-27/03-finance-brief-2026-12-27.json",
+  "started_at": "2026-12-27T12:00:56+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 52.85,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/finance-brief-2026-12-27/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 31.91,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 25.61,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "평균 문장 길이가 56.5자로 55자 기준을 넘습니다. 문장을 나눠 주세요.",
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.38,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 37.41,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_5",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.56,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_5",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    }
+  ],
+  "ok": false,
+  "draft_errors": [
+    "평균 문장 길이가 63.1자로 55자 기준을 넘습니다. 문장을 나눠 주세요.",
+    "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "2026년 12월 27일 금융·세금 소식 — 제4회 ‘금융위人상’, 혁신적인 성과에 파격포상",
+    "description": "2026년 12월 27일 한국은행·금융위원회·금융감독원·국세청·재정경제부·산업통상부 공식 소식 가운데 생활에 닿는 최신 6건을 골라 핵심 내용과 확인처를 정리했어요.",
+    "chars": 4737
+  },
+  "final_errors": [
+    "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+  ],
+  "metrics": {
+    "chars": 4758,
+    "paragraphs": 29,
+    "sentences": 86,
+    "avg_sentence_len": 53.8,
+    "long_sentences_over_80": 6,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 27일 금융·세금 소식 — 금융위人상 시상과 재난 피해 세정 지원",
+    "description": "2026년 12월 27일 기준 금융위원회와 국세청의 최신 소식을 전해요. 특별재난지역 세정 지원과 새도약기금 대부업권 참여 및 성과 포상 내용을 담았어요.",
+    "chars": 4758
+  },
+  "error": "검증 실패로 저장하지 않음",
+  "rejected_draft": "scripts/writers/drafts/2026-12-27/finance-brief-2026-12-27.rejected.md",
+  "finished_at": "2026-12-27T12:09:09+09:00"
+}

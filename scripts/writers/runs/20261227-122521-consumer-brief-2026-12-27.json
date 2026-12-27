@@ -1,0 +1,142 @@
+{
+  "slug": "consumer-brief-2026-12-27",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-27/05-consumer-brief-2026-12-27.json",
+  "started_at": "2026-12-27T12:18:03+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.18,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/consumer-brief-2026-12-27/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.46,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.11,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.08,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.08,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_5",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.2,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_5",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    }
+  ],
+  "ok": false,
+  "draft_errors": [
+    "평균 문장 길이가 58.1자로 55자 기준을 넘습니다. 문장을 나눠 주세요.",
+    "AI 작업 지시·메타 문구가 본문에 남아 있습니다('가이드라인'): “## 식약처 첨단 바이오 규제 가이드라인” — 이런 내부 지시 문구는 지우고, 독자에게 필요한 확인 안내로 다시 쓰세요.",
+    "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "2026년 12월 27일 소비자·생활 소식 — (식품)[주식회사 목원무역] 위생랩-9",
+    "description": "2026년 12월 27일 한국소비자원·소비자24·식약처·공정거래위원회 공식 소식 가운데 생활에 닿는 최신 6건을 골라 핵심 내용과 확인처를 정리했어요.",
+    "chars": 2748
+  },
+  "final_errors": [
+    "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+  ],
+  "metrics": {
+    "chars": 2999,
+    "paragraphs": 18,
+    "sentences": 49,
+    "avg_sentence_len": 59.6,
+    "long_sentences_over_80": 8,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 27일 소비자·생활 소식 — (식품)[주식회사 목원무역] 위생랩-9",
+    "description": "2026년 12월 27일 한국소비자원·소비자24·식약처·공정거래위원회 공식 소식 가운데 생활에 닿는 최신 소식을 골라 핵심 내용과 확인처를 정리했어요.",
+    "chars": 2999
+  },
+  "error": "검증 실패로 저장하지 않음",
+  "rejected_draft": "scripts/writers/drafts/2026-12-27/consumer-brief-2026-12-27.rejected.md",
+  "finished_at": "2026-12-27T12:25:21+09:00"
+}

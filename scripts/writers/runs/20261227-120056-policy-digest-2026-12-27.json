@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "slug": "policy-digest-2026-12-27",
+  "section": "trend",
+  "error": "ImageGenError: 본문 사진 2 생성 실패(4회 재시도): AI 검수 부적합(score=2, garbled=False, weird=False): 정부 세금 납부 및 부탄가스 부과금 면제 정책 안내 글에 나뭇잎 무늬가 그려진 파란색 봉투와 서류 이미지는 주제와 연관성이 낮습니다.",
+  "steps": [],
+  "plan": "scripts/writers/plans/2026-12-27/02-policy-digest-2026-12-27.json",
+  "started_at": "2026-12-27T12:00:56+09:00",
+  "finished_at": "2026-12-27T12:00:56+09:00"
+}

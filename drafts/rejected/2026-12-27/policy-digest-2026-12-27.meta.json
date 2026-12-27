@@ -5,15 +5,15 @@
   "bucket": "trend",
   "topic_key": "policy:ed8a70b76a7acbf5",
   "date": "2026-12-27",
-  "rejected_at": "2026-12-27T06:46:49+09:00",
-  "attempt": 4,
-  "fallback": true,
+  "rejected_at": "2026-12-27T12:00:56+09:00",
+  "attempt": 2,
+  "fallback": false,
   "title": "2026년 12월 27일 정책·정부 소식 — 서귀포 우박 피해 납세자, 국세 신고·납부기한 최대 2년 연장",
-  "reason": "1차 초안 JSON 파싱 실패: Extra data: line 10 column 3 (char 5079)",
+  "reason": "ImageGenError: 본문 사진 2 생성 실패(4회 재시도): AI 검수 부적합(score=2, garbled=False, weird=False): 정부 세금 납부 및 부탄가스 부과금 면제 정책 안내 글에 나뭇잎 무늬가 그려진 파란색 봉투와 서류 이미지는 주제와 연관성이 낮습니다.",
   "errors": [
-    "1차 초안 JSON 파싱 실패: Extra data: line 10 column 3 (char 5079)"
+    "ImageGenError: 본문 사진 2 생성 실패(4회 재시도): AI 검수 부적합(score=2, garbled=False, weird=False): 정부 세금 납부 및 부탄가스 부과금 면제 정책 안내 글에 나뭇잎 무늬가 그려진 파란색 봉투와 서류 이미지는 주제와 연관성이 낮습니다."
   ],
-  "error": "1차 초안 JSON 파싱 실패: Extra data: line 10 column 3 (char 5079)",
+  "error": "ImageGenError: 본문 사진 2 생성 실패(4회 재시도): AI 검수 부적합(score=2, garbled=False, weird=False): 정부 세금 납부 및 부탄가스 부과금 면제 정책 안내 글에 나뭇잎 무늬가 그려진 파란색 봉투와 서류 이미지는 주제와 연관성이 낮습니다.",
   "has_draft": false,
   "draft_file": "",
   "usage": "미발행 반려 초안 — 애드센스 승인 후 재검토·보강해 추가 발행용. content/로 옮기기 전 validate_post 재검증 필수.",

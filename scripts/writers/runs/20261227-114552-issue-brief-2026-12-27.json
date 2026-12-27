@@ -1,0 +1,72 @@
+{
+  "slug": "issue-brief-2026-12-27",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-27/01-issue-brief-2026-12-27.json",
+  "started_at": "2026-12-27T11:39:03+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 27.32,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-brief-2026-12-27/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 22.16,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft_warnings": [
+    "AI 상투 문구 권장 정리: '뿐만 아니라'"
+  ],
+  "draft": {
+    "title": "2026년 12월 27일 생활·경제 이슈 물가와 국민연금 핵심 정리",
+    "description": "오늘 많이 찾는 물가 관련 기사 8건과 공식 기관 자료를 교차 확인해 날짜, 수치, 원인만 골라 정리했어요.",
+    "chars": 4725
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 6094,
+    "paragraphs": 27,
+    "sentences": 98,
+    "avg_sentence_len": 60.8,
+    "long_sentences_over_80": 6,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 27일 물가 경제 이슈와 국민연금 핵심 정보 정리",
+    "description": "2026년 12월 27일 발표된 주요 물가 지표와 국민연금 소식을 정리했어요. 기사와 공식 자료를 바탕으로 변동 수치와 일정을 확인하세요.",
+    "chars": 6094
+  },
+  "written": "content/trend/issue-brief-2026-12-27.md",
+  "cover_image": "/assets/images/posts/issue-brief-2026-12-27/cover.jpg",
+  "finished_at": "2026-12-27T11:45:52+09:00"
+}

@@ -1,0 +1,140 @@
+{
+  "slug": "housing-welfare-brief-2026-12-27",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-27/06-housing-welfare-brief-2026-12-27.json",
+  "started_at": "2026-12-27T12:25:21+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.72,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/housing-welfare-brief-2026-12-27/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.09,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.24,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.39,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.29,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    },
+    {
+      "step": "review_5",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.27,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_5",
+      "ok": false,
+      "errors": [
+        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+      ]
+    }
+  ],
+  "ok": false,
+  "draft_errors": [
+    "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "2026년 12월 27일 부동산 및 복지 소식 정리",
+    "description": "2026년 12월 27일 국토교통부·통계청·국민연금공단·건강보험공단·울산광역시 공식 소식 가운데 생활에 닿는 최신 6건을 골라 핵심 내용과 확인처를 정리했어요.",
+    "chars": 2698
+  },
+  "final_errors": [
+    "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
+  ],
+  "metrics": {
+    "chars": 2693,
+    "paragraphs": 17,
+    "sentences": 46,
+    "avg_sentence_len": 56.9,
+    "long_sentences_over_80": 7,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 27일 부동산 및 복지 소식 핵심 정리",
+    "description": "2026년 12월 27일 국토교통부·통계청·국민연금공단·건강보험공단·울산광역시 공식 소식 가운데 생활에 닿는 최신 6건을 골라 핵심 내용과 확인처를 정리했어요.",
+    "chars": 2693
+  },
+  "error": "검증 실패로 저장하지 않음",
+  "rejected_draft": "scripts/writers/drafts/2026-12-27/housing-welfare-brief-2026-12-27.rejected.md",
+  "finished_at": "2026-12-27T12:32:40+09:00"
+}
