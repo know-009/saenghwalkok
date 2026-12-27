@@ -14,6 +14,9 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
   2. 대본  scripts/shorts/script_gen.py · comments.py
        writers/llm.py 무료 LLM 체인(review: Gemini→EXAONE→로컬)에게 JSON 대본 요청(5~6 본문 컷)
        → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 실패 시 1회 재요청
+       → 제목·노란 메인 배너 규칙: 제목은 일상어 클릭형(15~60자), 배너는 0.5초 훅 한 줄
+         (공백 제외 8~20자 · 숫자·기한·이득·경고 중 하나 필수 · ~연장·~안내·~요약·~발표·~브리핑 같은
+          건조한 명사형 끝맺음 반려, 행정 용어·축약 금지) — 위반 시 재생성
        → 아웃트로 컷은 코드가 항상 덧붙임:
           "생활정보를 빠르게 받고 싶다면 구독과 좋아요 부탁드려요! 자세한 내용은 설명란의 생활콕에서 확인하세요."
        → 첫 고정 댓글 문구 `comment_text` 를 5가지 스타일로 돌아가며 자동 생성(2줄):

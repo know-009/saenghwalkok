@@ -87,11 +87,43 @@ def title_issues(title: str) -> list[str]:
     return issues
 
 
+def _banner_dry_ending(banner: str) -> str:
+    """배너 끝의 문장부호를 떼고 봤을 때 건조한 명사형(~연장·~안내·~브리핑…)으로 끝나는지."""
+    core = re.sub(r"[\s!?.~…·\"'”’]+$", "", str(banner or ""))
+    for ending in config.BANNER_DRY_ENDINGS:
+        if core.endswith(ending):
+            return ending
+    return ""
+
+
+def _banner_has_hook_signal(banner: str) -> bool:
+    """배너에 숫자·기한·이득·경고·궁금증 같은 시선을 끄는 요소가 하나라도 있는지."""
+    if re.search(r"\d", banner):
+        return True
+    if any(mark in banner for mark in ("?", "!", "→")):
+        return True
+    return any(cue in banner for cue in config.BANNER_HOOK_CUES)
+
+
 def banner_issues(banner: str) -> list[str]:
-    """노란 배너 문구 검사 — 길이(공백 제외 26자 이내), 일상어, 행정 용어·축약 금지."""
+    """노란 메인 배너(0.5초 훅) 검사 — 길이 6~26자, 일상어, 건조한 명사형 끝맺음·후킹 요소 없음 반려."""
     issues: list[str] = []
-    if _nospace_len(banner) > config.MAX_BANNER_CHARS:
-        issues.append(f"banner 가 너무 김({_nospace_len(banner)}자 > {config.MAX_BANNER_CHARS}자): {banner!r}")
+    n = _nospace_len(banner)
+    if n < config.BANNER_MIN_CHARS:
+        issues.append(f"banner 가 너무 짧음({n}자 < {config.BANNER_MIN_CHARS}자): {banner!r}")
+    elif n > config.MAX_BANNER_CHARS:
+        issues.append(f"banner 가 너무 김({n}자 > {config.MAX_BANNER_CHARS}자): {banner!r}")
+    dry = _banner_dry_ending(banner)
+    if dry:
+        issues.append(
+            f"banner 가 건조한 명사형으로 끝남('~{dry}') — 보도자료 요약이 아니라 0.5초에 이목을 끄는 "
+            "훅 한 줄(숫자·기한·이득·경고·질문)로 다시 쓰세요"
+        )
+    if not _banner_has_hook_signal(banner):
+        issues.append(
+            f"banner 에 시선을 끄는 요소(숫자·기한·이득·경고·질문)가 없음: {banner!r} — "
+            "가장 강한 숫자·기한·이득을 앞세운 훅 한 줄로 다시 쓰세요"
+        )
     issues.extend(_plain_language_issues("banner", banner))
     return issues
 
@@ -214,7 +246,7 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
     raw_banner = _clean_line(raw.get("banner") or raw.get("banner_title") or "")
     banner = raw_banner or default_banner
     if not raw_banner:
-        errors.append("banner 없음 — 가장 강한 숫자·기한·이득을 일상어 한 줄(24자 이내)로")
+        errors.append("banner 없음 — 0.5초에 이목을 끄는 숫자·기한·이득 훅 한 줄(공백 제외 8~20자)로")
     else:
         errors.extend(banner_issues(raw_banner))
         if _nospace_len(banner) > config.MAX_BANNER_CHARS:
@@ -378,7 +410,8 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
         ' "topic": "이 글의 핵심 주제어(10자 이내, 예: 고향사랑기부제)",\n'
         ' "comment_options": ["댓글 선택형 질문에 쓸 갈림길 A(14자 이내)", "갈림길 B(14자 이내)"],\n'
         ' "top_pill": "맨 위 흰색 pill 문구(예: 고향사랑기부제 · 핵심 3분 정리, 24자 이내)",\n'
-        ' "banner": "노란 배너 문구: 가장 강한 숫자·기한·이득 한 줄을 일상어로(24자 이내, 예: 12/31 마감 · 10만 원 → 13만 원)",\n'
+        ' "banner": "노란 배너(0.5초 훅): 시선을 끄는 숫자·기한·이득 한 줄(공백 제외 8~20자, 최대 26자, '
+        '예: 12/31 마감 · 10만 원 → 13만 원 / 안 챙기면 손해! 연말정산 3가지)",\n'
         ' "cuts": [\n'
         '   {"tts_text": "이 컷에서 읽을 말(10~60자, 1~2문장, 존댓말)",\n'
         '    "steps": [{"lines": ["자막 1줄", "자막 2줄"], "cue": "tts_text 에 그대로 있는 첫 구절", "hl": ["강조어"]}],\n'
@@ -390,6 +423,10 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     banned = ", ".join(config.PLAIN_LANGUAGE_BANNED_TERMS)
     ambig = " / ".join(config.AMBIGUOUS_SHORTHAND_PHRASES)
     tlo, thi = config.TITLE_TARGET_CHARS
+    blo, bhi = config.BANNER_TARGET_CHARS
+    banner_good = " / ".join(f'"{x}"' for x in config.BANNER_GOOD_EXAMPLES)
+    banner_bad = " / ".join(f'"{x}"' for x in config.BANNER_BAD_EXAMPLES)
+    dry_endings = "·".join(f"~{x}" for x in config.BANNER_DRY_ENDINGS)
     rules = f"""규칙:
 1) "cuts" 는 정확히 5~6개. 아웃트로(구독·좋아요 멘트)는 시스템이 자동으로 덧붙이므로 넣지 마세요.
 1-1) youtube_title 작성 규칙(시청자는 영상 전에 제목만 보고 누릅니다):
@@ -397,7 +434,10 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
    · 행정 용어를 그대로 쓰거나 줄여 쓰지 마세요. 금지 용어: {banned}. 쉬운 말로 바꿔 쓰세요(예: '부탄가스 판매부과금 면제' → '부탄가스 값 부담 덜어', '국세 납부기한 연장' → '세금 내는 기한 늘려', '장애인 고용부담금' → '회사가 내는 장애인 고용 부담금').
    · 주어·대상이 빠져 뜻이 안 통하는 축약 금지: {ambig} 같은 조합은 쓰지 마세요(나쁜 예: "부탄가스 면제 연장" — 무엇이 면제되는지 안 보임). 좋은 예: "우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지", "12월 31일 마감! 고향사랑기부제 10만 원 내면 13만 원 돌려받는 법".
    · 글에 없는 숫자·사실, 과장·낚시('충격', '무조건', '역대급') 금지.
-1-2) banner(노란 배너)도 같은 일상어 규칙을 따릅니다. 가장 강한 숫자·기한·이득 한 줄, 공백 포함 24자 이내(최대 26자), 행정 용어·축약 금지. 예: "12/31 마감 · 10만 원 → 13만 원", "우박 피해 세금 2년 연장".
+1-2) banner(노란 배너)는 영상 맨 위에서 시청자가 0.5초 만에 눈에 담는 '쇼츠 메인 훅'입니다. 보도자료 제목·요약처럼 쓰지 말고, 스크롤을 멈추게 하는 강한 한 줄(질문·느낌표·경고·숫자·기한·이득)로 쓰세요.
+   · 공백 제외 {blo}~{bhi}자(최대 {config.MAX_BANNER_CHARS}자). 숫자·금액·기한·이득·경고·변화·궁금증 중 최소 하나가 반드시 보여야 합니다. 좋은 예: {banner_good}
+   · 건조한 행정 명사형 끝맺음 금지({dry_endings}). 나쁜 예: {banner_bad} — 모두 반려·재생성됩니다.
+   · 행정 용어·축약 금지(제목과 동일). 글에 없는 숫자·사실, 과장·낚시('충격', '무조건', '역대급') 금지.
 2) cuts[0] 은 훅: 3~6초, 시선을 끄는 질문·혜택 한 문장(예: "아직도 안 챙기셨나요?").
 3) cuts[1:] 은 핵심 포인트를 한 컷에 하나씩. 글에 있는 숫자·기한·대상만 정확히 쓰고, 글에 없는 사실은 절대 만들지 마세요.
 4) tts_text: 구어체 존댓말 1~2문장, 10~60자. TTS 가 읽을 '발음 표기'로 쓰세요: % 기호 대신 "퍼센트"(예: "백 퍼센트"), → · ~ 같은 기호와 영문 표기는 말로 풀어 쓰세요(예: "고향사랑e음" → "고향사랑 이음", "10만~20만 원" → "10만 원에서 20만 원"). 숫자는 아라비아 숫자로 써도 됩니다("10만 원").

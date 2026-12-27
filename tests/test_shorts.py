@@ -124,7 +124,36 @@ def test_banner_issues_flags_jargon_and_length():
     assert script_gen.banner_issues("우박 피해 세금 면제 연장")
     assert script_gen.banner_issues("가" * 27)
     assert script_gen.banner_issues("12/31 마감 · 10만 원 → 13만 원") == []
-    assert script_gen.banner_issues("우박 피해 세금 2년 연장") == []
+    assert script_gen.banner_issues("우박 피해 세금 2년, 놓치면 손해") == []
+
+
+def test_banner_issues_rejects_dry_report_endings():
+    # 2026-12-27 근 님 지적: 노란 메인 배너가 보도자료 요약처럼 건조하게 끝나면 반려·재생성
+    for bad in ("부탄가스 면제 2월까지 연장", "2027년 정책 브리핑", "신규 제도 안내",
+                "2027년 정책 요약", "신규 대책 발표", "12월 정책 소식", "신규 혜택 공지"):
+        issues = script_gen.banner_issues(bad)
+        assert any("건조한 명사형" in e for e in issues), bad
+
+
+def test_banner_issues_accepts_hook_examples():
+    for good in config.BANNER_GOOD_EXAMPLES:
+        assert script_gen.banner_issues(good) == [], good
+
+
+def test_banner_issues_requires_hook_signal_and_min_length():
+    issues = script_gen.banner_issues("철도 작업 안전 시스템 구축")
+    assert any("시선을 끄는 요소" in e for e in issues)
+    assert any("너무 짧음" in e for e in script_gen.banner_issues("10만 원"))
+    # '총정리'는 훅으로 통하는 말이라 건조한 '정리' 끝맺음으로 보지 않는다
+    assert script_gen.banner_issues("연말정산 놓치면 손해 총정리") == []
+
+
+def test_validate_script_retries_on_dry_banner():
+    raw = _raw_script(5)
+    raw["banner"] = "부탄가스 면제 2월까지 연장"
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert script is None
+    assert any(e.startswith("banner") and "건조한 명사형" in e for e in errors)
 
 
 def test_validate_script_retries_on_awkward_title_and_banner():
@@ -138,10 +167,10 @@ def test_validate_script_retries_on_awkward_title_and_banner():
 
     raw = _raw_script(5)
     raw["youtube_title"] = "우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지"
-    raw["banner"] = "우박 피해 세금 2년 연장"
+    raw["banner"] = "우박 피해 세금 2년, 놓치면 손해"
     script, errors = script_gen.validate_script(raw, _fake_post())
     assert errors == [] and script["youtube_title"] == raw["youtube_title"]
-    assert script["banner"] == "우박 피해 세금 2년 연장"
+    assert script["banner"] == "우박 피해 세금 2년, 놓치면 손해"
 
 
 def test_validate_script_requires_title_and_banner():
@@ -159,6 +188,16 @@ def test_build_prompt_has_plain_language_title_rules():
     assert "초등학생도 바로 이해하는 일상어" in prompt
     assert "부탄가스 면제 연장" in prompt and "부탄가스 값 부담 덜어" in prompt
     assert "판매부과금" in prompt and "15~60자" in prompt
+
+
+def test_build_prompt_has_banner_hook_rules():
+    prompt = script_gen.build_prompt(_fake_post())
+    assert "0.5초" in prompt and "8~20자" in prompt
+    assert "건조한 행정 명사형 끝맺음 금지" in prompt
+    for good in config.BANNER_GOOD_EXAMPLES:
+        assert good in prompt
+    for bad in config.BANNER_BAD_EXAMPLES:
+        assert bad in prompt
 
 
 def test_finalize_title_and_description():
