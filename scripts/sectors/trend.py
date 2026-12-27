@@ -450,25 +450,39 @@ def _housing_candidate(sources: dict, today: str, y: int) -> dict | None:
 # 검색 유입용 — 오늘 뜨는 생활·경제 이슈 + Google News 교차 검색 결과
 # ---------------------------------------------------------------------------
 
-def _issue_candidate(sources: dict, today: str, y: int) -> dict | None:
-    issue = sources.get("issue_trends") or {}
-    if issue.get("status") != "ok":
-        return None
-    kws = [k for k in (issue.get("keywords") or []) if (k.get("articles") or [])]
-    if not kws:
-        return None
-    main = kws[0]
+def _issue_longtail_fact_lines(main: dict, today: str, y: int) -> list[str]:
+    """2026-12-27 — 롱테일 질의 보강 팩트(공식 기준 수치·조건 + 추가 검색 보도)를 팩트 카드에 넣는다."""
+    lf = main.get("longtail_facts") or {}
+    lines: list[str] = []
+    for off in (lf.get("official") or []):
+        crit = off.get("criteria") or {}
+        org = clean(off.get("org")) or "공식 기관"
+        title = clean(off.get("title"))
+        url = clean(off.get("url"))
+        kind = clean(off.get("kind"))
+        for label in ("주의보", "경보", "중대경보"):
+            text = clean(crit.get(label))
+            if not text:
+                continue
+            lines.append(guard_fact_line(
+                f"공식 기준 — {org} '{title}'({url}) '{kind}' {label}: {text} "
+                "제목·롱테일 질의가 묻는 기준에 대한 공식 답이므로 이 수치·조건을 본문과 FAQ에 그대로 인용한다.", y))
+    for n in (lf.get("news") or []):
+        q = clean(n.get("query"))
+        lines.append(guard_fact_line(
+            f"롱테일 질의 '{q}' 추가 검색 보도 — {clean(n.get('date')) or today} "
+            f"{clean(n.get('media')) or '매체 확인 필요'}: {clean(n.get('title'))}. 링크: {clean(n.get('link'))}", y))
+    return lines
+
+
+def _issue_plan_for(issue: dict, main: dict, today: str, y: int, *, slug: str,
+                    crosscheck_facts: list[str] | None = None) -> tuple[dict, list[str]] | None:
+    """키워드 레코드 하나만으로 issue 글 plan을 만든다(1편 1주제 — 다른 키워드는 넣지 않는다)."""
     main_kw = clean(main.get("keyword"))
     main_arts = [a for a in (main.get("articles") or [])
                  if clean(a.get("title")) and clean(a.get("link")).startswith("https://")]
     if not main_kw or len(main_arts) < 3:
         return None
-    second = kws[1] if len(kws) > 1 else None
-    second_kw = clean(second.get("keyword")) if second else ""
-    second_arts = [a for a in ((second or {}).get("articles") or [])
-                   if clean(a.get("title")) and clean(a.get("link")).startswith("https://")][:3]
-
-    slug = f"issue-brief-{today}"
     longtails = _issue_longtails(main, issue, limit=3)
     # 날짜 나열형 제목('2026년 12월 27일 생활·경제 이슈 — … 핵심 정리')을 쓰지 않는다.
     # 실제 검색 질의형 롱테일 키워드를 제목 앞부분에 두고, 구체적인 해결책을 담는다.
@@ -491,31 +505,19 @@ def _issue_candidate(sources: dict, today: str, y: int) -> dict | None:
         facts.append(guard_fact_line(
             "실제 검색 질의형 롱테일 키워드 상위: '" + "', '".join(longtails) + "'. "
             "이 검색어에 글 제목·소제목·FAQ가 바로 답하도록 쓰되, 기사·공식 자료로 확인된 내용만 다룬다.", y))
+    # 롱테일 질의로 추가 조회한 질문 직답 팩트(공식 기준·추가 보도)
+    facts.extend(_issue_longtail_fact_lines(main, today, y))
     for a in main_arts[:6]:
         facts.append(guard_fact_line(
             f"{clean(a.get('date')) or today} {clean(a.get('media')) or '매체 확인 필요'} — "
             f"{clean(a.get('title'))}. 링크: {clean(a.get('link'))}", y))
-    if second_kw and second_arts:
-        facts.append(guard_fact_line(
-            f"함께 오른 생활·경제 키워드: '{second_kw}' (관련 기사 {len(second_arts)}건).", y))
-        for a in second_arts[:2]:
-            facts.append(guard_fact_line(
-                f"[참고] {clean(a.get('date')) or today} {clean(a.get('media')) or '매체 확인 필요'} — "
-                f"{clean(a.get('title'))}. 링크: {clean(a.get('link'))}", y))
-
-    official = _official_items(sources, list(OFFICIAL_SOURCE_META.keys()), today)
-    matches = [it for it in official if main_kw in (it["title"] + " " + it["summary"])]
-    if matches:
-        for it in matches[:4]:
-            facts.append(guard_fact_line(
-                f"공식 기관 교차 확인 — {it['org']} {it['date'] or today}: {it['title']}. 링크: {it['link']}", y))
-    else:
-        facts.append(guard_fact_line(
-            f"오늘 수집한 공식 기관 목록에는 '{main_kw}'가 제목에 직접 들어간 항목이 없다. "
-            "본문에서는 기사 제목 기준 사실만 다루고, 공식 확인처 안내는 일반 원칙으로만 쓰세요.", y))
+    for line in (crosscheck_facts or []):
+        if clean(line):
+            facts.append(guard_fact_line(line, y))
     facts.append(guard_fact_line(
         "기사 제목·날짜·매체만 근거로 쓰고, 기사 본문에 없는 수치·원인·전망은 추측하지 않는다. "
-        "기사마다 날짜와 매체를 밝히고, 본문 하단에 참고 기사·공식 자료의 출처 링크를 2개 이상 목록으로 표시한다.", y))
+        "기사 날짜·매체는 각 기사가 처음 나올 때 한 번만 밝히거나 표에 정리하고, 같은 날짜·매체를 문장마다 반복하지 않는다. "
+        "본문 하단에 참고 기사·공식 자료의 출처 링크를 2개 이상 목록으로 표시한다.", y))
 
     outline = [f"① 한눈에 결론: 오늘 검색에서 많이 찾는 '{main_kw}' 관련 핵심을 먼저 짚습니다.",
                "② 본문: 관련 기사·공식 자료 표(날짜·매체/기관·핵심 내용) → 확인된 사실 정리(원인·수치·일정) → 내게 해당되는 조건과 확인 방법",
@@ -523,6 +525,11 @@ def _issue_candidate(sources: dict, today: str, y: int) -> dict | None:
     if longtails:
         outline.append("②-1 검색 질의 반영: " + ", ".join(f"'{lt}'" for lt in longtails[:3])
                        + " — 이 검색 질의를 소제목·첫 문단·FAQ 질문에 자연스럽게 녹이세요.")
+        outline.append("②-2 질문 직답: 제목·롱테일 검색어가 묻는 핵심 질문(기준·조건·방법·대상 등)의 답을 "
+                       "첫 답 소제목 첫 문단과 FAQ 답변에 수치·조건·절차로 바로 제시합니다(공식 기준이 있으면 그대로 인용).")
+        outline.append("②-3 구성 예시(도입 filler 없이): 첫 소제목에서 공식 기준·핵심 수치 바로 제시 → 기준별(주의보·경보 등) 조건 풀어쓰기 → "
+                       "최근 지역 현황·사례 → 비교 표 → 공식 출처·확인 방법 → 주의사항 → FAQ. "
+                       "긴 뉴스 링크는 문장 안에 넣지 말고 글 하단 참고 기사 목록에만 둡니다.")
         outline.append("④ FAQ 4개 — 이 중 2개는 실제 검색 질의("
                        + " · ".join(f"'{lt}'" for lt in longtails[:2]) + ")에 맞춘 질문으로")
     else:
@@ -532,39 +539,90 @@ def _issue_candidate(sources: dict, today: str, y: int) -> dict | None:
            "어디에서 공식 내용을 확인하나요?",
            "기사 내용과 공식 발표가 다를 수 있나요?"]
     for lt in longtails[:2]:
-        faq.append(f"{short_title(lt, 28)} — 확인 방법과 기준")
-    note = (f"'{main_kw}' 관련 이슈를 다룬다. 팩트 카드의 기사 제목·날짜·매체·링크만 근거로 쓰고, "
-            "제목에 없는 원인·수치·전망은 지어내지 마세요. 기사마다 날짜와 매체를 함께 적고, "
+        faq.append(f"{short_title(lt, 28)} — 기준과 확인 방법")
+    note = (f"'{main_kw}' 한 이슈에만 집중한다. 다른 키워드·다른 이슈의 기사·정보는 섞지 않는다. "
+            "팩트 카드의 기사 제목·날짜·매체·링크만 근거로 쓰고, "
+            "제목에 없는 원인·수치·전망은 지어내지 마세요. "
+            "기사 날짜·매체는 각 기사가 처음 나올 때 한 번만 밝히거나 표에 정리하고, '2026년 12월 27일 ○○ 보도에 따르면'처럼 날짜·'보도에 따르면'으로 시작하는 문장을 반복하지 마세요(각 2개 이하). "
+            "소제목에 매체명·날짜를 넣지 말고, 표·팩트 카드에 없는 '유지'·'전망' 같은 추정을 단정하지 마세요. "
             "본문 하단에 '- [매체 기사제목](링크)' 형식으로 참고 기사 링크를 2개 이상 목록으로 넣으세요. "
             "연예·정치·사건사고 이야기는 다루지 마세요. 해요체로 쓰세요.")
     if longtails:
         note += (" 제목·소제목·FAQ에는 실제 검색 질의형 롱테일 키워드(" + ", ".join(f"'{lt}'" for lt in longtails[:3])
                  + ")를 자연스럽게 반영해 검색 질의에 바로 답하듯 쓰세요.")
+        note += (" 제목·롱테일 검색어가 묻는 질문(기준·방법·조건·대상 등)에 대한 실질적 답을 해당 소제목과 "
+                 "FAQ 답변에 숫자·조건·절차로 넣으세요. 팩트 카드에 공식 기준이 있으면 그 수치를 그대로 인용하고, "
+                 "없는 수치는 지어내지 말고 '공식 발표 확인 필요'로 안내하세요.")
     note += (" 제목은 날짜 나열형을 피하고 검색 질의·핵심 대상을 앞부분에 둔 "
              "25~42자 안팎의 실용적인 제목으로 다듬으세요. 과장·낚시 표현은 금지합니다.")
+    constraints = TREND_CONSTRAINTS + [
+        "본문 하단에 '- [매체 기사제목](https://...)' 형식으로 참고 기사·공식 자료 출처 링크를 2개 이상 목록으로 표시하세요.",
+        "기사 제목에 없는 수치·원인·전망은 새로 만들지 마세요. 표·팩트 카드에 없는 추정('유지'·'전망')으로 단정하지 마세요.",
+        f"1편은 '{main_kw}' 한 이슈에만 집중하세요 — 다른 이슈·다른 키워드의 기사·정보를 섞지 마세요.",
+        "제목·롱테일 키워드가 묻는 질문(기준·방법·조건·대상 등)에 대한 실질적 답(수치·조건·절차)을 "
+        "해당 소제목·FAQ 답변에 넣으세요. 팩트 카드의 공식 기준은 수치·조건어('이상·이하' 등)까지 원문 그대로 인용하세요.",
+        "소제목에 언론사명·날짜를 넣지 말고 내용·질문 중심으로 쓰세요. 날짜로 시작하는 문장·'보도에 따르면' 문장은 각 2개 이하로 줄이세요.",
+        "긴 뉴스 링크 URL은 본문 문장 안에 넣지 말고 글 하단 참고 기사 목록에만 두세요. 첫 소제목은 배경 설명 filler 없이 핵심 사실·수치로 시작하세요.",
+    ]
     plan = make_plan(
         slug=slug, section="trend", title=title, description=description, today=today, year=y,
         source_org="Google News KR·Daum 실시간 트렌드·공식 기관",
         source_url=clean(main_arts[0].get("link")), review_days=3, facts=facts,
-        outline=outline, faq=faq, notes=note,
-        constraints=TREND_CONSTRAINTS + [
-            "본문 하단에 '- [매체 기사제목](https://...)' 형식으로 참고 기사·공식 자료 출처 링크를 2개 이상 목록으로 표시하세요.",
-            "기사 제목에 없는 수치·원인·전망은 새로 만들지 마세요.",
-        ],
+        outline=outline, faq=faq, notes=note, constraints=constraints,
         extra={"search_keywords": longtails},
     )
     topic_parts = [main_kw] + [clean(a.get("title")) for a in main_arts[:4]]
-    if second_kw:
-        topic_parts.append(second_kw)
+    return plan, topic_parts
+
+
+def _issue_candidate(sources: dict, today: str, y: int) -> dict | None:
+    issue = sources.get("issue_trends") or {}
+    if issue.get("status") != "ok":
+        return None
+    kws = [k for k in (issue.get("keywords") or []) if (k.get("articles") or [])]
+    if not kws:
+        return None
+    main = kws[0]
+    main_kw = clean(main.get("keyword"))
+    # 공식 기관 교차 확인(1순위 키워드만)
+    official = _official_items(sources, list(OFFICIAL_SOURCE_META.keys()), today)
+    matches = [it for it in official if main_kw in (it["title"] + " " + it["summary"])]
+    if matches:
+        cross = [f"공식 기관 교차 확인 — {it['org']} {it['date'] or today}: {it['title']}. 링크: {it['link']}"
+                 for it in matches[:4]]
+    else:
+        cross = [f"오늘 수집한 공식 기관 목록에는 '{main_kw}'가 제목에 직접 들어간 항목이 없다. "
+                 "본문에서는 기사 제목 기준 사실만 다루고, 공식 확인처 안내는 일반 원칙으로만 쓰세요."]
+    built = _issue_plan_for(issue, main, today, y, slug=f"issue-brief-{today}", crosscheck_facts=cross)
+    if not built:
+        return None
+    plan, topic_parts = built
     return {"bucket": "trend", "topic_key": fingerprint("issue", topic_parts),
             "priority": 61.0, "plan": plan}
+
+
+def _issue_extra_candidate(sources: dict, today: str, y: int) -> dict | None:
+    """2순위 키워드는 예비 후보(별도 슬러그)로 분리한다 — 1순위 글에 섞지 않는다."""
+    issue = sources.get("issue_trends") or {}
+    if issue.get("status") != "ok":
+        return None
+    kws = [k for k in (issue.get("keywords") or []) if (k.get("articles") or [])]
+    if len(kws) < 2:
+        return None
+    second = kws[1]
+    built = _issue_plan_for(issue, second, today, y, slug=f"issue-extra-{today}")
+    if not built:
+        return None
+    plan, topic_parts = built
+    return {"bucket": "trend", "topic_key": fingerprint("issue", topic_parts),
+            "priority": 58.0, "plan": plan}
 
 
 def build_candidates(collected: dict, today: str, state: dict | None = None) -> list[dict]:
     sources = (collected or {}).get("sources") or {}
     y = int(today[:4])
     out: list[dict] = []
-    for fn in (_issue_candidate, _dart_candidate, _policy_candidate, _mohw_candidate,
+    for fn in (_issue_candidate, _issue_extra_candidate, _dart_candidate, _policy_candidate, _mohw_candidate,
                _finance_candidate, _work_candidate, _consumer_candidate, _housing_candidate):
         try:
             c = fn(sources, today, y)

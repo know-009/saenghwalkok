@@ -421,3 +421,136 @@ def test_published_posts_have_no_body_similarity_duplicates():
         _front, body = parse_front_matter(p.read_text(encoding="utf-8"))
         errs = validate_post.body_similarity_errors(body, section=p.parent.name, name=p.name)
         assert errs == [], errs
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27: 롱테일 질문 직답 검사(기준·조건 질문에 수치·조건이 있는지)
+# ---------------------------------------------------------------------------
+
+def test_longtail_answer_errors_flags_missing_concrete_answer():
+    body = ("## 한파주의보 기준\n\n한파주의보 기준은 기상청 홈페이지에서 확인할 수 있어요.\n\n"
+            "## 한파 경보\n\n한파 경보가 내리면 외출을 줄이세요.\n")
+    errs = validate_post.longtail_answer_errors(body, ["한파 주의보", "한파주의보 기준", "한파 경보"])
+    assert len(errs) == 1 and "한파주의보 기준" in errs[0] and "수치·조건" in errs[0]
+    # 기준·조건 같은 질문 의도가 없는 검색어는 검사하지 않는다
+    assert validate_post.longtail_answer_errors(body, ["한파 주의보", "한파 경보"]) == []
+
+
+def test_longtail_answer_errors_passes_with_numbers_and_handles_faq():
+    body = ("## 한파주의보 기준\n\n아침 최저기온이 -12℃ 이하가 2일 이상 지속될 것으로 예상될 때 발령돼요.\n\n"
+            "## 자주 묻는 질문\n\n### Q1. 한파경보 기준은?\n\n아침 최저기온이 -15℃ 이하로 2일 이상 이어질 때예요.\n")
+    # 띄어쓰기(한파 경보 기준 vs 한파경보 기준)가 달라도 공백을 지워 매칭한다
+    assert validate_post.longtail_answer_errors(body, ["한파 주의보 기준", "한파경보 기준"]) == []
+    # 질의가 본문 소제목·FAQ 어디에도 없으면 답 누락으로 본다
+    errs = validate_post.longtail_answer_errors(body, ["대설주의보 기준"])
+    assert len(errs) == 1 and "대설주의보 기준" in errs[0]
+    assert validate_post.longtail_answer_errors(body, []) == []
+    assert validate_post.longtail_answer_errors("", ["한파주의보 기준"]) == []
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27: 문장 길이 측정 전처리(소제목·링크 목록 제외) + 반복 경고
+# ---------------------------------------------------------------------------
+
+def test_sentence_metrics_ignores_headings_and_link_only_list_items():
+    body = (
+        "## 아주 긴 소제목입니다 이 소제목은 종결 부호 없이 다음 문장과 붙지 않아야 합니다\n\n"
+        "짧은 문장이에요.\n\n"
+        "## 참고 기사 및 공식 자료 목록\n\n"
+        "- [연합뉴스 아주 긴 기사 제목이 여기에 들어갑니다 정말 깁니다](https://news.google.com/rss/articles/"
+        + "A" * 180 + ")\n"
+        "- [뉴시스 또 다른 아주 긴 기사 제목입니다](https://news.google.com/rss/articles/" + "B" * 180 + ")\n"
+    )
+    avg, _max_para = validate_post.sentence_metrics(body)
+    assert avg <= 20, avg  # 소제목·링크 줄이 빠져 짧은 산문만 남는다
+
+
+def test_published_posts_pass_sentence_metrics_after_preprocessing():
+    for p in validate_post.iter_post_files():
+        _front, body = parse_front_matter(p.read_text(encoding="utf-8"))
+        avg, _ = validate_post.sentence_metrics(body)
+        assert avg <= 55, f"{p.name}: 평균 문장 {avg:.1f}자"
+
+
+def test_repetition_warnings_flags_near_duplicate_sentences_only():
+    body = (
+        "## 특보 해제\n\n"
+        "2026년 12월 27일 연합뉴스 보도에 따르면 경북 봉화산지와 영주 등 6곳의 한파주의보가 해제되었어요.\n\n"
+        "2026년 12월 27일 연합뉴스 보도에 따르면 경북 봉화산지와 영주 등 6곳의 한파주의보가 해제됐대요.\n\n"
+        "한파주의보 기준은 아침 최저기온이 -12℃ 이하로 2일 이상 이어질 것으로 예상될 때예요.\n"
+    )
+    warns = validate_post.repetition_warnings(body)
+    assert warns and "같은 사실 반복" in warns[0]
+    clean = ("## 기준\n\n한파주의보 기준은 아침 최저기온이 -12℃ 이하로 2일 이상 이어질 것으로 예상될 때예요.\n\n"
+             "한파경보 기준은 아침 최저기온이 -15℃ 이하로 2일 이상 이어질 것으로 예상될 때예요.\n")
+    assert validate_post.repetition_warnings(clean) == []
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27(2차 회의): 공식 기준 수치 조건 + 기계적 기사 나열 문체 + filler 경고
+# ---------------------------------------------------------------------------
+
+HANPA_WOLBO_CRITERIA = (
+    "10월~4월 사이의 기간 중에 다음 각 호의 어느 하나에 해당하는 경우 "
+    "① 아침 최저기온이 전날보다 10℃ 이상 하강하여 3℃ 이하이면서 평년값보다 3℃ 이상 낮을 것으로 예상될 때 "
+    "② 아침 최저기온 -12℃ 이하가 2일 이상 지속될 것으로 예상될 때"
+)
+
+
+def test_official_criteria_conditions_and_errors_accept_dot_and_minus_spellings():
+    conds = validate_post.official_criteria_conditions(HANPA_WOLBO_CRITERIA)
+    assert conds == ["10℃이상", "3℃이하", "3℃이상", "-12℃이하", "2일이상"]
+    ok_body = ("한파주의보 기준은 전날보다 10도 이상 하강해 3도 이하이면서 평년값보다 3도 이상 낮거나 "
+               "영하 12도 이하가 2일 이상 이어질 때예요.")
+    assert validate_post.official_criteria_errors(ok_body, [HANPA_WOLBO_CRITERIA]) == []
+    bad_body = ok_body.replace("평년값보다 3도 이상 낮거나", "평년값보다 3도 낮거나")  # '이상' 누락
+    errs = validate_post.official_criteria_errors(bad_body, [HANPA_WOLBO_CRITERIA])
+    assert len(errs) == 1 and "3℃이상" in errs[0] and "이상" in errs[0]
+    assert validate_post.official_criteria_errors("아무 내용", []) == []
+
+
+def test_mechanical_news_style_errors_flags_media_headings_and_repeated_dates():
+    body = (
+        "## 2026년 12월 27일 주요 한파 소식\n\n"
+        "2026년 12월 27일 연합뉴스 보도에 따르면 한파특보가 해제됐어요.\n\n"
+        "## 연합뉴스TV와 YTN의 한파 소식\n\n"
+        "2026년 12월 27일 YTN 보도에 따르면 한파가 이어졌어요.\n\n"
+        "2026년 12월 27일 KBS 뉴스 보도에 따르면 눈이 내렸어요.\n\n"
+        "## 확인 방법\n\n2026년 12월 27일 기상청 자료를 확인하세요.\n"
+    )
+    errs = validate_post.mechanical_news_style_errors(body)
+    joined = "\n".join(errs)
+    assert "언론사명" in joined and "연합뉴스TV" in joined
+    assert "소제목에 날짜" in joined
+    assert "날짜로 시작하는 문장이 4개" in joined
+    assert "보도에 따르면" in joined and "3개" in joined
+    clean = ("## 한파주의보 기준\n\n한파주의보 기준은 -12℃ 이하가 2일 이상 이어질 때예요.\n\n"
+             "## 확인 방법\n\n기상청 날씨누리에서 지역별 특보를 확인하세요.\n")
+    assert validate_post.mechanical_news_style_errors(clean) == []
+
+
+def test_filler_warnings_flags_typo_and_filler_phrases():
+    warns = validate_post.filler_warnings("한파 특보 확인 및 안전 수치 준수 체크리스트. 기온 급강하에 대비하는 과정이 중요해요.")
+    assert any("안전 수치" in w for w in warns) and any("과정이 중요해" in w for w in warns)
+    assert validate_post.filler_warnings("기상청 기준을 확인하세요.") == []
+
+
+def test_official_criteria_repeat_errors_flags_duplicate_criteria_sections():
+    w_r = HANPA_WOLBO_CRITERIA
+    w_g = HANPA_WOLBO_CRITERIA.replace("10℃", "15℃").replace("-12℃", "-15℃")
+    dup = ("## 한파 주의보 기준\n\n전날보다 10℃ 이상 하강하여 3℃ 이하이면서 평년값보다 3℃ 이상 낮을 때, "
+           "-12℃ 이하가 2일 이상 지속될 때예요.\n\n"
+           "## 한파주의보 기준 요건\n\n다시 정리하면 전날보다 10℃ 이상 하강하고 3℃ 이하이면서 평년값보다 3℃ 이상 낮을 때, "
+           "-12℃ 이하가 2일 이상 지속될 때 발령돼요.\n")
+    errs = validate_post.official_criteria_repeat_errors(dup, [w_r, w_g])
+    assert errs and any("10℃이상" in e for e in errs)
+    # 기준별로 한 소제목씩만 다루면 통과, 공통 조건('2일 이상'·'3℃ 이하' 등)은 반복으로 보지 않는다
+    ok = ("## 한파 주의보 기준\n\n전날보다 10℃ 이상 하강하여 3℃ 이하이면서 평년값보다 3℃ 이상 낮을 때, "
+          "-12℃ 이하가 2일 이상 지속될 때예요.\n\n"
+          "## 한파 경보 기준\n\n전날보다 15℃ 이상 하강하여 3℃ 이하이면서 평년값보다 3℃ 이상 낮을 때, "
+          "-15℃ 이하가 2일 이상 지속될 때예요.\n")
+    assert validate_post.official_criteria_repeat_errors(ok, [w_r, w_g]) == []
+    # 표·FAQ의 재요약은 세지 않는다
+    with_table_faq = (ok + "\n| 구분 | 기준 |\n| --- | --- |\n| 주의보 | 10℃ 이상, -12℃ 이하 |\n\n"
+                       "## 자주 묻는 질문\n\n### Q1. 기준은?\n전날보다 10℃ 이상 하강하고 -12℃ 이하일 때예요.\n")
+    assert validate_post.official_criteria_repeat_errors(with_table_faq, [w_r, w_g]) == []

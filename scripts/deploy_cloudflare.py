@@ -25,7 +25,7 @@ from pathlib import Path
 import blake3
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ACCOUNT = "13e6a06d21c2b69cc87cfce58b8529a3"
+DEFAULT_ACCOUNT = "13e6a06d21c2b69cc87cfce58b8529a3"  # pragma: allowlist secret (Cloudflare 계정 ID, 공개 식별자)
 API = "https://api.cloudflare.com/client/v4"
 
 CONTENT_TYPES = {

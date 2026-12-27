@@ -636,6 +636,7 @@ def test_collect_issue_trends_links_longtails_to_adopted_keywords(monkeypatch):
     monkeypatch.setattr(issue_trends, "collect_keyword_articles",
                         lambda kw, **kwargs: {"keyword": kw, "search_url": "https://news.google.com/rss/search?q=" + kw,
                                              "http": 200, "articles": arts, "count": 3, "error": ""})
+    monkeypatch.setattr(issue_trends, "fetch_official_criteria", lambda *a, **k: [])
     sources = {"gnews_topics": {"items": [
         {"topic": "business", "title": "한파에 전기요금 부담 커져", "keywords": ["한파", "전기요금"],
          "link": "https://news.google.com/rss/articles/l1", "date": "2026-12-27", "media": "테스트일보"}]}}
@@ -649,4 +650,72 @@ def test_collect_issue_trends_links_longtails_to_adopted_keywords(monkeypatch):
     assert out["related_queries"]["fail"] >= 1
     assert out["candidates"][0]["keyword"] == "한파"
     assert isinstance(out["candidates"][0]["search_bonus"], float)
+    assert out["keywords"][0]["longtail_facts"]["status"] == "ok"  # 롱테일 질의 보강 조회
     json.dumps(out, ensure_ascii=False)  # collected JSON으로 저장 가능해야 한다
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27: 롱테일 검색 질문 팩트 자동 보강(질문 직답 수치·조건)
+# ---------------------------------------------------------------------------
+
+KMA_STANDARD_HTML = """<table><tbody>
+<tr><th>종류</th><th>주의보</th><th>경보</th></tr>
+<tr><td scope="row">한파</td><td>10월~4월 사이의 기간 중에 다음 각 호의 어느 하나에 해당하는 경우<br>
+① 아침 최저기온이 전날보다 10℃ 이상 하강하여 3℃ 이하이면서 평년값보다 3℃ 이상 낮을 것으로 예상될 때<br>
+② 아침 최저기온 -12℃ 이하가 2일 이상 지속될 것으로 예상될 때</td>
+<td>① 아침 최저기온이 전날보다 15℃ 이상 하강하여 3℃ 이하이면서 평년값보다 3℃ 이상 낮을 것으로 예상될 때<br>
+② 아침 최저기온 -15℃ 이하가 2일 이상 지속될 것으로 예상될 때</td></tr>
+<tr><td scope="row">황사</td><td>-</td><td>1시간 평균 미세먼지 농도 800㎍/㎥ 이상이 2시간 이상 지속될 것으로 예상될 때</td></tr>
+</tbody></table>"""
+
+
+def test_parse_warning_criteria_rows_extracts_wolbo_and_gyeongbo():
+    rows = issue_trends.parse_warning_criteria_rows(KMA_STANDARD_HTML)
+    assert set(rows) == {"한파", "황사"}
+    assert "-12℃" in rows["한파"]["주의보"] and "2일 이상" in rows["한파"]["주의보"]
+    assert "-15℃" in rows["한파"]["경보"]
+    assert "주의보" not in rows["황사"] and "800㎍" in rows["황사"]["경보"]
+    assert issue_trends.parse_warning_criteria_rows("<html>no table</html>") == {}
+
+
+def test_supplement_longtail_facts_adds_official_criteria_and_answer_news(monkeypatch):
+    issue_trends._OFFICIAL_PAGE_CACHE.clear()
+    queries: list[str] = []
+
+    def fake_articles(kw, **kwargs):
+        queries.append(kw)
+        return {"keyword": kw, "search_url": "https://news.google.com/rss/search?q=" + kw, "http": 200,
+                "count": 3, "error": "",
+                "articles": [
+                    {"title": "한파주의보 기준 정리", "media": "테스트일보", "date": "2026-12-26",
+                     "link": "https://news.google.com/rss/articles/n1"},
+                    {"title": "서울 영하권 추위", "media": "테스트뉴스", "date": "2026-12-25",
+                     "link": "https://news.google.com/rss/articles/n2"}]}
+
+    def fake_fetch(url, **kwargs):
+        assert "weather.go.kr" in url
+        return {"ok": True, "status": 200, "text": KMA_STANDARD_HTML, "body": KMA_STANDARD_HTML.encode("utf-8")}
+
+    monkeypatch.setattr(issue_trends, "collect_keyword_articles", fake_articles)
+    monkeypatch.setattr(issue_trends, "fetch", fake_fetch)
+    out = issue_trends.supplement_longtail_facts("한파", ["한파주의보 기준", "한파 경보", "한파 세번째"],
+                                                  today="2026-12-27")
+    assert queries == ["한파주의보 기준", "한파 경보"]  # 대표 롱테일 최대 2개만 추가 조회
+    assert out["status"] == "ok"
+    assert out["official"] and out["official"][0]["kind"] == "한파"
+    assert "-12℃" in out["official"][0]["criteria"]["주의보"]
+    assert out["news"] and out["news"][0]["query"] == "한파주의보 기준"
+    assert out["news"][0]["title"] == "한파주의보 기준 정리"  # 답 힌트 제목이 먼저 온다
+    assert len([n for n in out["news"] if n["link"] == "https://news.google.com/rss/articles/n2"]) <= 1
+    json.dumps(out, ensure_ascii=False)
+
+
+def test_supplement_longtail_facts_is_safe_when_everything_fails(monkeypatch):
+    issue_trends._OFFICIAL_PAGE_CACHE.clear()
+    monkeypatch.setattr(issue_trends, "collect_keyword_articles",
+                        lambda kw, **k: {"error": "HTTP 429", "articles": []})
+    monkeypatch.setattr(issue_trends, "fetch", lambda url, **k: {"ok": False, "status": 500, "error": "HTTP 500"})
+    out = issue_trends.supplement_longtail_facts("한파", ["한파주의보 기준"], today="2026-12-27")
+    assert out["status"] == "empty" and out["official"] == [] and out["news"] == []
+    assert out["errors"]  # 실패 원인은 남기되 예외 없이 진행
+    issue_trends._OFFICIAL_PAGE_CACHE.clear()

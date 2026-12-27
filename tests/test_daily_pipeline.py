@@ -319,9 +319,17 @@ def test_issue_candidate_uses_cross_searched_articles_and_official_crosscheck():
     assert plan["section"] == "trend" and plan["source_url"].startswith("https://")
     joined = "\n".join(plan["facts"])
     assert "연말정산" in joined and "news.google.com/rss/articles/a1" in joined
-    assert "건강보험료" in joined  # 두 번째 키워드 참고 기사
+    assert "건강보험료" not in joined  # 1편 1주제 — 2순위 키워드 기사는 본문 팩트에 섞지 않는다
     assert "공식 기관 교차 확인" in joined  # 공식 소스 제목에 '연말정산'이 들어간 샘플과 매칭
     assert "본문 하단" in joined and "참고 기사" in joined
+    # 2순위 키워드는 별도 슬러그의 예비 후보로 분리된다
+    extra = next(c for c in cands if c["plan"]["slug"] == f"issue-extra-{TODAY}")
+    extra_plan = extra["plan"]
+    extra_joined = "\n".join(extra_plan["facts"])
+    assert "건강보험료" in extra_joined and "news.google.com/rss/articles/b1" in extra_joined
+    assert "연말정산" not in extra_joined
+    assert extra["topic_key"] != issue["topic_key"]
+    assert extra["plan"]["section"] == "trend" and extra["priority"] < issue["priority"]
 
 
 def test_do_collect_uses_real_collectors(monkeypatch):
@@ -855,3 +863,37 @@ def test_search_title_helper_puts_longtail_first_and_strips_clickbait():
     assert "충격" not in t2 and "한파 주의보 발령 기준" in t2
     fallback = trend._search_title("한파", [])
     assert not fallback.startswith("2026년") and 8 <= len(fallback) <= 80
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27: 1편 1주제 집중 + 롱테일 질의 팩트(공식 기준) 보강
+# ---------------------------------------------------------------------------
+
+def test_issue_candidate_injects_longtail_official_criteria_and_singles_topic():
+    data = sample_collected()
+    issue = data["sources"]["issue_trends"]
+    issue["keywords"][0]["longtails"] = ["연말정산 월세 세액공제 신청 방법", "연말정산 부양가족 기준"]
+    issue["keywords"][0]["longtail_facts"] = {
+        "keyword": "연말정산", "queries": ["연말정산 월세 세액공제 신청 방법"],
+        "news": [{"query": "연말정산 월세 세액공제 신청 방법", "title": "연말정산 월세 세액공제 기준 안내",
+                  "media": "테스트일보", "date": TODAY,
+                  "link": "https://news.google.com/rss/articles/n1", "answer_like": True}],
+        "official": [{"org": "기상청", "title": "기상특보 발표기준",
+                      "url": "https://www.weather.go.kr/w/forecast/guide/standard.do", "kind": "한파",
+                      "criteria": {"주의보": "아침 최저기온 -12℃ 이하가 2일 이상 지속될 것으로 예상될 때",
+                                   "경보": "아침 최저기온 -15℃ 이하가 2일 이상 지속될 것으로 예상될 때"}}],
+        "errors": [], "status": "ok",
+    }
+    cands = sectors.build_candidates(data, TODAY)
+    plan = next(c for c in cands if c["plan"]["slug"] == f"issue-brief-{TODAY}")["plan"]
+    joined = "\n".join(plan["facts"])
+    assert "공식 기준" in joined and "-12℃" in joined and "2일 이상" in joined
+    assert "기상특보 발표기준" in joined and "weather.go.kr" in joined
+    assert "롱테일 질의 '연말정산 월세 세액공제 신청 방법' 추가 검색 보도" in joined
+    assert any("한 이슈" in c for c in plan["constraints"])
+    assert any("실질적 답" in c for c in plan["constraints"])
+    assert any("질문 직답" in o for o in plan["outline"])
+    assert "한 이슈" in plan["notes"] and "공식 기준" in plan["notes"]
+    assert "질문에 실질적으로 답" not in plan["notes"]
+    # 2순위 키워드 기사는 1순위 plan에 들어오지 않는다
+    assert "건강보험료" not in joined

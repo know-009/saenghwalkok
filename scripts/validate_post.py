@@ -248,11 +248,29 @@ def tone_counts(body: str) -> tuple[dict, list[str]]:
     return counts, plain_examples
 
 
+def _prose_for_sentences(content_body: str) -> str:
+    """문장 길이 측정용 산문 줄만 남긴다.
+
+    2026-12-27: `##` 소제목 줄은 종결부호가 없어 바로 뒤 첫 문장과 합쳐졌고,
+    참고 기사 목록처럼 `- [제목](https://…)` 링크만 있는 목록 줄은 줄바꿈까지 한 문장처럼 붙어
+    실제 산문보다 문장이 수십~백여 자 길게 계산됐다(검수 루프 오반려 원인).
+    소제목·표·링크만 있는 목록 항목은 빼고 일반 산문·목록 서술만 남긴다.
+    """
+    keep: list[str] = []
+    for ln in content_body.split("\n"):
+        s = ln.strip()
+        if not s or s.startswith(("#", "|")):
+            continue
+        if re.match(r"^(?:[-*+]|\d+\.)\s+\[[^\]]+\]\(https?://[^)]+\)\s*$", s):
+            continue
+        keep.append(ln)
+    return "\n".join(keep)
+
+
 def sentence_metrics(body: str) -> tuple[float, int]:
     """FAQ 제외 본문의 평균 문장 길이(자, 공백 포함)와 최장 문단 길이."""
     content, _ = split_faq(body)
-    # 표 행은 문장 호흡 측정에서 뺀다(셀 조각이 합쳐져 긴 문장처럼 잡히지 않게).
-    no_table = "\n".join(ln for ln in content.split("\n") if not ln.lstrip().startswith("|"))
+    no_table = _prose_for_sentences(content)
     plain = _html_to_text(render_markdown(no_table))
     sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", plain) if s.strip()]
     avg = (sum(len(s) for s in sents) / len(sents)) if sents else 0.0
@@ -333,6 +351,218 @@ def h2_body_mismatch_errors(body: str) -> list[str]:
                 f"소제목-본문 불일치: '{heading}' 소제목 아래 첫 문단이 다른 은행({', '.join(others)}) "
                 f"이야기로 시작합니다 — 소제목에 쓴 '{bank}' 내용을 바로 아래에 쓰거나 소제목을 본문에 맞게 고치세요."
             )
+    return errors
+
+
+# ── 롱테일 질문 직답 검사(2026-12-27) ───────────────────────────────────
+# 제목·핵심 롱테일 검색어가 묻는 기준·조건·금액·기간 같은 질문에는 그 검색어가
+# 들어간 소제목 또는 FAQ 구간 안에 숫자·단위(예: '-12℃ 이하', '2일 이상', '13%')가
+# 있어야 한다(질문에 직접 답하는 실질적 사실이 빠진 제목-본문 불일치 차단).
+LONGTAIL_ANSWER_INTENT_WORDS: tuple[str, ...] = ("기준", "조건", "얼마", "금액", "기간", "언제", "몇")
+CONCRETE_ANSWER_RE = re.compile(
+    r"[-−]?\d[\d,.]*\s*(?:℃|°C|도|%|퍼센트|원|만\s*원|억\s*원|일|시간|개|회|명|cm|㎝|mm|㎜|m/s|세|년|월)"
+)
+
+
+def _answer_chunks(body: str) -> list[str]:
+    """본문을 H2 구간으로 나누고, FAQ 구간은 Q별로 한 번 더 나눈다."""
+    chunks: list[str] = []
+    for block in re.split(r"(?m)^(?=##\s+\S)", (body or "").replace("\r\n", "\n")):
+        if not block.strip():
+            continue
+        head_line = block.split("\n", 1)[0]
+        if FAQ_HEADING_RE.match(head_line):
+            parts = re.split(r"(?m)^(?=###\s+)", block)
+            chunks.extend(p for p in parts if p.strip())
+        else:
+            chunks.append(block)
+    return chunks
+
+
+def longtail_answer_errors(body: str, search_keywords) -> list[str]:
+    """롱테일 검색어(기준·조건·금액·기간 등)에 대한 실질적 답(수치·조건)이 본문에 있는지 점검한다."""
+    errors: list[str] = []
+    kws: list[str] = []
+    for raw in (search_keywords or []):
+        kw = str(raw.get("keyword") if isinstance(raw, dict) else raw or "").strip()
+        if kw and kw not in kws:
+            kws.append(kw)
+    if not kws or not body:
+        return errors
+    chunks = [(_norm_ws(c), c) for c in _answer_chunks(body)]
+    for kw in kws:
+        if not any(w in kw for w in LONGTAIL_ANSWER_INTENT_WORDS):
+            continue
+        needle = kw.replace(" ", "")
+        matched = [c for n, c in chunks if needle in n]
+        if not matched:
+            errors.append(
+                f"롱테일 질의 '{kw}'에 대한 직접 답이 확인되지 않습니다 — '{kw}'를 소제목이나 FAQ 질문에 넣고, "
+                "그 바로 아래에 기준·조건을 수치·조건(예: '-12℃ 이하가 2일 이상')으로 제시하세요."
+            )
+            continue
+        if not any(CONCRETE_ANSWER_RE.search(c) for c in matched):
+            errors.append(
+                f"롱테일 질의 '{kw}'가 묻는 기준·조건에 대한 실질적 답(수치·조건)이 '{kw}' 구간에 없습니다 — "
+                "공식 기준의 숫자·조건을 그대로 인용해 해당 소제목 첫 문단과 FAQ 답변에 넣으세요."
+            )
+    return errors
+
+
+def _norm_ws(text: str) -> str:
+    return re.sub(r"\s+", "", text or "")
+
+
+# ── 공식 기준 수치 조건 검사(2026-12-27, 2차 회의) ───────────────────
+# 공식 기준 문장(예: 기상청 한파 주의보)의 '수치+비교어'(10℃ 이상, 3℃ 이하, -12℃ 이하, 2일 이상)가
+# 본문에 원문 그대로 있는지 검사한다. ℃/°C/도, 영하 12/−12/-12 표기 차이는 같게 취급한다.
+_CRIT_TEMP_COND_RE = re.compile(r"(-?\d+(?:\.\d+)?)℃(이하|이상|미만|초과)")
+_CRIT_DUR_COND_RE = re.compile(r"(\d+)(일|시간|개월|년)(이상|이하|미만|초과)")
+
+
+def normalize_criteria_numbers(text: str) -> str:
+    """수치·단위 표기 차이를 같은 형태로 통일한다('영하 12도' → '-12℃', '10 ℃' → '10℃', 공백 삭제)."""
+    s = (text or "").replace("−", "-")
+    s = re.sub(r"(?:영하|마이너스)\s*(\d+(?:\.\d+)?)\s*(?:℃|°C|도)?", r"-\1℃", s)
+    s = re.sub(r"(?<!\d)-(\d+(?:\.\d+)?)\s*(?:℃|°C|도)", r"-\1℃", s)
+    s = re.sub(r"(\d+(?:\.\d+)?)\s*(?:℃|°C|도)", r"\1℃", s)
+    return re.sub(r"\s+", "", s)
+
+
+def official_criteria_conditions(criteria_text: str) -> list[str]:
+    """공식 기준 문장에서 필수 '수치+비교어' 조건을 뽑는다(순서 유지·중복 제거)."""
+    canon = normalize_criteria_numbers(criteria_text)
+    out: list[str] = []
+    for num, comp in _CRIT_TEMP_COND_RE.findall(canon):
+        out.append(f"{num}℃{comp}")
+    for num, unit, comp in _CRIT_DUR_COND_RE.findall(canon):
+        out.append(f"{num}{unit}{comp}")
+    uniq: list[str] = []
+    for x in out:
+        if x not in uniq:
+            uniq.append(x)
+    return uniq
+
+
+def official_criteria_errors(body: str, criteria_texts) -> list[str]:
+    """공식 기준 문장의 수치 조건이 본문에 하나라도 빠졌으면 반려 오류를 돌려준다(기준 팩트가 있을 때만 호출)."""
+    errors: list[str] = []
+    norm_body = normalize_criteria_numbers(body)
+    for crit in (criteria_texts or []):
+        conds = official_criteria_conditions(crit)
+        missing = [c for c in conds if c not in norm_body]
+        if missing:
+            errors.append(
+                "공식 기준 수치 조건 누락: " + ", ".join(f"'{m}'" for m in missing)
+                + " — 공식 기준 문장의 수치와 '이상·이하' 같은 조건어를 원문 그대로 인용하세요"
+                "(예: '평년값보다 3℃ 이상 낮을 것으로'). 본문·summary·FAQ 모두에서 조건을 생략하지 마세요."
+            )
+    return errors
+
+
+def official_criteria_repeat_errors(body: str, criteria_texts, *, max_sections: int = 1) -> list[str]:
+    """같은 공식 기준 조건(수치+비교어)이 여러 소제목 본문에서 반복되는지 점검한다(FAQ·표 제외).
+
+    두 기준(예: 주의보·경보)에 공통으로 들어간 조건(예: '2일 이상')은 어느 기준의 것인지 가릴 수 없어 건너뛴다.
+    """
+    crit_conds = [official_criteria_conditions(c) for c in (criteria_texts or [])]
+    all_conds: list[str] = []
+    for conds in crit_conds:
+        for c in conds:
+            if c not in all_conds:
+                all_conds.append(c)
+    shared = {c for c in all_conds if sum(1 for conds in crit_conds if c in conds) > 1}
+    sections = _prose_sections(body)
+    errors: list[str] = []
+    for cond in all_conds:
+        if cond in shared:
+            continue
+        hits = [h for h, txt in sections if cond in txt]
+        if len(hits) > max_sections:
+            errors.append(
+                f"공식 기준 조건 '{cond}'이(가) 여러 소제목({', '.join(hits[:3])}) 본문에서 반복됩니다 — "
+                "기준은 한 소제목에서 한 번만 풀어 쓰고, 다른 소제목은 최신 현황·대처·확인 방법 같은 새 정보로 채우세요."
+            )
+    return errors
+
+
+def _prose_sections(body: str) -> list[tuple[str, str]]:
+    """FAQ를 제외한 '## 소제목 → 산문(표·이미지·링크 목록 제외) 정규화 텍스트' 목록."""
+    out: list[tuple[str, list[str]]] = []
+    cur: str | None = None
+    buf: list[str] = []
+    for line in (body or "").replace("\r\n", "\n").split("\n"):
+        if re.match(r"^##\s+\S", line):
+            if cur is not None:
+                out.append((cur, buf))
+            cur = line[2:].strip()
+            buf = []
+        elif cur is not None:
+            buf.append(line)
+    if cur is not None:
+        out.append((cur, buf))
+    res: list[tuple[str, str]] = []
+    for heading, lines in out:
+        if FAQ_HEADING_RE.match("## " + heading):
+            continue
+        prose = [ln for ln in lines if not ln.strip().startswith(("|", "!", "- [", "* [")) and not ln.strip().startswith("#")]
+        text = _html_to_text(render_markdown("\n".join(prose)))
+        res.append((heading, normalize_criteria_numbers(text)))
+    return res
+
+
+# ── 기계적 기사 나열 문체 검사(2026-12-27, 2차 회의) ────────────────────
+# 언론사명이 들어간 소제목, 날짜 소제목, 날짜로 시작하는 문장·'○○ 보도에 따르면' 문장의 반복을 막는다.
+# 기존 발행 글에는 위배 사례가 있어 validate_text가 아닌 generate.validate_article(신규 생성)에서만 쓴다.
+NEWS_MEDIA_NAMES: tuple[str, ...] = (
+    "연합뉴스", "뉴시스", "YTN", "KBS", "MBC", "SBS", "JTBC", "조선일보", "중앙일보", "동아일보",
+    "한겨레", "경향신문", "한국경제", "매일경제", "머니투데이", "파이낸셜뉴스", "이데일리", "뉴스1",
+    "서울신문", "국민일보", "세계일보", "헤럴드경제", "문화일보", "채널A", "TV조선", "뉴스핌",
+    "핀포인트뉴스", "AI경기방송", "강원일보", "경남도민일보", "전북도민일보", "전민일보", "지디넷코리아",
+)
+_H2_DATE_RE = re.compile(r"20\d{2}년\s*\d{1,2}월\s*\d{1,2}일")
+_DATE_SENT_START_RE = re.compile(r"^\s*20\d{2}년\s*\d{1,2}월\s*\d{1,2}일")
+MAX_DATE_START_SENTENCES = 2
+MAX_REPORT_SAYING_SENTENCES = 2
+
+
+def mechanical_news_style_errors(body: str, *, max_date_starts: int = MAX_DATE_START_SENTENCES,
+                                 max_report_sentences: int = MAX_REPORT_SAYING_SENTENCES) -> list[str]:
+    """기사 나열형 문체(소제목 매체명·날짜, 날짜로 시작하는 문장·'보도에 따르면' 반복)를 점검한다."""
+    errors: list[str] = []
+    for heading in re.findall(r"(?m)^##\s+(.+)$", body or ""):
+        h = heading.strip()
+        if FAQ_HEADING_RE.match("## " + h):
+            continue
+        hits = [m for m in NEWS_MEDIA_NAMES if m in h]
+        if hits:
+            errors.append(
+                f"소제목에 언론사명({', '.join(hits)})이 들어 있습니다('{h}') — 소제목은 매체명 나열 없이 내용·질문 중심으로 쓰세요."
+            )
+        if _H2_DATE_RE.search(h):
+            errors.append(
+                f"소제목에 날짜가 들어 있습니다('{h}') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+            )
+    sents: list[str] = []
+    for line in (body or "").replace("\r\n", "\n").split("\n"):
+        s = line.strip()
+        if not s or s.startswith(("#", "|", "!")):
+            continue
+        s = re.sub(r"^(?:[-*+]|\d+\.)\s+", "", s)
+        s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+        sents.extend(x.strip() for x in re.split(r"(?<=[.!?])\s+", s) if x.strip())
+    date_starts = [x for x in sents if _DATE_SENT_START_RE.match(x)]
+    if len(date_starts) > max_date_starts:
+        errors.append(
+            f"날짜로 시작하는 문장이 {len(date_starts)}개입니다(최대 {max_date_starts}개) — 날짜·매체는 첫 등장이나 표에서만 밝히고 "
+            "같은 날짜로 시작하는 문장을 반복하지 마세요."
+        )
+    report_sents = [x for x in sents if "보도에 따르면" in x or "보도에 의하면" in x]
+    if len(report_sents) > max_report_sentences:
+        errors.append(
+            f"'○○ 보도에 따르면' 문장이 {len(report_sents)}개입니다(최대 {max_report_sentences}개) — "
+            "기사 요약은 한두 문장에 묶고, 나머지는 기준·사실·확인 방법 중심으로 쓰세요."
+        )
     return errors
 
 
@@ -855,8 +1085,10 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
     if section in MIN_CHARS:
         n_chars = plain_len(content_body)
         if n_chars < MIN_CHARS[section]:
+            short = MIN_CHARS[section] - n_chars
             errors.append(
-                f"본문 분량이 {n_chars}자로 {section} 최소 기준 {MIN_CHARS[section]}자에 모자랍니다(FAQ 제외·공백 포함)."
+                f"본문 분량이 {n_chars}자로 {section} 최소 기준 {MIN_CHARS[section]}자에 {short}자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). "
+                "같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
             )
         if n_chars > MAX_CHARS:
             errors.append(f"본문 분량이 {n_chars}자로 최대 기준 {MAX_CHARS}자를 넘습니다.")
@@ -1024,6 +1256,59 @@ def cliche_warnings(front: dict, body: str) -> list[str]:
     """남아 있는 AI 상투 문구를 권장 정리 항목으로 돌려준다(반려 사유 아님)."""
     searchable = (front.get("title", "") + "\n" + front.get("description", "") + "\n" + body)
     return [f"AI 상투 문구 권장 정리: '{phrase}'" for phrase in AI_CLICHE_PHRASES if phrase in searchable]
+
+
+# ── 같은 사실 반복 경고(2026-12-27) ────────────────────────────────────────
+# 반려(hard error)가 아닌 권장 정리 항목이다. 정보성 글은 표·본문·FAQ의 재요약이 불가피하고
+# 기존 발행 글에도 유사 문장이 있어(실측 최고 93점) 임계 88 + 15자 이상의 '거의 같은 문장'만
+# 경고한다. 과검출 위험 때문에 자동 삭제·반려에는 쓰지 않는다.
+REPETITION_WARNING_THRESHOLD = 72.0
+REPETITION_MIN_CHARS = 12
+# 상투·오타 의심 표현(권장 정리용 경고 — 반려 아님). 2026-12-27 2차 회의.
+FILLER_WARNING_PHRASES: tuple[str, ...] = (
+    "안전 수치", "과정이 중요해", "것이 필요해요", "각별한 주의가 요구되는",
+)
+
+
+def filler_warnings(body: str) -> list[str]:
+    """흔한 오타('안전 수치' → '안전 수칙')와 공허한 filler 문장을 권장 정리 항목으로 돌려준다."""
+    return [f"상투·오타 의심 표현 권장 정리: '{p}'" for p in FILLER_WARNING_PHRASES if p in (body or "")]
+
+
+def repetition_warnings(body: str) -> list[str]:
+    """본문 산문에 거의 같은 문장이 두 번 이상 나오는지 권장 정리 항목으로 돌려준다.
+
+    - 숫자를 지운 뼈대 문장으로 비교한다(날짜·매체명만 바뀌고 같은 사실을 두 번 쓴 경우를 잡기 위함).
+    - 두 문장에 숫자가 있고 서로 다르면(예: 주의보 '-12℃' vs 경보 '-15℃' 기준) 서로 다른 조건을
+      나열한 정상 문장이므로 경고하지 않는다(오탐 방지).
+    """
+    if _rf_fuzz is None:
+        return []
+    content, _ = split_faq(body)
+    plain = _html_to_text(render_markdown(_prose_for_sentences(content)))
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", plain) if s.strip()]
+    rows: list[tuple[str, frozenset, str]] = []
+    for s in sents:
+        n = re.sub(r"[\s\W_]+", "", s)
+        base = re.sub(r"\d+", "", n)
+        if len(base) < REPETITION_MIN_CHARS:
+            continue
+        rows.append((base, frozenset(re.findall(r"\d[\d.,]*", s)), s))
+    out: list[str] = []
+    for i in range(len(rows)):
+        for j in range(i + 1, len(rows)):
+            di, dj = rows[i][1], rows[j][1]
+            if di and dj and di != dj:  # 양쪽 모두 숫자가 있고 다르면 다른 조건·사실
+                continue
+            score = float(_rf_fuzz.ratio(rows[i][0], rows[j][0]))
+            if score >= REPETITION_WARNING_THRESHOLD:
+                out.append(
+                    f"같은 사실 반복 의심({score:.0f}점): “{rows[i][2][:50]}” ↔ “{rows[j][2][:50]}” — "
+                    "기사 하나는 한 문장으로만 쓰고, 새 정보가 없으면 한쪽을 지우세요."
+                )
+                if len(out) >= 5:
+                    return out
+    return out
 
 
 def validate_file(path: Path | str, constants: list[dict] | None = None, root: Path | str | None = None) -> list[str]:

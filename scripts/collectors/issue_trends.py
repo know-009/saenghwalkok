@@ -978,6 +978,169 @@ def _longtails_for_seed(seed: str, longtails: list[dict], limit: int = 3) -> lis
     return out
 
 
+# ---------------------------------------------------------------------------
+# 2026-12-27 — 롱테일 검색 질문 팩트 보강(질문에 직접 답하는 수치·조건·절차)
+# ---------------------------------------------------------------------------
+# 채택된 1순위 키워드의 대표 롱테일 질의(예: '한파주의보 기준', '한파 경보')로
+#  1) Google News 검색 RSS를 1~2회 추가 조회해 질문·답에 맞는 보도를 모으고,
+#  2) 주제에 맞는 무료 공식 기준 페이지(기상청 기상특보 발표기준)가 있으면 해당 표의
+#     주의보·경보 기준 문장(수치·조건)을 그대로 뽑아 facts 보강용으로 돌려준다.
+LONGTAIL_SUPPLEMENT_QUERIES = 2
+LONGTAIL_NEWS_DAYS = 30
+LONGTAIL_NEWS_KEEP = 3
+ANSWER_HINT_WORDS: tuple[str, ...] = (
+    "기준", "조건", "방법", "절차", "대상", "기간", "금액", "언제", "얼마", "발령", "해제",
+    "신청", "확인", "차이", "확대", "인상", "적용", "사용처", "할인", "조회", "총정리",
+)
+
+# 무료 공식 기준 페이지(키 없이 공개 HTML) — 표의 종류별 주의보·경보 기준 문장을 파싱한다.
+# 새 주제의 공식 기준 표가 생기면 여기 항목을 추가하면 된다.
+OFFICIAL_REFERENCE_PAGES: tuple[dict, ...] = (
+    {
+        "id": "kma_warning_standard",
+        "org": "기상청",
+        "title": "기상특보 발표기준",
+        "url": "https://www.weather.go.kr/w/forecast/guide/standard.do",
+        "kind": "weather_warning",
+        "match": ("한파", "대설", "폭설", "폭염", "열대야", "태풍", "호우", "강풍", "풍랑",
+                  "건조", "황사", "폭풍해일", "특보", "주의보", "경보"),
+    },
+)
+_OFFICIAL_PAGE_CACHE: dict[str, dict] = {}
+
+
+def parse_warning_criteria_rows(html_text: str) -> dict[str, dict[str, str]]:
+    """기상청 기상특보 발표기준 표 HTML → {종류: {'주의보': ..., '경보': ..., '중대경보': ...}}.
+
+    표는 <tr> 안에 <td scope="row">종류</td> + 기준 셀(주의보·경보·중대경보 순) 구조다.
+    기준 셀이 '-'뿐인 항목은 넣지 않는다.
+    """
+    labels = ("주의보", "경보", "중대경보")
+    out: dict[str, dict[str, str]] = {}
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html_text or "", flags=re.S | re.I):
+        cells_html = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, flags=re.S | re.I)
+        if len(cells_html) < 3:
+            continue
+        cells = [clean_text(c) for c in cells_html]
+        kind = cells[0].strip()
+        if not kind or kind == "종류" or len(kind) > 8:
+            continue
+        crit: dict[str, str] = {}
+        for i in range(min(len(cells) - 1, len(labels))):
+            text = cells[i + 1].strip()
+            if text and text != "-":
+                crit[labels[i]] = clip(text, 300)
+        if crit:
+            out[kind] = crit
+    return out
+
+
+def fetch_official_criteria(keyword: str, longtail_queries: list[str] | None = None,
+                            *, today: str | None = None) -> list[dict]:
+    """키워드·롱테일 질의에 맞는 공식 기준 표 행을 무료 공개 페이지에서 찾아 돌려준다.
+
+    예: '한파'/'한파주의보 기준' → 기상청 기상특보 발표기준의 '한파' 행(주의보·경보 기준 문장).
+    맞는 페이지·행이 없거나 조회 실패 시 빈 목록(예외 없음).
+    """
+    today = today or now_kst().strftime("%Y-%m-%d")
+    hay = " ".join([clean_text(keyword)] + [clean_text(q) for q in (longtail_queries or [])])
+    if not hay.strip():
+        return []
+    found: list[dict] = []
+    for page in OFFICIAL_REFERENCE_PAGES:
+        if not any(clean_text(w) in hay for w in page.get("match") or ()):
+            continue
+        key = page["id"]
+        cached = _OFFICIAL_PAGE_CACHE.get(key)
+        if cached is None:
+            res = fetch(page["url"], timeout=25)
+            if not res.get("ok"):
+                cached = {"rows": {}, "error": res.get("error") or "요청 실패", "http": res.get("status")}
+            else:
+                try:
+                    cached = {"rows": parse_warning_criteria_rows(res.get("text") or ""), "error": "",
+                              "http": res.get("status")}
+                except Exception as e:  # noqa: BLE001
+                    cached = {"rows": {}, "error": f"{type(e).__name__}: {e}", "http": res.get("status")}
+            _OFFICIAL_PAGE_CACHE[key] = cached
+        rows = cached.get("rows") or {}
+        # 가장 긴 종류 이름(예: '폭풍해일' > '해일')을 우선 매칭한다.
+        matched_kind = next((k for k in sorted(rows, key=len, reverse=True) if clean_text(k) in hay), "")
+        if matched_kind:
+            found.append({"org": page["org"], "title": page["title"], "url": page["url"],
+                          "kind": matched_kind, "criteria": rows[matched_kind],
+                          "retrieved_at": today, "matched_query": clean_text(keyword)})
+    return found
+
+
+def _pick_answer_news(query: str, articles: list[dict], limit: int = LONGTAIL_NEWS_KEEP) -> list[dict]:
+    """롱테일 질의 검색 결과에서 질문·답에 맞는 기사를 고른다.
+
+    제목에 답 힌트 단어(기준·조건·방법 등)나 숫자가 있으면 우선하고, 없으면 최신 관련 기사로 채운다.
+    """
+    tokens = [t for t in re.split(r"\s+", clean_text(query)) if len(t) >= 2]
+    scored: list[tuple[int, str, dict]] = []
+    for a in articles:
+        title = clean_text(a.get("title"))
+        if not title:
+            continue
+        score = 0
+        if any(w in title for w in ANSWER_HINT_WORDS):
+            score += 2
+        if re.search(r"\d", title):
+            score += 1
+        if any(t in title for t in tokens):
+            score += 1
+        scored.append((score, clean_text(a.get("date")) or "", a))
+    scored.sort(key=lambda x: x[1], reverse=True)   # 같은 점수면 최신순(안정 정렬 유지)
+    scored.sort(key=lambda x: x[0], reverse=True)
+    out: list[dict] = []
+    for score, _date, a in scored:
+        out.append({"query": query, "title": clip(a.get("title"), 140),
+                    "media": clip(a.get("media"), 30), "date": clean_text(a.get("date")),
+                    "link": clean_text(a.get("link")), "answer_like": score > 0})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def supplement_longtail_facts(keyword: str, longtail_queries: list[str] | None = None, *,
+                              today: str | None = None) -> dict:
+    """채택 키워드의 대표 롱테일 질의로 질문에 직접 답하는 팩트(뉴스+공식 기준)를 보강한다.
+
+    - Google News 검색 RSS를 최대 2개 질의로 추가 조회(질문형 보도 제목 우선).
+    - 주제에 맞는 무료 공식 기준 표(예: 기상청 기상특보 발표기준)에서 수치·조건 문장을 뽑는다.
+    - 어떤 경로가 실패해도 예외 없이 빈 항목으로 돌려준다(파이프라인 중단 금지).
+    """
+    today = today or now_kst().strftime("%Y-%m-%d")
+    queries = [clean_text(q) for q in (longtail_queries or []) if clean_text(q)]
+    queries = queries[:LONGTAIL_SUPPLEMENT_QUERIES]
+    out: dict = {"keyword": clean_text(keyword), "queries": queries, "news": [], "official": [],
+                 "errors": [], "status": "empty"}
+    seen_links: set[str] = set()
+    for q in queries:
+        try:
+            res = collect_keyword_articles(q, days=LONGTAIL_NEWS_DAYS, limit=30)
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append(f"{q}: {type(e).__name__}: {e}")
+            continue
+        if res.get("error"):
+            out["errors"].append(f"{q}: {res['error']}")
+            continue
+        for a in _pick_answer_news(q, res.get("articles") or []):
+            link = a.get("link") or ""
+            if not link or link in seen_links:
+                continue
+            seen_links.add(link)
+            out["news"].append(a)
+    try:
+        out["official"] = fetch_official_criteria(keyword, queries + [keyword], today=today)
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"official: {type(e).__name__}: {e}")
+    out["status"] = "ok" if (out["news"] or out["official"]) else "empty"
+    return out
+
+
 def collect_issue_trends(sources: dict, *, max_keywords: int = 2, per_keyword: int = 8,
                          expand_seeds: int = 8, today: str | None = None) -> dict:
     """3단계 이슈 발굴 → 채택 키워드 상위 N개를 Google News KR 검색 RSS로 교차 검색한다.
@@ -1073,6 +1236,15 @@ def collect_issue_trends(sources: dict, *, max_keywords: int = 2, per_keyword: i
                "articles": arts[:max(per_keyword, 3)], "count": len(arts), "error": res.get("error", "")}
         if res.get("error"):
             errors.append(f"{kw}: {res['error']}")
+        # 2026-12-27: 채택 1순위 키워드의 대표 롱테일 질의로 질문 직답 팩트를 자동 보강한다.
+        if not out["keywords"] and rec["longtails"]:
+            try:
+                rec["longtail_facts"] = supplement_longtail_facts(kw, rec["longtails"], today=today)
+            except Exception as e:  # noqa: BLE001 — 보강 실패가 수집 전체를 막지 않는다
+                rec["longtail_facts"] = {"keyword": kw, "queries": [], "news": [], "official": [],
+                                         "errors": [f"{type(e).__name__}: {e}"], "status": "error"}
+            out["longtail_facts"] = {k: rec["longtail_facts"].get(k) for k in
+                                     ("keyword", "queries", "news", "official", "errors", "status")}
         out["keywords"].append(rec)
     total = sum(len(k["articles"]) for k in out["keywords"])
     out["count"] = total

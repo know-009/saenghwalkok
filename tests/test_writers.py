@@ -608,3 +608,71 @@ def test_fact_card_passes_search_keywords_to_prompts():
     p = generate.draft_prompt(plan)
     assert "연말정산 월세 세액공제 신청 방법" in p and "연말정산 부양가족 기준" in p
     assert "검색 유입형 제목 규칙" in p
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27: 1편 1주제·질문 직답 규칙(프롬프트 + 검증 연동)
+# ---------------------------------------------------------------------------
+
+def test_prompts_require_single_topic_and_direct_longtail_answer():
+    doc = GUIDE.read_text(encoding="utf-8")
+    assert "1편 1주제" in doc and "질문 직답" in doc
+    plans = sorted(PLAN_DIR.rglob("*.json"))
+    plan = generate.load_plan(plans[0])
+    draft = generate.draft_prompt(plan)
+    review = generate.review_prompt(plan, {"title": "t", "description": "d", "body": "b"})
+    for p in (draft, review):
+        assert "한 이슈(한 키워드)만" in p
+        assert "실질적" in p and "기준·방법·조건" in p
+        assert "조건어" in p and "평년값" in p  # 공식 기준은 조건어까지 원문 그대로
+        assert "반복" in p and "살펴봐요" in p  # 같은 사실 반복·filler 금지
+    assert "15. 제목·롱테일 검색어가 묻는 핵심 질문" in draft
+    assert "16. 같은 사실을 두 번 쓰지 않는다" in draft
+    assert "17. 기사 날짜·매체는 처음 나올 때" in draft
+    assert "18. 첫 소제목 아래 첫 문단" in draft and "긴 뉴스 링크 URL" in draft
+    assert "19. 각 소제목 끝에" in draft and "조언 문장은 한 곳에" in draft
+    assert "13. 제목·롱테일 검색어가 묻는 핵심 질문" in review
+    assert "15. 같은 사실의 반복과 공허한 문장" in review
+    assert "17. summary 3줄을 다시 읽고" in review
+    assert "18. 기사 나열형 문체를 고친다" in review
+    assert "19. 공식 기준의 수치 조건" in review
+    assert "21. 첫 소제목 아래 첫 문단" in review and "두루뭉술" in review
+    assert "22. 각 소제목·문단 끝에" in review
+    assert "23. 앞 소제목에서 풀어 쓴 기준·조건" in review
+
+
+def test_validate_article_adds_longtail_answer_errors():
+    plan = {
+        "slug": "longtail-answer-test", "section": "trend",
+        "title": "한파주의보 기준, 한파 경보 — 지금 확인할 내용과 대처",
+        "description": "한파주의보 기준과 한파 경보 기준을 정리한 테스트 글입니다.",
+        "date": "2026-12-27", "updated": "2026-12-27", "year": 2026,
+        "source_org": "테스트", "source_url": "https://example.com", "retrieved_at": "2026-12-27",
+        "review_date": "2026-12-30", "facts": ["사실 1"], "search_keywords": ["한파주의보 기준"],
+    }
+    art = {"title": plan["title"], "description": plan["description"], "summary": ["가", "나", "다"],
+           "body": "## 한파주의보 기준\n\n기상청 홈페이지에서 확인할 수 있어요.\n"}
+    errs = generate.validate_article(plan, art, validate_post.load_constants())
+    assert any("한파주의보 기준" in e and "수치·조건" in e for e in errs)
+
+
+def test_official_criteria_texts_parsed_from_fact_card_and_validated():
+    fact = ("공식 기준 — 기상청 '기상특보 발표기준'(https://www.weather.go.kr/w/forecast/guide/standard.do) "
+            "'한파' 주의보: 전날보다 10℃ 이상 하강하여 3℃ 이하이면서 평년값보다 3℃ 이상 낮을 것으로 예상될 때 "
+            "제목·롱테일 질의가 묻는 기준에 대한 공식 답이므로 이 수치·조건을 본문과 FAQ에 그대로 인용한다.")
+    plan = {"facts": [fact, "일반 사실"]}
+    texts = generate.official_criteria_texts(plan)
+    assert texts == ["전날보다 10℃ 이상 하강하여 3℃ 이하이면서 평년값보다 3℃ 이상 낮을 것으로 예상될 때"]
+    assert generate.official_criteria_texts({"facts": []}) == []
+    plan.update({
+        "slug": "criteria-test", "section": "trend",
+        "title": "한파주의보 기준과 한파 경보 요건, 대처 방법",
+        "description": "한파주의보 기준과 한파 경보 기준을 정리한 테스트 글입니다.",
+        "date": "2026-12-27", "updated": "2026-12-27", "year": 2026,
+        "source_org": "테스트", "source_url": "https://example.com", "retrieved_at": "2026-12-27",
+        "review_date": "2026-12-30", "search_keywords": [],
+    })
+    art = {"title": plan["title"], "description": plan["description"], "summary": ["가", "나", "다"],
+           "body": "## 한파주의보 기준\n\n전날보다 10도 이상 하강해 3도 이하이며 평년값보다 3도 낮을 때예요.\n"}
+    errs = generate.validate_article(plan, art, validate_post.load_constants())
+    assert any("공식 기준 수치 조건 누락" in e and "3℃이상" in e for e in errs)
