@@ -583,6 +583,55 @@ def test_pipeline_no_posts(tmp_path):
     assert report["status"] == "no_posts"
 
 
+def test_pipeline_resume_reuses_script_and_audio(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    work = tmp_path / "work"
+    site = work / "2026-12-27" / "a"
+    site.mkdir(parents=True)
+    script, _ = script_gen.validate_script(_raw_script(5), _fake_post(slug="a"))
+    for k in ("comment_text", "comment_style", "comment"):
+        script.pop(k, None)                      # 예전 버전 script.json (댓글 필드 없음) 도 보정되는지
+    (site / "script.json").write_text(json.dumps(script, ensure_ascii=False), encoding="utf-8")
+    (site / "full_1.0x_try1.wav").write_bytes(b"RIFF")
+
+    def boom(*a, **k):
+        raise AssertionError("resume 에서는 LLM·TTS 를 다시 부르지 않는다")
+
+    monkeypatch.setattr(pipeline.script_gen, "generate_script", boom)
+    monkeypatch.setattr(pipeline.tts, "synthesize", boom)
+    monkeypatch.setattr(pipeline.tts, "probe_duration", lambda p: 12.0)
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best",
+                        lambda wav, prompt="", log=print, **kw: {"model": "fake", "text": "ok", "words": []})
+    monkeypatch.setattr(pipeline.verify, "alignment_check",
+                        lambda texts, got, **kw: {"pass": True, "similarity": 1.0, "coverage": 1.0, "precision": 1.0,
+                                                  "omitted_count": 0, "omitted_chars": 0, "omitted_rate": 0.0,
+                                                  "extra_count": 0, "substituted_count": 0, "expected_chars": 10,
+                                                  "got_chars": 10, "cuts": [{"found_in_transcript": True}] * len(texts),
+                                                  "pass_omission_zero": True, "pass_similarity": True,
+                                                  "whisper_raw": got})
+
+    def fake_split(wav, wres, cuts, out_dir, log=print, **kw):
+        scenes = [{"id": c["id"], "tts_text": c["tts_text"], "duration": 1.0, "wav": str(Path(out_dir) / f"{c['id']}.wav"),
+                   "steps": [{"lines": st["lines"], "cue": st["cue"], "hl": st["hl"], "start": 0.0, "end": 1.0}
+                             for st in c["steps"]]} for c in cuts]
+        rep = {"cut_checks": [{"id": c["id"], "dur_1.2x": 1.0, "tail_0.15s_rms_dbfs": -70.0, "head_0.15s_rms_dbfs": -70.0,
+                               "last_30ms_speech_dbfs": -60.0, "tail_pass": True, "head_pass": True, "decay_pass": True,
+                               "pass": True} for c in cuts],
+               "all_pass": True, "all_tail_pass": True, "all_head_pass": True, "all_decay_pass": True}
+        return {"atempo": 1.2, "scenes": scenes}, rep
+
+    monkeypatch.setattr(pipeline.verify, "split_cuts", fake_split)
+    monkeypatch.setattr(pipeline.render, "render_video",
+                        lambda script, meta, post, out_mp4, work_dir, log=print: {
+                            "mp4": str(out_mp4), "duration": 8.0, "bytes": 100, "width": 1080, "height": 1920, "frames": {}})
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True, work_root=work,
+                          resume=True, log=lambda *a, **k: None)
+    assert report["status"] == "ok"
+    res = report["results"][0]
+    assert res["status"] == "rendered" and res["attempts"][0]["tts_model"] == "reused"
+    assert res["comment"]["text"].startswith(comments.GUIDE_LINE)
+
+
 # ---------------------------------------------------------------- TTS 응답 오디오 추출
 def test_tts_extract_audio_and_save(tmp_path):
     sr = 24000

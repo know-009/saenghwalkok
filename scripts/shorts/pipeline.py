@@ -65,9 +65,21 @@ def _write_json(path: Path, data) -> None:
 
 
 # ---------------------------------------------------------------- 글 1편 처리
+def _load_resumed_script(work: Path) -> dict | None:
+    p = work / "script.json"
+    if not p.is_file():
+        return None
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) and data.get("cuts") else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: bool = False,
                  skip_upload: bool = False, work_root: str | Path | None = None,
-                 comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP, log=print) -> dict:
+                 comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP,
+                 resume: bool = False, log=print) -> dict:
     date, section, slug = plan["date"], plan["section"], plan["slug"]
     work = Path(work_root or config.WORK_DIR) / date / slug
     work.mkdir(parents=True, exist_ok=True)
@@ -81,9 +93,20 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
         return result
     result.update(title=post["title"], post_url=post["url"])
 
-    # 1) 대본
+    # 1) 대본 (--resume: 같은 작업 폴더에 이미 만든 script.json 이 있으면 LLM 을 다시 부르지 않는다)
+    resumed_script = _load_resumed_script(work) if resume else None
     try:
-        script, smeta = script_gen.generate_script(post, comment_style_index=comment_style_index, log=log)
+        if resumed_script is not None:
+            script, smeta = resumed_script, dict(resumed_script.get("_meta") or {})
+            script.setdefault("_meta", smeta)
+            if "comment_text" not in script:
+                c = script_gen.comments.build_comment(post, script, comment_style_index)
+                script["comment"] = c
+                script["comment_text"] = c["text"]
+                script["comment_style"] = c["style"]
+            log(f"[pipeline] {slug}: 기존 대본 재사용 ({len(script['cuts'])}컷)")
+        else:
+            script, smeta = script_gen.generate_script(post, comment_style_index=comment_style_index, log=log)
     except Exception as e:  # noqa: BLE001
         result.update(error=f"script: {type(e).__name__}: {e}"[:400])
         shorts_state.record_failure(state, date, slug, "script_failed", {"at": now_iso(), "error": result["error"]})
@@ -99,17 +122,26 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
     audio_dir.mkdir(parents=True, exist_ok=True)
 
     # 2) TTS → Whisper 검수 → 컷 분할·잘림 검수 (최대 AUDIO_ATTEMPTS 회)
+    #    --resume 이고 작업 폴더에 이미 만든 TTS wav 가 있으면 TTS 를 다시 호출하지 않고 그 오디오로 검수한다.
+    reused_wavs = sorted(work.glob("full_1.0x_try*.wav"))[: config.AUDIO_ATTEMPTS] if resume else []
+    if reused_wavs:
+        log(f"[pipeline] {slug}: 기존 TTS 오디오 {len(reused_wavs)}개 재사용 (새 TTS 호출 0회)")
     attempts: list[dict] = []
     chosen: dict | None = None
     for attempt in range(1, config.AUDIO_ATTEMPTS + 1):
-        wav = work / f"full_1.0x_try{attempt}.wav"
-        try:
-            tinfo = tts.synthesize(full_text, work_dir=work / "tts_raw", out_wav=wav, state=state, date=date,
-                                   soft_cap=max_tts, log=log)
-        except tts.TTSQuotaError as e:
-            result.update(status="quota", error=str(e)[:300])
-            shorts_state.record_failure(state, date, slug, "tts_quota", {"at": now_iso(), "error": result["error"]})
-            return result
+        reused = reused_wavs[attempt - 1] if attempt <= len(reused_wavs) else None
+        if reused is not None:
+            wav = reused
+            tinfo = {"model": "reused", "elapsed": 0, "duration": tts.probe_duration(wav)}
+        else:
+            wav = work / f"full_1.0x_try{attempt}.wav"
+            try:
+                tinfo = tts.synthesize(full_text, work_dir=work / "tts_raw", out_wav=wav, state=state, date=date,
+                                       soft_cap=max_tts, log=log)
+            except tts.TTSQuotaError as e:
+                result.update(status="quota", error=str(e)[:300])
+                shorts_state.record_failure(state, date, slug, "tts_quota", {"at": now_iso(), "error": result["error"]})
+                return result
         att: dict = {"attempt": attempt, "tts_model": tinfo["model"], "tts_elapsed": tinfo.get("elapsed"),
                      "wav_duration": tinfo.get("duration")}
         try:
@@ -244,7 +276,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
 def run(root: str | Path | None = None, *, date: str | None = None, count: int = 1, dry_run: bool = False,
         skip_upload: bool = False, force: bool = False, retry: bool = False, slug: str | None = None,
         slugs: list[str] | None = None, work_root: str | Path | None = None,
-        max_tts: int = config.TTS_DAILY_SOFT_CAP, log=print) -> dict:
+        max_tts: int = config.TTS_DAILY_SOFT_CAP, resume: bool = False, log=print) -> dict:
     root = Path(root or config.ROOT)
     date = date or posts.today_kst()
     state_path = root / "data" / "shorts" / "state.json"
@@ -264,7 +296,8 @@ def run(root: str | Path | None = None, *, date: str | None = None, count: int =
     style_base = len(state.get("uploads") or {})
     for i, plan in enumerate(plans):
         res = process_post(plan, state=state, root=root, dry_run=dry_run, skip_upload=skip_upload,
-                           work_root=work_root, comment_style_index=style_base + i, max_tts=max_tts, log=log)
+                           work_root=work_root, comment_style_index=style_base + i, max_tts=max_tts,
+                           resume=resume, log=log)
         report["results"].append(res)
         shorts_state.prune_tts_calls(state)
         shorts_state.save_state(state, state_path)
@@ -298,6 +331,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--work-root", default="", help="작업물 출력 폴더(기본 shorts_work)")
     ap.add_argument("--max-tts", type=int, default=config.TTS_DAILY_SOFT_CAP,
                     help=f"오늘 TTS 호출 총 상한(기본 {config.TTS_DAILY_SOFT_CAP}, 무료 한도 보호)")
+    ap.add_argument("--resume", action="store_true",
+                    help="작업 폴더의 기존 script.json·TTS wav 를 재사용(새 LLM·TTS 호출 없이 검수·렌더·업로드만)")
     return ap.parse_args(argv)
 
 
@@ -308,7 +343,7 @@ def main(argv: list[str] | None = None) -> int:
         date=args.date or None, count=args.count, dry_run=args.dry_run, skip_upload=args.skip_upload,
         force=args.force, retry=args.retry, slug=args.slug or None,
         slugs=[s.strip() for s in args.slugs.split(",") if s.strip()] or None,
-        work_root=args.work_root or None, max_tts=args.max_tts,
+        work_root=args.work_root or None, max_tts=args.max_tts, resume=args.resume,
     )
     summary = {
         "date": report["date"], "status": report["status"], "selected": report["selected"],
