@@ -97,6 +97,7 @@ python scripts/shorts/pipeline.py --date 2026-12-27 --count 7 --retry \
 ```
 
 - `--max-tts N`: 그날 TTS 호출 총 상한(기본 8). 무료 한도를 넘지 않게 보호하며, 실제 429 가 나면 그 모델은 그날 소진 처리하고 다음 모델로 폴백, 둘 다 소진이면 즉시 중단한다.
+- `--resume`: 작업 폴더(`shorts_work/<날짜>/<슬러그>/`)의 기존 `script.json` 敶 TTS wav 를 재사용해 새 LLM·TTS 호출 없이 검수·렌더·업로드만 다시 한다. `tts_source.json` 의 대본 해시가 다르면(대본이 새로 생성된 경우) wav 를 재사용하지 않는다.
 - Actions 화면에서 `Shorts Publish` → `Run workflow` 로 날짜·편수·dry-run 지정 실행 가능.
 - 업로드만 따로: `python scripts/shorts/youtube.py --file x.mp4 --title "…" --description-file desc.txt --tags "a,b"`.
 
