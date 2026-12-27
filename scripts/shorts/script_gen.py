@@ -51,6 +51,51 @@ def _clean_hashtag(t: str) -> str:
     return t if len(t) > 1 else ""
 
 
+# ---------------------------------------------------------------- 제목·배너 문구 검증
+def _title_base(title: str) -> str:
+    """표시 제목에서 #Shorts 를 떼어낸 본문."""
+    return re.sub(r"#\s*shorts\b", "", str(title or ""), flags=re.I).strip()
+
+
+def _plain_language_issues(field: str, text: str) -> list[str]:
+    """행정 용어 직역·모호한 축약 검사(제목·배너 공용) — 2026-12-27 2호 제목 지적 반영."""
+    issues: list[str] = []
+    for term in config.PLAIN_LANGUAGE_BANNED_TERMS:
+        if term in text:
+            issues.append(
+                f"{field}에 어려운 행정 용어를 그대로 씀({term}) — 초등학생도 아는 일상어로 풀어 쓰세요"
+            )
+    for phrase in config.AMBIGUOUS_SHORTHAND_PHRASES:
+        if re.search(r"\s*".join(map(re.escape, phrase.split())), text):
+            issues.append(
+                f"{field}에 무엇이 어떻게 되는지 안 보이는 축약({phrase}) — 대상·숫자·이득을 일상어로 풀어 쓰세요"
+            )
+    return issues
+
+
+def title_issues(title: str) -> list[str]:
+    """유튜브 제목(#Shorts 제외) 검사 — 길이 15~60자, 일상어, 행정 용어·축약 금지."""
+    base = _title_base(title)
+    issues: list[str] = []
+    if len(base) < config.TITLE_MIN_CHARS:
+        issues.append(f"youtube_title 이 너무 짧음({len(base)}자 < {config.TITLE_MIN_CHARS}자): {base!r}")
+    elif len(base) > config.TITLE_MAX_CHARS:
+        issues.append(
+            f"youtube_title 이 너무 김({len(base)}자 > {config.TITLE_MAX_CHARS}자, #Shorts 제외): {base!r}"
+        )
+    issues.extend(_plain_language_issues("youtube_title", base))
+    return issues
+
+
+def banner_issues(banner: str) -> list[str]:
+    """노란 배너 문구 검사 — 길이(공백 제외 26자 이내), 일상어, 행정 용어·축약 금지."""
+    issues: list[str] = []
+    if _nospace_len(banner) > config.MAX_BANNER_CHARS:
+        issues.append(f"banner 가 너무 김({_nospace_len(banner)}자 > {config.MAX_BANNER_CHARS}자): {banner!r}")
+    issues.extend(_plain_language_issues("banner", banner))
+    return issues
+
+
 def normalize_image_key(raw: str, post: dict) -> str:
     """LLM 이 준 이미지 이름을 cover|photo-1|photo-2|diagram|outro 로 정규화. 없으면 빈 문자열."""
     s = str(raw or "").strip().lower()
@@ -134,12 +179,12 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
         return None, ["응답이 JSON 객체가 아님"]
     errors: list[str] = []
 
-    # 제목
-    title = _clean_line(raw.get("youtube_title") or raw.get("title") or "")
-    if not title:
-        title = _clean_line(post.get("title") or "생활콕 정보")
-        if _nospace_len(title) > 60:
-            title = title[:48].rstrip() + "…"
+    # 제목 — 초등학생도 바로 이해하는 일상어 클릭형. 위반은 errors 에 넣어 LLM 재생성 유도
+    raw_title = _clean_line(raw.get("youtube_title") or raw.get("title") or "")
+    title = raw_title or _clean_line(post.get("title") or "생활콕 정보")
+    if not raw_title:
+        errors.append("youtube_title 없음 — 일상어 클릭형 제목(30~50자, 핵심 숫자·대상·이득) 필요")
+    errors.extend(title_issues(title))
 
     # 요약 줄
     dlines = raw.get("description_lines") or raw.get("summary") or []
@@ -164,10 +209,16 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
 
     top_pill = _clean_line(raw.get("top_pill") or "")
     if not top_pill or _nospace_len(top_pill) > config.MAX_PILL_CHARS:
-        top_pill = f"생활콕 · 핵심 3분 정리"
-    banner = _clean_line(raw.get("banner") or "")
-    if not banner or _nospace_len(banner) > config.MAX_BANNER_CHARS:
-        banner = top_pill if top_pill != "생활콕 · 핵심 3분 정리" else "생활콕 · 핵심 정리"
+        top_pill = "생활콕 · 핵심 3분 정리"
+    default_banner = top_pill if top_pill != "생활콕 · 핵심 3분 정리" else "생활콕 · 핵심 정리"
+    raw_banner = _clean_line(raw.get("banner") or raw.get("banner_title") or "")
+    banner = raw_banner or default_banner
+    if not raw_banner:
+        errors.append("banner 없음 — 가장 강한 숫자·기한·이득을 일상어 한 줄(24자 이내)로")
+    else:
+        errors.extend(banner_issues(raw_banner))
+        if _nospace_len(banner) > config.MAX_BANNER_CHARS:
+            banner = banner[: config.MAX_BANNER_CHARS].strip()
 
     # 컷
     raw_cuts = raw.get("cuts")
@@ -321,13 +372,13 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     body = (post.get("body_text") or "")[:3600]
     schema = (
         '{\n'
-        ' "youtube_title": "클릭하고 싶은 한국어 제목(핵심 숫자·기한 포함, 55자 이내, #Shorts 는 시스템이 붙임)",\n'
+        ' "youtube_title": "유튜브 제목: 초등학생도 바로 이해하는 일상어 클릭형(30~50자, 핵심 숫자·대상·이득 포함, #Shorts 는 시스템이 붙임)",\n'
         ' "description_lines": ["핵심 요약 3~4줄(각 40자 이내)"],\n'
         ' "hashtags": ["#핵심해시태그 3~5개"],\n'
         ' "topic": "이 글의 핵심 주제어(10자 이내, 예: 고향사랑기부제)",\n'
         ' "comment_options": ["댓글 선택형 질문에 쓸 갈림길 A(14자 이내)", "갈림길 B(14자 이내)"],\n'
         ' "top_pill": "맨 위 흰색 pill 문구(예: 고향사랑기부제 · 핵심 3분 정리, 24자 이내)",\n'
-        ' "banner": "노란 배너 문구: 가장 강한 숫자·기한 한 줄(24자 이내, 예: 12/31 마감 · 10만 원 → 13만 원)",\n'
+        ' "banner": "노란 배너 문구: 가장 강한 숫자·기한·이득 한 줄을 일상어로(24자 이내, 예: 12/31 마감 · 10만 원 → 13만 원)",\n'
         ' "cuts": [\n'
         '   {"tts_text": "이 컷에서 읽을 말(10~60자, 1~2문장, 존댓말)",\n'
         '    "steps": [{"lines": ["자막 1줄", "자막 2줄"], "cue": "tts_text 에 그대로 있는 첫 구절", "hl": ["강조어"]}],\n'
@@ -336,8 +387,17 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
         ' ]\n'
         '}'
     )
+    banned = ", ".join(config.PLAIN_LANGUAGE_BANNED_TERMS)
+    ambig = " / ".join(config.AMBIGUOUS_SHORTHAND_PHRASES)
+    tlo, thi = config.TITLE_TARGET_CHARS
     rules = f"""규칙:
 1) "cuts" 는 정확히 5~6개. 아웃트로(구독·좋아요 멘트)는 시스템이 자동으로 덧붙이므로 넣지 마세요.
+1-1) youtube_title 작성 규칙(시청자는 영상 전에 제목만 보고 누릅니다):
+   · 초등학생도 바로 이해하는 일상어로, '누가·얼마·언제까지·무엇이 달라지는지(또는 무엇을 받는지)'가 제목만 봐도 보이게 씁니다. 공백 포함 {tlo}~{thi}자(#Shorts 제외, {config.TITLE_MIN_CHARS}~{config.TITLE_MAX_CHARS}자 범위 밖이면 반려), 궁금증이나 이득이 느껴지는 클릭형(질문·느낌표 허용).
+   · 행정 용어를 그대로 쓰거나 줄여 쓰지 마세요. 금지 용어: {banned}. 쉬운 말로 바꿔 쓰세요(예: '부탄가스 판매부과금 면제' → '부탄가스 값 부담 덜어', '국세 납부기한 연장' → '세금 내는 기한 늘려', '장애인 고용부담금' → '회사가 내는 장애인 고용 부담금').
+   · 주어·대상이 빠져 뜻이 안 통하는 축약 금지: {ambig} 같은 조합은 쓰지 마세요(나쁜 예: "부탄가스 면제 연장" — 무엇이 면제되는지 안 보임). 좋은 예: "우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지", "12월 31일 마감! 고향사랑기부제 10만 원 내면 13만 원 돌려받는 법".
+   · 글에 없는 숫자·사실, 과장·낚시('충격', '무조건', '역대급') 금지.
+1-2) banner(노란 배너)도 같은 일상어 규칙을 따릅니다. 가장 강한 숫자·기한·이득 한 줄, 공백 포함 24자 이내(최대 26자), 행정 용어·축약 금지. 예: "12/31 마감 · 10만 원 → 13만 원", "우박 피해 세금 2년 연장".
 2) cuts[0] 은 훅: 3~6초, 시선을 끄는 질문·혜택 한 문장(예: "아직도 안 챙기셨나요?").
 3) cuts[1:] 은 핵심 포인트를 한 컷에 하나씩. 글에 있는 숫자·기한·대상만 정확히 쓰고, 글에 없는 사실은 절대 만들지 마세요.
 4) tts_text: 구어체 존댓말 1~2문장, 10~60자. TTS 가 읽을 '발음 표기'로 쓰세요: % 기호 대신 "퍼센트"(예: "백 퍼센트"), → · ~ 같은 기호와 영문 표기는 말로 풀어 쓰세요(예: "고향사랑e음" → "고향사랑 이음", "10만~20만 원" → "10만 원에서 20만 원"). 숫자는 아라비아 숫자로 써도 됩니다("10만 원").

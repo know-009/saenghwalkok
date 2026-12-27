@@ -30,7 +30,7 @@ def _raw_script(n_cuts: int = 5) -> dict:
             "image": "cover" if i == 0 else "photo-1",
         })
     return {
-        "youtube_title": "테스트 제목",
+        "youtube_title": "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법",
         "description_lines": ["요약 1", "요약 2"],
         "hashtags": ["#테스트", "태그 둘"],
         "top_pill": "생활콕 · 핵심 3분 정리",
@@ -103,6 +103,62 @@ def test_validate_script_diagram_highlight_rows():
     assert errors == []
     c = script["cuts"][2]
     assert c["image"] == "diagram" and c["highlight_rows"] == [0, 1]
+
+
+def test_title_issues_rejects_admin_jargon_and_ambiguous_shorthand():
+    # 2026-12-27 2호 제목('부탄가스 면제 연장') 지적 반영 — 행정 용어 직역·축약은 재생성
+    bad = script_gen.title_issues("2027년 정부 정책 3가지! 부탄가스 면제 연장과 세금 혜택 #Shorts")
+    assert any("축약(면제 연장)" in e for e in bad)
+    both = script_gen.title_issues("부탄가스 판매부과금 면제 연장 #Shorts")
+    assert any("판매부과금" in e for e in both) and any("축약(면제 연장)" in e for e in both)
+    assert script_gen.title_issues("서귀포 특별재난지역 국세 납부 연장 안내")
+    assert script_gen.title_issues("짧은 제목")                       # 15자 미만
+    assert script_gen.title_issues("가" * 61)                        # 60자 초과
+    good = "우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지 #Shorts"
+    assert script_gen.title_issues(good) == []
+    assert script_gen.title_issues("12월 31일 마감! 고향사랑기부제 10만 원 내면 13만 원 돌려받는 법 #Shorts") == []
+
+
+def test_banner_issues_flags_jargon_and_length():
+    assert script_gen.banner_issues("부탄가스 판매부과금 면제 2월까지 연장")
+    assert script_gen.banner_issues("우박 피해 세금 면제 연장")
+    assert script_gen.banner_issues("가" * 27)
+    assert script_gen.banner_issues("12/31 마감 · 10만 원 → 13만 원") == []
+    assert script_gen.banner_issues("우박 피해 세금 2년 연장") == []
+
+
+def test_validate_script_retries_on_awkward_title_and_banner():
+    raw = _raw_script(5)
+    raw["youtube_title"] = "2027년 정부 정책 3가지! 부탄가스 면제 연장과 세금 혜택"
+    raw["banner"] = "부탄가스 판매부과금 면제 2월까지 연장"
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert script is None
+    assert any("축약(면제 연장)" in e for e in errors)
+    assert any(e.startswith("banner") and "판매부과금" in e for e in errors)
+
+    raw = _raw_script(5)
+    raw["youtube_title"] = "우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지"
+    raw["banner"] = "우박 피해 세금 2년 연장"
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert errors == [] and script["youtube_title"] == raw["youtube_title"]
+    assert script["banner"] == "우박 피해 세금 2년 연장"
+
+
+def test_validate_script_requires_title_and_banner():
+    raw = _raw_script(5)
+    raw.pop("youtube_title")
+    raw.pop("banner")
+    script, errors = script_gen.validate_script(raw, _fake_post(title="2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장"))
+    assert script is None
+    assert any("youtube_title 없음" in e for e in errors)
+    assert any("banner 없음" in e for e in errors)
+
+
+def test_build_prompt_has_plain_language_title_rules():
+    prompt = script_gen.build_prompt(_fake_post())
+    assert "초등학생도 바로 이해하는 일상어" in prompt
+    assert "부탄가스 면제 연장" in prompt and "부탄가스 값 부담 덜어" in prompt
+    assert "판매부과금" in prompt and "15~60자" in prompt
 
 
 def test_finalize_title_and_description():
