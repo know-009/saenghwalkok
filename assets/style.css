@@ -383,12 +383,16 @@ main { display: block; padding-top: var(--space-5); padding-bottom: var(--space-
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
-.post-body table { width: 100%; border-collapse: collapse; font-size: 14.5px; word-break: keep-all; }
-.post-body th, .post-body td { padding: 9px 10px; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
-.post-body th { background: var(--color-bg-soft); font-weight: var(--weight-heavy); white-space: nowrap; }
+.post-body table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; word-break: keep-all; font-variant-numeric: tabular-nums; }
+/* 표 정렬 통일: 세로는 항상 정중앙(middle), 위아래/좌우 여백 균등, 헤더는 각 열 정렬(.center/.num)을 그대로 따른다 */
+.post-body th, .post-body td { padding: 11px 10px; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: middle; line-height: 1.5; }
+.post-body th { background: var(--color-bg-soft); font-weight: var(--weight-heavy); white-space: nowrap; text-align: left; }
+.post-body th:first-child, .post-body td:first-child { text-align: left; }
 .post-body td:first-child { white-space: nowrap; }
-.post-body .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.post-body .center { text-align: center; }
+.post-body th.num, .post-body td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.post-body th.center, .post-body td.center { text-align: center; }
+.post-body th.center { white-space: nowrap; }
+.post-body td.center { word-break: keep-all; }
 .post-body tr:last-child td { border-bottom: 0; }
 
 /* ── 반응형 표 (4열↑ 모바일 카드형 / 2~3열 최소 너비+가로 스크롤) ──

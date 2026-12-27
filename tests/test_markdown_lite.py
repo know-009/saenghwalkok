@@ -103,3 +103,31 @@ def test_table_data_label_strips_inline_markdown_and_escapes():
     assert 'data-label="증감률 &quot;변화&quot;"' in html
     assert '<td class="num" data-label="증감률 &quot;변화&quot;">' in html
     assert 'data-label="비고"><span class="cell-value"><a href="https://example.com"' in html
+
+
+def test_table_auto_aligns_short_center_numeric_right_first_left():
+    """표 정렬 통일: 첫 열 왼쪽, 숫자 열 오른쪽(num), 짧은 값 열 가운데, 긴 문장 열 왼쪽."""
+    src = (
+        "| 구분 | 금액 | 등급 | 비고 |\n"
+        "| :--- | :--- | :--- | :--- |\n"
+        "| 시간급 | 10,700원 | 보통 | 모든 산업에 동일하게 적용합니다 |\n"
+        "| 월 환산액 | 2,236,300원 | 길 | 주 소정근로 40시간 기준입니다 |\n"
+    )
+    html = md.render_markdown(src)
+    assert '<th>구분</th>' in html and '<th>비고</th>' in html
+    assert '<th class="num">금액</th>' in html and '<th class="center">등급</th>' in html
+    assert '<td data-label="구분"><span class="cell-value">시간급</span></td>' in html
+    assert '<td class="num" data-label="금액"><span class="cell-value">10,700원</span></td>' in html
+    assert '<td class="center" data-label="등급"><span class="cell-value">보통</span></td>' in html
+    assert '<td data-label="비고"><span class="cell-value">모든 산업에 동일하게 적용합니다</span></td>' in html
+
+
+def test_table_explicit_alignment_wins_over_auto():
+    src = (
+        "| 항목 | 값 | 비고 |\n"
+        "| :--- | :---: | ---: |\n"
+        "| 하나 | 1 | 200 |\n"
+    )
+    html = md.render_markdown(src)
+    assert '<td class="center" data-label="값"><span class="cell-value">1</span></td>' in html
+    assert '<td class="num" data-label="비고"><span class="cell-value">200</span></td>' in html

@@ -123,6 +123,24 @@ def test_css_has_responsive_table_rules():
         assert needle in DOC, f"DESIGN_SYSTEM.md 누락: {needle}"
 
 
+def test_css_table_cells_vertically_centered_and_alignment_classes():
+    """표 글자 정렬·여백 통일: 셀 세로 정중앙, 균등 패딩, 헤더는 열 정렬을 따름, 숫자·가운데 클래스 규칙."""
+    m = re.search(r"\.post-body th, \.post-body td\s*\{([^}]*)\}", CSS, re.S)
+    assert m, "표 셀 기본 규칙 없음"
+    cell = m.group(1)
+    assert re.search(r"vertical-align:\s*middle", cell)
+    assert re.search(r"padding:\s*11px\s+10px", cell)
+    assert re.search(r"line-height:\s*1\.5", cell)
+    th = re.search(r"\.post-body th\s*\{([^}]*)\}", CSS, re.S)
+    assert th and re.search(r"text-align:\s*left", th.group(1))
+    assert re.search(r"\.post-body th\.num,\s*\.post-body td\.num\s*\{[^}]*text-align:\s*right", CSS, re.S)
+    assert re.search(r"\.post-body th\.center,\s*\.post-body td\.center\s*\{[^}]*text-align:\s*center", CSS, re.S)
+    assert "표 정렬 자동 규칙" in DOC and "vertical-align: middle" in DOC
+    tool_css = (REPO / "assets" / "tool-detail.css").read_text(encoding="utf-8")
+    cmp = re.search(r"\.compare-table th,\s*\.compare-table td\s*\{([^}]*)\}", tool_css, re.S).group(1)
+    assert re.search(r"vertical-align:\s*middle", cmp) and "vertical-align: top" not in cmp
+
+
 def test_templates_are_listed_for_incremental_hash():
     # 새 템플릿을 추가했으면 build.TEMPLATE_FILES에 등록돼 있어야 증분 빌드가 갱신을 감지한다.
     assert "tool.html" in site_build.TEMPLATE_FILES

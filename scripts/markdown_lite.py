@@ -121,7 +121,47 @@ def _plain_text(text: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+# 숫자 셀 자동 판별(통화·%·건수·기간 단위 포함). 자동 정렬은 짧은 값=가운데, 숫자 열=오른쪽에 쓴다.
+_NUM_CELL_RE = re.compile(
+    r"^[+\-±]?(?:\d[\d,]*(?:\.\d+)?\s*(?:만|천|억|조)?\s*)+"
+    r"(?:원|%|개|명|건|일|년|개월|회|점|배|위|시간|분|초|호|차|개소|곳|℃|도)?$"
+)
+_SHORT_CELL_MAX = 10  # 이 길이 이하의 짧은 값 열은 가운데 정렬
+
+
+def _is_numeric_cell(text: str) -> bool:
+    s = _plain_text(text).strip()
+    return bool(s) and bool(_NUM_CELL_RE.match(s))
+
+
+def _auto_aligns(header: list[str], aligns: list[str], rows: list[list[str]]) -> list[str]:
+    """명시적이지 않은 왼쪽 정렬 열을 내용에 맞춰 다듬는다(표 정렬 통일 규칙).
+
+    - 첫 열(행 제목)과 긴 문장 열은 왼쪽 그대로.
+    - 모든 값이 짧은 글자(≤10자)인 열은 가운데.
+    - 모든 값이 숫자(단위 포함)인 열은 오른쪽(num).
+    - 마크다운에 `:---:`(가운데)·`---:`(오른쪽)를 명시하면 그 정렬을 그대로 따른다.
+    """
+    out: list[str] = []
+    for ci, a in enumerate(aligns):
+        if a != "left" or ci == 0:
+            out.append(a)
+            continue
+        vals = [_plain_text(r[ci]).strip() for r in rows if ci < len(r) and _plain_text(r[ci]).strip()]
+        if not vals:
+            out.append(a)
+        elif all(_is_numeric_cell(v) for v in vals):
+            out.append("right")
+        elif all(len(v) <= _SHORT_CELL_MAX for v in vals):
+            out.append("center")
+        else:
+            out.append("left")
+    return out
+
+
 def _render_table(header: list[str], aligns: list[str], rows: list[list[str]]) -> str:
+    aligns = _auto_aligns(header, aligns, rows)
+
     def cls(a: str) -> str:
         return ' class="num"' if a == "right" else (' class="center"' if a == "center" else "")
 

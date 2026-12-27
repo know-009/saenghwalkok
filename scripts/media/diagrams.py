@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import math
+import re
 
 W = 400
 PAD = 18
@@ -342,18 +343,54 @@ RENDERERS = {
 
 
 def _table(out, items, y, cfg):
-    """한글 비교표(최대 4열) — columns + rows. highlight_col(1부터)는 강조 열."""
+    """한글 비교표(최대 4열) — columns + rows. highlight_col(1부터)는 강조 열.
+
+    정렬 규칙(2026-12-27 통일):
+    - 모든 셀을 행 높이의 세로 정중앙에 둔다(한글 글리프 시각 중심 = 기준선 위 0.375em).
+    - 첫 열(행 제목)은 왼쪽, 짧은 값 열은 가운데, 긴 숫자 열은 오른쪽, 긴 문장 열은 왼쪽.
+    - 헤더는 그 열의 본문 정렬을 그대로 따라 통일감을 유지한다.
+    """
     cols = [str(c) for c in ((cfg.get("columns") or []))][:4]
     rows = [[str(c) for c in r][:len(cols)] for r in (cfg.get("rows") or []) if r]
     if len(cols) < 2 or not rows:
         return _list(out, items, y, cfg)
     n = len(cols)
-    size = 12.5
+    head_size = 12.0
+    body_size = 12.5
+    pad_x = 9.0
+    head_pad_y = 9.0
+    body_pad_y = 9.0
+    head_line_h = 16.0
+    body_line_h = 17.0
+    baseline_shift = 0.375  # 한글 글리프 시각 중심까지의 기준선 거리(em)
+    short_w = body_size * 7.6    # 이 폭 이하의 짧은 값은 가운데 정렬
+    num_re = re.compile(
+        r"^[+\-±]?(?:\d[\d,]*(?:\.\d+)?\s*(?:만|천|억|조)?\s*)+"
+        r"(?:원|%|개|명|건|일|년|개월|회|점|배|위|시간|분|초|호|차|개소|곳|℃|도)?$"
+    )
+
+    def is_num(text):
+        return bool(num_re.match(str(text).strip()))
+
+    def col_align(ci):
+        if ci == 0:
+            return "left"
+        vals = [str(r[ci]).strip() for r in rows if ci < len(r) and str(r[ci]).strip()]
+        if not vals:
+            return "center"
+        if max(tw(v, body_size) for v in vals) <= short_w:
+            return "center"
+        if all(is_num(v) for v in vals):
+            return "right"
+        return "left"
+
+    aligns = [col_align(ci) for ci in range(n)]
+    anchors = {"left": "start", "center": "middle", "right": "end"}
     weights = []
     for ci in range(n):
         texts = [cols[ci]] + [(r[ci] if ci < len(r) else "") for r in rows]
-        m = max(tw(t, size) for t in texts)
-        weights.append(max(44.0, min(m, 140.0)) + 14.0)
+        m = max(tw(t, head_size if i == 0 else body_size) for i, t in enumerate(texts))
+        weights.append(max(44.0, min(m, 140.0)) + 2 * pad_x)
     total = sum(weights) or 1.0
     widths = [CONTENT_W * w / total for w in weights]
     xs = [PAD]
@@ -365,14 +402,16 @@ def _table(out, items, y, cfg):
     except (TypeError, ValueError):
         hl = None
 
-    def row_lines(cells, head):
-        return [wrap(cells[ci] if ci < len(cells) else "", size if not head else 12.0,
-                     widths[ci] - 10, 3) for ci in range(n)]
+    def row_lines(cells, fs):
+        return [wrap(cells[ci] if ci < len(cells) else "", fs, widths[ci] - 2 * pad_x, 3) for ci in range(n)]
 
     def draw(cells, top, head=False, stripe=False):
-        sets = row_lines(cells, head)
+        fs = head_size if head else body_size
+        lh = head_line_h if head else body_line_h
+        py = head_pad_y if head else body_pad_y
+        sets = row_lines(cells, fs)
         lines = max(1, max(len(s) for s in sets))
-        h = (lines * 16) + (16 if head else 14)
+        h = lines * lh + 2 * py
         if head:
             out.append(_rect(PAD, top, CONTENT_W, h, 8, C["primary"]))
         elif stripe:
@@ -380,10 +419,18 @@ def _table(out, items, y, cfg):
         for ci in range(n):
             fill = "#ffffff" if head else (C["primary_dark"] if (hl and ci == hl - 1) or ci == 0 else C["sub"])
             weight = 800 if head or ci == 0 or (hl and ci == hl - 1) else 400
-            ty = top + (16 if head else 13)
-            for ln in sets[ci]:
-                out.append(_t(xs[ci] + 6, ty, ln, size if not head else 12.0, fill, weight))
-                ty += 16
+            al = aligns[ci]
+            if al == "center":
+                tx = xs[ci] + widths[ci] / 2
+            elif al == "right":
+                tx = xs[ci] + widths[ci] - pad_x
+            else:
+                tx = xs[ci] + pad_x
+            for li, ln in enumerate(sets[ci] or [""]):
+                if not ln:
+                    continue
+                baseline = top + py + li * lh + lh / 2 + fs * baseline_shift
+                out.append(_t(tx, baseline, ln, fs, fill, weight, anchors[al]))
         return top + h
 
     y2 = draw(cols, y, head=True)

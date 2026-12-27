@@ -1422,6 +1422,38 @@ def apply_all(root: Path = ROOT, slugs: list[str] | None = None, force: bool = F
     return results
 
 
+def redraw_diagrams(root: Path = ROOT, slugs: list[str] | None = None) -> list[dict]:
+    """기존 글의 SVG 도표(diagram-1.svg)만 현재 템플릿으로 다시 그린다(AI·사진 생성 없음).
+
+    도표 템플릿(글자 정렬·여백 규칙 등)을 바꾼 뒤 기존 발행 글에도 일괄 적용할 때 쓴다.
+    매니페스트의 도표 width/height도 새 크기로 갱신한다.
+    """
+    root = Path(root)
+    manifest = mf.load_manifest(root)
+    specs = mf.load_specs(root)
+    from markdown_lite import parse_front_matter  # noqa: E402
+
+    results = []
+    for sec, p in iter_posts(root):
+        if slugs and p.stem not in slugs:
+            continue
+        front, _body = parse_front_matter(p.read_text(encoding="utf-8"))
+        sp = merge_partial_spec(resolve_spec(specs, p.stem, sec, front), None)
+        url = mf.post_image_url(p.stem, "diagram-1.svg")
+        svg, w, h = diagrams.build_svg(sp["diagram"], SECTION_LABELS.get(sec, ""))
+        fp = mf.url_to_disk(url, root)
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        changed = (not fp.exists()) or fp.read_text(encoding="utf-8") != svg
+        if changed:
+            fp.write_text(svg, encoding="utf-8")
+        entry = manifest.get("images", {}).get(url)
+        if entry is not None:
+            entry["width"], entry["height"] = w, h
+        results.append({"section": sec, "slug": p.stem, "height": h, "changed": changed})
+    mf.save_manifest(manifest, root)
+    return results
+
+
 def ensure_og_default(root: Path = ROOT) -> Path:
     root = Path(root)
     path = mf.url_to_disk(mf.OG_DEFAULT, root)
@@ -1462,6 +1494,7 @@ def main(argv=None) -> int:
     ap.add_argument("--force", action="store_true", help="이미지를 모두 다시 생성")
     ap.add_argument("--stats", action="store_true", help="적용 현황·용량 출력")
     ap.add_argument("--og-default", action="store_true", help="사이트 기본 og 카드 생성")
+    ap.add_argument("--redraw-diagrams", action="store_true", help="기존 글의 SVG 도표만 현재 템플릿으로 다시 그리기")
     ap.add_argument("--root", default=str(ROOT))
     args = ap.parse_args(argv)
     root = Path(args.root)
@@ -1469,6 +1502,12 @@ def main(argv=None) -> int:
     if args.og_default:
         p = ensure_og_default(root)
         print(f"[media] og 기본 카드 생성: {p.relative_to(root)} ({p.stat().st_size:,}B)")
+
+    if args.redraw_diagrams:
+        results = redraw_diagrams(root, slugs=args.slug or None)
+        for r in results:
+            print(f"[media] {r['section']}/{r['slug']}: diagram {r['height']}px {'재생성' if r['changed'] else '변동없음'}")
+        print(f"[media] 도표 {sum(1 for r in results if r['changed'])}/{len(results)}건 다시 그리기")
 
     if args.all or args.slug:
         results = apply_all(root, slugs=args.slug or None, force=args.force)
@@ -1482,7 +1521,7 @@ def main(argv=None) -> int:
         if any(not r.get("ok", True) for r in results):
             return 1
 
-    if args.stats or not (args.all or args.slug or args.og_default):
+    if args.stats or not (args.all or args.slug or args.og_default or args.redraw_diagrams):
         st = media_stats(root)
         print(f"[media] 등록 글 {st['posts']}편 · 이미지 {st['images']}개 · 총 {st['total_bytes']:,}B "
               f"({st['total_bytes'] / 1024:.1f}KB)")

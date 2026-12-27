@@ -521,6 +521,40 @@ def test_diagram_table_type_builds_korean_compare_svg():
     assert "2026년 vs 2027년 비교" in svg and "10,700원" in svg and "최저임금" in svg
 
 
+def test_diagram_table_text_is_vertically_centered_and_aligned():
+    """도표 표: 모든 셀 글자가 행 높이의 세로 정중앙에 오고, 첫 열 왼쪽·짧은 값 가운데 정렬."""
+    svg, w, h = diagrams.build_svg({
+        "type": "table", "title": "표 정렬",
+        "columns": ["구분", "금액", "비고"],
+        "rows": [["시간급", "10,700원", "모든 산업 동일"], ["월 환산액", "2,236,300원", "주 40시간 기준"]],
+    }, "생활콕")
+    root = ET.fromstring(svg)
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    head = next(r for r in root.findall("s:rect", ns) if r.attrib.get("fill") == "#1d4ed8")
+    head_top, head_h = float(head.attrib["y"]), float(head.attrib["height"])
+    assert float(head.attrib["width"]) == 364.0
+    texts = root.findall("s:text", ns)
+    head_texts = [t for t in texts if t.attrib.get("fill") == "#ffffff"]
+    assert {t.text for t in head_texts} == {"구분", "금액", "비고"}
+    for t in head_texts:
+        fs = float(t.attrib["font-size"])
+        assert abs(float(t.attrib["y"]) - (head_top + head_h / 2 + 0.375 * fs)) < 0.11
+    anchors = {t.text: t.attrib["text-anchor"] for t in head_texts}
+    assert anchors == {"구분": "start", "금액": "middle", "비고": "middle"}
+    # 행 구분선 사이 간격으로 각 행의 중심을 구해 본문 글자의 세로 중심을 검사한다.
+    lines = sorted(float(ln.attrib["y1"]) for ln in root.findall("s:line", ns)
+                   if ln.attrib.get("stroke") == "#e5e7eb" and float(ln.attrib["y1"]) > head_top + head_h)
+    assert len(lines) >= 2
+    body_texts = [t for t in texts if t.attrib.get("fill") in ("#1e40af", "#374151")]
+    for t in body_texts:
+        y = float(t.attrib["y"])
+        fs = float(t.attrib["font-size"])
+        row_bottom = next(ln for ln in lines if ln > y)
+        row_top = head_top + head_h if row_bottom == lines[0] else max(ln for ln in lines if ln < y)
+        assert abs(y - ((row_top + row_bottom) / 2 + 0.375 * fs)) < 0.11
+    assert all(t.attrib["text-anchor"] == "start" for t in body_texts if t.text in ("시간급", "월 환산액"))
+
+
 def _stock_candidate(name: str, w: int = 2000, h: int = 1400, source: str = "Openverse") -> dict:
     return {"source": source, "origin": "test", "title": name, "file_title": f"{name}.jpg",
             "page_url": f"https://example.test/{name}", "file_url": f"https://example.test/{name}.jpg",

@@ -272,13 +272,21 @@
 | `table` | `width: 100%; border-collapse: collapse; 14.5px; word-break: keep-all`, `data-cols="N"`으로 열 수를 항상 기록 |
 | `table.table--cards` | 4열 이상. 모바일(≤719px)에서 `display: block`으로 바뀌며 각 `tr`이 세로 카드 1장(`--radius-lg`, 1px `--color-line`, `--shadow-sm`)이 된다. `thead`는 숨기고 각 `td::before { content: attr(data-label) }`가 열 헤더를 대신 보여 준다 |
 | `table.table--scroll` | 2~3열. 모바일에서도 가로 표를 유지한다. `data-cols="2"` 이면 `min-width: 300px`, `data-cols="3"` 이면 `min-width: 420px`을 보장하고 넘치면 `.table-wrap` 안에서 부드럽게 가로 스크롤한다 |
-| `th` / `td` | 패딩 9px 10px, 아래 1px 선, 왼쪽 정렬, 위 정렬 |
-| `th` | bg-soft, 800, `white-space: nowrap` |
-| `td:first-child` | 데스크톱: `white-space: nowrap` (표 첫 열 줄바꿈 정리, M1 확정). 카드형 모바일: 카드 상단 제목(`17px 800`, 아래 1px 구분선, `data-label`은 12px primary 라벨로 위에) |
+| `th` / `td` | 패딩 **11px 10px 간격 균등**, 아래 1px 선, **세로 정중앙(`vertical-align: middle`)**, `line-height: 1.5`, 기본 왼쪽 정렬. 글자는 가로선 위에 붙지 않고 행 높이의 정중앙에 온다 |
+| `th` | bg-soft, 800, `white-space: nowrap`, 각 열의 정렬을 그대로 따른다(짧은 값 열=가운데 `.center`, 숫자 열=오른쪽 `.num`, 텍스트 열=왼쪽) |
+| `td:first-child` | 왼쪽 정렬(행 제목), 데스크톱 `white-space: nowrap`. 카드형 모바일: 카드 상단 제목(`17px 800`, 아래 1px 구분선, `data-label`은 12px primary 라벨로 위에) |
 | `td::before` (카드형 모바일) | `content: attr(data-label)`, 왼쪽 32~38% 열(13px, muted), 값은 오른쪽 정렬·`overflow-wrap: anywhere`로 줄바꿈해 한 글자도 세로로 찢어지지 않는다 |
-| `td.num` / `th.num` | 오른쪽 정렬, nowrap (카드형 모바일에서는 값만 오른쪽 정렬·줄바꿈 허용) |
+| `td.num` / `th.num` | 오른쪽 정렬, nowrap, `tabular-nums` (카드형 모바일에서는 값만 오른쪽 정렬·줄바꿈 허용) |
 | `td.center` / `th.center` | 가운데 정렬 |
 | `.cell-value` | `td` 안 값 래퍼. 카드형 모바일에서 라벨(`::before`)과 값을 flex로 정돈하기 위한 후크 |
+
+**표 정렬 자동 규칙 (v1.7, 2026-12-27 — `markdown_lite.py` `_auto_aligns`)**
+
+1. **첫 열**은 행 제목이라 왼쪽, **긴 문장 열**은 왼쪽 그대로 둔다.
+2. **모든 값이 짧은 값(≤10자)** 인 열은 `center`(가운데) 클래스를 자동으로 붙인다(순위·기간·등급·요일·짧은 금액 등).
+3. **모든 값이 숫자(단위 포함: `10,700원`·`4.05%`·`290건`·`12개월` 등)** 인 열은 `num`(오른쪽) 클래스를 자동으로 붙인다.
+4. 마크다운 구분선에 `:---:`(가운데)·`---:`(오른쪽)를 명시하면 자동 판별보다 명시 정렬을 우선한다. `:---`는 "자동"에 맡긴다.
+5. 헤더(`th`)도 본문 셀과 같은 클래스를 받아 열 정렬과 나란히 맞춘다. SVG 도표의 `table` 유형도 같은 원칙(첫 열 왼쪽·짧은 값 가운데·긴 숫자 오른쪽, 세로 정중앙)으로 그린다.
 
 > 마크다운 표는 `scripts/markdown_lite.py`가 항상 `.table-wrap`으로 감싸고, 열 수를 세어 `data-cols="N"`·클래스(`table--cards` 또는 `table--scroll`)를 자동으로 붙인다.
 > 각 `td`에는 해당 열 헤더 텍스트를 `data-label`로 자동 부여한다(헤더의 `**굵게**`·`` `코드` ``·링크는 평문화해서 속성에 넣는다). HTML로 표를 직접 쓸 때도 `.table-wrap`을 빼먹지 말고 같은 속성·클래스를 맞춘다.
@@ -579,4 +587,5 @@ python3 scripts/check_layout.py --shots /tmp/shots   # 화면 캡처 저장(선�
 | v1.3 | 2026-12-24 | **본문 이미지 규격 추가**: `.post-cover`(대표 이미지 1장·`fetchpriority=high`)·`.post-figure`(본문 도표·`loading=lazy`)·`.figure-credit`, `width/height`+`aspect-ratio` CLS 방지, 375px `width:100%` 0-overflow. `og:image`/`twitter:card=summary_large_image` 연결, `assets/images/posts/manifest.json` 매니페스트와 `scripts/media/` 파이프라인(CC0/PD 사진·자체 카드·SVG 도표) 문서화 |
 | v1.4 | 2026-12-25 | **이미지 규격 강화**: 글당 AI 맞춤 실제 사진 2~3장(대표 `cover.jpg` 1200×630 + 본문 `photo-1/2.jpg` 1024×576) + SVG 도표 1장. 무검수 Wikimedia 자동 검색 폐지, 무료 AI 생성(`ai_image.py` — Cloudflare Workers AI FLUX → HF FLUX Space → Pollinations) + Gemini 비전 주제 검수·품질(엔트로피) 검사·중복(SHA-256/외부 출처) 차단. H2 사이 겹치지 않는 자동 배치, 매니페스트에 provider·ai_review·sha256 기록 |
 | v1.5 | 2026-12-25 | **이미지 혼합 파이프라인(앞으로 새 글부터)**: 무료 스톡 실사(Openverse·Wikimedia Commons CC0/PD, `search_stock` + 품질·Gemini 비전 `mode=stock` 검수·중복 차단) + AI 다중 화풍 5종(자연광 실사·수채화·플랫·3D 아이소메트릭·스튜디오 오브젝트, 글마다 슬롯별 순환·한 글 내 중복 금지) + 한글 도표 자동 추론(`cards`/`steps`/`list`, `table` 비교표 추가). 매니페스트 `posts[slug].mix`에 유형·화풍 기록, `daily_pipeline.py` 자동 발행에 그대로 적용. 기존 발행 글 이미지는 변경하지 않음 |
+| v1.7 | 2026-12-27 | **표 글자 정렬·여백 통일**: 본문 HTML 표 `th/td`를 `vertical-align: middle`·패딩 11px 10px·`line-height: 1.5`·헤더가 열 정렬을 따르도록 바꾸고, `markdown_lite.py`가 짧은 값 열=가운데·숫자 열=오른쪽(`.num`) 클래스를 자동 부여. SVG 도표 `table` 유형도 행 높이의 세로 정중앙(한글 글리프 중심 0.375em 보정)과 같은 가로 정렬 규칙으로 다시 그렸다. 도구 페이지 비교표(`.compare-table`)도 세로 정중앙·행간 1.5로 맞췄다 |
 | v1.6 | 2026-12-27 | **제목 주제 기반 장면 선택 개편**: `scripts/media/topic_scenes.py` 주제 사전으로 제목·설명의 핵심 주제를 슬롯별 구체 사물·장소(영문)와 스톡 검색어로 직접 변환(고정 예시 저금통·머그컵 제거). 최근 글과 같은 화풍·구도·주제가 대표·본문 사진 1에 연속 배정되지 않게 `plan_mix`에 회피 로직 추가(`editorial_photo`↔`studio_object`, 구도 순환 인덱스 `composition`). 연말정산·고향사랑기부제·한파 3편의 사진 9장을 새 규칙으로 교체 |
