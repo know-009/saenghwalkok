@@ -1,0 +1,124 @@
+{
+  "slug": "daily-fortune-2026-12-28",
+  "section": "fortune",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-28/02-daily-fortune-2026-12-28.json",
+  "started_at": "2026-12-28T07:07:12+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.57,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "HTTP 429: {\"error\":{\"message\":\"service is busy, please retry later\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/daily-fortune-2026-12-28/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.21,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1568자로 fortune 최소 기준 1600자에 32자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요.",
+        "소제목에 날짜가 들어 있습니다('2026년 12월 28일 오늘의 일진 개요와 기본 흐름') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.6,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1568자로 fortune 최소 기준 1600자에 32자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요.",
+        "소제목에 날짜가 들어 있습니다('2026년 12월 28일 오늘의 일진 개요와 기본 흐름') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 2.64,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1568자로 fortune 최소 기준 1600자에 32자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요.",
+        "소제목에 날짜가 들어 있습니다('2026년 12월 28일 일진 丙子일 개요와 기본 흐름') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.25,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "본문 분량이 1568자로 fortune 최소 기준 1600자에 32자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요.",
+    "소제목에 날짜가 들어 있습니다('2026년 12월 28일 오늘의 일진 개요와 기본 흐름') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "2026년 12월 28일 오늘의 일진 띠별 운세와 丙子일 기운 확인하기",
+    "description": "2026년 12월 28일 월요일 일진은 丙子일입니다. 천간 丙과 지지 子의 기운, 행운 요소, 12띠별 운세를 재미와 참고용으로 정리했어요.",
+    "chars": 2360
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 2476,
+    "paragraphs": 19,
+    "sentences": 59,
+    "avg_sentence_len": 40.4,
+    "long_sentences_over_80": 4,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 28일 丙子일 일진 기운과 12띠별 운세 완벽 가이드",
+    "description": "2026년 12월 28일 월요일 일진은 丙子일입니다. 천간 丙과 지지 子의 기운, 12띠별 맞춤 조언과 행운 요소를 재미와 참고용으로 정리했어요.",
+    "chars": 2476
+  },
+  "written": "content/fortune/daily-fortune-2026-12-28.md",
+  "cover_image": "/assets/images/posts/daily-fortune-2026-12-28/cover.jpg",
+  "finished_at": "2026-12-28T07:11:00+09:00"
+}

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T16:07:00+09:00",
+  "updated_at": "2026-12-28T07:34:56+09:00",
   "published": {
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
@@ -127,6 +127,33 @@
       "date": "2026-12-27",
       "topic_key": "manual:cold-wave-2026-12-27",
       "published_at": "2026-12-27T16:07:00+09:00"
+    },
+    "issue-brief-2026-12-28": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "배민 상품권 등록 방법과 신세계 현대 백화점 온라인 사용처",
+      "url": "/trend/issue-brief-2026-12-28/",
+      "date": "2026-12-28",
+      "topic_key": "issue:491be001cef64812",
+      "published_at": "2026-12-28T07:34:56+09:00"
+    },
+    "daily-fortune-2026-12-28": {
+      "section": "fortune",
+      "bucket": "fortune",
+      "title": "2026년 12월 28일 丙子일 일진 기운과 12띠별 운세 완벽 가이드",
+      "url": "/fortune/daily-fortune-2026-12-28/",
+      "date": "2026-12-28",
+      "topic_key": "fortune:2026-12-28",
+      "published_at": "2026-12-28T07:34:56+09:00"
+    },
+    "finance-brief-2026-12-28": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "2027년 통화신용정책 운영방향 및 금융 세정 지원 확인",
+      "url": "/trend/finance-brief-2026-12-28/",
+      "date": "2026-12-28",
+      "topic_key": "finance-brief:4922597436e190fc",
+      "published_at": "2026-12-28T07:34:56+09:00"
     }
   },
   "topic_keys": {
@@ -151,7 +178,10 @@
     "policy:ed8a70b76a7acbf5": "policy-digest-2026-12-27",
     "manual:yearend-tax-2026": "manual:2026-12-27:yearend-tax-2026-december-checklist",
     "manual:hometown-love-donation-2026": "manual:2026-12-27:hometown-love-donation-2026-guide",
-    "manual:cold-wave-2026-12-27": "manual:2026-12-27:cold-wave-warning-2026-12-27"
+    "manual:cold-wave-2026-12-27": "manual:2026-12-27:cold-wave-warning-2026-12-27",
+    "issue:491be001cef64812": "issue-brief-2026-12-28",
+    "fortune:2026-12-28": "daily-fortune-2026-12-28",
+    "finance-brief:4922597436e190fc": "finance-brief-2026-12-28"
   },
   "failures": {
     "policy-digest-2026-12-26": {
@@ -195,6 +225,18 @@
       "section": "trend",
       "reason": "본문에 공식 출처 https 링크가 1개 이상 필요합니다.",
       "at": "2026-12-27T12:33:23+09:00"
+    },
+    "issue-extra-2026-12-28": {
+      "date": "2026-12-28",
+      "section": "trend",
+      "reason": "본문 분량이 1442자로 trend 최소 기준 1800자에 358자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요.",
+      "at": "2026-12-28T07:34:56+09:00"
+    },
+    "policy-digest-2026-12-28": {
+      "date": "2026-12-28",
+      "section": "trend",
+      "reason": "본문 분량이 1468자로 trend 최소 기준 1800자에 332자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요.",
+      "at": "2026-12-28T07:34:56+09:00"
     }
   }
 }

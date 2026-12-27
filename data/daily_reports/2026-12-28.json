@@ -1,0 +1,506 @@
+{
+  "date": "2026-12-28",
+  "started_at": "2026-12-28T06:30:47+09:00",
+  "status": "published",
+  "count_requested": 3,
+  "collect": {
+    "finlife": {
+      "status": "ok",
+      "deposit_status": "ok",
+      "deposit_count": 158,
+      "saving_status": "ok",
+      "saving_count": 182
+    },
+    "gov24": {
+      "status": "ok",
+      "http": 200,
+      "count": 1849,
+      "total_count": 10860,
+      "fetched_count": 10860,
+      "matched_count": 6842
+    },
+    "opendart": {
+      "status": "ok",
+      "http": 200,
+      "major_total": 218,
+      "offering_total": 469,
+      "ipo_matched": 2
+    },
+    "mohw_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "mohw_notice": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "korea_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "korea_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ipo38": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "google_trends": {
+      "status": "ok",
+      "http": 200,
+      "raw_count": 10
+    },
+    "daum_trend": {
+      "status": "ok",
+      "http": 200,
+      "raw_count": 15
+    },
+    "bok_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 99
+    },
+    "bok_monetary": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_econ": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_meeting": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "moel_notice": {
+      "status": "error",
+      "http": 200,
+      "error": "RSS 파싱 실패: ParseError: mismatched tag: line 32, column 2"
+    },
+    "moel_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "moel_lawinfo": {
+      "status": "ok",
+      "http": 200,
+      "count": 9
+    },
+    "mss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 19
+    },
+    "mss_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "mois_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 26
+    },
+    "mofe_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 39
+    },
+    "mfds_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 29
+    },
+    "consumer24_compare": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "consumer24_general": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "consumer24_food": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "molit_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fsc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_alert": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nts_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ftc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "motie_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kca_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "nhis_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nps_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kostat_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ulsan_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "bizinfo_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 15
+    },
+    "kstartup_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 22
+    },
+    "gnews_topics": {
+      "status": "ok",
+      "count": 90,
+      "raw_count": 265,
+      "kept_by_topic": {
+        "business": 35,
+        "technology": 34,
+        "health": 2,
+        "science": 19
+      }
+    },
+    "issue_trends": {
+      "status": "ok",
+      "count": 16,
+      "issue_keywords": [
+        "상품권",
+        "주의보"
+      ],
+      "issue_articles": [
+        8,
+        8
+      ],
+      "issue_longtails": [
+        "대설 주의보 기준",
+        "한파 주의보",
+        "한파 주의보 발령 기준",
+        "한파 주의보 기준",
+        "한파 주의"
+      ],
+      "anchor_kept": 44
+    }
+  },
+  "candidates": {
+    "total": 14,
+    "available": 9,
+    "skipped": [
+      {
+        "slug": "subsidy-digest-2026-12-28",
+        "section": "subsidy",
+        "reason": "topic_duplicate",
+        "topic_key": "subsidy:14dfa44d6c44dc2a"
+      },
+      {
+        "slug": "deposit-rates-top-2026-12-28",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "deposit-rates:76564d1ad21b1118"
+      },
+      {
+        "slug": "saving-rates-top-2026-12-28",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "saving-rates:0f8c42611e43624f"
+      },
+      {
+        "slug": "ipo-upcoming-2026-12-28",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "ipo:5a9026628670b81d"
+      },
+      {
+        "slug": "dart-disclosures-2026-12-28",
+        "section": "trend",
+        "reason": "topic_duplicate",
+        "topic_key": "dart:c9342c789f42b8b1"
+      }
+    ],
+    "selected": [
+      {
+        "slug": "issue-brief-2026-12-28",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "issue:491be001cef64812"
+      },
+      {
+        "slug": "daily-fortune-2026-12-28",
+        "section": "fortune",
+        "bucket": "fortune",
+        "topic_key": "fortune:2026-12-28"
+      },
+      {
+        "slug": "issue-extra-2026-12-28",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "issue:0c145ebbdea72979"
+      }
+    ],
+    "errors": [],
+    "reserve": [
+      {
+        "slug": "policy-digest-2026-12-28",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "policy:59d69b539debc22b"
+      },
+      {
+        "slug": "finance-brief-2026-12-28",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "finance-brief:4922597436e190fc"
+      },
+      {
+        "slug": "mohw-briefing-2026-12-28",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "mohw:603e155ad16a0b33"
+      },
+      {
+        "slug": "work-biz-brief-2026-12-28",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "work-biz-brief:8f1a0e70e72456e8"
+      },
+      {
+        "slug": "consumer-brief-2026-12-28",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "consumer-brief:33a488ba5bf130dc"
+      },
+      {
+        "slug": "housing-welfare-brief-2026-12-28",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "housing-welfare-brief:ac0d4dc65d659ed6"
+      }
+    ],
+    "max_attempts": 9
+  },
+  "articles": [
+    {
+      "slug": "issue-brief-2026-12-28",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": true,
+      "status": "published",
+      "title": "배민 상품권 등록 방법과 신세계 현대 백화점 온라인 사용처",
+      "chars": 5046,
+      "cover_image": "/assets/images/posts/issue-brief-2026-12-28/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "studio_object"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-brief-2026-12-28/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          },
+          {
+            "url": "/assets/images/posts/issue-brief-2026-12-28/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "issue:491be001cef64812"
+    },
+    {
+      "slug": "daily-fortune-2026-12-28",
+      "section": "fortune",
+      "bucket": "fortune",
+      "ok": true,
+      "status": "published",
+      "title": "2026년 12월 28일 丙子일 일진 기운과 12띠별 운세 완벽 가이드",
+      "chars": 2476,
+      "cover_image": "/assets/images/posts/daily-fortune-2026-12-28/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "watercolor"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-28/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-28/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "fortune:2026-12-28"
+    },
+    {
+      "slug": "issue-extra-2026-12-28",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": false,
+      "status": "rejected",
+      "errors": [
+        "본문 분량이 1442자로 trend 최소 기준 1800자에 358자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ],
+      "topic_key": "issue:0c145ebbdea72979"
+    },
+    {
+      "slug": "policy-digest-2026-12-28",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": false,
+      "status": "rejected",
+      "errors": [
+        "본문 분량이 1468자로 trend 최소 기준 1800자에 332자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ],
+      "topic_key": "policy:59d69b539debc22b"
+    },
+    {
+      "slug": "finance-brief-2026-12-28",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": true,
+      "status": "published",
+      "title": "2027년 통화신용정책 운영방향 및 금융 세정 지원 확인",
+      "chars": 3303,
+      "cover_image": "/assets/images/posts/finance-brief-2026-12-28/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/finance-brief-2026-12-28/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          },
+          {
+            "url": "/assets/images/posts/finance-brief-2026-12-28/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "finance-brief:4922597436e190fc"
+    }
+  ],
+  "checks": {
+    "build": {
+      "rc": 0,
+      "tail": "[build] 완료: 전체 58페이지 · 생성 58 · 증분 스킵 0 · 삭제 0 · 정적파일 갱신 139 → /home/runner/work/saenghwalkok/saenghwalkok/public"
+    },
+    "pytest": {
+      "rc": 0,
+      "tail": "........................................................................ [ 16%]\n........................................................................ [ 33%]\n........................................................................ [ 50%]\n........................................................................ [ 67%]\n.......................ss.s..........................s.................. [ 84%]\n...................................................................      [100%]\n423 passed, 4 skipped in 46.74s"
+    },
+    "layout": {
+      "rc": 0,
+      "tail": "{\n \"pages\": 58,\n \"stress_fixture\": true,\n \"viewports\": [\n  \"320x640\",\n  \"375x812\",\n  \"1280x900\"\n ],\n \"zoom200\": false,\n \"checks\": 177,\n \"table_checks\": {\n  \"tables\": 156,\n  \"cells\": 3596,\n  \"card_tables\": 84,\n  \"scroll_tables\": 72,\n  \"images\": 369\n },\n \"tool_checks\": 67,\n \"keyboard_tab_steps\": 8,\n \"keyboard_focus_path\": [\n  \"a.skip-link\",\n  \"a.logo\",\n  \"button.header-search\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\"\n ],\n \"failures\": 0,\n \"details\": []\n}"
+    }
+  },
+  "published_count": 3,
+  "published_slugs": [
+    "issue-brief-2026-12-28",
+    "daily-fortune-2026-12-28",
+    "finance-brief-2026-12-28"
+  ],
+  "has_changes": true,
+  "attempts": 5,
+  "fallback_used": 2,
+  "drafts_rejected": [
+    {
+      "slug": "issue-extra-2026-12-28",
+      "section": "trend",
+      "has_draft": true,
+      "md": "drafts/rejected/2026-12-28/issue-extra-2026-12-28.md",
+      "meta": "drafts/rejected/2026-12-28/issue-extra-2026-12-28.meta.json"
+    },
+    {
+      "slug": "policy-digest-2026-12-28",
+      "section": "trend",
+      "has_draft": true,
+      "md": "drafts/rejected/2026-12-28/policy-digest-2026-12-28.md",
+      "meta": "drafts/rejected/2026-12-28/policy-digest-2026-12-28.meta.json"
+    }
+  ],
+  "indexnow": {
+    "ok": null,
+    "deferred": true,
+    "status": null,
+    "sent": 0,
+    "urls": [
+      "https://koktip.com/",
+      "https://koktip.com/trend/",
+      "https://koktip.com/trend/issue-brief-2026-12-28/",
+      "https://koktip.com/fortune/",
+      "https://koktip.com/fortune/daily-fortune-2026-12-28/",
+      "https://koktip.com/trend/finance-brief-2026-12-28/"
+    ],
+    "error": ""
+  },
+  "finished_at": "2026-12-28T07:34:56+09:00"
+}

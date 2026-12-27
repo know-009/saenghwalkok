@@ -1,0 +1,190 @@
+{
+  "slug": "issue-extra-2026-12-28",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-28/03-issue-extra-2026-12-28.json",
+  "started_at": "2026-12-28T07:11:00+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 10.48,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-extra-2026-12-28/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.75,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1320자로 trend 최소 기준 1800자에 480자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.7,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1450자로 trend 최소 기준 1800자에 350자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.05,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1454자로 trend 최소 기준 1800자에 346자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.84,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1454자로 trend 최소 기준 1800자에 346자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_5",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.26,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_5",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1454자로 trend 최소 기준 1800자에 346자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_6",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.82,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_6",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1454자로 trend 최소 기준 1800자에 346자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_7",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.05,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "review_7_parse",
+      "ok": false,
+      "error": "LLM JSON 스키마 위반: summary.1: 75자로 최대 60자 초과"
+    },
+    {
+      "step": "review_7_json_retry",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.02,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_7",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1442자로 trend 최소 기준 1800자에 358자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    }
+  ],
+  "ok": false,
+  "draft_errors": [
+    "본문 분량이 1588자로 trend 최소 기준 1800자에 212자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요.",
+    "날짜로 시작하는 문장이 6개입니다(최대 2개) — 날짜·매체는 첫 등장이나 표에서만 밝히고 같은 날짜로 시작하는 문장을 반복하지 마세요."
+  ],
+  "draft_warnings": [
+    "같은 사실 반복 의심(74점): “2026년 12월 28일 연합뉴스에 따르면 전북 순창 지역에 내려졌던 대설주의보가 해제되었” ↔ “2026년 12월 28일 연합뉴스에 따르면 강원 횡성은 대설주의보가 해제되었어요.” — 기사 하나는 한 문장으로만 쓰고, 새 정보가 없으면 한쪽을 지우세요.",
+    "같은 사실 반복 의심(83점): “대설 주의보가 내려진 눈 쌓인 주택가 골목의 모습이다.” ↔ “대설 주의보가 내려진 눈 쌓인 겨울철 주택가의 모습입니다.” — 기사 하나는 한 문장으로만 쓰고, 새 정보가 없으면 한쪽을 지우세요."
+  ],
+  "draft": {
+    "title": "대설 주의보 기준과 한파 주의보 발령 조건 및 전국 지역별 현황",
+    "description": "오늘 많이 찾는 주의보 관련 기사와 공식 기관 자료를 교차 확인해 대설 주의보 기준과 한파 주의보 발령 조건을 정리했어요.",
+    "chars": 4093
+  },
+  "final_errors": [
+    "본문 분량이 1442자로 trend 최소 기준 1800자에 358자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+  ],
+  "metrics": {
+    "chars": 3298,
+    "paragraphs": 10,
+    "sentences": 52,
+    "avg_sentence_len": 61.9,
+    "long_sentences_over_80": 7,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "대설 주의보 기준과 한파 주의보 발령 조건 및 전국 현황 확인",
+    "description": "대설 주의보 기준과 한파 주의보 발령 조건을 기상청 공식 발표와 실시간 기상 이슈를 바탕으로 자세히 정리했어요.",
+    "chars": 3298
+  },
+  "error": "검증 실패로 저장하지 않음",
+  "rejected_draft": "scripts/writers/drafts/2026-12-28/issue-extra-2026-12-28.rejected.md",
+  "finished_at": "2026-12-28T07:15:03+09:00"
+}
