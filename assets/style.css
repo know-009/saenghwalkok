@@ -402,7 +402,7 @@ main { display: block; padding-top: var(--space-5); padding-bottom: var(--space-
 .post-body table.table--scroll th,
 .post-body table.table--scroll td { word-break: keep-all; overflow-wrap: anywhere; }
 .post-body table[data-cols="2"] { min-width: 300px; }
-.post-body table[data-cols="3"] { min-width: 420px; }
+.post-body table[data-cols="3"] { min-width: 460px; }
 .post-body table[data-cols="4"],
 .post-body table[data-cols="5"],
 .post-body table[data-cols="6"],

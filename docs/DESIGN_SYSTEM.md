@@ -271,7 +271,7 @@
 | `.table-wrap--cards` | 4열 이상 표 래퍼. 데스크톱은 `.table-wrap`과 같고, 모바일(≤719px)에서는 `overflow-x: visible; border: 0`로 풀어 카드 목록으로 보여 준다 |
 | `table` | `width: 100%; border-collapse: collapse; 14.5px; word-break: keep-all`, `data-cols="N"`으로 열 수를 항상 기록 |
 | `table.table--cards` | 4열 이상. 모바일(≤719px)에서 `display: block`으로 바뀌며 각 `tr`이 세로 카드 1장(`--radius-lg`, 1px `--color-line`, `--shadow-sm`)이 된다. `thead`는 숨기고 각 `td::before { content: attr(data-label) }`가 열 헤더를 대신 보여 준다 |
-| `table.table--scroll` | 2~3열. 모바일에서도 가로 표를 유지한다. `data-cols="2"` 이면 `min-width: 300px`, `data-cols="3"` 이면 `min-width: 420px`을 보장하고 넘치면 `.table-wrap` 안에서 부드럽게 가로 스크롤한다 |
+| `table.table--scroll` | 2~3열. 모바일에서도 가로 표를 유지한다. `data-cols="2"` 이면 `min-width: 300px`, `data-cols="3"` 이면 `min-width: 460px`을 보장하고 넘치면 `.table-wrap` 안에서 부드럽게 가로 스크롤한다 |
 | `th` / `td` | 패딩 **11px 10px 간격 균등**, 아래 1px 선, **세로 정중앙(`vertical-align: middle`)**, `line-height: 1.5`, 기본 왼쪽 정렬. 글자는 가로선 위에 붙지 않고 행 높이의 정중앙에 온다 |
 | `th` | bg-soft, 800, `white-space: nowrap`, 각 열의 정렬을 그대로 따른다(짧은 값 열=가운데 `.center`, 숫자 열=오른쪽 `.num`, 텍스트 열=왼쪽) |
 | `td:first-child` | 왼쪽 정렬(행 제목), 데스크톱 `white-space: nowrap`. 카드형 모바일: 카드 상단 제목(`17px 800`, 아래 1px 구분선, `data-label`은 12px primary 라벨로 위에) |
@@ -315,7 +315,7 @@
 **반응형 표 규칙 (v1.2)**
 
 1. **4열 이상 → 모바일 자동 카드형**: `@media (max-width: 719px)`(디자인 토큰 `--bp-desktop: 720px`의 모바일 구간)에서 `table.table--cards`의 각 `tr`이 세로 카드 1장으로 바뀐다. 첫 번째 열은 카드 상단 제목으로 강조하고, 나머지 열은 `data-label`이 왼쪽·값이 오른쪽에 정돈된다. 데스크톱(≥720px)에서는 기존 가로 표 그대로다.
-2. **2~3열 → 최소 너비 + 가로 스크롤**: 모바일에서도 가로 표를 유지하되 2열 `min-width: 300px`, 3열 `min-width: 420px`로 셀을 보호하고, 넘치면 `.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }` 안에서만 가로 스크롤한다. 셀에는 `word-break: keep-all`을 적용해 2~3글자씩 세로로 쪼개지지 않게 한다.
+2. **2~3열 → 최소 너비 + 가로 스크롤**: 모바일에서도 가로 표를 유지하되 2열 `min-width: 300px`, 3열 `min-width: 460px`로 셀을 보호하고, 넘치면 `.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }` 안에서만 가로 스크롤한다. 셀에는 `word-break: keep-all`을 적용해 2~3글자씩 세로로 쪼개지지 않게 한다.
 3. **검증**: `scripts/check_layout.py`가 모든 뷰포트에서 표 셀의 뷰포트 이탈·`scrollWidth` 넘침·`data-label` 누락·4열↑ 카드 클래스 누락을 검사하고, 모바일에서는 카드형 `tr`이 블록인지와 줄당 평균 글자 수(2줄 3.5자 미만, 3줄 5자 미만 = 과도한 세로 쪼개짐)를 확인한다.
 
 **본문 이미지 규격 (v1.5 — 무료 스톡 실사 + AI 다중 화풍 + 한글 도표 혼합)**
@@ -450,7 +450,7 @@
 | 데스크톱 `1280×900` | 넘침 0, `.container` 폭 ≤ 800px(760 + 좌우 패딩 20) 가운데 정렬 |
 | 키보드만 이동 | 홈에서 Tab 연속 8회: 포커스가 body로 잃지 않고 모든 요소에 `:focus-visible` 외곽선 표시 |
 | 고정 샘플 | 긴 제목(40자+), 큰 숫자(자리수 15자리+), 넓은 표(8열 카드형·3열 가로 스크롤), 긴 URL·영문 토큰(100자+), 도구 폼·결과 카드 3종, 배지 4종, 배너 4종, 콜아웃 3종 |
-| 표 셀 (반응형 표) | 모든 뷰포트에서 표 셀 뷰포트 이탈·`scrollWidth` 넘침 0, `data-label` 누락 0, 4열↑은 `table--cards`(모바일에서 `tr` 블록 카드), 2~3열은 최소 너비(300/420px)+`.table-wrap` 가로 스크롤, 세로 쪼개짐(2줄 평균 3.5자 미만·3줄 평균 5자 미만) 0 |
+| 표 셀 (반응형 표) | 모든 뷰포트에서 표 셀 뷰포트 이탈·`scrollWidth` 넘침 0, `data-label` 누락 0, 4열↑은 `table--cards`(모바일에서 `tr` 블록 카드), 2~3열은 최소 너비(300/460px)+`.table-wrap` 가로 스크롤, 세로 쪼개짐(2줄 평균 3.5자 미만·3줄 평균 5자 미만) 0 |
 
 1. `document.documentElement.scrollWidth <= 뷰포트 폭` (가로 스크롤 0, 허용 오차 1px)
 2. 모든 요소의 `getBoundingClientRect()`가 `[0, 뷰포트 폭]` 밖으로 나가지 않음(`.skip-link`, `.visually-hidden`은 의도적 화면 밖 배치라 제외)
@@ -583,9 +583,9 @@ python3 scripts/check_layout.py --shots /tmp/shots   # 화면 캡처 저장(선�
 | :--- | :--- | :--- |
 | v1.0 | 2026-12-24 | 차장 Gemini 주도로 초안 설계 → 토큰(`--color-*` 등) 체계·컴포넌트 12종·375px 0-overflow 규칙·체크리스트·`tool.html` 확정. 기존 M1 시각 아이덴티티(#1d4ed8, 760px, radius 14px) 유지, 기존 클래스는 별칭/병행으로 호환. 과장 Muse 검수(seq 493) 6개 반영: 대비 규칙·계산기 접근성(`aria-invalid`/`aria-describedby`/`inputmode`/`tabular-nums`/계산 완료 시점 `aria-live`)·CLS 확장(`aspect-ratio`·`color-scheme: light`·승인 전 빈 공간 0)·한국어 본문 수치·`z-index`/모션/브레이크포인트 토큰·`320px`·200%·키보드·고정 샘플 검증 |
 | v1.1 | 2026-12-24 | 벤치마크 P0 반영: `.summary-box`(H1 아래 3줄 핵심 요약)·`.post-meta .fact-meta`(기준일·재검토일·발행기관)·`.faq-box` 아코디언+`FAQPage` JSON-LD·`.tool-summary`(첫 화면 기본값 결과 카드)+`.tool-meta`(기준일·공식 출처). 홈 ‘지금 많이 찾는’ 빠른 진입 카드. 새 색·px 하드코딩 없음(기존 토큰 재사용) |
-| v1.2 | 2026-12-24 | **반응형 표 템플릿**: `markdown_lite.py`가 표 열 수(`data-cols`)·열 헤더(`data-label`)·클래스(`table--cards`/`table--scroll`)를 자동 부여. 4열 이상은 모바일(≤719px)에서 행이 세로 카드로 전환(첫 열 제목 강조, 나머지 `data-label`+값), 2~3열은 최소 너비(300/420px)+`.table-wrap` 가로 스크롤. `check_layout.py` 표 셀 검증·고정 샘플·테스트 추가 |
+| v1.2 | 2026-12-24 | **반응형 표 템플릿**: `markdown_lite.py`가 표 열 수(`data-cols`)·열 헤더(`data-label`)·클래스(`table--cards`/`table--scroll`)를 자동 부여. 4열 이상은 모바일(≤719px)에서 행이 세로 카드로 전환(첫 열 제목 강조, 나머지 `data-label`+값), 2~3열은 최소 너비(300/460px)+`.table-wrap` 가로 스크롤. `check_layout.py` 표 셀 검증·고정 샘플·테스트 추가 |
 | v1.3 | 2026-12-24 | **본문 이미지 규격 추가**: `.post-cover`(대표 이미지 1장·`fetchpriority=high`)·`.post-figure`(본문 도표·`loading=lazy`)·`.figure-credit`, `width/height`+`aspect-ratio` CLS 방지, 375px `width:100%` 0-overflow. `og:image`/`twitter:card=summary_large_image` 연결, `assets/images/posts/manifest.json` 매니페스트와 `scripts/media/` 파이프라인(CC0/PD 사진·자체 카드·SVG 도표) 문서화 |
 | v1.4 | 2026-12-25 | **이미지 규격 강화**: 글당 AI 맞춤 실제 사진 2~3장(대표 `cover.jpg` 1200×630 + 본문 `photo-1/2.jpg` 1024×576) + SVG 도표 1장. 무검수 Wikimedia 자동 검색 폐지, 무료 AI 생성(`ai_image.py` — Cloudflare Workers AI FLUX → HF FLUX Space → Pollinations) + Gemini 비전 주제 검수·품질(엔트로피) 검사·중복(SHA-256/외부 출처) 차단. H2 사이 겹치지 않는 자동 배치, 매니페스트에 provider·ai_review·sha256 기록 |
 | v1.5 | 2026-12-25 | **이미지 혼합 파이프라인(앞으로 새 글부터)**: 무료 스톡 실사(Openverse·Wikimedia Commons CC0/PD, `search_stock` + 품질·Gemini 비전 `mode=stock` 검수·중복 차단) + AI 다중 화풍 5종(자연광 실사·수채화·플랫·3D 아이소메트릭·스튜디오 오브젝트, 글마다 슬롯별 순환·한 글 내 중복 금지) + 한글 도표 자동 추론(`cards`/`steps`/`list`, `table` 비교표 추가). 매니페스트 `posts[slug].mix`에 유형·화풍 기록, `daily_pipeline.py` 자동 발행에 그대로 적용. 기존 발행 글 이미지는 변경하지 않음 |
-| v1.7 | 2026-12-27 | **표 글자 정렬·여백 통일**: 본문 HTML 표 `th/td`를 `vertical-align: middle`·패딩 11px 10px·`line-height: 1.5`·헤더가 열 정렬을 따르도록 바꾸고, `markdown_lite.py`가 짧은 값 열=가운데·숫자 열=오른쪽(`.num`) 클래스를 자동 부여. SVG 도표 `table` 유형도 행 높이의 세로 정중앙(한글 글리프 중심 0.375em 보정)과 같은 가로 정렬 규칙으로 다시 그렸다. 도구 페이지 비교표(`.compare-table`)도 세로 정중앙·행간 1.5로 맞췄다 |
+| v1.7 | 2026-12-27 | **표 글자 정렬·여백 통일**: 본문 HTML 표 `th/td`를 `vertical-align: middle`·패딩 11px 10px·`line-height: 1.5`·헤더가 열 정렬을 따르도록 바꾸고, `markdown_lite.py`가 짧은 값 열=가운데·숫자 열=오른쪽(`.num`) 클래스를 자동 부여. SVG 도표 `table` 유형도 행 높이의 세로 정중앙(한글 글리프 중심 0.375em 보정)과 같은 가로 정렬 규칙으로 다시 그렸다. 도구 페이지 비교표(`.compare-table`)도 세로 정중앙·행간 1.5로 맞췄다. 3열 가로 스크롤 표 최소 너비를 420→460px로 늘려 좁은 화면에서 긴 셀이 3줄로 쪼개지는 `check_layout` narrow-wrap 4건을 해소했다 |
 | v1.6 | 2026-12-27 | **제목 주제 기반 장면 선택 개편**: `scripts/media/topic_scenes.py` 주제 사전으로 제목·설명의 핵심 주제를 슬롯별 구체 사물·장소(영문)와 스톡 검색어로 직접 변환(고정 예시 저금통·머그컵 제거). 최근 글과 같은 화풍·구도·주제가 대표·본문 사진 1에 연속 배정되지 않게 `plan_mix`에 회피 로직 추가(`editorial_photo`↔`studio_object`, 구도 순환 인덱스 `composition`). 연말정산·고향사랑기부제·한파 3편의 사진 9장을 새 규칙으로 교체 |
