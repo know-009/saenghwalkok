@@ -8,3 +8,7 @@ Pillow==13.0.0
 rapidfuzz==4.0.1
 # LLM 글 JSON 응답 계약 선검증(scripts/writers/generate.py, 이미지 생성 전) — 2026-12-27
 jsonschema==4.26.0
+# 이슈 발굴 2단계: Google Trends 관련·급상승 질의(scripts/collectors/issue_trends.py) — 2026-12-27
+# 429·타임아웃·미설치 시 해당 키워드만 건너뛰는 안전 폴백 내장
+# (의존 requests·selenium; explore는 브라우저 실행 없이 동작)
+trendspyg==2.0.0

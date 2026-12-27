@@ -1,16 +1,113 @@
 #!/usr/bin/env python3
-"""트렌드 섹터 — korea.kr 정책·보도자료, 보건복지부 RSS, OpenDART 공시로 plan 생성."""
+"""트렌드 섹터 — korea.kr 정책·보도자료, 보건복지부 RSS, OpenDART 공시로 plan 생성.
+
+제목 규칙(2026-12-27 검색 유입·클릭률 강화): 날짜 나열형('2026년 12월 27일 … 이슈 … 핵심 정보 정리')을
+피하고, 구체적인 검색 질의형 롱테일·사안을 앞부분에 둔 25~42자 안팎의 실용 제목을 만든다.
+과장·낚시성 표현과 AI 상투어는 쓰지 않는다.
+"""
 from __future__ import annotations
 
+import re
 from collections import Counter
 
 from .common import (DEFAULT_CONSTRAINTS, clean, clip_mid, fingerprint, guard_fact_line,
                      kr_date, make_plan, short_title)
 
+# 연도·월 표기가 필요할 때만 자연스럽게, 제목 앞부분에는 검색 질의·핵심 사안을 둔다.
+TITLE_PREFERRED_MAX = 42
+TITLE_HARD_MAX = 80
+CLICKBAIT_WORDS: tuple[str, ...] = ("충격", "무조건", "역대급", "경악", "난리", "소름", "대박", "미쳤다")
+# 제목 앞에 우선 배치할 검색 의도 표현
+TITLE_INTENT_WORDS: tuple[str, ...] = (
+    "방법", "신청", "조건", "기간", "환급", "조회", "대상", "기준", "마감", "금액", "인상",
+    "납부", "확인", "서류", "언제", "얼마", "가격", "비교", "차이", "사용처", "등록", "발급",
+    "자격", "요건", "절약", "혜택", "일정", "날짜", "계산", "증명서", "확인서",
+)
+
 TREND_CONSTRAINTS = DEFAULT_CONSTRAINTS + [
     "이 글은 해요체로 통일하세요. 인용·법령 표시 없이 평서형(~다.) 종결을 쓰지 마세요.",
     "본문에 공식 출처 https 링크를 1개 이상 넣으세요.",
+    "제목은 날짜 나열형('2026년 12월 27일 … 이슈/소식 … 핵심 정보 정리')을 피하고, "
+    "검색 질의형 롱테일 키워드를 앞부분에 두어 25~42자 안팎으로 쓰세요. "
+    "과장·낚시 표현('충격', '무조건', '역대급')과 AI 상투어는 금지합니다.",
 ]
+
+
+def _sanitize_title(title: str) -> str:
+    """제목에서 과장·낚시성 단어를 지우고 길이를 8~80자로 맞춘다(검증 하한 유지)."""
+    raw = clean(title)
+    s = raw
+    for w in CLICKBAIT_WORDS:
+        s = s.replace(w, "")
+    s = re.sub(r"\s{2,}", " ", s).strip(" -—·,")
+    if len(s) < 8:
+        s = raw
+    if len(s) > TITLE_HARD_MAX:
+        s = s[: TITLE_HARD_MAX - 1].rstrip() + "…"
+    return s
+
+
+def _search_title(main_kw: str, longtails: list[str]) -> str:
+    """검색 질의형 롱테일을 앞부분에 둔 실용 제목 — 날짜 나열형·과장·낚시 문구를 쓰지 않는다."""
+    main_kw = clean(main_kw)
+    lts: list[str] = []
+    for x in longtails:
+        s = clean(x).strip(" ?!.,")
+        if s and s not in lts:
+            lts.append(s)
+    primary = next((s for s in lts if 4 <= len(s) <= 30 and any(w in s for w in TITLE_INTENT_WORDS)), "")
+    if not primary:
+        primary = next((s for s in lts if 4 <= len(s) <= 30), "")
+    if not primary:
+        base = f"{main_kw} 오늘 확인할 핵심 내용과 방법" if main_kw else "오늘 확인할 생활 정보 핵심"
+        return _sanitize_title(base)
+    secondary = ""
+    for s in lts:
+        if s == primary:
+            continue
+        k1, k2 = s.replace(" ", ""), primary.replace(" ", "")
+        if k1 in k2 or k2 in k1:
+            continue
+        secondary = s
+        break
+    title = primary
+    if secondary and len(f"{primary}, {secondary}") <= TITLE_PREFERRED_MAX:
+        title = f"{primary}, {secondary}"
+    if len(title) < 25:
+        # 짧은 검색어만 있을 때는 과장 없이 실용 꼬리로 25~42자 안팎을 채운다.
+        for tail in (" — 지금 확인할 내용과 대처", " — 조건과 신청 방법 확인",
+                     " — 확인할 내용 총정리", " 총정리", " 정리"):
+            cand = title + tail
+            if 25 <= len(cand) <= TITLE_PREFERRED_MAX:
+                title = cand
+                break
+        else:
+            for tail in (" — 지금 확인할 내용과 대처", " — 확인할 내용 총정리"):
+                cand = title + tail
+                if len(cand) <= TITLE_PREFERRED_MAX:
+                    title = cand
+                    break
+    return _sanitize_title(title)
+
+
+def _issue_longtails(main: dict, issue: dict, limit: int = 3) -> list[str]:
+    """이슈 후보의 검색 질의형 롱테일 — 키워드 레코드의 longtails와 전역 longtail_keywords에서 모은다."""
+    out: list[str] = []
+    main_kw = clean(main.get("keyword"))
+    for x in (main.get("longtails") or []):
+        s = clean(x.get("keyword") if isinstance(x, dict) else x)
+        if s and s not in out:
+            out.append(s)
+    for x in (issue.get("longtail_keywords") or []):
+        if not isinstance(x, dict):
+            continue
+        s = clean(x.get("keyword"))
+        seeds = [clean(y) for y in (x.get("seeds") or [])]
+        if s and main_kw in seeds and s not in out:
+            out.append(s)
+        if len(out) >= limit:
+            break
+    return out[:limit]
 
 
 def _policy_candidate(sources: dict, today: str, y: int) -> dict | None:
@@ -35,7 +132,7 @@ def _policy_candidate(sources: dict, today: str, y: int) -> dict | None:
         return None
     top = picked[:6]
     slug = f"policy-digest-{today}"
-    title = f"{kr_date(today)} 정책·정부 소식 — {short_title(top[0]['title'], 34)}"
+    title = _sanitize_title(f"{short_title(top[0]['title'], 30)} — 정책브리핑 {len(top)}건")
     description = (
         f"대한민국 정책브리핑에 올라온 정책뉴스·보도자료 중 생활에 닿는 {len(top)}건을 골라 "
         "시행 시점과 확인처를 정리했어요."
@@ -91,7 +188,7 @@ def _mohw_candidate(sources: dict, today: str, y: int) -> dict | None:
     if len(top) < 3:
         return None
     slug = f"mohw-briefing-{today}"
-    title = f"{kr_date(today)} 보건복지부 소식 — {short_title(top[0]['title'], 34)}"
+    title = _sanitize_title(f"{short_title(top[0]['title'], 30)} — 복지부 소식 {len(top)}건")
     description = (
         f"보건복지부 {kr_date(today)} 보도자료와 공지 중 생활에 닿는 {len(top)}건을 골라 "
         "핵심 내용과 확인처를 정리했어요."
@@ -154,7 +251,9 @@ def _dart_candidate(sources: dict, today: str, y: int) -> dict | None:
     top_reports = ", ".join(f"{name} {cnt}건" for name, cnt in report_counts.most_common(4))
 
     slug = f"dart-disclosures-{today}"
-    title = f"{kr_date(today)} DART 주요 공시 — {short_title(clean(picks[0].get('report_nm')), 24)} 등"
+    title = _sanitize_title(
+        f"{short_title(clean(picks[0].get('report_nm')), 24)} 등 DART 공시 {len(picks)}건 — "
+        f"{clean(picks[0].get('corp_name'))}")
     description = (
         f"금융감독원 전자공시에서 {dash(bgn)}~{dash(end)} 접수된 주요사항보고 {int(major.get('total_count') or 0):,}건 중 "
         f"눈여겨볼 공시 {len(picks)}건과 유형별 건수를 정리했어요."
@@ -277,7 +376,7 @@ def _roundup_candidate(sources: dict, today: str, y: int, *, slug_prefix: str, l
     slug = f"{slug_prefix}-{today}"
     # 제목에 쓸 대표 항목은 sources 순서상 첫 기관의 최신 항목을 우선한다(예: 소비자는 한국소비자원).
     head = next((it for k in keys for it in top if it["source"] == k), top[0])
-    title = f"{kr_date(today)} {label} — {short_title(head['title'], 30)}"
+    title = _sanitize_title(f"{short_title(head['title'], 30)} — {label} {len(top)}건")
     description = (
         f"{kr_date(today)} {org_label} 공식 소식 가운데 생활에 닿는 최신 {len(top)}건을 골라 "
         "핵심 내용과 확인처를 정리했어요."
@@ -370,15 +469,28 @@ def _issue_candidate(sources: dict, today: str, y: int) -> dict | None:
                    if clean(a.get("title")) and clean(a.get("link")).startswith("https://")][:3]
 
     slug = f"issue-brief-{today}"
-    title = f"{kr_date(today)} 생활·경제 이슈 — {short_title(main_kw, 24)} 핵심 정리"
-    description = (
-        f"오늘 많이 찾는 '{main_kw}' 관련 기사 {len(main_arts)}건과 공식 기관 자료를 교차 확인해 "
-        "날짜·수치·원인만 골라 정리했어요."
-    )
+    longtails = _issue_longtails(main, issue, limit=3)
+    # 날짜 나열형 제목('2026년 12월 27일 생활·경제 이슈 — … 핵심 정리')을 쓰지 않는다.
+    # 실제 검색 질의형 롱테일 키워드를 제목 앞부분에 두고, 구체적인 해결책을 담는다.
+    title = _search_title(main_kw, longtails)
+    if longtails:
+        description = (
+            f"오늘 많이 찾는 '{main_kw}' 관련 기사 {len(main_arts)}건과 공식 기관 자료를 교차 확인해 "
+            f"'{longtails[0]}' 등 검색 질의에 답한 정리예요."
+        )
+    else:
+        description = (
+            f"오늘 많이 찾는 '{main_kw}' 관련 기사 {len(main_arts)}건과 공식 기관 자료를 교차 확인해 "
+            "날짜·수치·원인만 골라 정리했어요."
+        )
     origins = ", ".join(main.get("origins") or []) or "공개 트렌드 피드"
     facts = [guard_fact_line(
         f"{today} 공개 피드(Daum 실시간 트렌드·Google Trends KR·Google News KR 토픽)에서 "
         f"'{main_kw}'가 생활·경제 검색 이슈로 포착됐다. 확인 경로: {origins}.", y)]
+    if longtails:
+        facts.append(guard_fact_line(
+            "실제 검색 질의형 롱테일 키워드 상위: '" + "', '".join(longtails) + "'. "
+            "이 검색어에 글 제목·소제목·FAQ가 바로 답하도록 쓰되, 기사·공식 자료로 확인된 내용만 다룬다.", y))
     for a in main_arts[:6]:
         facts.append(guard_fact_line(
             f"{clean(a.get('date')) or today} {clean(a.get('media')) or '매체 확인 필요'} — "
@@ -405,26 +517,41 @@ def _issue_candidate(sources: dict, today: str, y: int) -> dict | None:
         "기사 제목·날짜·매체만 근거로 쓰고, 기사 본문에 없는 수치·원인·전망은 추측하지 않는다. "
         "기사마다 날짜와 매체를 밝히고, 본문 하단에 참고 기사·공식 자료의 출처 링크를 2개 이상 목록으로 표시한다.", y))
 
+    outline = [f"① 한눈에 결론: 오늘 검색에서 많이 찾는 '{main_kw}' 관련 핵심을 먼저 짚습니다.",
+               "② 본문: 관련 기사·공식 자료 표(날짜·매체/기관·핵심 내용) → 확인된 사실 정리(원인·수치·일정) → 내게 해당되는 조건과 확인 방법",
+               "③ 주의사항: 기사 시점·수치 변동 가능, 공식 발표·공고 확인, 루머·추측 금지"]
+    if longtails:
+        outline.append("②-1 검색 질의 반영: " + ", ".join(f"'{lt}'" for lt in longtails[:3])
+                       + " — 이 검색 질의를 소제목·첫 문단·FAQ 질문에 자연스럽게 녹이세요.")
+        outline.append("④ FAQ 4개 — 이 중 2개는 실제 검색 질의("
+                       + " · ".join(f"'{lt}'" for lt in longtails[:2]) + ")에 맞춘 질문으로")
+    else:
+        outline.append("④ FAQ 4개")
+    faq = [f"오늘 '{short_title(main_kw, 20)}' 관련해서 무엇이 가장 큰 변화인가요?",
+           "이 소식이 내 생활이나 돈과 어떻게 연결되나요?",
+           "어디에서 공식 내용을 확인하나요?",
+           "기사 내용과 공식 발표가 다를 수 있나요?"]
+    for lt in longtails[:2]:
+        faq.append(f"{short_title(lt, 28)} — 확인 방법과 기준")
+    note = (f"'{main_kw}' 관련 이슈를 다룬다. 팩트 카드의 기사 제목·날짜·매체·링크만 근거로 쓰고, "
+            "제목에 없는 원인·수치·전망은 지어내지 마세요. 기사마다 날짜와 매체를 함께 적고, "
+            "본문 하단에 '- [매체 기사제목](링크)' 형식으로 참고 기사 링크를 2개 이상 목록으로 넣으세요. "
+            "연예·정치·사건사고 이야기는 다루지 마세요. 해요체로 쓰세요.")
+    if longtails:
+        note += (" 제목·소제목·FAQ에는 실제 검색 질의형 롱테일 키워드(" + ", ".join(f"'{lt}'" for lt in longtails[:3])
+                 + ")를 자연스럽게 반영해 검색 질의에 바로 답하듯 쓰세요.")
+    note += (" 제목은 날짜 나열형을 피하고 검색 질의·핵심 대상을 앞부분에 둔 "
+             "25~42자 안팎의 실용적인 제목으로 다듬으세요. 과장·낚시 표현은 금지합니다.")
     plan = make_plan(
         slug=slug, section="trend", title=title, description=description, today=today, year=y,
         source_org="Google News KR·Daum 실시간 트렌드·공식 기관",
         source_url=clean(main_arts[0].get("link")), review_days=3, facts=facts,
-        outline=[f"① 한눈에 결론: 오늘 검색에서 많이 찾는 '{main_kw}' 관련 핵심을 먼저 짚습니다.",
-                 "② 본문: 관련 기사·공식 자료 표(날짜·매체/기관·핵심 내용) → 확인된 사실 정리(원인·수치·일정) → 내게 해당되는 조건과 확인 방법",
-                 "③ 주의사항: 기사 시점·수치 변동 가능, 공식 발표·공고 확인, 루머·추측 금지",
-                 "④ FAQ 4개"],
-        faq=[f"오늘 '{short_title(main_kw, 20)}' 관련해서 무엇이 가장 큰 변화인가요?",
-             "이 소식이 내 생활이나 돈과 어떻게 연결되나요?",
-             "어디에서 공식 내용을 확인하나요?",
-             "기사 내용과 공식 발표가 다를 수 있나요?"],
-        notes=(f"'{main_kw}' 관련 이슈를 다룬다. 팩트 카드의 기사 제목·날짜·매체·링크만 근거로 쓰고, "
-               "제목에 없는 원인·수치·전망은 지어내지 마세요. 기사마다 날짜와 매체를 함께 적고, "
-               "본문 하단에 '- [매체 기사제목](링크)' 형식으로 참고 기사 링크를 2개 이상 목록으로 넣으세요. "
-               "연예·정치·사건사고 이야기는 다루지 마세요. 해요체로 쓰세요."),
+        outline=outline, faq=faq, notes=note,
         constraints=TREND_CONSTRAINTS + [
             "본문 하단에 '- [매체 기사제목](https://...)' 형식으로 참고 기사·공식 자료 출처 링크를 2개 이상 목록으로 표시하세요.",
             "기사 제목에 없는 수치·원인·전망은 새로 만들지 마세요.",
         ],
+        extra={"search_keywords": longtails},
     )
     topic_parts = [main_kw] + [clean(a.get("title")) for a in main_arts[:4]]
     if second_kw:

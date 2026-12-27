@@ -75,6 +75,10 @@ def run(only: list[str] | None = None) -> dict:
         if isinstance(v.get("keywords"), list):
             info["issue_keywords"] = [k.get("keyword") for k in v["keywords"][:5]]
             info["issue_articles"] = [len(k.get("articles") or []) for k in v["keywords"][:5]]
+        if isinstance(v.get("longtail_keywords"), list):
+            info["issue_longtails"] = [k.get("keyword") for k in v["longtail_keywords"][:5]]
+        if isinstance(v.get("anchor_search"), dict) and v["anchor_search"].get("kept_count") is not None:
+            info["anchor_kept"] = v["anchor_search"].get("kept_count")
         if isinstance(v.get("by_topic"), dict):
             info["kept_by_topic"] = {k: t.get("kept", 0) for k, t in v["by_topic"].items()}
         return info

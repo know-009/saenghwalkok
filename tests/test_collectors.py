@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """수집기 파서·비밀값 마스킹 오프라인 테스트."""
+import json
 import sys
+import urllib.parse
+import xml.sax.saxutils as saxutils
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -394,3 +399,254 @@ def test_run_all_registers_expanded_official_sources_and_issue_trends():
                 "ftc_press", "motie_press", "nhis_press", "nps_press", "kostat_press", "ulsan_press",
                 "bizinfo_biz", "kstartup_biz"):
         assert key in keys, key
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27 강화: 3단계 이슈 발굴(앵커 검색·trendspyg 관련 질의·자동완성 롱테일) + 오탐 차단
+# ---------------------------------------------------------------------------
+
+KST = timezone(timedelta(hours=9))
+
+
+def _anchor_rss(items) -> bytes:
+    """[(title, media, datetime)] → Google News RSS bytes."""
+    chunks = []
+    for i, (title, media, dt) in enumerate(items):
+        chunks.append(
+            f"<item><title>{saxutils.escape(title)} - {saxutils.escape(media)}</title>"
+            f"<link>https://news.google.com/rss/articles/anchor{i}</link>"
+            f"<pubDate>{format_datetime(dt)}</pubDate>"
+            f"<source url=\"https://{media}.example\">{saxutils.escape(media)}</source></item>")
+    return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"><channel>"
+            + "".join(chunks) + "</channel></rss>").encode("utf-8")
+
+
+def test_keyword_boundary_filters_prevent_substring_false_positives():
+    # 스포츠 '공격포인트' → 생활 '포인트' 오탐 차단
+    assert "포인트" not in issue_trends.match_keywords("공격포인트를 기록했다")
+    # '[부고] …금융정보사업본부' → '금융' 오탐 차단 + 부고 기사 자체 제외
+    obit = "[부고] 김철수 한국금융정보사업본부장 별세"
+    assert issue_trends.is_excluded(obit)
+    assert issue_trends.match_keywords(obit) == []
+    # 영문 'AIoT' 속 'AI' 오탐 차단, 독립된 'AI'는 그대로 매칭
+    assert "AI" not in issue_trends.match_keywords("강원랜드 AIoT 스마트 리조트")
+    assert "AI" in issue_trends.match_keywords("AI 반도체 투자 확대")
+    assert "5G" in issue_trends.match_keywords("5G 요금제 개편")
+    # 신문사 이름은 키워드로 채택하지 않는다
+    assert issue_trends.match_keywords("한국경제") == []
+    assert not issue_trends.allowed_keyword("한국경제")
+    # 정상 생활 키워드 매칭은 유지
+    kws = issue_trends.match_keywords("국민연금 사칭 피싱 메일 주의")
+    assert "국민연금" in kws
+
+
+def test_anchor_news_search_tallies_fresh_keywords_and_cuts_pr_broad_noise(monkeypatch):
+    now = datetime(2026, 12, 27, 14, 0, tzinfo=KST)
+    fresh = now - timedelta(hours=2)
+    old = now - timedelta(hours=60)
+
+    def make_rss(group: str) -> bytes:
+        if group == "날씨·안전":
+            return _anchor_rss([
+                ("최강 한파·서해안 폭설 이어져", "연합뉴스TV", fresh),
+                ("한파특보 해제…오후부터 폭설", "연합뉴스", fresh),
+                ("한파에 폭설까지, 도로 결빙 주의", "연합뉴스", fresh),
+                ("인천 옹진에 대설주의보", "연합뉴스", fresh),
+                ("제주 산지에 대설주의보", "연합뉴스", fresh),
+            ])
+        if group == "공과금·요금":
+            return _anchor_rss([
+                ("삼성전자, 히트펌프 난방으로 전기요금 절감", "전자신문", fresh),
+                ("삼성전자 난방 신제품 출시", "테크일보", fresh),
+                ("도시가스 요금 인하 발표", "테스트일보", fresh),  # 1건뿐 → 최신 2건 미달로 컷
+            ])
+        if group == "보험·연금·복지":
+            return _anchor_rss([
+                ("지역 지원금 지급 발표", "지역신문", fresh),
+                ("지원금 신청 시작", "지역신문", fresh),
+                ("지원금 확대 발표", "지역신문", fresh),
+                ("[부고] 김철수 한국금융정보사업본부장", "테스트일보", fresh),
+                ("공격포인트 신기록", "스포츠일보", fresh),
+            ])
+        if group == "세금·환급":
+            return _anchor_rss([
+                ("연말정산 세액공제 달라진 점", "테스트일보", fresh),
+                ("연말정산 환급금 1월 지급", "테스트일보", fresh),
+                ("작년 연말정산 환급금 정리 기사", "테스트일보", old),
+            ])
+        return _anchor_rss([("상품권 할인 판매", "테스트일보", fresh),
+                            ("상품권 사용처 확대", "테스트일보", fresh)])
+
+    seen_urls: list[str] = []
+
+    def fake_fetch(url, timeout=25):
+        seen_urls.append(url)
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["q"][0]
+        group = next(g for g, terms in issue_trends.ANCHOR_GROUPS.items() if terms[0] in q)
+        return {"ok": True, "status": 200, "body": make_rss(group), "text": "",
+                "content_type": "application/xml"}
+
+    monkeypatch.setattr(issue_trends, "fetch", fake_fetch)
+    out = issue_trends.collect_anchor_news_search(now=now)
+    assert out["status"] == "ok" and len(seen_urls) == len(issue_trends.ANCHOR_GROUPS)
+    for url in seen_urls:
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["q"][0]
+        assert q.startswith("(") and " OR " in q and q.endswith("when:2d")
+    kws = {k["keyword"]: k for k in out["keywords"]}
+    # 24시간 이내 기사가 2건 이상인 생활 키워드가 잡힌다
+    assert {"한파", "폭설", "주의보", "연말정산", "상품권"} <= set(kws)
+    assert "세액공제" not in kws  # 최신 기사 1건뿐이라 최소 건수(2건) 미달로 컷
+    assert kws["한파"]["fresh_count"] == 3 and kws["한파"]["fresh_ratio"] == 1.0
+    # PR·브랜드 기사(삼성전자)로만 채워진 '난방'은 컷
+    assert "난방" not in kws
+    # 오래된 기사가 섞였어도 최신 24시간 비중 35% 이상이면 남는다(폭설은 날씨 그룹 최신 기사만)
+    assert kws["폭설"]["fresh_ratio"] == 1.0
+    assert kws["연말정산"]["fresh_count"] == 2 and kws["연말정산"]["count"] == 3
+    # 최신 1건뿐인 도시가스·환급은 최소 건수 미달로 컷
+    assert "도시가스" not in kws and "환급" not in kws
+    # 부고·공격포인트 오탐은 없다
+    assert "금융" not in kws and "포인트" not in kws
+    # 광범위 우산 단어 '지원금'은 잡혀도 점수가 크게 낮다
+    assert "지원금" in kws
+    assert kws["지원금"]["score"] < kws["한파"]["score"]
+    assert kws["지원금"]["score"] <= 0.25 * issue_trends.ANCHOR_MAX_POINTS + 1e-6
+
+
+def test_anchor_news_search_continues_when_a_group_request_fails(monkeypatch):
+    now = datetime(2026, 12, 27, 14, 0, tzinfo=KST)
+    fresh = now - timedelta(hours=1)
+
+    def fake_fetch(url, timeout=25):
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["q"][0]
+        if "한파" in q:
+            return {"ok": False, "status": 503, "body": b"", "text": "", "error": "HTTP 503"}
+        return {"ok": True, "status": 200,
+                "body": _anchor_rss([("상품권 사용처 확대", "테스트일보", fresh),
+                                     ("상품권 할인 판매", "테스트일보", fresh)]),
+                "text": "", "content_type": "application/xml"}
+
+    monkeypatch.setattr(issue_trends, "fetch", fake_fetch)
+    out = issue_trends.collect_anchor_news_search(now=now)
+    assert out["status"] == "ok" and out["errors"]
+    assert any(k["keyword"] == "상품권" for k in out["keywords"])
+    assert out["groups"]["날씨·안전"]["items"] == 0
+
+
+def test_expand_related_queries_skips_429_seed_and_filters_rising_noise(monkeypatch):
+    def fake_explore(seed, *, geo="KR", timeframe="now 7-d", max_retries=2, retry_wait=3.0):
+        if seed == "한파":
+            raise RuntimeError("429 Too Many Requests: quota exceeded")
+        if seed == "폭설":
+            raise TimeoutError("timed out")
+        return {
+            "related_queries": {
+                "top": [{"query": "실손 보험 청구", "value": 100, "formatted_value": "100"},
+                        {"query": "실손보험 알려줘", "value": 50, "formatted_value": "50"}],
+                "rising": [{"query": "실손보험 인상", "value": 150, "formatted_value": "+150%"},
+                           {"query": "실손보험 2019년 최저임금", "value": 100, "formatted_value": "100"},
+                           {"query": "가" * 31, "value": 100, "formatted_value": "100"},
+                           {"query": "연말정산에 대해 알려줘", "value": 100, "formatted_value": "100"},
+                           {"query": "한파 언제 까지", "value": 100, "formatted_value": "Breakout"}],
+            },
+            "interest_over_time": [{"value": 10}] * 30 + [{"value": 30}] * 24,
+        }
+
+    monkeypatch.setattr(issue_trends, "_load_trends_explore", lambda: fake_explore)
+    out = issue_trends.expand_related_queries(["한파", "폭설", "실손보험"], today="2026-12-27")
+    assert out["available"] is True and out["ok"] == 1 and out["fail"] == 2
+    assert out["items"]["한파"]["ok"] is False and "429" in out["items"]["한파"]["error"]
+    assert out["items"]["폭설"]["ok"] is False and "timed out" in out["items"]["폭설"]["error"]
+    ok = out["items"]["실손보험"]
+    assert ok["ok"] is True
+    assert [r["query"] for r in ok["top"]] == ["실손 보험 청구"]
+    rising = [r["query"] for r in ok["rising"]]
+    assert "실손보험 인상" in rising
+    assert "한파 언제까지" in rising  # 구글 트렌드의 '언제 까지' 공백 보정
+    assert all("알려줘" not in q and "2019" not in q and len(q) <= 30 for q in rising)
+    assert ok["surge_24h"] == 3.0
+
+
+def test_expand_related_queries_without_trendspyg_returns_safe_fallback(monkeypatch):
+    monkeypatch.setattr(issue_trends, "_load_trends_explore", lambda: None)
+    out = issue_trends.expand_related_queries(["한파", "폭설"])
+    assert out["available"] is False and out["ok"] == 0 and out["fail"] == 0
+    assert all(v["ok"] is False for v in out["items"].values())
+    assert "trendspyg" in out["error"]
+
+
+def test_longtail_noise_filter_rejects_sentence_past_years_and_long_strings():
+    assert issue_trends.is_noise_longtail("연말정산 월세 세액공제 신청 방법", today="2026-12-27") is False
+    assert issue_trends.is_noise_longtail("2027 최저임금", today="2026-12-27") is False
+    assert issue_trends.is_noise_longtail("연말정산에 대해 알려줘", today="2026-12-27") is True
+    assert issue_trends.is_noise_longtail("2019년 최저임금", today="2026-12-27") is True
+    assert issue_trends.is_noise_longtail("가" * 31, today="2026-12-27") is True
+    assert issue_trends.is_noise_longtail("pce cpi index", today="2026-12-27") is True  # 한글 없음
+    assert issue_trends.is_noise_longtail("한파 주의보?") is True
+    assert issue_trends.is_noise_longtail("창 을 던져 물리 피해 를 입 힙니다") is True  # 문장형 잡문
+    assert issue_trends.has_search_intent("실손보험 4세대 5세대 차이") is True
+    assert issue_trends.has_search_intent("한파") is False
+
+
+def test_collect_autocomplete_parses_engines_filters_intent_and_handles_bad_utf8(monkeypatch):
+    def fake_fetch(url, timeout=8):
+        if "ac.search.naver.com" in url:
+            body = json.dumps({"items": [[["연말정산 환급금 조회"], ["연말정산 부양가족 기준"]]]},
+                              ensure_ascii=False).encode("utf-8")
+        elif "duckduckgo.com" in url:
+            body = (json.dumps([{"phrase": "한파 주의보 기준"}], ensure_ascii=False).encode("utf-8") + b"\xff\xfe")
+        else:  # google·youtube
+            body = json.dumps(["q", ["연말정산 월세 세액공제 신청 방법", "연말정산 미리보기"]],
+                              ensure_ascii=False).encode("utf-8")
+        return {"ok": True, "status": 200, "body": body, "text": ""}
+
+    monkeypatch.setattr(issue_trends, "fetch", fake_fetch)
+    out = issue_trends.collect_autocomplete(["연말정산"], today="2026-12-27")
+    assert out["engines"]["google"]["ok"] == 1 and out["engines"]["naver"]["ok"] == 1
+    assert out["engines"]["youtube"]["ok"] == 1 and out["engines"]["ddg"]["ok"] == 1
+    kws = [x["keyword"] for x in out["longtails"]]
+    assert "연말정산 월세 세액공제 신청 방법" in kws
+    assert "연말정산 부양가족 기준" in kws and "연말정산 환급금 조회" in kws
+    assert "연말정산 미리보기" not in kws  # 의도 표현이 없는 자동완성은 롱테일에서 제외
+    # 깨진 UTF-8 응답이어도 예외 없이 안전하게 처리하고, 깨진 항목은 버린다
+    assert out["by_seed"]["연말정산"]["ddg"]["ok"] is True
+    assert all("\ufffd" not in s for s in out["by_seed"]["연말정산"]["ddg"]["suggestions"])
+
+
+def test_collect_issue_trends_links_longtails_to_adopted_keywords(monkeypatch):
+    anchor = {"status": "ok", "raw_count": 10, "kept_count": 1,
+              "groups": {"날씨·안전": {"items": 5, "today_items": 5, "top_keywords": ["한파"]}},
+              "keywords": [{"keyword": "한파", "score": 1.7, "fresh_count": 39, "count": 40,
+                            "groups": ["날씨·안전"],
+                            "samples": [{"title": "한파", "link": "https://news.google.com/rss/articles/x",
+                                         "date": "2026-12-27", "media": "테스트일보"}]}],
+              "errors": []}
+    monkeypatch.setattr(issue_trends, "collect_anchor_news_search", lambda **kw: anchor)
+    monkeypatch.setattr(
+        issue_trends, "expand_related_queries",
+        lambda seeds, **kw: {"available": True, "ok": 0, "fail": len(seeds), "skipped": 0, "sec": 0.1,
+                             "error": "", "items": {s: {"ok": False, "top": [], "rising": [],
+                                                       "surge_24h": 0.0, "error": "429"} for s in seeds}})
+    monkeypatch.setattr(
+        issue_trends, "collect_autocomplete",
+        lambda seeds, **kw: {"seeds": list(seeds), "engines": {}, "longtail_count": 1, "longtails": [],
+                             "by_seed": {s: {"google": {"ok": True, "suggestions": ["한파 주의보 발령 기준"],
+                                                          "error": ""}} for s in seeds}})
+    arts = [{"title": f"한파 기사 {i}", "media": "테스트일보", "date": "2026-12-27",
+             "link": f"https://news.google.com/rss/articles/a{i}"} for i in range(1, 4)]
+    monkeypatch.setattr(issue_trends, "collect_keyword_articles",
+                        lambda kw, **kwargs: {"keyword": kw, "search_url": "https://news.google.com/rss/search?q=" + kw,
+                                             "http": 200, "articles": arts, "count": 3, "error": ""})
+    sources = {"gnews_topics": {"items": [
+        {"topic": "business", "title": "한파에 전기요금 부담 커져", "keywords": ["한파", "전기요금"],
+         "link": "https://news.google.com/rss/articles/l1", "date": "2026-12-27", "media": "테스트일보"}]}}
+    out = issue_trends.collect_issue_trends(sources, today="2026-12-27")
+    assert out["status"] == "ok" and out["keywords"]
+    first = out["keywords"][0]
+    assert first["keyword"] == "한파"
+    assert first["longtails"] == ["한파 주의보 발령 기준"]
+    assert out["longtail_keywords"][0]["keyword"] == "한파 주의보 발령 기준"
+    assert out["anchor_search"]["kept_count"] == 1
+    assert out["related_queries"]["fail"] >= 1
+    assert out["candidates"][0]["keyword"] == "한파"
+    assert isinstance(out["candidates"][0]["search_bonus"], float)
+    json.dumps(out, ensure_ascii=False)  # collected JSON으로 저장 가능해야 한다

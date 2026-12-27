@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -784,3 +785,73 @@ def test_workflow_has_schedule_dispatch_concurrency_bot_commit_and_deploy():
 def test_deploy_script_accepts_api_token_alias():
     src = (REPO / "scripts" / "deploy_cloudflare.py").read_text(encoding="utf-8")
     assert "CLOUDFLARE_WORKERS_TOKEN" in src and "CLOUDFLARE_API_TOKEN" in src
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27: 검색 유입형·클릭형 제목 규칙 + 롱테일 키워드 전달
+# ---------------------------------------------------------------------------
+
+def test_issue_candidate_title_uses_search_longtails_without_date_prefix():
+    data = sample_collected()
+    issue = data["sources"]["issue_trends"]
+    issue["keywords"][0]["longtails"] = ["연말정산 월세 세액공제 신청 방법", "연말정산 부양가족 기준"]
+    issue["longtail_keywords"] = [
+        {"keyword": "연말정산 월세 세액공제 신청 방법", "seeds": ["연말정산"],
+         "sources": ["ac_google"], "score": 2.0, "intent": True},
+        {"keyword": "연말정산 부양가족 기준", "seeds": ["연말정산"],
+         "sources": ["trends_rising"], "score": 1.8, "intent": True},
+        {"keyword": "연말정산 환급금 조회", "seeds": ["연말정산"],
+         "sources": ["ac_naver"], "score": 1.5, "intent": True},
+    ]
+    cands = sectors.build_candidates(data, TODAY)
+    plan = next(c for c in cands if c["plan"]["slug"] == f"issue-brief-{TODAY}")["plan"]
+    title = plan["title"]
+    assert not title.startswith("2026년")  # 날짜 나열형 제목 금지
+    assert "생활·경제 이슈" not in title and "핵심 정리" not in title
+    assert title.startswith("연말정산 월세 세액공제 신청 방법")  # 롱테일을 제목 앞부분에
+    assert 25 <= len(title) <= 42 and 8 <= len(title) <= 80, title
+    assert plan["search_keywords"] == [
+        "연말정산 월세 세액공제 신청 방법", "연말정산 부양가족 기준", "연말정산 환급금 조회"]
+    joined = "\n".join(plan["facts"])
+    assert "연말정산 월세 세액공제 신청 방법" in joined
+    outline = "\n".join(plan["outline"])
+    assert "연말정산 월세 세액공제 신청 방법" in outline and "검색 질의" in outline
+    assert "연말정산 월세 세액공제 신청 방법" in plan["notes"]
+    assert 30 <= len(plan["description"]) <= 160
+    assert "연말정산 월세 세액공제 신청 방법" in plan["description"]
+    assert any("제목" in c and "날짜 나열형" in c for c in plan["constraints"])
+    # 프롬프트 팩트 카드(프롬프트 컨텍스트)에 실제 검색 질의가 전달된다
+    import generate
+    card = generate.fact_card(plan)
+    assert "실제 검색 질의형 롱테일 키워드" in card
+    assert "연말정산 월세 세액공제 신청 방법" in card and "연말정산 부양가족 기준" in card
+
+
+def test_issue_candidate_title_fallback_without_longtails_is_safe():
+    cands = sectors.build_candidates(sample_collected(), TODAY)
+    plan = next(c for c in cands if c["plan"]["slug"] == f"issue-brief-{TODAY}")["plan"]
+    assert not plan["title"].startswith("2026년")
+    assert 8 <= len(plan["title"]) <= 80
+    assert plan.get("search_keywords") == []
+
+
+def test_trend_candidate_titles_avoid_mechanical_date_prefix_and_clickbait():
+    cands = sectors.build_candidates(sample_collected(), TODAY)
+    trend_cands = [c for c in cands if c["plan"]["section"] == "trend"]
+    assert len(trend_cands) >= 3
+    for c in trend_cands:
+        t = c["plan"]["title"]
+        assert not re.match(r"^\d{4}년\s+\d{1,2}월\s+\d{1,2}일", t), t
+        assert 8 <= len(t) <= 80, t
+        for w in ("충격", "무조건", "역대급"):
+            assert w not in t
+
+
+def test_search_title_helper_puts_longtail_first_and_strips_clickbait():
+    from sectors import trend
+    t = trend._search_title("연말정산", ["연말정산 월세 세액공제 신청 방법", "연말정산 부양가족 기준"])
+    assert t.startswith("연말정산 월세 세액공제 신청 방법") and 25 <= len(t) <= 42
+    t2 = trend._search_title("한파", ["충격 한파 주의보 발령 기준", "한파 언제까지"])
+    assert "충격" not in t2 and "한파 주의보 발령 기준" in t2
+    fallback = trend._search_title("한파", [])
+    assert not fallback.startswith("2026년") and 8 <= len(fallback) <= 80

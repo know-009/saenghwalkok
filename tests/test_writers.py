@@ -569,3 +569,42 @@ def test_schema_violation_triggers_json_retry_before_media(tmp_path, monkeypatch
     assert "JSON 복구 재시도" in draft_prompts[1]
     assert "summary" in draft_prompts[1] or "요약" in draft_prompts[1]
     assert "3줄" in draft_prompts[1]
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27: 검색 유입형·클릭형 제목 생성 규칙(프롬프트·가이드 회귀 테스트)
+# ---------------------------------------------------------------------------
+
+def test_title_guide_is_in_prompts_and_writing_guide():
+    doc = GUIDE.read_text(encoding="utf-8")
+    for needle in ("롱테일", "날짜 나열형", "25~42자", "충격"):
+        assert needle in doc, f"WRITING_GUIDE 제목 규칙 누락: {needle}"
+    assert "검색 유입형 제목 규칙" in generate.TITLE_GUIDE
+    plans = sorted(PLAN_DIR.rglob("*.json"))
+    plan = generate.load_plan(plans[0])
+    draft = generate.draft_prompt(plan)
+    review = generate.review_prompt(plan, {"title": "t", "description": "d", "body": "b"})
+    for p in (draft, review):
+        assert "검색 유입형 제목 규칙" in p
+        assert "날짜 나열형" in p and "롱테일" in p and "25~42자" in p
+        assert "충격" in p  # 과장·낚시 금지 예시
+    assert "2026년 12월 27일" in draft  # 기계적 날짜 나열형 금지 예시
+
+
+def test_fact_card_passes_search_keywords_to_prompts():
+    plan = {
+        "slug": "search-kw-sample", "section": "trend",
+        "title": "연말정산 월세 세액공제 신청 방법, 연말정산 부양가족 기준",
+        "description": "검색 질의 키워드 전달을 확인하는 충분히 긴 테스트용 설명 문장입니다.",
+        "date": "2026-12-27", "updated": "2026-12-27", "year": 2026,
+        "source_org": "테스트", "source_url": "https://example.com", "retrieved_at": "2026-12-27",
+        "review_date": "2026-12-30", "facts": ["사실 1", "사실 2", "사실 3"],
+        "search_keywords": ["연말정산 월세 세액공제 신청 방법", {"keyword": "연말정산 부양가족 기준"}],
+    }
+    card = generate.fact_card(plan)
+    assert "실제 검색 질의형 롱테일 키워드" in card
+    assert "- 연말정산 월세 세액공제 신청 방법" in card
+    assert "- 연말정산 부양가족 기준" in card
+    p = generate.draft_prompt(plan)
+    assert "연말정산 월세 세액공제 신청 방법" in p and "연말정산 부양가족 기준" in p
+    assert "검색 유입형 제목 규칙" in p
