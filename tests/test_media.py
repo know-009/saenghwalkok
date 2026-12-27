@@ -192,7 +192,7 @@ def test_diagram_list_advances_height_with_items():
 
 def test_all_spec_diagrams_build():
     specs = mf.load_specs(REPO)["posts"]
-    assert len(specs) == 17
+    assert len(specs) == 20  # 12-27 연말정산·고향사랑기부제·한파 도표 3건 추가
     for slug, spec in specs.items():
         svg, w, h = diagrams.build_svg(spec["diagram"], "생활콕")
         ET.fromstring(svg)

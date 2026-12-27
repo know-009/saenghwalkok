@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" width="400" height="302" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">고향사랑기부금 10만원·20만원·50만원·100만원 세액공제와 답례품 합계 비교표</title>
+<desc id="diagram-desc">2026년 기부분 · 지방소득세 포함 · 답례품 30% 기준</desc>
+<rect x="0.5" y="0.5" width="399" height="301" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">지원금·정책</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">고향사랑기부금 혜택 한눈에 보기</text>
+<text x="18.0" y="84.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">2026년 기부분 · 지방소득세 포함 · 답례품 30% 기준</text>
+<rect x="18.0" y="102.0" width="364.0" height="32.0" rx="8" fill="#1d4ed8"/>
+<text x="24.0" y="118.0" font-size="12.0" font-weight="800" fill="#ffffff" text-anchor="start">기부액</text>
+<text x="90.3" y="118.0" font-size="12.0" font-weight="800" fill="#ffffff" text-anchor="start">세액공제</text>
+<text x="192.7" y="118.0" font-size="12.0" font-weight="800" fill="#ffffff" text-anchor="start">답례품(30%)</text>
+<text x="285.6" y="118.0" font-size="12.0" font-weight="800" fill="#ffffff" text-anchor="start">합계</text>
+<text x="24.0" y="147.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">10만원</text>
+<text x="90.3" y="147.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">10만원</text>
+<text x="192.7" y="147.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">3만원</text>
+<text x="285.6" y="147.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">13만원</text>
+<line x1="18" y1="164.0" x2="382" y2="164.0" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18.0" y="164.0" width="364.0" height="30.0" rx="6" fill="#f8fafc"/>
+<text x="24.0" y="177.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">20만원</text>
+<text x="90.3" y="177.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">14만 4,000원</text>
+<text x="192.7" y="177.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">6만원</text>
+<text x="285.6" y="177.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">20만 4,000원</text>
+<line x1="18" y1="194.0" x2="382" y2="194.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="24.0" y="207.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">50만원</text>
+<text x="90.3" y="207.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">19만 3,500원</text>
+<text x="192.7" y="207.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">15만원</text>
+<text x="285.6" y="207.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">34만 3,500원</text>
+<line x1="18" y1="224.0" x2="382" y2="224.0" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18.0" y="224.0" width="364.0" height="30.0" rx="6" fill="#f8fafc"/>
+<text x="24.0" y="237.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">100만원</text>
+<text x="90.3" y="237.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">27만 6,000원</text>
+<text x="192.7" y="237.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">30만원</text>
+<text x="285.6" y="237.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">57만 6,000원</text>
+<line x1="18" y1="254.0" x2="382" y2="254.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="18" y1="274.0" x2="382" y2="274.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="291.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · koktip.com</text>
+</svg>

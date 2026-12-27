@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T12:57:27+09:00",
+  "updated_at": "2026-12-27T16:07:00+09:00",
   "published": {
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
@@ -100,6 +100,33 @@
       "date": "2026-12-27",
       "topic_key": "policy:ed8a70b76a7acbf5",
       "published_at": "2026-12-27T12:57:27+09:00"
+    },
+    "yearend-tax-2026-december-checklist": {
+      "section": "subsidy",
+      "bucket": "subsidy",
+      "title": "연말정산 12월 31일 전 챙길 절세 꿀팁 — 연금저축·IRP 900만원",
+      "url": "/subsidy/yearend-tax-2026-december-checklist/",
+      "date": "2026-12-27",
+      "topic_key": "manual:yearend-tax-2026",
+      "published_at": "2026-12-27T16:07:00+09:00"
+    },
+    "hometown-love-donation-2026-guide": {
+      "section": "subsidy",
+      "bucket": "subsidy",
+      "title": "고향사랑기부제 10만원 내고 13만원 환급…12월 31일 전 신청 방법",
+      "url": "/subsidy/hometown-love-donation-2026-guide/",
+      "date": "2026-12-27",
+      "topic_key": "manual:hometown-love-donation-2026",
+      "published_at": "2026-12-27T16:07:00+09:00"
+    },
+    "cold-wave-warning-2026-12-27": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령",
+      "url": "/trend/cold-wave-warning-2026-12-27/",
+      "date": "2026-12-27",
+      "topic_key": "manual:cold-wave-2026-12-27",
+      "published_at": "2026-12-27T16:07:00+09:00"
     }
   },
   "topic_keys": {
@@ -121,7 +148,10 @@
     "fortune:2026-12-27": "daily-fortune-2026-12-27",
     "saving-rates:2026-12-27": "saving-rates-top-2026-12-27",
     "issue:9ff2f47d88ae9906": "issue-brief-2026-12-27",
-    "policy:ed8a70b76a7acbf5": "policy-digest-2026-12-27"
+    "policy:ed8a70b76a7acbf5": "policy-digest-2026-12-27",
+    "manual:yearend-tax-2026": "manual:2026-12-27:yearend-tax-2026-december-checklist",
+    "manual:hometown-love-donation-2026": "manual:2026-12-27:hometown-love-donation-2026-guide",
+    "manual:cold-wave-2026-12-27": "manual:2026-12-27:cold-wave-warning-2026-12-27"
   },
   "failures": {
     "policy-digest-2026-12-26": {

@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m2-4",
   "global_hash": "8cd2ec40f6ce29ee8b1e8022adcd9831",
-  "updated_at": "2026-12-27T12:56:26+09:00",
+  "updated_at": "2026-12-27T16:10:49+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -10,7 +10,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "페이지를 찾을 수 없습니다",
-      "fingerprint": "e6e97328de7890df533ecb6d7898f754"
+      "fingerprint": "2b6799fbd5238f9c496fbc35fa257be7"
     },
     "about/index.html": {
       "url": "/about/",
@@ -154,7 +154,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "생활콕",
-      "fingerprint": "f1b136ef2fea0149459c2fe61f77ca32"
+      "fingerprint": "ffbbdbae6a10c8b18f3d91ded08d956c"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -242,7 +242,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "출산·육아 지원 2종 — 임신·출산 진료비 100만원과 산모·신생아 건강관리",
-      "fingerprint": "846af0db5bf00838ecaa29e9a160252a"
+      "fingerprint": "c46c022032759e6a5c65be2c6afe1d74"
     },
     "subsidy/bojogeum24-2026-benefits/index.html": {
       "url": "/subsidy/bojogeum24-2026-benefits/",
@@ -250,15 +250,23 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "보조금24 공공서비스 10,856건 — 2026년 지원금 찾는 법",
-      "fingerprint": "cc46f29357c401e2ab1170e58f0eb45a"
+      "fingerprint": "a852d3f7019faf63fd055ddf5aa4d3f3"
+    },
+    "subsidy/hometown-love-donation-2026-guide/index.html": {
+      "url": "/subsidy/hometown-love-donation-2026-guide/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-27",
+      "title": "고향사랑기부제 10만원 내고 13만원 환급…12월 31일 전 신청 방법",
+      "fingerprint": "683f6b41e66f5f27b119b8e28c6d8941"
     },
     "subsidy/index.html": {
       "url": "/subsidy/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2026-12-24",
+      "lastmod": "2026-12-27",
       "title": "지원금·정책",
-      "fingerprint": "1ec3f15d40b337162cbdf15a33d5d23a"
+      "fingerprint": "20a92dce49586689324e459e1548d870"
     },
     "subsidy/winter-energy-support-2026/index.html": {
       "url": "/subsidy/winter-energy-support-2026/",
@@ -266,7 +274,15 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "겨울철 에너지 지원 4종 — 에너지바우처·도시가스 요금 경감·난방지원 한눈에",
-      "fingerprint": "fab441e52fbc5f9c9b8b25f1ce6a528d"
+      "fingerprint": "7559b2f6a292a1c02ba5b0f67de68249"
+    },
+    "subsidy/yearend-tax-2026-december-checklist/index.html": {
+      "url": "/subsidy/yearend-tax-2026-december-checklist/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-27",
+      "title": "연말정산 12월 31일 전 챙길 절세 꿀팁 — 연금저축·IRP 900만원",
+      "fingerprint": "c36cbb91b0806488ecdceb4e57f40c93"
     },
     "terms/index.html": {
       "url": "/terms/",
@@ -362,7 +378,15 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 연말 정책 변화 5가지: 부탄 부과금 면제부터 잊힐 권리까지",
-      "fingerprint": "8f0ca4a97b285a181f5d14ef31daf0b7"
+      "fingerprint": "4eaa97089a3d2676ab10d58f80185d77"
+    },
+    "trend/cold-wave-warning-2026-12-27/index.html": {
+      "url": "/trend/cold-wave-warning-2026-12-27/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-27",
+      "title": "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령",
+      "fingerprint": "dae5d708545baf77826fadb1cce86576"
     },
     "trend/dart-weekly-disclosures-2026-12-24/index.html": {
       "url": "/trend/dart-weekly-disclosures-2026-12-24/",
@@ -370,7 +394,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "DART 최근 7일 공시 — 주요사항보고 290건·발행공시 730건 한눈에",
-      "fingerprint": "4cfb2b4f76534a53ba02b8341fd5c499"
+      "fingerprint": "5ee3f1599ed0a9f655bc05af47a9c6ed"
     },
     "trend/index.html": {
       "url": "/trend/",
@@ -378,7 +402,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "트렌드 해결법",
-      "fingerprint": "0fe4f48b151fc2c679aac545b14b7266"
+      "fingerprint": "5c4f3a8a14acb8687cc4d9e1f5917003"
     },
     "trend/issue-brief-2026-12-25/index.html": {
       "url": "/trend/issue-brief-2026-12-25/",
@@ -386,7 +410,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 국민연금 국내주식 투자 비중 축소와 출산 인정 기간 확대 소식이에요",
-      "fingerprint": "817804c1e0a5037b27e00f1cf4353449"
+      "fingerprint": "934fe2bfec4adb01b9a6fe32a870ea46"
     },
     "trend/issue-brief-2026-12-26/index.html": {
       "url": "/trend/issue-brief-2026-12-26/",
@@ -394,7 +418,7 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 생활·경제 이슈 — 금리 핵심 정리",
-      "fingerprint": "62a632c24d82361db11af9c04865afdd"
+      "fingerprint": "5bee12ad75c408d15a2d3c714689e820"
     },
     "trend/issue-brief-2026-12-27/index.html": {
       "url": "/trend/issue-brief-2026-12-27/",
@@ -402,7 +426,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 물가 경제 이슈와 국민연금 핵심 정보 정리",
-      "fingerprint": "9c671e142064ef765e234584079e4f76"
+      "fingerprint": "c2835898c5bbe44d94be48c60ef3bc9b"
     },
     "trend/mohw-weekly-briefing-2026-12-24/index.html": {
       "url": "/trend/mohw-weekly-briefing-2026-12-24/",
@@ -410,7 +434,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "보건복지부 12월 넷째 주 소식: 상급종합병원 47개소 지정 및 의료혁신 녹서",
-      "fingerprint": "d10836c13da690c024669e4d156f1e31"
+      "fingerprint": "cad879a82d05de5a936434fa66425e18"
     },
     "trend/policy-digest-2026-12-27/index.html": {
       "url": "/trend/policy-digest-2026-12-27/",
@@ -418,7 +442,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
-      "fingerprint": "6ddad28e58230893652a70922d05083f"
+      "fingerprint": "7ac44ea61db779b0069624cf692f504a"
     }
   }
 }

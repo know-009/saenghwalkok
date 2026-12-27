@@ -1043,6 +1043,148 @@
       "generated_at": "2026-12-25",
       "url": "/assets/images/posts/bojogeum24-2026-benefits/photo-1.jpg"
     },
+    "/assets/images/posts/cold-wave-warning-2026-12-27/cover.jpg": {
+      "slug": "cold-wave-warning-2026-12-27",
+      "section": "trend",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "서리 낀 창가와 김이 나는 따뜻한 차 잔",
+      "caption": "한파주의보가 내린 날 창가에 놓인 따뜻한 차와 담요.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "A warm indoor view of a modern Korean apartment living room with sunlight streaming through a window covered in delicate frost patterns, a thick knit woolen blanket draped over a wooden chair, steaming hot tea in a ceramic mug on a wooden table, editorial photo style, natural light, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, close-up crop on the main subject, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 172258143,
+      "quality": {
+        "ok": true,
+        "entropy": 7.6,
+        "stddev": 64.8,
+        "mean": 165.6,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "한파주의보 대비 주제에 어울리는 서리 낀 창가와 따뜻한 차, 담요가 배치된 실내 풍경으로 적절합니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T16:05:11+09:00",
+        "alt": "서리 낀 창가와 김이 나는 따뜻한 차 잔",
+        "caption": "한파주의보가 내린 날 창가에 놓인 따뜻한 차와 담요."
+      },
+      "sha256": "cfc91571a425dcd03eb0575a02ea942d1c9f56e64eb9cf0c881b04f1e1f7fe27",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/cold-wave-warning-2026-12-27/cover.jpg"
+    },
+    "/assets/images/posts/cold-wave-warning-2026-12-27/diagram-1.svg": {
+      "slug": "cold-wave-warning-2026-12-27",
+      "section": "trend",
+      "kind": "diagram",
+      "diagram_type": "table",
+      "width": 400,
+      "height": 306,
+      "alt": "한파 주의보와 한파 경보의 아침 최저기온 하강 기준과 지속 기준 비교표",
+      "caption": "기상청 한파 주의보·경보의 발령 기준을 정리한 표입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/cold-wave-warning-2026-12-27/diagram-1.svg"
+    },
+    "/assets/images/posts/cold-wave-warning-2026-12-27/photo-1.jpg": {
+      "slug": "cold-wave-warning-2026-12-27",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "겨울철 창가에 놓인 따뜻한 차 한 잔과 목도리 수채화 일러스트",
+      "caption": "한파주의보 속 따뜻한 차와 목도리가 놓인 겨울 창가 풍경입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "A warm watercolor illustration of a cozy room with a steaming ceramic mug of hot tea next to a thick woolen winter scarf and knitted mittens on a wooden windowsill, soft pastel tones, hand-drawn look, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, loose diagonal composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 997545640,
+      "quality": {
+        "ok": true,
+        "entropy": 6.93,
+        "stddev": 41.3,
+        "mean": 205.5,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "한파주의보 및 대처 요령 글에 어울리는 따뜻한 차와 목도리가 있는 겨울 창가 수채화 일러스트입니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T16:06:21+09:00",
+        "alt": "겨울철 창가에 놓인 따뜻한 차 한 잔과 목도리 수채화 일러스트",
+        "caption": "한파주의보 속 따뜻한 차와 목도리가 놓인 겨울 창가 풍경입니다."
+      },
+      "sha256": "a9c7634197039945f6c0f25fe199b501e665aab72567f808776ba8d3d8683748",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/cold-wave-warning-2026-12-27/photo-1.jpg"
+    },
+    "/assets/images/posts/cold-wave-warning-2026-12-27/photo-2.jpg": {
+      "slug": "cold-wave-warning-2026-12-27",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "기온계, 눈송이, 집 모형의 3D 겨울 아이콘",
+      "caption": "한파주의보와 기온 변화를 나타내는 3D 아이콘 이미지입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "A clean 3D isometric illustration of a miniature weather monitoring station icon with a thermometer showing low temperature, a small stylized snowflake symbol, and a tiny house model, matte clay texture, soft studio lighting, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, cutaway corner scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1501422409,
+      "quality": {
+        "ok": true,
+        "entropy": 5.86,
+        "stddev": 30.1,
+        "mean": 200.6,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "한파와 기온 저하를 직관적으로 보여주는 기온계, 눈송이, 집 모형의 3D 아이콘으로 한파주의보 글에 매우 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T16:06:25+09:00",
+        "alt": "기온계, 눈송이, 집 모형의 3D 겨울 아이콘",
+        "caption": "한파주의보와 기온 변화를 나타내는 3D 아이콘 이미지입니다."
+      },
+      "sha256": "d4b292bb199e225e3be3c425b6d021f03a1e6f15bd1138af54e1d4f5763ab17e",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/cold-wave-warning-2026-12-27/photo-2.jpg"
+    },
     "/assets/images/posts/daily-fortune-2026-12-25/cover.jpg": {
       "slug": "daily-fortune-2026-12-25",
       "section": "fortune",
@@ -2133,6 +2275,148 @@
       "sha256": "1f8c9a9769b3bfddfce6a6b8de8276dbf70972101e49b006087321006b4f14d8",
       "generated_at": "2026-12-25",
       "url": "/assets/images/posts/dream-symbols-24/photo-1.jpg"
+    },
+    "/assets/images/posts/hometown-love-donation-2026-guide/cover.jpg": {
+      "slug": "hometown-love-donation-2026-guide",
+      "section": "subsidy",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "창가 책상 위에 놓인 돼지 저금통과 동전들",
+      "caption": "따스한 햇살이 드는 창가에 돼지 저금통과 동전들이 놓여 있습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "A top-down editorial photo of a wooden desk near a large sunlit window, featuring a neat piggy bank, a stack of shiny coins, and a traditional Korean ceramic teacup, warm natural morning light, soft shadows, cozy domestic atmosphere, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, close-up crop on the main subject, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 216341701,
+      "quality": {
+        "ok": true,
+        "entropy": 7.7,
+        "stddev": 68.7,
+        "mean": 163.3,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "고향사랑기부제 및 저축을 다루는 글에 저금통과 동전 사진이 직관적으로 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T16:02:06+09:00",
+        "alt": "창가 책상 위에 놓인 돼지 저금통과 동전들",
+        "caption": "따스한 햇살이 드는 창가에 돼지 저금통과 동전들이 놓여 있습니다."
+      },
+      "sha256": "ce063599548e626343f136020be0fc2d42ac77998d87bf1202f882e860c7b6d3",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/hometown-love-donation-2026-guide/cover.jpg"
+    },
+    "/assets/images/posts/hometown-love-donation-2026-guide/diagram-1.svg": {
+      "slug": "hometown-love-donation-2026-guide",
+      "section": "subsidy",
+      "kind": "diagram",
+      "diagram_type": "table",
+      "width": 400,
+      "height": 302,
+      "alt": "고향사랑기부금 10만원·20만원·50만원·100만원 세액공제와 답례품 합계 비교표",
+      "caption": "고향사랑기부금 기부액별 세액공제와 답례품 합계를 정리한 표입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/hometown-love-donation-2026-guide/diagram-1.svg"
+    },
+    "/assets/images/posts/hometown-love-donation-2026-guide/photo-1.jpg": {
+      "slug": "hometown-love-donation-2026-guide",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "핑크색 저금통과 동전 더미, 보라색 선물 상자가 놓인 3D 아이소메트릭 그래픽",
+      "caption": "고향사랑기부제 혜택을 상징하는 저금통과 답례품 형태의 선물 상자 이미지.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "An isometric 3d miniature scene of a modern minimalist piggy bank surrounded by neatly stacked gold coins and a gift box representing a local specialty reward, clean matte clay texture, soft pastel colors, studio lighting, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, floating platform scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1889833328,
+      "quality": {
+        "ok": true,
+        "entropy": 5.8,
+        "stddev": 28.2,
+        "mean": 200.6,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "고향사랑기부제의 기부, 세액공제, 답례품 등의 금융 및 혜택 주제를 저금통, 동전 더미, 선물 상자 형태의 3D 아이소메트릭 그래픽으로 직관적이고 깔끔하게 잘 표현하여 블로그 본문 이미지로 매우 적합함.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T16:02:30+09:00",
+        "alt": "핑크색 저금통과 동전 더미, 보라색 선물 상자가 놓인 3D 아이소메트릭 그래픽",
+        "caption": "고향사랑기부제 혜택을 상징하는 저금통과 답례품 형태의 선물 상자 이미지."
+      },
+      "sha256": "db040c01c87521dabbacc82418861762e00246bf59ca194243745dafdaa6b95d",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/hometown-love-donation-2026-guide/photo-1.jpg"
+    },
+    "/assets/images/posts/hometown-love-donation-2026-guide/photo-2.jpg": {
+      "slug": "hometown-love-donation-2026-guide",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "flat_illustration",
+      "width": 1024,
+      "height": 576,
+      "alt": "저금통에 동전이 들어가고 선물 상자가 놓인 일러스트",
+      "caption": "고향사랑기부제 혜택을 상징하는 저금통과 선물 상자 일러스트입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "A clean flat vector illustration of a calendar showing year-end, a smiling piggy bank, and wrapped gift boxes, rounded shapes, warm and cozy color palette, minimal style, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, absolutely no writing or symbols anywhere, plain blank surfaces, avoid books newspapers signs screens, clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style, wide horizontal layout, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1408939809,
+      "quality": {
+        "ok": true,
+        "entropy": 5.13,
+        "stddev": 29.9,
+        "mean": 218.8,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "고향사랑기부제와 답례품, 세액공제 혜택 주제에 저금통과 선물 상자 일러스트가 매우 직관적이고 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T16:02:38+09:00",
+        "alt": "저금통에 동전이 들어가고 선물 상자가 놓인 일러스트",
+        "caption": "고향사랑기부제 혜택을 상징하는 저금통과 선물 상자 일러스트입니다."
+      },
+      "sha256": "d75f5abea2557b0f5812135bb44ba5340e8bed9f2fedfd3c034de79db3f3c90f",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/hometown-love-donation-2026-guide/photo-2.jpg"
     },
     "/assets/images/posts/iljin-saju-tool-guide/cover.jpg": {
       "slug": "iljin-saju-tool-guide",
@@ -3330,6 +3614,148 @@
       "sha256": "e86dd1db7e47fed15d2aaef88bf6c406c3c42a6dc21755684753fd2e994442e1",
       "generated_at": "2026-12-25",
       "url": "/assets/images/posts/winter-energy-support-2026/photo-1.jpg"
+    },
+    "/assets/images/posts/yearend-tax-2026-december-checklist/cover.jpg": {
+      "slug": "yearend-tax-2026-december-checklist",
+      "section": "subsidy",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "햇살이 드는 책상 위에 놓인 저금통과 계산기",
+      "caption": "연말정산 절세를 준비하는 책상 위 저금통과 계산기입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "A warm sunlight-lit wooden table featuring a neat piggy bank, a calculator, and a closed calendar book near a window in a modern home, cozy atmosphere, editorial photo, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, close-up crop on the main subject, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 576227210,
+      "quality": {
+        "ok": true,
+        "entropy": 7.76,
+        "stddev": 64.6,
+        "mean": 153.7,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "연말정산 및 절세 관련 주제에 어울리는 저금통과 계산기가 배치되어 있습니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T15:56:00+09:00",
+        "alt": "햇살이 드는 책상 위에 놓인 저금통과 계산기",
+        "caption": "연말정산 절세를 준비하는 책상 위 저금통과 계산기입니다."
+      },
+      "sha256": "2d81240739d224264eb06aa3580e307e3f041c482087896c96512371f04d0150",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/yearend-tax-2026-december-checklist/cover.jpg"
+    },
+    "/assets/images/posts/yearend-tax-2026-december-checklist/diagram-1.svg": {
+      "slug": "yearend-tax-2026-december-checklist",
+      "section": "subsidy",
+      "kind": "diagram",
+      "diagram_type": "cards",
+      "width": 400,
+      "height": 625,
+      "alt": "연금저축·IRP 900만원, 월세 세액공제 최대 170만원, 신용카드 기본한도 300만원, 고향사랑기부 10만원 혜택 도표",
+      "caption": "2026년 귀속 연말정산의 핵심 절세 항목을 숫자로 정리한 도표입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/yearend-tax-2026-december-checklist/diagram-1.svg"
+    },
+    "/assets/images/posts/yearend-tax-2026-december-checklist/photo-1.jpg": {
+      "slug": "yearend-tax-2026-december-checklist",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "집 모양과 동전 더미, 소형 저금통이 놓인 3D 저축 아이콘",
+      "caption": "연말정산 절세 팁을 상징하는 3D 저축 아이콘 이미지입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "A clean 3D isometric miniature scene of a house model, a coin stack, and a small vault box with matte clay texture in pastel colors, isometric 3d, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, floating platform scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 193418075,
+      "quality": {
+        "ok": true,
+        "entropy": 5.36,
+        "stddev": 27.5,
+        "mean": 205.5,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "연말정산 및 절세, 저축을 상징하는 집, 동전 더미, 저금통 모형의 3D 오브젝트가 배치되어 있어 금융 및 절세 주제의 글에 매우 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T15:56:26+09:00",
+        "alt": "집 모양과 동전 더미, 소형 저금통이 놓인 3D 저축 아이콘",
+        "caption": "연말정산 절세 팁을 상징하는 3D 저축 아이콘 이미지입니다."
+      },
+      "sha256": "2f957d1e06a5dc793d9b0a7102d1e9cffa680c310fed5947ec14981bdec71526",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/yearend-tax-2026-december-checklist/photo-1.jpg"
+    },
+    "/assets/images/posts/yearend-tax-2026-december-checklist/photo-2.jpg": {
+      "slug": "yearend-tax-2026-december-checklist",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "flat_illustration",
+      "width": 1024,
+      "height": 576,
+      "alt": "연말정산 마감일을 표시한 달력과 식물 플랫 일러스트",
+      "caption": "연말정산 마감일이 다가오는 시기를 상징하는 일러스트입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "A flat vector style illustration of a cozy room with a wall calendar marked with a circle, a potted plant, and a small desk lamp, warm color palette, flat illustration, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style, wide horizontal layout, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 699283178,
+      "quality": {
+        "ok": true,
+        "entropy": 5.05,
+        "stddev": 36.0,
+        "mean": 191.5,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "달력과 아늑한 실내 분위기가 연말정산 마감 시기를 떠올리게 하여 금융·세무 블로그 글에 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-27T15:56:31+09:00",
+        "alt": "연말정산 마감일을 표시한 달력과 식물 플랫 일러스트",
+        "caption": "연말정산 마감일이 다가오는 시기를 상징하는 일러스트입니다."
+      },
+      "sha256": "94560175dccc5de73201d68fedce5df442abf6a7d9d1399180b61e233ab18698",
+      "generated_at": "2026-12-27",
+      "url": "/assets/images/posts/yearend-tax-2026-december-checklist/photo-2.jpg"
     }
   },
   "posts": {
@@ -3655,6 +4081,83 @@
         ],
         "model": "gemini-3.5-flash-lite",
         "planned_at": "2026-12-25T02:55:48+09:00"
+      }
+    },
+    "cold-wave-warning-2026-12-27": {
+      "section": "trend",
+      "cover": "/assets/images/posts/cold-wave-warning-2026-12-27/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "서리 낀 창가와 김이 나는 따뜻한 차 잔",
+      "photos": [
+        "/assets/images/posts/cold-wave-warning-2026-12-27/photo-1.jpg",
+        "/assets/images/posts/cold-wave-warning-2026-12-27/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "겨울철 창가에 놓인 따뜻한 차 한 잔과 목도리 수채화 일러스트",
+        "기온계, 눈송이, 집 모형의 3D 겨울 아이콘"
+      ],
+      "diagram": "/assets/images/posts/cold-wave-warning-2026-12-27/diagram-1.svg",
+      "diagram_type": "table",
+      "diagram_alt": "한파 주의보와 한파 경보의 아침 최저기온 하강 기준과 지속 기준 비교표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/cold-wave-warning-2026-12-27/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          },
+          {
+            "url": "/assets/images/posts/cold-wave-warning-2026-12-27/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "table"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "A warm indoor view of a modern Korean apartment living room with sunlight streaming through a window covered in delicate frost patterns, a thick knit woolen blanket draped over a wooden chair, steaming hot tea in a ceramic mug on a wooden table, editorial photo style, natural light, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+          "alt": "성탄절 연휴와 한파주의보에 대비하는 서리 낀 창가와 따뜻한 담요가 놓인 실내 풍경",
+          "caption": "한파주의보와 경보 기준을 확인하고 안전한 겨울나기 대처 요령을 준비하세요.",
+          "stock_query": "winter frost window cozy blanket",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "prompt": "A warm watercolor illustration of a cozy room with a steaming ceramic mug of hot tea next to a thick woolen winter scarf and knitted mittens on a wooden windowsill, soft pastel tones, hand-drawn look, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "따뜻한 수채화 일러스트로 표현한 겨울철 따뜻한 차와 목도리가 놓인 창가",
+            "caption": "기상청 한파특보 기준을 살펴보고 일상 속 방한 용품을 점검해보세요.",
+            "stock_query": "watercolor winter scarf tea mug",
+            "style": "watercolor"
+          },
+          {
+            "prompt": "A clean 3D isometric illustration of a miniature weather monitoring station icon with a thermometer showing low temperature, a small stylized snowflake symbol, and a tiny house model, matte clay texture, soft studio lighting, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "깔끔한 3D 아이소메트릭으로 표현한 기온계와 눈송이, 집 모형 아이콘",
+            "caption": "지역별 한파특보 해제 현황과 폭설 대응 안전 수칙을 확인하세요.",
+            "stock_query": "isometric thermometer house snowflake",
+            "style": "isometric_3d"
+          }
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "planned_at": "2026-12-27T16:03:14+09:00",
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo"
+          },
+          {
+            "role": "photo",
+            "style": "watercolor"
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d"
+          }
+        ]
       }
     },
     "daily-fortune-2026-12-25": {
@@ -4125,6 +4628,83 @@
         ],
         "model": "gemini-3.5-flash-lite",
         "planned_at": "2026-12-25T04:24:22+09:00"
+      }
+    },
+    "hometown-love-donation-2026-guide": {
+      "section": "subsidy",
+      "cover": "/assets/images/posts/hometown-love-donation-2026-guide/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "창가 책상 위에 놓인 돼지 저금통과 동전들",
+      "photos": [
+        "/assets/images/posts/hometown-love-donation-2026-guide/photo-1.jpg",
+        "/assets/images/posts/hometown-love-donation-2026-guide/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "핑크색 저금통과 동전 더미, 보라색 선물 상자가 놓인 3D 아이소메트릭 그래픽",
+        "저금통에 동전이 들어가고 선물 상자가 놓인 일러스트"
+      ],
+      "diagram": "/assets/images/posts/hometown-love-donation-2026-guide/diagram-1.svg",
+      "diagram_type": "table",
+      "diagram_alt": "고향사랑기부금 10만원·20만원·50만원·100만원 세액공제와 답례품 합계 비교표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/hometown-love-donation-2026-guide/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          },
+          {
+            "url": "/assets/images/posts/hometown-love-donation-2026-guide/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          }
+        ],
+        "diagram": "table"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "A top-down editorial photo of a wooden desk near a large sunlit window, featuring a neat piggy bank, a stack of shiny coins, and a traditional Korean ceramic teacup, warm natural morning light, soft shadows, cozy domestic atmosphere, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+          "alt": "창가 책상 위에 놓인 저금통과 동전의 자연광 실사 사진",
+          "caption": "따뜻한 햇살이 드는 창가에서 연말 혜택을 준비하는 여유로운 풍경입니다.",
+          "stock_query": "coins piggy bank desk sunlight",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "prompt": "An isometric 3d miniature scene of a modern minimalist piggy bank surrounded by neatly stacked gold coins and a gift box representing a local specialty reward, clean matte clay texture, soft pastel colors, studio lighting, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "저금통과 동전, 선물 상자를 표현한 3D 아이소메트릭 그래픽",
+            "caption": "기부와 동시에 돌아오는 다양한 혜택을 3D 그래픽으로 표현했습니다.",
+            "stock_query": "isometric coins gift box piggy bank",
+            "style": "isometric_3d"
+          },
+          {
+            "prompt": "A clean flat vector illustration of a calendar showing year-end, a smiling piggy bank, and wrapped gift boxes, rounded shapes, warm and cozy color palette, minimal style, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "연말 달력과 저금통, 선물 상자를 그린 플랫 일러스트",
+            "caption": "12월 31일 마감 전 꼭 챙겨야 할 기부 혜택을 일러스트로 정리했습니다.",
+            "stock_query": "flat vector calendar gift piggy bank",
+            "style": "flat_illustration"
+          }
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "planned_at": "2026-12-27T16:00:41+09:00",
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo"
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d"
+          },
+          {
+            "role": "photo",
+            "style": "flat_illustration"
+          }
+        ]
       }
     },
     "iljin-saju-tool-guide": {
@@ -4666,6 +5246,83 @@
         "model": "gemini-3.5-flash-lite",
         "planned_at": "2026-12-25T03:20:32+09:00"
       }
+    },
+    "yearend-tax-2026-december-checklist": {
+      "section": "subsidy",
+      "cover": "/assets/images/posts/yearend-tax-2026-december-checklist/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "햇살이 드는 책상 위에 놓인 저금통과 계산기",
+      "photos": [
+        "/assets/images/posts/yearend-tax-2026-december-checklist/photo-1.jpg",
+        "/assets/images/posts/yearend-tax-2026-december-checklist/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "집 모양과 동전 더미, 소형 저금통이 놓인 3D 저축 아이콘",
+        "연말정산 마감일을 표시한 달력과 식물 플랫 일러스트"
+      ],
+      "diagram": "/assets/images/posts/yearend-tax-2026-december-checklist/diagram-1.svg",
+      "diagram_type": "cards",
+      "diagram_alt": "연금저축·IRP 900만원, 월세 세액공제 최대 170만원, 신용카드 기본한도 300만원, 고향사랑기부 10만원 혜택 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/yearend-tax-2026-december-checklist/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          },
+          {
+            "url": "/assets/images/posts/yearend-tax-2026-december-checklist/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          }
+        ],
+        "diagram": "cards"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "A warm sunlight-lit wooden table featuring a neat piggy bank, a calculator, and a closed calendar book near a window in a modern home, cozy atmosphere, editorial photo, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+          "alt": "자연광이 드는 책상 위에 놓인 저금통과 계산기",
+          "caption": "연말정산 절세를 위해 12월 31일 전 준비해야 할 금융 상품들을 점검해 보세요.",
+          "stock_query": "piggy bank calculator wooden table",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "prompt": "A clean 3D isometric miniature scene of a house model, a coin stack, and a small vault box with matte clay texture in pastel colors, isometric 3d, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "연금저축과 월세 공제를 상징하는 3D 저축 아이콘",
+            "caption": "연금저축과 IRP 계좌를 통해 세액공제 한도를 채워나가는 과정을 시각화했습니다.",
+            "stock_query": "isometric house coin stack finance",
+            "style": "isometric_3d"
+          },
+          {
+            "prompt": "A flat vector style illustration of a cozy room with a wall calendar marked with a circle, a potted plant, and a small desk lamp, warm color palette, flat illustration, no text, no letters, no words, no numbers, no signage, no logos, no watermarks",
+            "alt": "연말정산 마감일을 표시한 달력과 식물 플랫 일러스트",
+            "caption": "신용카드 소득공제와 부양가족 공제 기준을 꼼꼼히 확인하는 것이 중요합니다.",
+            "stock_query": "flat vector calendar desk plant",
+            "style": "flat_illustration"
+          }
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "planned_at": "2026-12-27T15:54:45+09:00",
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo"
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d"
+          },
+          {
+            "role": "photo",
+            "style": "flat_illustration"
+          }
+        ]
+      }
     }
   },
   "stock_rejected": {
@@ -4787,14 +5444,27 @@
     "Openverse:https://commons.wikimedia.org/w/index.php?curid=20098042": "다운로드 실패(HTTPError)",
     "Openverse:https://commons.wikimedia.org/w/index.php?curid=126639951": "다운로드 실패(HTTPError)",
     "Openverse:https://commons.wikimedia.org/w/index.php?curid=106595237": "다운로드 실패(HTTPError)",
-    "Openverse:https://commons.wikimedia.org/w/index.php?curid=64735777": "다운로드 실패(HTTPError)"
+    "Openverse:https://commons.wikimedia.org/w/index.php?curid=64735777": "다운로드 실패(HTTPError)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Anti-Money_Laundering_Office_poster_and_Taipei_Customs_tax_refund_kiosk_at_Taoyuan_Airport_Terminal_1_20240310.jpg": "비전 검수 탈락(score=1): 고향사랑기부제와 무관한 공항의 세금 환급 키오스크(Tax Refund Kiosk) 사진이며 한자와 영어 등 ",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E5%8D%97%E5%B1%B1%E5%8D%80_Nanshan_%E6%B7%B1%E5%9C%B3%E7%81%A3_Shenzhen_Bay_%E8%90%AC%E8%B1%A1%E5%9F%8E_MixC_mall_Zone_A_%E8%8F%AF%E6%BD%A4%E5%A4%A7%E5%BB%88_China_Resources_Tower_shop_tax_refund_May_2026_R12S_01.jpg": "비전 검수 탈락(score=0): 이미지 상단에 'BUY & TAX REFUND' 및 은행 간판 등의 외국어 글자와 로고가 명확하게 포함되어 ",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Make_the_most_of_tax_refunds_(4181241).jpg": "비전 검수 탈락(score=2): 이미지 내에 'GOT PLANS FOR YOUR TAX REFUND?'라는 영어 인쇄물이 포함되어 있고 고향",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Make_the_most_of_tax_refunds_(4181238).jpg": "비전 검수 탈락(score=2): 고향사랑기부제 및 세액공제 주제와 무관한 세미나 발표 현장 사진이며 화면에 글자가 포함되어 있습니다.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Figure_1_Number_and_Dollar_Amount_of_Adoption_Tax_Credit_Claims,_Tax_Years_1998-2010_(6379526305).jpg": "품질 부적합(entropy=1.34, stddev=31.0)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Figure_2-_Federal_Excise_Tax_Rates_for_Tobacco_Products_Before_and_After_the_Children%27s_Health_Insurance_Program_Reauthorization_Act_(CHIPRA)_of_2009_(54822942171).jpg": "품질 부적합(entropy=1.91, stddev=42.4)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Figure_3_Proportion_of_Tax_Returns_with_Tax-Time_Financial_Products_in_2016,_by_Zip_Code_(32672048057).jpg": "품질 부적합(entropy=4.47, stddev=71.9)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:20191012_115652_October_2019_in_Israel.jpg": "비전 검수 탈락(score=2): 공항 창구 풍경으로 고향사랑기부제 주제와 맞지 않고, 매장 간판 및 안내문 등의 글자가 노출되어 부적합합니다",
+    "Openverse:https://stocksnap.io/photo/pattern-winter-XV8R3PQ2TZ": "해상도 부족(600x397)",
+    "Openverse:https://stocksnap.io/photo/macro-frost-QOD34IZZBE": "해상도 부족(600x400)",
+    "Openverse:https://stocksnap.io/photo/macro-frost-RKSEOVDL1T": "해상도 부족(600x400)",
+    "Openverse:https://commons.wikimedia.org/w/index.php?curid=168180556": "다운로드 실패(HTTPError)",
+    "Openverse:https://stocksnap.io/photo/ice-texture-FOFHTF0ERM": "해상도 부족(600x450)"
   },
   "stock_stats": {
-    "queries": 36,
-    "reviewed": 64,
+    "queries": 42,
+    "reviewed": 69,
     "passed": 1,
-    "rejected": 78,
-    "download_failed": 25,
+    "rejected": 86,
+    "download_failed": 26,
     "vision_unavailable": 0
   }
 }

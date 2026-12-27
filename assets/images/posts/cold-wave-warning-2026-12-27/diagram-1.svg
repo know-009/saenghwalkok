@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" width="400" height="306" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">한파 주의보와 한파 경보의 아침 최저기온 하강 기준과 지속 기준 비교표</title>
+<desc id="diagram-desc">기상청 기상특보 발표기준 · 10월~4월</desc>
+<rect x="0.5" y="0.5" width="399" height="305" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">트렌드 해결법</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">한파 주의보·경보 발령 기준</text>
+<text x="18.0" y="84.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">기상청 기상특보 발표기준 · 10월~4월</text>
+<rect x="18.0" y="102.0" width="364.0" height="32.0" rx="8" fill="#1d4ed8"/>
+<text x="24.0" y="118.0" font-size="12.0" font-weight="800" fill="#ffffff" text-anchor="start">구분</text>
+<text x="99.4" y="118.0" font-size="12.0" font-weight="800" fill="#ffffff" text-anchor="start">급격한 하강 기준</text>
+<text x="243.7" y="118.0" font-size="12.0" font-weight="800" fill="#ffffff" text-anchor="start">지속 기준</text>
+<text x="24.0" y="147.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">한파</text>
+<text x="24.0" y="163.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">주의보</text>
+<text x="99.4" y="147.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">10℃ 이상 하강, 3℃</text>
+<text x="99.4" y="163.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">이하 · 평년값보다 3℃</text>
+<text x="99.4" y="179.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">이상 낮음</text>
+<text x="243.7" y="147.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">아침 최저 -12℃ 이하</text>
+<text x="243.7" y="163.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">2일 이상</text>
+<line x1="18" y1="196.0" x2="382" y2="196.0" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18.0" y="196.0" width="364.0" height="62.0" rx="6" fill="#f8fafc"/>
+<text x="24.0" y="209.0" font-size="12.5" font-weight="800" fill="#1e40af" text-anchor="start">한파 경보</text>
+<text x="99.4" y="209.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">15℃ 이상 하강, 3℃</text>
+<text x="99.4" y="225.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">이하 · 평년값보다 3℃</text>
+<text x="99.4" y="241.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">이상 낮음</text>
+<text x="243.7" y="209.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">아침 최저 -15℃ 이하</text>
+<text x="243.7" y="225.0" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">2일 이상</text>
+<line x1="18" y1="258.0" x2="382" y2="258.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="18" y1="278.0" x2="382" y2="278.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="295.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · koktip.com</text>
+</svg>

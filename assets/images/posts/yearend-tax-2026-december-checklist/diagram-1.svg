@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 625" width="400" height="625" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">연금저축·IRP 900만원, 월세 세액공제 최대 170만원, 신용카드 기본한도 300만원, 고향사랑기부 10만원 혜택 도표</title>
+<desc id="diagram-desc">국세청 기준 · 2026년 12월 31일 마감</desc>
+<rect x="0.5" y="0.5" width="399" height="624" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">지원금·정책</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">2026년 귀속 연말정산 절세 한눈에</text>
+<text x="18.0" y="88.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">보기</text>
+<text x="18.0" y="111.0" font-size="13.5" font-weight="500" fill="#374151" text-anchor="start">국세청 기준 · 2026년 12월 31일 마감</text>
+<rect x="18.0" y="129.0" width="364.0" height="105.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="129" width="5" height="105" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="151.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">연금저축·IRP</text>
+<text x="34.0" y="183.0" font-size="24" font-weight="800" fill="#111827" text-anchor="start">900만원</text>
+<text x="34.0" y="205.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">공제율 15%·12% · 최대 148만 5,000원 절세</text>
+<rect x="18.0" y="244.0" width="364.0" height="105.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="244" width="5" height="105" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="266.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">월세 세액공제</text>
+<text x="34.0" y="298.0" font-size="24" font-weight="800" fill="#111827" text-anchor="start">최대 170만원</text>
+<text x="34.0" y="320.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">연 1,000만원 한도 · 공제율 17%·15%</text>
+<rect x="18.0" y="359.0" width="364.0" height="105.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="359" width="5" height="105" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="381.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">신용카드 등 소득공제</text>
+<text x="34.0" y="413.0" font-size="24" font-weight="800" fill="#111827" text-anchor="start">300만원</text>
+<text x="34.0" y="435.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">총급여 25% 초과분 · 자녀 2명 이상 400만원</text>
+<rect x="18.0" y="474.0" width="364.0" height="105.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="474" width="5" height="105" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="496.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">고향사랑기부금</text>
+<text x="34.0" y="528.0" font-size="24" font-weight="800" fill="#111827" text-anchor="start">10만원 → 13만원</text>
+<text x="34.0" y="550.0" font-size="14" font-weight="400" fill="#374151" text-anchor="start">세액공제 10만원 + 답례품 3만원</text>
+<line x1="18" y1="597.0" x2="382" y2="597.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="614.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · koktip.com</text>
+</svg>
