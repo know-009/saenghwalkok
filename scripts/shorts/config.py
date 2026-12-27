@@ -97,7 +97,9 @@ MIX_LEVEL_DB = -15.9
 GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 WHISPER_MODELS = ("whisper-large-v3", "whisper-large-v3-turbo")
 WHISPER_TIMEOUT = 180
-WHISPER_PROMPT_MAX = 800
+# Groq Whisper prompt 제한: "896 characters or fewer" 라고 하지만 실제로는 UTF-8 바이트로 센다
+# (실사고 2026-12-27: 한글 456자 = 1054바이트 → HTTP 400 invalid_prompt). 넉넉한 여유 840바이트로 자른다.
+WHISPER_PROMPT_MAX = 840
 ALIGN_SIMILARITY_MIN = 0.97
 AUDIO_ATTEMPTS = 2        # 검수 실패 시 TTS 재생성 포함 최대 시도 횟수
 

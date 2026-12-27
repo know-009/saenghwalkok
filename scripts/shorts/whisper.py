@@ -29,6 +29,22 @@ def _urlopen(req: urllib.request.Request, timeout: float = 180):
     return urllib.request.urlopen(req, timeout=timeout)
 
 
+def trim_prompt(prompt: str, max_bytes: int = config.WHISPER_PROMPT_MAX) -> str:
+    """Groq Whisper prompt 를 UTF-8 바이트 기준으로 max_bytes 이하가 되게 글자 경계에서 자른다."""
+    s = str(prompt or "")
+    if len(s.encode("utf-8")) <= max_bytes:
+        return s
+    out: list[str] = []
+    used = 0
+    for ch in s:
+        n = len(ch.encode("utf-8"))
+        if used + n > max_bytes:
+            break
+        out.append(ch)
+        used += n
+    return "".join(out).rstrip()
+
+
 def transcribe(wav_path: str | Path, *, model: str = config.WHISPER_MODELS[0], prompt: str = "",
                lang: str = "ko", key: str | None = None, timeout: float = config.WHISPER_TIMEOUT,
                retries: int = 3, log=print) -> dict:
@@ -42,13 +58,19 @@ def transcribe(wav_path: str | Path, *, model: str = config.WHISPER_MODELS[0], p
     def text_part(name: str, val: str) -> bytes:
         return (f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{val}\r\n').encode("utf-8")
 
-    fields = [("model", model), ("language", lang), ("response_format", "verbose_json"),
-              ("timestamp_granularities[]", "word"), ("temperature", "0")]
+    base_fields = [("model", model), ("language", lang), ("response_format", "verbose_json"),
+                   ("timestamp_granularities[]", "word"), ("temperature", "0")]
     if prompt:
-        fields.append(("prompt", prompt[: config.WHISPER_PROMPT_MAX]))
+        base_fields.append(("prompt", trim_prompt(prompt)))
     head = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{wav.name}"\r\n'
             f"Content-Type: audio/wav\r\n\r\n").encode()
-    body = head + wav.read_bytes() + b"\r\n" + b"".join(text_part(k, v) for k, v in fields) + f"--{boundary}--\r\n".encode()
+    wav_bytes = wav.read_bytes()
+
+    def build_body(flds: list[tuple[str, str]]) -> bytes:
+        return head + wav_bytes + b"\r\n" + b"".join(text_part(k, v) for k, v in flds) + f"--{boundary}--\r\n".encode()
+
+    fields = base_fields
+    body = build_body(fields)
     last = ""
     for attempt in range(1, retries + 1):
         req = urllib.request.Request(config.GROQ_URL, data=body, headers={
@@ -80,6 +102,11 @@ def transcribe(wav_path: str | Path, *, model: str = config.WHISPER_MODELS[0], p
                 detail = ""
             last = f"HTTP {e.code}: {detail}"
             log(f"[whisper] {model} try {attempt}: {last}")
+            # prompt 길이 문제(400 invalid_prompt)면 prompt 없이 한 번 더 시도한다.
+            if e.code == 400 and "prompt" in detail.lower() and any(k == "prompt" for k, _ in fields):
+                fields = [(k, v) for k, v in fields if k != "prompt"]
+                body = build_body(fields)
+                continue
             if e.code in (429, 500, 502, 503) and attempt < retries:
                 time.sleep(min(15 * attempt, 40))
                 continue

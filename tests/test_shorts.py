@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from shorts import comments, config, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, youtube
+from shorts import comments, config, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, whisper, youtube
 from shorts import pipeline
 
 ROOT = config.ROOT
@@ -606,3 +606,12 @@ def test_tts_extract_audio_and_save(tmp_path):
 def test_build_full_text_joins_with_pause():
     text = tts.build_full_text(["문장 하나.", "문장 둘!"])
     assert text == "문장 하나." + config.TTS_SEP + "문장 둘!"
+
+
+def test_whisper_trim_prompt_counts_utf8_bytes():
+    # Groq Whisper prompt 제한은 글자 수가 아니라 UTF-8 바이트 기준(한글 456자=1054바이트 → 400).
+    long = "가나다라마바사아자차카타" * 40
+    out = whisper.trim_prompt(long, 840)
+    assert 0 < len(out) and len(out.encode("utf-8")) <= 840
+    assert long.startswith(out)
+    assert whisper.trim_prompt("짧은 문장입니다", 840) == "짧은 문장입니다"
