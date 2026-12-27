@@ -57,7 +57,7 @@ def target_chars_label(section: str, plan: dict | None = None) -> str:
 GUIDE_SUMMARY = """[생활콕 글쓰기 표준 요약]
 - 고정 5단 뼈대:
   ① 한눈에 결론(front matter summary 정확히 3줄: 대상·조건 / 핵심 수치·결론 / 예외·다음 행동, 각 60자 이내)
-  ② 본문: ## 소제목 본문 7~9개 + 맨 끝 FAQ 1개(총 8~10개, FAQ 소제목 포함) + 비교 표(|) 또는 체크리스트(- / 1.) 1개 이상 + 공식 출처 https 링크 1개 이상
+  ② 본문: ## 소제목 본문 7~9개 + 맨 끝 FAQ 1개(총 8~10개, FAQ 소제목 포함) + 비교 표(|) 또는 체크리스트(- / 1.) 1개 이상 + 공식 출처 https 링크 1개 이상(반드시 마크다운 링크 [기관명](https://...) 형식)
   ③ 올해 변경 포인트·주의사항: 달라진 점, 마감·자격·중복·환수 등 함정
   ④ 자주 묻는 질문(FAQ): 본문에 ## 자주 묻는 질문 아래 ### Q1. ... 형식 3~5개, 답은 1~3문장
   ⑤ 공식 출처·기준일·확인일·재검토일·면책은 글 하단에 사이트가 자동 표시하므로 본문에 출처 박스·면책 문단·기준일 머리말을 따로 만들지 말 것(단, 본문에 공식 출처 링크 1개는 넣는다)
@@ -152,7 +152,7 @@ def draft_prompt(plan: dict) -> str:
 4. 팩트 카드의 숫자·날짜·기관명·출처를 정확히 지킨다. 팩트 카드에 없는 수치·날짜·제도는 쓰지 않는다. 이전 연도 상수 값은 쓰지 말고, 미확정 상수는 숫자 없이 '확인 필요'로만 쓴다.
 5. 본문 {target} 분량(공백 포함, FAQ 제외)으로 1차 초안부터 목표 하한을 200자 이상 넘겨 쓴다. 모자라면 절차·조건별 비교·주의사항·체크리스트·예시로 채우고, 억지로 늘리지 않는다.
 6. ## 자주 묻는 질문 아래 ### Q1. ... 형식으로 3~5개, 답은 1~3문장으로 쓴다.
-7. 본문에 공식 출처 https 링크를 1개 이상 넣는다(운세 글은 제외).
+7. 본문에 공식 출처 https 링크를 1개 이상 넣는다(반드시 마크다운 링크 [기관명](https://...) 형식 — 맨 URL만 쓰면 검증에서 반려된다. 운세 글은 제외).
 8. 제목은 8~80자, description은 30~160자.
 9. AI 상투어 금지 목록의 표현을 제목·설명·본문 어디에도 쓰지 않는다.
 10. 어미는 카테고리 기준 톤(합니다체 또는 해요체)으로 한 글 안에서 통일하고, 평서형 종결(~다. ~한다. ~이다.)은 쓰지 않는다.
@@ -186,7 +186,7 @@ def review_prompt(plan: dict, draft: dict, errors: list[str] | None = None) -> s
 5. 5단 뼈대(결론 3줄 → ## 소제목 → 변경·주의 → FAQ 3~5개)와 카테고리 존댓말 톤(합니다체/해요체, 평서형 0건)을 유지한다.
 6. ## 소제목은 본문 7~9개 + FAQ 1개(총 8~10개), 각 ## 소제목 구간은 300~430자(어떤 구간도 450자 초과 금지)로 맞춘다.
 7. 본문 분량(공백 포함, FAQ 제외)을 {target} 안팎으로 맞춘다. 모자라면 절차·비교 기준·주의사항·체크리스트를 보강하고, 넘치면 긴 구간을 나누거나 덜어낸다.
-8. 표(|) 또는 체크리스트 1개 이상(calendar·subsidy·tools는 표 필수), FAQ 3~5개, 본문 공식 출처 https 링크 1개 이상(운세 제외)을 유지한다.
+8. 표(|) 또는 체크리스트 1개 이상(calendar·subsidy·tools는 표 필수), FAQ 3~5개, 본문 공식 출처 https 링크 1개 이상(마크다운 링크 [기관명](https://...) 형식 유지, 운세 제외)을 유지한다.
 9. body에 이미지 줄·<img>·<figure>를 새로 넣지 않는다. 초안에 있던 이미지 줄 중 이 글의 /assets/images/posts/<slug>/ 경로가 아닌 임의 경로(예: /assets/images/posts/lead-image.png)는 모두 지운다.
 10. 검증기 오류가 있으면 전부 해결한다. 특히 금지 문구는 같은 뜻의 다른 표현으로 바꾼다.
 11. ## 소제목과 바로 아래 첫 문단의 대상(은행·상품·제도)이 일치하는지 확인한다. 다른 대상의 문단이 끼어 있는 소제목-본문 불일치는 제자리로 옮기거나 소제목을 본문에 맞게 고친다.
@@ -555,7 +555,11 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
             record["raw_preview"] = res["text"][:500]
             continue
         art = validate_post.sanitize_article(new_art, plan["section"])
-        cover_image = attach_media(plan, art)
+        try:
+            cover_image = attach_media(plan, art)
+        except Exception as e:  # noqa: BLE001 — 일시적 이미지 생성 실패로 마감을 중단하거나 글을 버리지 않는다
+            record["steps"].append({"step": f"media_{attempt}", "ok": False,
+                                    "error": f"{type(e).__name__}: {str(e)[:200]}"})
         errors = validate_article(plan, art, constants, cover_image=cover_image)
         record["steps"].append({"step": f"validate_{attempt}", "ok": not errors, "errors": errors[:]})
         if not errors:

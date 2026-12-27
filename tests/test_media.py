@@ -630,3 +630,46 @@ def test_attach_new_post_falls_back_to_ai_and_tries_stock_on_first_body_photo(si
     res2 = pipeline.attach_post(site_root, "trend", "fallback-post", front, body)
     m2 = json.dumps(mf.load_manifest(site_root)["posts"]["fallback-post"], sort_keys=True)
     assert m1 == m2 and res2["mix"] == res["mix"]
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27 실사고 회귀: 본문 사진 2가 AI 검수 탈락을 반복해도 글 전체를 버리지 않는다
+# ---------------------------------------------------------------------------
+
+def test_ensure_photos_keeps_secured_photo_when_second_ai_photo_fails(tmp_path, monkeypatch):
+    root = tmp_path / "site"
+    (root / "assets" / "images" / "posts").mkdir(parents=True)
+    manifest = {"images": {}, "posts": {}}
+    calls = []
+
+    def fake_ai_photo(root_, section, slug, front, item, index, style=None):
+        calls.append(index)
+        if index == 1:
+            return {"kind": "photo-ai", "style": style, "alt": "첫 번째 본문 사진입니다", "caption": "",
+                    "width": 100, "height": 100}
+        raise ai_image.ImageGenError("본문 사진 2 생성 실패(4회 재시도): AI 검수 부적합")
+
+    monkeypatch.setattr(pipeline, "_ai_photo", fake_ai_photo)
+    monkeypatch.setattr(pipeline, "_stock_photo", lambda *a, **k: None)
+    front = {"title": "테스트 제목", "description": "테스트 설명"}
+    entries = pipeline.ensure_photos(
+        root, "trend", "slug-x", front, [{}, {}], 2, manifest,
+        slot_plans=[{"source": "ai", "style": "studio_object"}, {"source": "ai", "style": "watercolor"}])
+    assert calls == [1, 2]
+    assert len(entries) == 1
+    assert entries[0]["url"] == "/assets/images/posts/slug-x/photo-1.jpg"
+
+
+def test_ensure_photos_raises_when_first_photo_fails(tmp_path, monkeypatch):
+    root = tmp_path / "site"
+    (root / "assets" / "images" / "posts").mkdir(parents=True)
+    manifest = {"images": {}, "posts": {}}
+
+    def fake_ai_photo(*a, **k):
+        raise ai_image.ImageGenError("본문 사진 1 생성 실패")
+
+    monkeypatch.setattr(pipeline, "_ai_photo", fake_ai_photo)
+    monkeypatch.setattr(pipeline, "_stock_photo", lambda *a, **k: None)
+    with pytest.raises(ai_image.ImageGenError):
+        pipeline.ensure_photos(root, "trend", "slug-y", {"title": "t", "description": "d"}, [{}], 1, manifest,
+                               slot_plans=[{"source": "ai", "style": "studio_object"}])

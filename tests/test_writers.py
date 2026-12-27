@@ -413,3 +413,36 @@ def test_generate_one_reports_error_when_json_retry_also_fails(tmp_path, monkeyp
     rec = generate.generate_one(plan_path)
     assert rec["ok"] is False and "1차 초안 JSON 파싱 실패" in rec["error"]
     assert sum(1 for s in rec["steps"] if s["step"] == "draft_json_retry") == 1
+
+
+def test_generate_one_continues_when_review_media_attach_fails(tmp_path, monkeypatch):
+    """2026-12-27 실사고: 검수 단계 이미지 생성 예외로 글 전체가 사라지지 않게 한다."""
+    root = tmp_path / "site"
+    (root / "scripts" / "writers").mkdir(parents=True)
+    (root / "content").mkdir()
+    monkeypatch.setattr(generate, "ROOT", root)
+    monkeypatch.setattr(generate, "SCRIPTS_DIR", root / "scripts")
+    plan = {"slug": "media-fail-sample", "section": "fortune", "title": "이미지 예외 처리 테스트 제목",
+            "description": "검수 단계 이미지 예외가 글 생성을 중단하지 않는지 확인하는 설명입니다.",
+            "date": "2026-12-27", "updated": "2026-12-27", "year": 2026,
+            "facts": ["사실 1", "사실 2", "사실 3"]}
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+
+    def fake_call(role, prompt, **kw):
+        return {"ok": True, "text": json.dumps(_article(), ensure_ascii=False), "provider": "fake", "model": "fake"}
+
+    calls = {"n": 0}
+
+    def fake_attach(plan_, art_):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return ""
+        raise RuntimeError("ImageGenError: 본문 사진 2 생성 실패")
+
+    monkeypatch.setattr(generate.llm, "call", fake_call)
+    monkeypatch.setattr(generate, "attach_media", fake_attach)
+    monkeypatch.setattr(generate, "validate_article", lambda *a, **k: [])
+    rec = generate.generate_one(plan_path)
+    assert rec["ok"] is True
+    assert any(s.get("step") == "media_1" and s["ok"] is False for s in rec["steps"])

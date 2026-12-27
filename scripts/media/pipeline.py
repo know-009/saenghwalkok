@@ -962,7 +962,16 @@ def ensure_photos(root: Path, section: str, slug: str, front: dict, plan_photos:
         if slot.get("source") == "stock":
             entry = _stock_photo(root, section, slug, front, item, i, manifest)
         if entry is None:
-            entry = _ai_photo(root, section, slug, front, item, i, style=style)
+            try:
+                entry = _ai_photo(root, section, slug, front, item, i, style=style)
+            except ai_image.ImageGenError as e:
+                # 2026-12-27 실사고: 본문 사진 2가 AI 검수 탈락을 반복하면 글 전체를 버리지 않고,
+                # 이미 확보한 본문 사진(1장 이상)으로 마무리한다(대표+본문 1장+도표 = 2~3장 기준 충족).
+                if entries:
+                    print(f"  ! 본문 사진 {i} 생성 실패({str(e)[:120]}) — 확보한 {len(entries)}장으로 대체",
+                          file=sys.stderr)
+                    break
+                raise
         entry["url"] = url
         entries.append(entry)
     keep = {e["url"] for e in entries}
