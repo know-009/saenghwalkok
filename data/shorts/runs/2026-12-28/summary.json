@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-28",
+ "started_at": "2026-12-28T07:36:12+09:00",
+ "count_requested": 1,
+ "selected": [
+  "issue-brief-2026-12-28"
+ ],
+ "results": [
+  {
+   "date": "2026-12-28",
+   "slug": "issue-brief-2026-12-28",
+   "section": "trend",
+   "status": "quota",
+   "started_at": "2026-12-28T07:36:12+09:00",
+   "title": "배민 상품권 등록 방법과 신세계 현대 백화점 온라인 사용처",
+   "post_url": "https://koktip.com/trend/issue-brief-2026-12-28/",
+   "script": {
+    "cuts": 6,
+    "title": "배민 상품권 등록법과 신세계·현대백화점 온라인 사용처 꿀팁",
+    "llm": {
+     "provider": "gemini",
+     "model": "gemini-3.5-flash-lite",
+     "attempts": 1,
+     "errors_seen": []
+    },
+    "hook": {
+     "text": "아직도 배민 상품권 16자리 등록법 모르셨나요?",
+     "properties": {
+      "specificity": 56,
+      "address": 76,
+      "stakes": 36,
+      "curiosity": 76,
+      "brevity": 100
+     },
+     "verdict": 56,
+     "band": "WORKABLE",
+     "weakest": "stakes",
+     "formula": "질문",
+     "formula_hits": 2
+    }
+   },
+   "comment": {
+    "style": "check",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n상품권 활용법 챙기셨나요? 이미 알고 계셨다면 '알고 있었어요' 한 줄 부탁드려요!"
+   },
+   "error": "모든 TTS 모델 실패: gemini-3.8-flash-tts: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and bi | gemini-3.8-flash-lite-tts: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan "
+  }
+ ],
+ "status": "quota",
+ "finished_at": "2026-12-28T07:36:21+09:00"
+}
