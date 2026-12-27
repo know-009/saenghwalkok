@@ -2,7 +2,7 @@
 """사진 후보 검색·미리보기(큐레이션 보조).
 
 검색 결과를 번호가 붙은 연락용 시트(contact sheet)로 저장해 눈으로 고를 수 있게 한다.
-    python3 scripts/media/probe.py "piggy bank" --name piggy
+    python3 scripts/media/probe.py "tax receipts desk" --name receipts
 """
 from __future__ import annotations
 

@@ -38,7 +38,7 @@ cover_image: /assets/images/posts/hometown-love-donation-2026-guide/cover.jpg
 
 특별재난지역으로 선포된 지자체에 선포일부터 3개월 이내 기부하면 20만원 초과분에 33%가 적용됩니다. 2026년 기부분부터는 10만원 초과~20만원 이하 구간의 공제율이 종전 16.5%에서 44%로 상향됐습니다. 20만원을 기부하면 지난해보다 세액공제가 2만 7,500원 늘어나는 셈입니다.
 
-![핑크색 저금통과 동전 더미, 보라색 선물 상자가 놓인 3D 아이소메트릭 그래픽](/assets/images/posts/hometown-love-donation-2026-guide/photo-1.jpg "고향사랑기부제 혜택을 상징하는 저금통과 답례품 형태의 선물 상자 이미지.")
+![한국 시골 마을 풍경과 모자, 바구니, 사과, 찻그릇이 있는 일러스트](/assets/images/posts/hometown-love-donation-2026-guide/photo-1.jpg "고향사랑기부제와 어울리는 평화로운 한국 시골 마을 풍경입니다.")
 
 ## 10만원이 13만원이 되는 구조와 기부액별 혜택
 
@@ -59,7 +59,7 @@ cover_image: /assets/images/posts/hometown-love-donation-2026-guide/cover.jpg
 
 고향사랑e음 외에도 KB국민은행·IBK기업은행·NH농협은행·신한은행·하나은행 앱과 위기브 등 민간 플랫폼에서 기부할 수 있습니다. 온라인 이용이 어려우면 신분증을 지참하고 농협은행 등 지자체가 지정한 창구를 방문하는 방법도 있습니다. 민간 플랫폼에서 기부했다면 고향사랑e음에 로그인해 기부내역과 답례품을 확인하십시오.
 
-![저금통에 동전이 들어가고 선물 상자가 놓인 일러스트](/assets/images/posts/hometown-love-donation-2026-guide/photo-2.jpg "고향사랑기부제 혜택을 상징하는 저금통과 선물 상자 일러스트입니다.")
+![나무 테이블 위에 놓인 분홍색 리본 선물 상자와 꿀단지, 그리고 마대 자루 일러스트](/assets/images/posts/hometown-love-donation-2026-guide/photo-2.jpg "고향사랑기부제 답례품으로 잘 어울리는 따뜻한 느낌의 선물 상자와 특산품 일러스트입니다.")
 
 ## 답례품 30% 포인트와 연말정산 자동 반영
 

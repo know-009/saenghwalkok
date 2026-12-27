@@ -49,7 +49,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from PIL import Image, ImageOps  # noqa: E402
 
-from media import ai_image, diagrams, manifest as mf, sources, thumbs  # noqa: E402
+from media import ai_image, diagrams, manifest as mf, sources, thumbs, topic_scenes  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 SECTION_LABELS = {
@@ -103,7 +103,7 @@ KEYWORD_EN = {
 }
 SECTION_SCENES = {
     "calendar": [
-        "a blank paper desk calendar next to a cup of coffee and a small green plant on a wooden desk in soft morning light",
+        "a blank paper desk calendar and a small green plant on a wooden desk in soft morning light",
         "a cozy home entryway with a tote bag and neatly arranged shoes near the door, warm morning sunlight",
         "a bright kitchen table with a bowl of tangerines and a simple teapot, gentle daylight",
     ],
@@ -113,14 +113,14 @@ SECTION_SCENES = {
         "hands holding a set of house keys over a wooden table, soft natural light",
     ],
     "trend": [
-        "a warm cup of coffee on a cafe table by a window with soft daylight and a blurred street outside",
+        "a morning city street with pedestrians crossing, soft daylight, shallow depth of field",
         "an open blank notebook and a pen on a wooden desk near a sunlit window with a green plant",
         "a quiet apartment balcony at dusk with small potted plants and warm string lights",
     ],
     "schedule": [
-        "a clear glass jar filled with coins next to a small green plant on a wooden desk, soft daylight",
-        "stacked coins and a simple ceramic piggy bank on a clean wooden table, warm light",
-        "a tidy desk with a closed plain notebook, a coin jar and a house key, morning light",
+        "a modern bank counter interior with a small desk lamp and a plain ledger, no signs, soft daylight",
+        "a calculator and stacked paper folders on a clean wooden desk, warm light",
+        "a tidy desk with a closed plain notebook, a pen and a house key, morning light",
     ],
     "fortune": [
         "a serene Korean river valley at sunrise with soft mist and golden light, wide landscape",
@@ -129,8 +129,8 @@ SECTION_SCENES = {
     ],
     "tools": [
         "a simple calculator, a pencil and a blank notebook on a clean wooden desk, soft daylight",
-        "a smartphone resting next to a cup of tea and a small green plant on a wooden table",
-        "a tidy desk corner with a calculator, coins and a tiny potted succulent, warm daylight",
+        "a smartphone resting on a wooden table beside a small green plant, soft daylight",
+        "a tidy desk corner with a calculator and a tiny potted succulent, warm daylight",
     ],
 }
 
@@ -142,14 +142,20 @@ SECTION_COVER_FALLBACK_STYLE = {"fortune": "watercolor"}   # 스톡 실패 시 �
 STOCK_MODE_ENV = "MEDIA_STOCK"
 MAX_STOCK_QUERIES = 3
 MAX_STOCK_DOWNLOADS = 5
+# 분야별 최후 폴백 검색어 — 주제별 검색어(topic_scenes)가 없을 때만 영문 키워드 뒤에 하나를 덧붙인다.
+# 2026-12-27: 저금통(piggy bank)·머그컵(mug of tea) 같은 고정 소품 예시가 모든 글에 반복돼 제거했다.
 STOCK_DEFAULT_QUERIES = {
-    "calendar": ["desk calendar coffee cup", "notebook pen wooden desk", "morning kitchen table"],
-    "subsidy": ["house keys contract documents", "piggy bank coins desk", "official documents folder pen"],
-    "trend": ["coffee cup cafe window", "open notebook pen window", "smartphone coffee table"],
-    "schedule": ["piggy bank coins jar", "stacked coins wooden table", "calculator notebook desk"],
+    "calendar": ["desk calendar plant", "wall calendar kitchen", "planner notebook desk"],
+    "subsidy": ["public service center counter", "house keys wooden table", "official documents folder pen"],
+    "trend": ["korean city street morning", "korean neighborhood alley", "blank notebook wooden desk"],
+    "schedule": ["bank counter interior", "calculator documents desk", "planner notebook desk"],
     "fortune": ["full moon night sky", "plum blossom vase", "sunrise mist mountain"],
-    "tools": ["calculator notebook desk", "smartphone tea desk", "coins calculator table"],
+    "tools": ["calculator notebook desk", "smartphone wooden table", "pencil ruler desk"],
 }
+
+# 대표 이미지가 AI로 대체될 때 번갈아 쓰는 실사 계열 화풍(2026-12-27).
+# 최근 발행 글의 대표가 같은 AI 화풍이면 다음 화풍으로 넘어가 연속 배정을 막는다. 운세 대표는 수채화 고정.
+COVER_AI_STYLE_POOL = ("editorial_photo", "studio_object")
 
 
 def stock_enabled() -> bool:
@@ -161,27 +167,130 @@ def _mix_seed(slug: str, section: str) -> int:
     return int(hashlib.sha256(f"{section}:{slug}".encode("utf-8")).hexdigest()[:8], 16)
 
 
-def plan_mix(slug: str, section: str, n_photos: int, sp: dict) -> dict:
-    """글 한 편의 슬롯별 유형·화풍 배정(결정적·재현 가능).
+def _pick_cover_ai_style(section: str, recent: list[dict] | None) -> str:
+    """대표 AI 화풍 — 최근 두 편이 쓴 화풍은 피해 연속 배정을 막는다(운세는 수채화 고정)."""
+    if section == "fortune":
+        return SECTION_COVER_FALLBACK_STYLE.get(section, ai_image.DEFAULT_AI_STYLE)
+    pool = COVER_AI_STYLE_POOL
+    recent_ai = [str(r.get("cover_ai_style") or "") for r in (recent or [])]
+    recent_ai = [s for s in recent_ai if s]
+    if not recent_ai:
+        return pool[0]
+    last_two = recent_ai[:2]
+    for st in pool:
+        if st not in last_two:
+            return st
+    # 최근 두 편이 풀 전체를 써 버렸다면 바로 앞 글과 다른 화풍을 고른다
+    return pool[1] if pool[0] == recent_ai[0] else pool[0]
 
-    - 대표(auto): 스톡 실사 우선 → 실패 시 AI(기본 자연광 실사, 운세는 수채화)
-    - 본문 사진: 화풍 4종(수채화·3D·플랫·스튜디오)을 분야·slug 해시로 회전해 서로 다른 화풍 배정
+
+def _pick_composition(style: str, seed: int, recent_comps: list | tuple | set = (), salt: int = 0) -> int:
+    """화풍별 구도(compositions) 순환 인덱스 — 최근 글에서 쓴 구도는 피한다."""
+    comps = (ai_image.AI_STYLES.get(style) or {}).get("compositions") or ("",)
+    n = max(1, len(comps))
+    base = (seed // (salt + 1) + salt * 5) % n
+    used = {int(c) for c in recent_comps if isinstance(c, (int, float))}
+    for k in range(n):
+        c = (base + k) % n
+        if c not in used:
+            return c
+    return base
+
+
+def plan_mix(slug: str, section: str, n_photos: int, sp: dict, recent: list[dict] | None = None) -> dict:
+    """글 한 편의 슬롯별 유형·화풍·구도 배정(결정적·재현 가능).
+
+    - 대표(auto): 스톡 실사 우선 → 실패 시 AI(실사 계열 화풍 2종을 최근 글과 번갈아; 운세는 수채화)
+    - 본문 사진: 화풍 4종(수채화·3D·플랫·스튜디오)을 분야·slug 해시로 회전하되 대표 AI 화풍과
+      최근 글의 본문 사진 1 화풍은 피해 서로 다른 화풍 배정
+    - recent: 최근 발행 글의 화풍·구도 기록(최신순) — 같은 화풍·구도의 연속 배정 회피용
     - 대표가 수동 지정(card·photo)이면 본문은 AI 화풍만 쓴다.
     """
     ctype = str((sp.get("cover") or {}).get("type") or "ai").strip().lower()
     seed = _mix_seed(slug, section)
-    rot = list(STYLIZED_STYLES)
-    r = seed % len(rot)
-    rot = rot[r:] + rot[:r]
-    photos = [{"slot": i + 1, "source": "ai", "style": rot[i % len(rot)]} for i in range(n_photos)]
+    ai_style = _pick_cover_ai_style(section, recent)
+    pool = [s for s in STYLIZED_STYLES if s != ai_style] or list(STYLIZED_STYLES)
+    r = seed % len(pool)
+    rot = pool[r:] + pool[:r]
+    recent_photo1 = [str((rec.get("photo_styles") or [""])[0] or "") for rec in (recent or [])]
+    avoid = {ai_style} | {s for s in recent_photo1[:2] if s}
+    for shift in range(len(rot)):
+        if rot[shift] not in avoid:
+            rot = rot[shift:] + rot[:shift]
+            break
+    recent_photo_comps = [rec.get("photo_compositions") or [] for rec in (recent or [])[:2]]
+
+    def photo_comp(style: str, i: int) -> int:
+        used = [comps[i] for comps in recent_photo_comps if i < len(comps) and comps[i] is not None]
+        return _pick_composition(style, seed, used, salt=i + 1)
+
+    photos = [{"slot": i + 1, "source": "ai", "style": rot[i % len(rot)],
+               "composition": photo_comp(rot[i % len(rot)], i)} for i in range(n_photos)]
+    recent_cover_comps = [rec.get("cover_composition") for rec in (recent or [])[:2]]
+    cover_comp = _pick_composition(ai_style, seed, recent_cover_comps, salt=0)
     if ctype == "card":
-        cover = {"source": "card", "style": "card", "ai_style": ai_image.DEFAULT_AI_STYLE}
+        cover = {"source": "card", "style": "card", "ai_style": ai_image.DEFAULT_AI_STYLE, "composition": 0}
     elif ctype == "photo":
-        cover = {"source": "manual", "style": "real_photo", "ai_style": ai_image.DEFAULT_AI_STYLE}
+        cover = {"source": "manual", "style": "real_photo", "ai_style": ai_image.DEFAULT_AI_STYLE, "composition": 0}
     else:
-        ai_style = SECTION_COVER_FALLBACK_STYLE.get(section, ai_image.DEFAULT_AI_STYLE)
-        cover = {"source": "stock", "style": "real_photo", "ai_style": ai_style}
+        cover = {"source": "stock", "style": "real_photo", "ai_style": ai_style, "composition": cover_comp}
     return {"cover": cover, "photos": photos, "seed": seed}
+
+
+def recent_usage(root: Path, slug: str, manifest: dict, limit: int = 8) -> list[dict]:
+    """최근 발행 글의 화풍·구도·주제 사용 기록(최신순). 연속 배정 회피 로직의 입력.
+
+    정렬: 글 date 내림차순 → 같은 날이면 대표 이미지 파일 수정시각(생성 순서) 내림차순.
+    """
+    try:
+        from markdown_lite import parse_front_matter  # noqa: E402
+    except Exception:  # noqa: BLE001
+        return []
+    rows: list[tuple] = []
+    for sec, p in iter_posts(root):
+        if p.stem == slug:
+            continue
+        try:
+            front, _body = parse_front_matter(p.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        pm = (manifest.get("posts") or {}).get(p.stem) or {}
+        mtime = 0.0
+        cover_url = pm.get("cover") or ""
+        if cover_url:
+            try:
+                fp = mf.url_to_disk(cover_url, root)
+                mtime = fp.stat().st_mtime if fp.is_file() else 0.0
+            except ValueError:
+                pass
+        rows.append((str(front.get("date") or ""), mtime, p.stem, sec, front, pm))
+    rows.sort(key=lambda r: (r[0], r[1], r[2]), reverse=True)
+    out: list[dict] = []
+    for date, _mtime, s, sec, front, pm in rows[:limit]:
+        mix = pm.get("mix") or {}
+        plan = pm.get("image_plan") or {}
+        cplan = plan.get("cover") or {}
+        photos_plan = plan.get("photos") or []
+        cover_ai = str(cplan.get("style") or "")
+        if cover_ai not in ai_image.AI_STYLES:
+            cover_ai = ""
+        topic = str(cplan.get("topic") or "")
+        if not topic:
+            t = topic_scenes.match_topic(front.get("title", ""), str(front.get("description") or ""),
+                                         front.get("summary") or [])
+            topic = t["id"] if t else ""
+        out.append({
+            "slug": s, "section": sec, "date": date,
+            "cover_kind": (mix.get("cover") or {}).get("kind", ""),
+            "cover_style": (mix.get("cover") or {}).get("style", ""),
+            "cover_ai_style": cover_ai,
+            "cover_composition": cplan.get("composition"),
+            "cover_scene": str(cplan.get("prompt") or "")[:120],
+            "photo_styles": [x.get("style", "") for x in (mix.get("photos") or [])],
+            "photo_compositions": [x.get("composition") for x in photos_plan],
+            "topic": topic,
+        })
+    return out
 
 
 def _external_keys(meta: dict) -> set[str]:
@@ -209,7 +318,11 @@ def _stock_conflict(c: dict, manifest: dict, slug: str) -> bool:
 
 
 def _stock_queries(front: dict, section: str, item: dict) -> list[str]:
-    """스톡 검색어 목록 — 기획(stock_query) → 영문 키워드 → 분야 기본 검색어 순."""
+    """스톡 검색어 목록 — 주제 장면 검색어(기획 stock_query) → 주제 사전 검색어 우선.
+
+    주제 사전(topic_scenes)에 맞는 글은 그 주제의 구체 사물 검색어만 쓴다.
+    맞지 않으면 기획 검색어 → 영문 키워드 → 분야 최후 폴백 1개 순.
+    """
     out: list[str] = []
     sq = str((item or {}).get("stock_query") or "").strip()
     if sq:
@@ -217,15 +330,24 @@ def _stock_queries(front: dict, section: str, item: dict) -> list[str]:
     title = clean_inline(front.get("title", ""))
     desc = clean_inline(front.get("description", ""))
     summary = " ".join(clean_inline(s) for s in (front.get("summary") or []) if str(s).strip())
+    topic = topic_scenes.match_topic(title, desc, front.get("summary") or [])
+    if topic:
+        for q in topic["stock"]:
+            if q not in out:
+                out.append(q)
+            if len(out) >= MAX_STOCK_QUERIES:
+                break
+        return out[:MAX_STOCK_QUERIES]
     kws = [k.strip() for k in _keywords_en(title + " " + desc + " " + summary).split(",") if k.strip()]
     for k in kws[:2]:
-        if k not in out:
+        if k not in out and len(out) < MAX_STOCK_QUERIES - 1:
             out.append(k)
     for q in STOCK_DEFAULT_QUERIES.get(section, STOCK_DEFAULT_QUERIES["trend"]):
         if len(out) >= MAX_STOCK_QUERIES:
             break
         if q not in out:
             out.append(q)
+            break  # 분야 폴백은 최후 1개만
     return out[:MAX_STOCK_QUERIES]
 
 
@@ -398,38 +520,6 @@ def _keywords_en(text: str) -> str:
     return ", ".join(found[:3])
 
 
-KEYWORD_SCENES = {
-    "난방": "a portable radiator and a folded warm blanket next to a window with frost and a steaming mug of tea, warm cozy winter light",
-    "에너지": "a portable radiator and a folded warm blanket next to a window with frost and a steaming mug of tea, warm cozy winter light",
-    "전기요금": "a small bedside lamp and an electric heater beside a cozy frosty winter window, evening light",
-    "가스요금": "a portable heater and a warm blanket beside a frosted window with a steaming cup of tea",
-    "최저임금": "stacked coins next to a time clock on a clean wooden desk, soft daylight",
-    "공모주": "a stack of plain envelopes and a pen beside a small potted plant on a wooden desk",
-    "설날": "a snowy traditional Korean hanok roof with warm lantern light at dusk, gentle snow falling",
-    "꿈": "a serene bedroom at night with a soft moonlit window and a small dreamcatcher, calm blue tones",
-    "삼재": "a traditional Korean tiled roof under a clear winter sky, serene landscape",
-    "사주": "a traditional Korean ink painting style scene of a plum branch and a full moon",
-    "일진": "a sunrise over a quiet Korean river valley with soft morning mist",
-    "캘린더": "a blank desk calendar with a pen and a cup of tea on a wooden desk in soft morning light",
-    "보험": "a small umbrella and a plain paper folder on a clean wooden desk, soft daylight",
-    "육아": "a wooden toy block and a soft knitted blanket on a bright nursery floor",
-    "출산": "a small knitted baby bootie and a soft folded blanket on a white bed, soft daylight",
-    "예금": "stacked coins and a simple ceramic piggy bank on a clean wooden desk, soft daylight",
-    "적금": "a clear glass jar filling with coins next to a small green plant on a wooden desk",
-    "공시": "a clean desk with a closed plain notebook and a cup of coffee by a sunlit window",
-    "복지": "a small ceramic house model and a set of house keys on a clean wooden desk",
-    "지원금": "a small ceramic house model next to a plain folder and a set of keys on a wooden desk",
-}
-
-
-def _keyword_scene(text: str) -> str | None:
-    """글 제목·설명의 핵심어에 맞는 구체적 장면(폴백 프롬프트용)."""
-    for ko, scene in KEYWORD_SCENES.items():
-        if ko in text:
-            return scene
-    return None
-
-
 def _fallback_stock_query(front: dict, section: str, idx: int) -> str:
     title = clean_inline(front.get("title", ""))
     desc = clean_inline(front.get("description", ""))
@@ -442,7 +532,7 @@ def _fallback_stock_query(front: dict, section: str, idx: int) -> str:
 
 
 def fallback_plan(front: dict, section: str, body: str, n_photos: int, slots: list[dict] | None = None) -> dict:
-    """Gemini 기획 실패 시: 분야별 장면 + 주제 키워드 + 슬롯 화풍으로 영문 프롬프트를 만든다."""
+    """주제 사전·Gemini 기획이 모두 없을 때: 분야별 장면 + 주제 키워드 + 슬롯 화풍으로 영문 프롬프트를 만든다."""
     title = clean_inline(front.get("title", ""))
     desc = clean_inline(front.get("description", ""))
     summary = [clean_inline(s) for s in (front.get("summary") or []) if str(s).strip()]
@@ -450,7 +540,6 @@ def fallback_plan(front: dict, section: str, body: str, n_photos: int, slots: li
     scenes = SECTION_SCENES.get(section, SECTION_SCENES["trend"])
     h2s = content_h2_titles(body)
     seed_off = int(hashlib.sha256(title.encode("utf-8")).hexdigest()[:4], 16) % len(scenes)
-    kw_scene = _keyword_scene(title + " " + desc + " " + " ".join(summary))
     slots = list(slots or ai_image.default_slots(n_photos))
     cover_style = next((s.get("style") for s in slots if s.get("role") == "cover"), ai_image.DEFAULT_AI_STYLE)
     photo_styles = [s.get("style") for s in slots if s.get("role") == "photo"][:n_photos]
@@ -459,20 +548,24 @@ def fallback_plan(front: dict, section: str, body: str, n_photos: int, slots: li
 
     def one(i: int, alt_fallback: str, style: str) -> dict:
         scene = scenes[(seed_off + i) % len(scenes)]
-        if i == 0 and kw_scene:
-            scene = kw_scene
-        extra = f", inspired by {kw}" if kw else ""
+        extra = f", related to {kw}" if kw else ""
         prompt = f"{scene}{extra}"
         alt = f"{title} — {alt_fallback}" if title else alt_fallback
         caption = (f"{h2s[i % len(h2s)]} 부분을 설명하는 이미지입니다." if h2s else "글의 내용을 담은 이미지입니다.")
-        return {"prompt": prompt, "alt": clean_inline(alt)[:70], "caption": clean_inline(caption)[:70],
-                "style": style, "stock_query": _fallback_stock_query(front, section, i)}
+        item = {"prompt": prompt, "alt": clean_inline(alt)[:70], "caption": clean_inline(caption)[:70],
+                "style": style, "stock_query": _fallback_stock_query(front, section, i), "topic": ""}
+        slot = slots[i] if i < len(slots) else {}
+        if slot.get("composition") is not None:
+            item["composition"] = int(slot["composition"])
+        return item
 
     return {
         "cover": one(0, "대표 이미지", cover_style or ai_image.DEFAULT_AI_STYLE),
         "photos": [one(i + 1, f"본문 사진 {i + 1}", photo_styles[i]) for i in range(n_photos)],
         "model": "fallback-template",
         "planned_at": today_kst(),
+        "topic": "",
+        "topic_version": topic_scenes.TOPIC_VERSION,
     }
 
 
@@ -480,6 +573,8 @@ def _plan_matches_styles(previous: dict | None, slots: list[dict] | None, n_phot
     if not previous or not isinstance(previous.get("photos"), list) or len(previous["photos"]) < n_photos \
             or not isinstance(previous.get("cover"), dict):
         return False
+    if previous.get("topic_version") != topic_scenes.TOPIC_VERSION:
+        return False  # 주제 장면 개편 이전의 기획은 재사용하지 않는다
     if not slots:
         return True
     cstyle = next((s.get("style") for s in slots if s.get("role") == "cover"), None)
@@ -493,23 +588,56 @@ def _plan_matches_styles(previous: dict | None, slots: list[dict] | None, n_phot
     return True
 
 
+def _apply_slot_fields(plan: dict, slots: list[dict] | None) -> None:
+    """슬롯에 배정된 구도(composition)·화풍을 기획 항목에 채운다."""
+    slots = slots or []
+    items = [plan.get("cover")] + list(plan.get("photos") or [])
+    for i, item in enumerate(items):
+        if not isinstance(item, dict) or not item:
+            continue
+        if i < len(slots) and isinstance(slots[i], dict):
+            slot = slots[i]
+            if slot.get("composition") is not None:
+                item["composition"] = int(slot["composition"])
+            if slot.get("style") and not item.get("style"):
+                item["style"] = slot["style"]
+        item.setdefault("topic", plan.get("topic") or "")
+
+
 def media_plan_for(root: Path, section: str, slug: str, front: dict, body: str, n_photos: int,
-                   previous: dict | None = None, slots: list[dict] | None = None) -> dict:
-    """글 이미지 기획(프롬프트·alt·캡션·스톡 검색어)을 얻는다. 이전 기획이 사진 수·화풍과 맞으면 재사용."""
+                   previous: dict | None = None, slots: list[dict] | None = None,
+                   recent: list[dict] | None = None) -> dict:
+    """글 이미지 기획(프롬프트·alt·캡션·스톡 검색어)을 얻는다. 이전 기획이 사진 수·화풍과 맞으면 재사용.
+
+    우선순위: 제목 핵심 주제의 구체 장면 사전(topic_scenes) → Gemini 기획 → 폴백 프롬프트.
+    최근 발행 글에서 쓴 주제(avoid_topics)·장면은 피한다.
+    """
     if _plan_matches_styles(previous, slots, n_photos):
         return {"cover": previous["cover"], "photos": previous["photos"][:n_photos],
                 "model": previous.get("model", ""), "planned_at": previous.get("planned_at", ""),
+                "topic": previous.get("topic", ""),
+                "topic_version": previous.get("topic_version"),
                 "slots": previous.get("slots") or slots}
     title = front.get("title", "")
-    plan = None
-    try:
-        plan = ai_image.plan_media(title, front.get("description", ""), front.get("summary") or [],
-                                   SECTION_LABELS.get(section, "생활콕"), content_h2_titles(body), n_photos,
-                                   slots=slots)
-    except Exception as e:  # noqa: BLE001 — 기획 실패는 폴백 프롬프트로
-        print(f"  ! 이미지 기획(Gemini) 실패({type(e).__name__}) — 폴백 프롬프트 사용: {slug}", file=sys.stderr)
+    recent = recent or []
+    avoid_topics = [str(r.get("topic") or "") for r in recent if r.get("topic")]
+    plan = topic_scenes.topic_plan(title, front.get("description", ""), front.get("summary") or [],
+                                   n_photos, slots=slots, avoid_topics=avoid_topics)
+    if plan is None:
+        try:
+            avoid_scenes = [str(r.get("cover_scene") or "") for r in recent[:3] if r.get("cover_scene")]
+            plan = ai_image.plan_media(title, front.get("description", ""), front.get("summary") or [],
+                                       SECTION_LABELS.get(section, "생활콕"), content_h2_titles(body), n_photos,
+                                       slots=slots, avoid_scenes=avoid_scenes)
+        except Exception as e:  # noqa: BLE001 — 기획 실패는 폴백 프롬프트로
+            print(f"  ! 이미지 기획(Gemini) 실패({type(e).__name__}) — 폴백 프롬프트 사용: {slug}", file=sys.stderr)
     if not plan:
         plan = fallback_plan(front, section, body, n_photos, slots=slots)
+    plan.setdefault("topic_version", topic_scenes.TOPIC_VERSION)
+    plan.setdefault("topic", "")
+    if not plan.get("planned_at"):
+        plan["planned_at"] = today_kst()
+    _apply_slot_fields(plan, slots)
     return plan
 
 
@@ -544,8 +672,12 @@ def _generate_checked(slug: str, seed_index: int, item: dict, gen_w: int, gen_h:
     best: tuple[float, Image.Image, dict] | None = None
     last_reason = "생성 실패"
     cur_prompt = base_prompt
+    variant = seed_index
+    comp = item.get("composition")
+    if isinstance(comp, int) or (isinstance(comp, str) and str(comp).isdigit()):
+        variant = int(comp)  # 슬롯별 구도(compositions) — 최근 글과 같은 구도를 피해 배정된 값
     for attempt in range(4):
-        prompt = ai_image.final_prompt(cur_prompt, attempt, style=style, variant=seed_index)
+        prompt = ai_image.final_prompt(cur_prompt, attempt, style=style, variant=variant)
         seed = ai_image.slug_seed(slug, seed_index * 10 + attempt)
         try:
             gen = ai_image.generate_image(prompt, gen_w, gen_h, seed)
@@ -1108,10 +1240,12 @@ def attach_post(root: Path, section: str, slug: str, front: dict, body: str, *,
     prev_post = manifest["posts"].get(slug) or {}
     n_photos = desired_photo_count(body, (spec or {}).get("photo_count") or sp.get("photo_count"))
 
-    # 슬롯별 유형·화풍 배정(스톡 실사 + AI 다중 화풍 + 도표)
-    mix = plan_mix(slug, section, n_photos, sp)
-    plan_slots = [{"role": "cover", "style": mix["cover"]["ai_style"]}] + [
-        {"role": "photo", "style": ps["style"]} for ps in mix["photos"]]
+    # 슬롯별 유형·화풍·구도 배정(스톡 실사 + AI 다중 화풍 + 도표). 최근 발행 글의 화풍·주제를 피한다.
+    recent = recent_usage(root, slug, manifest)
+    mix = plan_mix(slug, section, n_photos, sp, recent=recent)
+    plan_slots = [{"role": "cover", "style": mix["cover"]["ai_style"],
+                   "composition": mix["cover"].get("composition", 0)}] + [
+        {"role": "photo", "style": ps["style"], "composition": ps.get("composition", i)} for i, ps in enumerate(mix["photos"])]
 
     prev_cover_entry = manifest["images"].get(prev_post.get("cover")) if prev_post.get("cover") else None
     need_cover = force or not (prev_cover_entry and _reusable(
@@ -1127,7 +1261,8 @@ def attach_post(root: Path, section: str, slug: str, front: dict, body: str, *,
     plan = None
     prev_plan = prev_post.get("image_plan") if not force else None
     if need_cover or need_photos_any:
-        plan = media_plan_for(root, section, slug, front, body, n_photos, prev_plan, slots=plan_slots)
+        plan = media_plan_for(root, section, slug, front, body, n_photos, prev_plan, slots=plan_slots,
+                              recent=recent)
     plan_cover = (plan or {}).get("cover")
     plan_photos = (plan or {}).get("photos") or []
 
@@ -1174,6 +1309,8 @@ def attach_post(root: Path, section: str, slug: str, front: dict, body: str, *,
     if plan:
         post_meta["image_plan"] = {"cover": plan["cover"], "photos": plan["photos"][:n_photos],
                                    "model": plan.get("model", ""), "planned_at": plan.get("planned_at", ""),
+                                   "topic": plan.get("topic", ""),
+                                   "topic_version": plan.get("topic_version"),
                                    "slots": plan_slots}
     elif prev_post.get("image_plan"):
         post_meta["image_plan"] = prev_post["image_plan"]

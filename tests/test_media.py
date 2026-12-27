@@ -17,7 +17,7 @@ if str(REPO / "scripts") not in sys.path:
 import build as site_build  # noqa: E402
 import markdown_lite as md  # noqa: E402
 import validate_post  # noqa: E402
-from media import ai_image, diagrams, manifest as mf, pipeline, thumbs  # noqa: E402
+from media import ai_image, diagrams, manifest as mf, pipeline, thumbs, topic_scenes  # noqa: E402
 
 SAMPLE = REPO / "content" / "tools" / "2027-minimum-wage.md"
 
@@ -621,9 +621,14 @@ def test_attach_new_post_falls_back_to_ai_and_tries_stock_on_first_body_photo(si
              "summary": ["인상: 평균 3.2%", "시행: 1월 1일", "확인: 공식 공고"]}
     res = pipeline.attach_post(site_root, "trend", "fallback-post", front, body)
     mix = res["mix"]
-    assert mix["cover"]["kind"] == "cover-ai" and mix["cover"]["style"] == "editorial_photo"
+    assert mix["cover"]["kind"] == "cover-ai"
+    assert mix["cover"]["style"] in ai_image.AI_STYLES
+    # 최근 발행 글 대표 화풍을 연달아 배정하지 않는다(2026-12-27 회피 로직)
+    recent = pipeline.recent_usage(site_root, "fallback-post", mf.load_manifest(site_root))
+    assert mix["cover"]["style"] != recent[0]["cover_ai_style"]
     assert mix["photos"][0]["kind"] == "photo-ai"
     assert mix["photos"][0]["style"] != mix["cover"]["style"]
+    assert mix["photos"][0]["style"] != (recent[0]["photo_styles"] or [""])[0]
     # 다시 실행해도(force 아님) 같은 이미지를 재사용하고 마크다운은 변하지 않는다
     text1 = (site_root / "content" / "subsidy" / "new-mixed-post.md") if False else None
     m1 = json.dumps(mf.load_manifest(site_root)["posts"]["fallback-post"], sort_keys=True)
@@ -673,3 +678,116 @@ def test_ensure_photos_raises_when_first_photo_fails(tmp_path, monkeypatch):
     with pytest.raises(ai_image.ImageGenError):
         pipeline.ensure_photos(root, "trend", "slug-y", {"title": "t", "description": "d"}, [{}], 1, manifest,
                                slot_plans=[{"source": "ai", "style": "studio_object"}])
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27 제목 주제 기반 장면 선택 개편: 고정 예시 제거 · 슬롯별 장면 분리 · 최근 글 회피
+# ---------------------------------------------------------------------------
+
+def test_stock_default_queries_remove_fixed_examples():
+    blob = " ".join(q for qs in pipeline.STOCK_DEFAULT_QUERIES.values() for q in qs).lower()
+    assert "piggy" not in blob and "mug" not in blob and "tea" not in blob and "coffee" not in blob
+    assert all(len(q.split()) >= 2 for qs in pipeline.STOCK_DEFAULT_QUERIES.values() for q in qs)
+
+
+def test_topic_scenes_convert_title_into_distinct_slot_scenes():
+    cases = {
+        "연말정산 12월 31일 전 챙길 절세 꿀팁 — 연금저축·IRP 900만원": ("yearend-tax", ("receipt", "document", "envelope")),
+        "고향사랑기부제 10만원 내고 13만원 환급…12월 31일 전 신청 방법": ("hometown-donation", ("basket", "village", "gift box")),
+        "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령": ("cold-wave", ("thermometer", "snow", "pipes")),
+    }
+    slots = [{"role": "cover", "style": "editorial_photo", "composition": 0},
+             {"role": "photo", "style": "watercolor", "composition": 1},
+             {"role": "photo", "style": "flat_illustration", "composition": 2}]
+    for title, (tid, needles) in cases.items():
+        plan = topic_scenes.topic_plan(title, "", [], 2, slots=slots)
+        assert plan is not None and plan["topic"] == tid, title
+        prompts = [plan["cover"]["prompt"]] + [p["prompt"] for p in plan["photos"]]
+        stocks = [plan["cover"]["stock_query"]] + [p["stock_query"] for p in plan["photos"]]
+        assert len(set(prompts)) == 3 and len(set(stocks)) == 3  # 슬롯마다 다른 장면·검색어
+        for prompt, needle in zip(prompts, needles):
+            assert needle in prompt.lower(), (title, needle, prompt)
+            assert "piggy" not in prompt.lower()
+        assert [plan["cover"].get("composition")] + [p.get("composition") for p in plan["photos"]] == [0, 1, 2]
+        # 같은 주제가 최근 글에 있었으면 장면을 한 칸 돌려 대표 장면이 겹치지 않는다
+        rotated = topic_scenes.topic_plan(title, "", [], 2, slots=slots, avoid_topics=[tid])
+        assert rotated["cover"]["prompt"] != plan["cover"]["prompt"]
+        assert rotated["cover"]["prompt"] == plan["photos"][0]["prompt"]  # 장면을 한 칸 돌림
+        assert set([rotated["cover"]["prompt"]] + [p["prompt"] for p in rotated["photos"]]) == set(prompts)
+
+
+def test_plan_mix_avoids_recent_cover_and_photo1_styles_and_composition():
+    recent = [{"slug": "prev", "cover_ai_style": "editorial_photo", "cover_composition": 0,
+               "photo_styles": ["isometric_3d", "watercolor"], "photo_compositions": [1, 2], "topic": "yearend-tax"},
+              {"slug": "prev2", "cover_ai_style": "studio_object", "cover_composition": 1,
+               "photo_styles": ["flat_illustration"], "photo_compositions": [0], "topic": "cold-wave"}]
+    sp = {"cover": {"type": "ai"}}
+    mix = pipeline.plan_mix("avoid-test", "subsidy", 2, sp, recent=recent)
+    # 최근 두 편이 풀(editorial_photo·studio_object)을 다 썼으면 바로 앞 글과 다른 화풍을 고른다
+    assert mix["cover"]["ai_style"] == "studio_object" and mix["cover"]["ai_style"] != recent[0]["cover_ai_style"]
+    assert mix["cover"]["composition"] not in {0}
+    styles = [p["style"] for p in mix["photos"]]
+    assert len(set(styles)) == 2 and all(s in ai_image.STYLIZED_AI_STYLES for s in styles)
+    assert styles[0] != recent[0]["photo_styles"][0] and styles[0] != recent[1]["photo_styles"][0]
+    assert styles[0] != mix["cover"]["ai_style"]
+    # 운세 대표는 수채화 고정(최근 글이 수채화여도 유지), 본문 화풍에서는 수채화를 뺀다
+    fmix = pipeline.plan_mix("fortune-x", "fortune", 2, sp, recent=[{"cover_ai_style": "watercolor"}])
+    assert fmix["cover"]["ai_style"] == "watercolor"
+    assert "watercolor" not in [p["style"] for p in fmix["photos"]]
+
+
+def test_recent_usage_lists_posts_excluding_self_newest_first(site_root):
+    manifest = mf.load_manifest(site_root)
+    rows = pipeline.recent_usage(site_root, "yearend-tax-2026-december-checklist", manifest, limit=6)
+    assert rows and all(r["slug"] != "yearend-tax-2026-december-checklist" for r in rows)
+    dates = [r["date"] for r in rows]
+    assert dates == sorted(dates, reverse=True)
+    assert any(r["topic"] for r in rows)
+
+
+def test_plan_media_prompt_removes_fixed_examples_and_adds_avoid_scenes(monkeypatch):
+    captured = {}
+    reply = {
+        "cover": {"prompt": "a stack of paper receipts on a wooden desk, soft daylight", "alt": "영수증이 놓인 책상",
+                  "caption": "영수증 더미가 놓인 책상입니다.", "stock_query": "receipts desk"},
+        "photos": [
+            {"prompt": "document folders and calculator on a clean desk, soft daylight", "alt": "서류철과 계산기",
+             "caption": "서류철이 놓인 책상입니다.", "stock_query": "document folders"},
+            {"prompt": "manila envelope with papers on a wooden table, morning light", "alt": "영수증 봉투",
+             "caption": "봉투에 담긴 서류입니다.", "stock_query": "envelope papers"},
+        ],
+    }
+
+    def fake_call(model, payload, timeout=90, retries=2):
+        captured["prompt"] = payload["contents"][0]["parts"][0]["text"]
+        return {"candidates": [{"content": {"parts": [{"text": json.dumps(reply, ensure_ascii=False)}]}}]}
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(ai_image, "_gemini_call", fake_call)
+    plan = ai_image.plan_media("연말정산 12월 31일 절세", "연말정산 안내", ["핵심: 연금저축"], "지원금·정책",
+                               ["마감", "공제"], 2, avoid_scenes=["a snowy street with thermometer"])
+    assert plan is not None and len(plan["photos"]) == 2
+    p = captured["prompt"]
+    assert "piggy bank" not in p.lower() and "mug of tea" not in p.lower()
+    assert "연말정산 → 영수증" in p and "고향사랑기부제·답례품" in p and "한파·폭설" in p
+    assert "a snowy street with thermometer" in p
+
+
+def test_attach_post_uses_title_topic_scenes_when_regenerating(site_root, monkeypatch):
+    _patch_ai(monkeypatch)
+    path = site_root / "content" / "subsidy" / "yearend-tax-2026-december-checklist.md"
+    res = pipeline.attach_markdown_text(path.read_text(encoding="utf-8"), site_root, "subsidy",
+                                        "yearend-tax-2026-december-checklist", force=True)
+    m = mf.load_manifest(site_root)
+    plan = m["posts"]["yearend-tax-2026-december-checklist"]["image_plan"]
+    assert plan.get("topic") == "yearend-tax" and plan.get("topic_version") == topic_scenes.TOPIC_VERSION
+    prompts = [e["prompt"] for u, e in m["images"].items()
+               if u.startswith("/assets/images/posts/yearend-tax-2026-december-checklist/") and e.get("prompt")]
+    assert len(prompts) == 3
+    assert all("piggy" not in p.lower() for p in prompts)
+    assert any("receipts" in p.lower() for p in prompts) and any("document folders" in p.lower() for p in prompts)
+    assert mix_has_distinct_styles(m["posts"]["yearend-tax-2026-december-checklist"]["mix"])
+
+def mix_has_distinct_styles(mix: dict) -> bool:
+    styles = [mix["cover"]["style"]] + [p["style"] for p in mix["photos"]]
+    return len(set(styles)) == len(styles)

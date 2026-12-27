@@ -491,10 +491,11 @@ def review_image(image_bytes: bytes, title: str, description: str = "", *, alt: 
         + (f"이미지 용도: {alt}\n" if alt else "")
         + style_note + mode_text
         + "판정 기준(하나라도 어기면 relevant=false):\n"
-          "1) 이미지가 글 주제를 직접 다루거나, 주제를 바로 알아볼 수 있는 상징적 소품·장면으로 표현한다"
-          "(예: 예금·금리 글 → 동전·동전 더미·저금통·계산기·은행 창구, 난방비 글 → 라디에이터·담요·김 나는 차). "
+          "1) 이미지가 글 제목의 핵심 주제를 직접 다루거나, 주제를 바로 알아볼 수 있는 구체적 사물·장소로 표현한다"
+          "(예: 연말정산 글 → 영수증·세금 서류·계산기·체크리스트, 한파 글 → 눈 내리는 거리·실외 온도계·수도관 보온재, "
+          "고향사랑기부 글 → 지역 농산물 바구니·시골 마을·특산품 선물 상자). "
           "일반 독자가 글 제목과 사진을 함께 봤을 때 어색하지 않으면 관련 있음으로 본다. "
-          "전혀 다른 분야의 장면(예금 글에 실내 소파, 정책 글에 풍경화)만 관련 없음이다.\n"
+          "전혀 다른 분야의 장면(연말정산 글에 소파, 한파 글에 봄꽃 풍경)만 관련 없음으로 본다.\n"
           "2) 이미지 안에 읽기 어려운 글자·깨진 문자·로고·워터마크·간판이 보이지 않는다(작은 모서리 워터마크 포함).\n"
           "3) 기괴하거나 부적절한 요소(기형 손, 왜곡된 얼굴, 불쾌한 장면)가 없다.\n"
           "4) 블로그 대표·본문 사진으로 자연스럽다.\n"
@@ -565,10 +566,12 @@ def default_slots(n_photos: int) -> list[dict]:
 
 
 def plan_media(title: str, description: str, summary: list, section_label: str, h2s: list[str],
-               n_photos: int, *, slots: list[dict] | None = None, timeout: int = 90) -> dict | None:
+               n_photos: int, *, slots: list[dict] | None = None, avoid_scenes: list[str] | None = None,
+               timeout: int = 90) -> dict | None:
     """Gemini로 글에 맞는 영문 이미지 프롬프트(대표 1 + 본문 n)와 한국어 alt·캡션, 스톡 검색어를 만든다.
 
     slots: [{"role": "cover"|"photo", "style": 화풍 키}] — 슬롯마다 다른 화풍을 배정하면 Gemini가 그 화풍에 맞춰 기획한다.
+    avoid_scenes: 최근 발행 글에서 이미 쓴 대표 장면 설명 — 반복되지 않게 피하도록 프롬프트에 넣는다.
     """
     key = _env("GEMINI_API_KEY")
     if not key:
@@ -586,25 +589,33 @@ def plan_media(title: str, description: str, summary: list, section_label: str, 
         style_lines.append(f"- 본문{ i }(photos[{i - 1}]): style={st} ({style_label(st)}) — "
                            f"{AI_STYLES.get(st, AI_STYLES[DEFAULT_AI_STYLE])['guide']}")
     slot_text = "\n".join(style_lines)
+    avoid_text = ""
+    if avoid_scenes:
+        avoid_text = ("최근 발행 글에서 이미 쓴 장면(소재·구도를 겹치지 않게 피할 것):\n"
+                      + "\n".join(f"- {s[:140]}" for s in avoid_scenes[:3]) + "\n\n")
     prompt = (
         "너는 한국 생활정보 블로그 '생활콕'의 이미지 기획자다. 아래 글에 넣을 이미지의 "
         "영문 프롬프트와 무료 스톡 검색어를 기획하라.\n"
         f"분야: {section_label}\n글 제목: {title}\n글 설명: {description}\n핵심 요약: {sum_text}\n"
         f"본문 소제목:\n{h2_text}\n\n"
         f"슬롯별 배정 화풍(반드시 지킬 것):\n{slot_text}\n\n"
+        + avoid_text +
         "규칙:\n"
         "1) prompt는 반드시 영어. 각 슬롯의 화풍(실사 사진·수채화·플랫 일러스트·3D 아이소메트릭·스튜디오 오브젝트)에 맞는 "
-        "장면 설명만 쓰고, 화풍 이름은 넣지 않아도 된다. 장면은 서로 완전히 다르게.\n"
+        "장면 설명만 쓰고, 화풍 이름은 넣지 않아도 된다. "
+        "대표(cover)·본문1·본문2는 소재(사물)와 장소·구도가 서로 완전히 달라야 하고, 같은 소품이 두 슬롯 이상에 나오면 안 된다.\n"
         "2) 이미지 안에 글자·숫자·간판·화면·책·신문·로고가 나오지 않는 장면만 고른다. "
-        "글자 없는 사물(동전, 저금통, 화분, 노트북, 계산기, 집 열쇠, 서류철, 처마, 산, 해돋이 등) 중심.\n"
+        "글자 없는 사물(빈 종이 영수증·서류철·계산기·집 열쇠·농산물 바구니·화분·처마·산·해돋이 등) 중심.\n"
         "3) 한국 생활 정서가 은은하게 느껴지는 소재를 자연스럽게. 실제 기업 로고·브랜드·실제 인물 얼굴 금지.\n"
-        "3-1) 각 이미지는 글 제목의 핵심 주제를 직접적으로 드러내는 구체적 소재를 담아라 "
-        "(예: 난방비 지원 → 라디에이터·두꺼운 담요·김 나는 차·서리 낀 창가, 예금·적금·금리 → 동전 더미·저금통·계산기·은행 창구, "
-        "월세 지원금 → 집 열쇠·계약서 서류철·동전·아파트 창가). 막연한 거실·소파·풍경만 있는 장면은 탈락한다.\n"
+        "3-1) 가장 중요 — 각 슬롯은 '글 제목'의 핵심 주제나 핵심 명사를 먼저 뽑아, 그 주제에 실제로 나오는 구체적 사물·장소로 장면을 만들어라. "
+        "예: 연말정산 → 영수증 더미·세금 서류철·계산기·체크리스트·노트북, 고향사랑기부제·답례품 → 지역 농산물 바구니·시골 마을 풍경·특산품 선물 상자, "
+        "한파·폭설 → 눈 내리는 겨울 거리·실외 온도계·눈 쌓인 골목·수도관 보온재, 최저임금 → 공장 조립 라인·출근 기록계·급여 계산서. "
+        "글과 무관한 상투적 소품(이전 글에서 반복되던 소품)을 습관처럼 넣지 말 것 — 제목 주제가 그 소품일 때만 쓴다. "
+        "막연한 거실·소파·풍경만 있는 장면은 탈락한다.\n"
         "4) 각 프롬프트 끝에 'no text, no letters, no words, no numbers, no signage, no logos, no watermarks' 포함.\n"
         "5) alt는 한국어 15~45자(이미지 내용 설명), caption은 한국어 40자 이내 문장(마침표).\n"
-        "6) stock_query는 무료 스톡 사진(CC0/PD) 검색에 쓸 영어 키워드 2~4개(예: 'piggy bank coins', 'house keys contract'). "
-        "글 주제와 바로 연결되는 사물 위주로 슬롯마다 다르게.\n"
+        "6) stock_query는 무료 스톡 사진(CC0/PD) 검색에 쓸 영어 키워드 2~4개. 제목 주제의 구체 사물 위주로 슬롯마다 다르게 "
+        "(예: 연말정산 → 'paper receipts desk', 고향사랑기부 → 'local farm produce basket', 한파 → 'snowy winter street').\n"
         "반드시 JSON만:\n"
         '{"cover": {"prompt": "...", "alt": "...", "caption": "...", "stock_query": "..."}, '
         '"photos": [{"prompt": "...", "alt": "...", "caption": "...", "stock_query": "..."}]}'

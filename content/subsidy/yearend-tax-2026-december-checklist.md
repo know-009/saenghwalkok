@@ -45,7 +45,7 @@ cover_image: /assets/images/posts/yearend-tax-2026-december-checklist/cover.jpg
 
 ISA 만기 후 연금계좌로 옮긴 전환금액은 10%, 최대 300만원까지 한도에 추가로 인정됩니다.
 
-![집 모양과 동전 더미, 소형 저금통이 놓인 3D 저축 아이콘](/assets/images/posts/yearend-tax-2026-december-checklist/photo-1.jpg "연말정산 절세 팁을 상징하는 3D 저축 아이콘 이미지입니다.")
+![책상 위에 놓인 컬러풀한 서류철들과 계산기 3D 일러스트](/assets/images/posts/yearend-tax-2026-december-checklist/photo-1.jpg "연말정산을 준비하는 서류철과 계산기 3D 일러스트입니다.")
 
 ## 연금계좌 납입 전 결정세액과 중도해지 확인
 
@@ -88,7 +88,7 @@ ISA 만기 후 연금계좌로 옮긴 전환금액은 10%, 최대 300만원까�
 
 아직 25% 문턱을 넘지 못했다면 문턱을 넘길 만큼만 쓰는 편이 좋습니다. 이미 넘겼다면 체크카드·현금영수증(30%)이나 전통시장·대중교통(40%)을 활용하십시오. [정책브리핑](https://www.korea.kr/news/reporterView.do?newsId=148977180)도 카드 사용액과 25% 문턱을 먼저 비교하도록 안내했습니다.
 
-![연말정산 마감일을 표시한 달력과 식물 플랫 일러스트](/assets/images/posts/yearend-tax-2026-december-checklist/photo-2.jpg "연말정산 마감일이 다가오는 시기를 상징하는 일러스트입니다.")
+![우편 봉투와 서류가 쌓인 책상 위 따뜻한 커피](/assets/images/posts/yearend-tax-2026-december-checklist/photo-2.jpg "연말정산 서류를 정리하며 마시는 따뜻한 커피 한 잔.")
 
 ## 부양가족 기본공제와 자녀세액공제
 

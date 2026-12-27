@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m2-4",
   "global_hash": "8cd2ec40f6ce29ee8b1e8022adcd9831",
-  "updated_at": "2026-12-27T16:10:49+09:00",
+  "updated_at": "2026-12-27T16:41:45+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -258,7 +258,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "고향사랑기부제 10만원 내고 13만원 환급…12월 31일 전 신청 방법",
-      "fingerprint": "683f6b41e66f5f27b119b8e28c6d8941"
+      "fingerprint": "002a639c3052e0b87642c08d25339622"
     },
     "subsidy/index.html": {
       "url": "/subsidy/",
@@ -282,7 +282,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "연말정산 12월 31일 전 챙길 절세 꿀팁 — 연금저축·IRP 900만원",
-      "fingerprint": "c36cbb91b0806488ecdceb4e57f40c93"
+      "fingerprint": "b4c36100652c999169ce0d5cd94a506a"
     },
     "terms/index.html": {
       "url": "/terms/",
@@ -386,7 +386,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령",
-      "fingerprint": "dae5d708545baf77826fadb1cce86576"
+      "fingerprint": "9058cc4264349234b200d74b01c3b168"
     },
     "trend/dart-weekly-disclosures-2026-12-24/index.html": {
       "url": "/trend/dart-weekly-disclosures-2026-12-24/",
