@@ -1,0 +1,506 @@
+"""생콕(@saengkok) 쇼츠 자동 파이프라인(scripts/shorts) 회귀 테스트 — 네트워크 호출 0."""
+from __future__ import annotations
+
+import base64
+import json
+import shutil
+import wave
+from pathlib import Path
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from shorts import config, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, youtube
+from shorts import pipeline
+
+ROOT = config.ROOT
+REPO_DIAGRAM = ROOT / "assets" / "images" / "posts" / "hometown-love-donation-2026-guide" / "diagram-1.svg"
+
+
+def _raw_script(n_cuts: int = 5) -> dict:
+    cuts = []
+    for i in range(n_cuts):
+        k = i + 1
+        cuts.append({
+            "tts_text": f"테스트 {k}번째 문장입니다. 숫자 {k}만 원을 확인하세요.",
+            "steps": [{"lines": [f"테스트 {k}번째 문장", f"숫자 {k}만 원"],
+                       "cue": f"테스트 {k}번째", "hl": [f"{k}만 원", "없는단어"]}],
+            "chip": f"배지 {k}", "chip_color": "red" if i % 2 == 0 else "unknown",
+            "image": "cover" if i == 0 else "photo-1",
+        })
+    return {
+        "youtube_title": "테스트 제목",
+        "description_lines": ["요약 1", "요약 2"],
+        "hashtags": ["#테스트", "태그 둘"],
+        "top_pill": "생활콕 · 핵심 3분 정리",
+        "banner": "12/31 마감 · 10만 원 → 13만 원",
+        "cuts": cuts,
+    }
+
+
+def _fake_post(**over) -> dict:
+    post = {
+        "slug": "demo", "section": "subsidy", "title": "데모 글 제목",
+        "description": "데모 글 설명", "summary": ["요약 가", "요약 나"], "date": "2026-12-27",
+        "url": "https://koktip.com/subsidy/demo/", "body_text": "본문", "tables": [],
+        "images": {"cover": "/x/cover.jpg", "photo-1": "/x/photo-1.jpg", "photo-2": None, "diagram": None},
+        "image_notes": {"cover": "대표 사진"}, "diagram_is_table": False, "diagram_viewbox": (400.0, 0.0),
+    }
+    post.update(over)
+    return post
+
+
+# ---------------------------------------------------------------- 대본 검증
+def test_validate_script_appends_outro_cta():
+    script, errors = script_gen.validate_script(_raw_script(5), _fake_post())
+    assert errors == []
+    assert len(script["cuts"]) == 6
+    last = script["cuts"][-1]
+    assert last["id"] == "s6_outro" and last["role"] == "outro" and last["image"] == "outro"
+    assert "구독과 좋아요 부탁드려요" in last["tts_text"]
+    assert any("구독과 좋아요 부탁드려요!" in ln for st in last["steps"] for ln in st["lines"])
+    assert last["steps"][0]["cue"] in last["tts_text"] and last["steps"][1]["cue"] in last["tts_text"]
+    first = script["cuts"][0]
+    assert first["id"] == "s1_hook" and first["role"] == "hook"
+    assert first["chip_color"] == "red" and script["cuts"][1]["chip_color"] == "blue"   # 모르는 색 → 기본 blue
+    assert first["steps"][0]["hl"] == ["1만 원"]                                         # 없는 강조어는 제거
+
+
+def test_validate_script_rejects_too_few_cuts():
+    script, errors = script_gen.validate_script(_raw_script(3), _fake_post())
+    assert script is None
+    assert any("최소" in e for e in errors)
+
+
+def test_validate_script_rejects_long_caption_line():
+    raw = _raw_script(5)
+    raw["cuts"][0]["steps"][0]["lines"] = ["가" * 25]
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert script is None
+    assert any("너무 김" in e for e in errors)
+
+
+def test_validate_script_strips_llm_outro_cut():
+    raw = _raw_script(6)
+    raw["cuts"].append({"tts_text": "구독과 좋아요 부탁드려요!",
+                        "steps": [{"lines": ["구독과 좋아요"], "cue": "구독과 좋아요"}]})
+    assert len(raw["cuts"]) == 7
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert errors == []
+    assert len(script["cuts"]) == 7                        # 본문 6 + 코드 아웃트로 1
+    assert script["cuts"][-1]["role"] == "outro"
+    assert sum(1 for c in script["cuts"] if c["role"] == "outro") == 1
+
+
+def test_validate_script_diagram_highlight_rows():
+    raw = _raw_script(5)
+    raw["cuts"][2]["image"] = "diagram"
+    raw["cuts"][2]["highlight_rows"] = [0, 1, "x", 99]
+    post = _fake_post(images={"cover": "/x/cover.jpg", "photo-1": "/x/photo-1.jpg", "photo-2": None,
+                              "diagram": "/x/diagram-1.svg"}, diagram_is_table=True)
+    script, errors = script_gen.validate_script(raw, post)
+    assert errors == []
+    c = script["cuts"][2]
+    assert c["image"] == "diagram" and c["highlight_rows"] == [0, 1]
+
+
+def test_finalize_title_and_description():
+    script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
+    title = script_gen.finalize_title("고향사랑기부제 10만 원 → 13만 원", _fake_post())
+    assert title.endswith("#Shorts") and len(title) <= 100
+    long_title = script_gen.finalize_title("가" * 150, _fake_post())
+    assert len(long_title) <= 100 and long_title.endswith("#Shorts")
+    desc = script_gen.build_description(script, _fake_post())
+    assert "https://koktip.com/subsidy/demo/" in desc
+    assert "#생활콕" in desc and "#생콕" in desc and "#Shorts" in desc
+    assert "· 요약 1" in desc
+    tags = script_gen.build_tags(script)
+    assert "생활콕" in tags and "Shorts" in tags
+
+
+def test_extract_json_handles_fences():
+    raw = script_gen.extract_json('```json\n{"a": 1}\n```')
+    assert raw == {"a": 1}
+    assert script_gen.extract_json("no json") is None
+
+
+# ---------------------------------------------------------------- Whisper 생략 검증
+def test_alignment_check_pass_and_fail():
+    texts = ["12월 31일 전 10만 원 내면 13만 원", "아직도 안 챙기셨나요?"]
+    ok = verify.alignment_check(texts, "12월 31일 전 10만 원 내면 13만 원 아직도 안 챙기셨나요?")
+    assert ok["pass"] is True and ok["similarity"] == 1.0 and ok["omitted_count"] == 0
+    bad = verify.alignment_check(texts, "12월 31일 전 10만 원 내면 아직도 안 챙기셨나요?")
+    assert bad["pass"] is False and bad["omitted_chars"] > 0
+    assert bad["cuts"][0]["found_in_transcript"] is False
+
+
+# ---------------------------------------------------------------- 컷 분할 + 잘림 체크
+def _write_tone_wav(path: Path, segments: list[tuple[float, float, float]], total: float, sr: int = 24000):
+    x = np.zeros(int(total * sr), dtype=np.float32)
+    for start, end, amp in segments:
+        t = np.arange(int((end - start) * sr)) / sr
+        x[int(start * sr):int(start * sr) + len(t)] = amp * np.sin(2 * np.pi * 440 * t)
+    pcm = np.clip(np.round(x * 32767), -32767, 32767).astype(np.int16)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+
+
+def _two_cuts():
+    return [
+        {"id": "s1_hook", "tts_text": "가나다라", "steps": [{"lines": ["가나다라"], "cue": "가나다라", "hl": []}]},
+        {"id": "s2", "tts_text": "마바사아", "steps": [
+            {"lines": ["마바사아", "다른줄"], "cue": "마바사아", "hl": ["마바"]},
+            {"lines": ["세번째줄"], "cue": "", "hl": []}]},
+    ]
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg 없음")
+def test_split_cuts_pass_with_clean_silence(tmp_path):
+    wav = tmp_path / "full.wav"
+    _write_tone_wav(wav, [(0.0, 0.30, 0.3), (0.80, 1.10, 0.3)], total=1.8)
+    whisper = {"model": "fake", "text": "가나다라 마바사아", "words": [
+        {"word": "가나다라", "start": 0.02, "end": 0.28},
+        {"word": "마바사아", "start": 0.82, "end": 1.08}]}
+    meta, report = verify.split_cuts(wav, whisper, _two_cuts(), tmp_path / "audio", log=lambda *a, **k: None)
+    assert report["all_pass"] is True and report["all_tail_pass"] and report["all_head_pass"]
+    assert [s["id"] for s in meta["scenes"]] == ["s1_hook", "s2"]
+    for sc in meta["scenes"]:
+        assert (tmp_path / "audio" / f"{sc['id']}.wav").is_file()
+        assert sc["duration"] > 0.3
+        assert len(sc["steps"]) >= 1 and sc["steps"][0]["start"] == 0.0
+        assert sc["tail_0.15s_rms_dbfs"] <= config.CUT_CHECK_DB
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg 없음")
+def test_split_cuts_detects_clipped_tail(tmp_path):
+    wav = tmp_path / "full.wav"
+    # 두 번째 발화가 Whisper 단어 끝(1.08)보다 훨씬 길게(1.80까지) 이어져 끝이 잘린 상황
+    _write_tone_wav(wav, [(0.0, 0.30, 0.3), (0.80, 1.80, 0.3)], total=1.8)
+    whisper = {"model": "fake", "text": "가나다라 마바사아", "words": [
+        {"word": "가나다라", "start": 0.02, "end": 0.28},
+        {"word": "마바사아", "start": 0.82, "end": 1.08}]}
+    _meta, report = verify.split_cuts(wav, whisper, _two_cuts(), tmp_path / "audio", log=lambda *a, **k: None)
+    assert report["all_pass"] is False
+    assert report["cut_checks"][1]["tail_pass"] is False
+
+
+def test_cut_spans_raises_when_text_missing():
+    with pytest.raises(verify.VerifyError):
+        verify.cut_spans(["전혀 다른 문장"], [{"word": "가나다", "start": 0.0, "end": 0.3}])
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg 없음")
+def test_split_uses_audio_silence_when_whisper_word_start_is_early(tmp_path):
+    # 실측: Whisper 단어 시각이 실제 발화보다 0.5초 이르게 나와 단어 시각만으로 자르면 앞 컷 꼬리가 섞였다.
+    wav = tmp_path / "full.wav"
+    _write_tone_wav(wav, [(0.0, 0.30, 0.3), (0.80, 1.10, 0.3)], total=1.8)
+    whisper = {"model": "fake", "text": "가나다라 마바사아", "words": [
+        {"word": "가나다라", "start": 0.02, "end": 0.28},
+        {"word": "마바사아", "start": 0.35, "end": 1.05}]}   # 시작 0.45초 이름
+    _meta, report = verify.split_cuts(wav, whisper, _two_cuts(), tmp_path / "audio", log=lambda *a, **k: None)
+    c1, c2 = report["cut_checks"]
+    assert abs(c1["offset_1.0x"] - 0.30) <= 0.02
+    assert abs(c2["onset_1.0x"] - 0.80) <= 0.02
+    assert report["all_pass"] is True
+
+
+# ---------------------------------------------------------------- SVG 도표 · 렌더
+def test_svg_raster_and_table_bounds(tmp_path):
+    if not REPO_DIAGRAM.is_file():
+        pytest.skip("샘플 도표 없음")
+    out = tmp_path / "diagram.png"
+    w, h = svg_raster.rasterize_svg(REPO_DIAGRAM, out)
+    assert out.is_file() and w >= 1200 and h >= 900
+    img = Image.open(out).convert("RGB")
+    assert img.size == (w, h)
+    ex = img.getextrema()
+    assert max(c[1] for c in ex) - min(c[0] for c in ex) > 100   # 흰 바탕 + 파랑 헤더 등 색 존재
+    bounds = render.table_row_bounds(REPO_DIAGRAM)
+    assert len(bounds) == 4
+    assert all(b > a for a, b in bounds)
+
+
+def test_make_diagram_images_highlight(tmp_path):
+    if not REPO_DIAGRAM.is_file():
+        pytest.skip("샘플 도표 없음")
+    post = _fake_post(images={"cover": None, "photo-1": None, "photo-2": None, "diagram": str(REPO_DIAGRAM)},
+                      diagram_is_table=True, diagram_viewbox=(400.0, 324.0))
+    m = render.make_diagram_images(post, tmp_path, [(), (0,)], log=lambda *a, **k: None)
+    plain, hl = m[()], m[(0,)]
+    assert plain.is_file() and hl.is_file()
+    a = np.asarray(Image.open(plain).convert("RGB"), dtype=np.int16)
+    b = np.asarray(Image.open(hl).convert("RGB"), dtype=np.int16)
+    assert a.shape == b.shape and int(np.abs(a - b).sum()) > 0
+
+
+def test_render_caption_and_base_layer():
+    card = render.render_caption(["생활정보 빠르게 받고 싶다면", "구독과 좋아요 부탁드려요!"], ["구독과 좋아요"])
+    assert card.width <= config.CAP_MAX_W + 96 + 2
+    assert card.height > 80
+    base = render.make_base("생활콕 · 핵심 3분 정리", "12/31 마감 · 10만 원 → 13만 원")
+    assert base.size == (config.W, config.H)
+    assert base.getpixel((5, 5)) == config.BLACK
+    # 노란 배너 영역(y=250)에 노랑 픽셀이 실제로 그려져 있다
+    row = [base.getpixel((x, 250)) for x in range(0, config.W, 8)]
+    assert any(p == config.YELLOW for p in row)
+
+
+# ---------------------------------------------------------------- 상태 · 선택
+def test_state_counters_and_dedupe(tmp_path):
+    st = shorts_state.default_state()
+    key = shorts_state.upload_key("2026-12-27", "a")
+    shorts_state.record_upload(st, "2026-12-27", "a", {"video_id": "v1"})
+    assert shorts_state.is_uploaded(st, "2026-12-27", "a") and key in st["uploads"]
+    shorts_state.record_failure(st, "2026-12-27", "b", "audio_verify_failed", {"at": "t"})
+    assert shorts_state.is_failed(st, "2026-12-27", "b")
+    shorts_state.record_upload(st, "2026-12-27", "b", {"video_id": "v2"})
+    assert not shorts_state.is_failed(st, "2026-12-27", "b")     # 성공하면 실패 기록 제거
+    assert shorts_state.bump_tts_call(st, "2026-12-27", "m1") == 1
+    assert shorts_state.bump_tts_call(st, "2026-12-27", "m2") == 1
+    assert shorts_state.tts_total(st, "2026-12-27") == 2
+    p = tmp_path / "state.json"
+    shorts_state.save_state(st, p)
+    assert shorts_state.load_state(p)["uploads"][key]["video_id"] == "v1"
+
+
+def _make_site(root: Path) -> None:
+    (root / "data" / "daily_reports").mkdir(parents=True)
+    report = {"date": "2026-12-27", "articles": [
+        {"slug": "a", "section": "subsidy", "ok": True, "status": "published", "title": "A"},
+        {"slug": "b", "section": "fortune", "ok": True, "status": "published", "title": "B"},
+        {"slug": "c", "section": "trend", "ok": False, "status": "failed", "title": "C"},
+    ]}
+    (root / "data" / "daily_reports" / "2026-12-27.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+    for sec, slug in (("subsidy", "a"), ("fortune", "b")):
+        d = root / "content" / sec
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{slug}.md").write_text(
+            f'---\ntitle: "{slug} 제목"\ndescription: "{slug} 설명"\ndate: 2026-12-27\n---\n\n## 본문\n내용\n',
+            encoding="utf-8")
+        im = root / "assets" / "images" / "posts" / slug
+        im.mkdir(parents=True, exist_ok=True)
+        (im / "cover.jpg").write_bytes(b"jpg")
+
+
+def test_select_posts_priority_and_dedupe(tmp_path):
+    _make_site(tmp_path)
+    st = shorts_state.default_state()
+    plans = posts.select_posts(tmp_path, "2026-12-27", 2, st)
+    assert [p["slug"] for p in plans] == ["a", "b"]             # 정보 글이 운세보다 먼저, 실패 글 제외
+    shorts_state.record_upload(st, "2026-12-27", "a", {"video_id": "v"})
+    assert [p["slug"] for p in posts.select_posts(tmp_path, "2026-12-27", 1, st)] == ["b"]
+    shorts_state.record_failure(st, "2026-12-27", "b", "audio_verify_failed")
+    assert posts.select_posts(tmp_path, "2026-12-27", 1, st) == []
+    assert [p["slug"] for p in posts.select_posts(tmp_path, "2026-12-27", 1, st, retry=True)] == ["b"]
+
+
+def test_select_posts_includes_content_scanned_today(tmp_path):
+    _make_site(tmp_path)
+    # 발행 리포트가 오늘 여러 번 덮여도 content/ 의 date 로 오늘 글을 놓치지 않는다
+    d = tmp_path / "content" / "trend"
+    d.mkdir(parents=True)
+    (d / "z.md").write_text('---\ntitle: "Z 제목"\ndescription: "설명"\ndate: 2026-12-27\n---\n\n## 본문\n내용\n',
+                             encoding="utf-8")
+    im = tmp_path / "assets" / "images" / "posts" / "z"
+    im.mkdir(parents=True)
+    (im / "cover.jpg").write_bytes(b"jpg")
+    st = shorts_state.default_state()
+    plans = posts.select_posts(tmp_path, "2026-12-27", 3, st)
+    assert [p["slug"] for p in plans] == ["z", "a", "b"]          # trend > subsidy > fortune
+    only = posts.select_posts(tmp_path, "2026-12-27", 5, st, slugs=["b", "z"])
+    assert [p["slug"] for p in only] == ["b", "z"]                 # 명시한 순서 준중
+
+
+def test_load_post_real_article():
+    md = ROOT / "content" / "subsidy" / "hometown-love-donation-2026-guide.md"
+    if not md.is_file():
+        pytest.skip("샘플 글 없음")
+    post = posts.load_post(ROOT, "subsidy", "hometown-love-donation-2026-guide")
+    assert post["url"] == "https://koktip.com/subsidy/hometown-love-donation-2026-guide/"
+    assert post["images"]["cover"] and post["images"]["diagram"]
+    assert post["diagram_is_table"] is True
+    assert len(post["tables"][0]["rows"]) == 4
+    assert "고향사랑" in post["body_text"] and "![" not in post["body_text"]
+
+
+# ---------------------------------------------------------------- 무료 TTS 폴백
+def test_tts_fallback_on_quota(tmp_path, monkeypatch):
+    st = shorts_state.default_state()
+    calls = []
+
+    def fake_call(text, *, model, **kw):
+        calls.append(model)
+        if model == config.TTS_MODELS[0]:
+            raise tts.TTSQuotaError("HTTP 429: quota")
+        return {"candidates": []}
+
+    def fake_save(resp, out_wav, work_dir):
+        Path(out_wav).write_bytes(b"RIFF")
+        return {"mime": "audio/wav", "finish": "STOP", "duration": 1.0, "bytes": 4}
+
+    monkeypatch.setattr(tts, "call_tts", fake_call)
+    monkeypatch.setattr(tts, "save_response_wav", fake_save)
+    info = tts.synthesize("테스트", work_dir=tmp_path, out_wav=tmp_path / "full.wav", state=st,
+                          date="2026-12-27", log=lambda *a, **k: None)
+    assert info["model"] == config.TTS_MODELS[1]
+    assert calls == [config.TTS_MODELS[0], config.TTS_MODELS[1]]
+    assert shorts_state.is_model_exhausted(st, "2026-12-27", config.TTS_MODELS[0])
+    assert shorts_state.tts_count(st, "2026-12-27", config.TTS_MODELS[0]) == 1
+    assert shorts_state.tts_count(st, "2026-12-27", config.TTS_MODELS[1]) == 1
+
+
+def test_tts_soft_cap_blocks_further_calls(tmp_path):
+    st = shorts_state.default_state()
+    st["tts_calls"] = {"2026-12-27": {config.TTS_MODELS[0]: config.TTS_DAILY_SOFT_CAP}}
+    with pytest.raises(tts.TTSQuotaError):
+        tts.synthesize("테스트", work_dir=tmp_path, out_wav=tmp_path / "x.wav", state=st, date="2026-12-27",
+                       log=lambda *a, **k: None)
+
+
+# ---------------------------------------------------------------- YouTube 업로드
+class _Resp:
+    def __init__(self, body: bytes = b"{}", headers: dict | None = None):
+        self._body = body
+        self.headers = headers or {}
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_youtube_resumable_upload_requests(tmp_path, monkeypatch):
+    mp4 = tmp_path / "v.mp4"
+    mp4.write_bytes(b"\x00\x01VIDEO" * 16)
+    seen = []
+
+    def fake_urlopen(req, timeout=60):
+        seen.append(req)
+        u = req.full_url
+        if "oauth2.googleapis.com/token" in u:
+            return _Resp(json.dumps({"access_token": "tok"}).encode())
+        if "uploadType=resumable" in u:
+            return _Resp(b"", {"Location": "https://upload.example/session-1"})
+        if u == "https://upload.example/session-1":
+            return _Resp(json.dumps({"id": "vid123", "snippet": {"title": "T"},
+                                     "status": {"privacyStatus": "public", "uploadStatus": "uploaded"}}).encode())
+        if "/videos?" in u:
+            return _Resp(json.dumps({"items": [{"id": "vid123", "snippet": {"title": "T", "channelTitle": "생콕"},
+                                                "status": {"privacyStatus": "public", "uploadStatus": "processed"},
+                                                "contentDetails": {"duration": "PT30S"}}]}).encode())
+        raise AssertionError("unexpected url " + u)
+
+    monkeypatch.setattr(youtube, "_urlopen", fake_urlopen)
+    out = youtube.upload_video(mp4, title="제목 #Shorts", description="설명", tags=["생활콕"],
+                               category_id="27", privacy="public")
+    assert out["video_id"] == "vid123" and out["url"] == "https://youtube.com/shorts/vid123"
+    assert len(seen) == 3
+    init, put = seen[1], seen[2]
+    assert init.method == "POST" and "part=snippet,status" in init.full_url
+    assert init.headers["X-upload-content-length"] == str(mp4.stat().st_size)
+    assert init.headers["Authorization"] == "Bearer tok"
+    meta = json.loads(init.data.decode())
+    assert meta["snippet"]["title"] == "제목 #Shorts" and meta["snippet"]["categoryId"] == "27"
+    assert meta["status"]["privacyStatus"] == "public" and meta["status"]["selfDeclaredMadeForKids"] is False
+    assert put.method == "PUT" and put.data == mp4.read_bytes()
+    item = youtube.wait_processed("vid123", "tok", timeout=1, interval=0.01)
+    assert youtube.summarize_video(item)["upload_status"] == "processed"
+
+
+def test_youtube_requires_env(monkeypatch):
+    monkeypatch.delenv("YT_SAENGBAEK_CLIENT_ID", raising=False)
+    monkeypatch.delenv("YT_SAENGBAEK_CLIENT_SECRET", raising=False)
+    monkeypatch.delenv("YT_SAENGBAEK_REFRESH_TOKEN", raising=False)
+    with pytest.raises(youtube.YouTubeError):
+        youtube.get_access_token()
+
+
+# ---------------------------------------------------------------- 파이프라인(가짜 어댑터)
+def test_pipeline_dry_run_with_fakes(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
+    script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
+
+    monkeypatch.setattr(pipeline.script_gen, "generate_script", lambda post, log=print: (script, script["_meta"]))
+
+    def fake_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+        shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
+        Path(out_wav).write_bytes(b"RIFF")
+        return {"model": config.TTS_MODELS[0], "duration": 12.0, "elapsed": 1.0}
+
+    monkeypatch.setattr(pipeline.tts, "synthesize", fake_synth)
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best",
+                        lambda wav, prompt="", log=print, **kw: {"model": "fake", "text": "ok", "words": []})
+    monkeypatch.setattr(pipeline.verify, "alignment_check",
+                        lambda texts, got, **kw: {"pass": True, "similarity": 1.0, "omitted_count": 0,
+                                                  "omitted_chars": 0, "omitted_rate": 0.0, "extra_count": 0,
+                                                  "substituted_count": 0, "expected_chars": 10, "got_chars": 10,
+                                                  "cuts": [{"found_in_transcript": True}] * len(texts),
+                                                  "pass_omission_zero": True, "pass_similarity": True,
+                                                  "whisper_raw": got})
+
+    def fake_split(wav, wres, cuts, out_dir, log=print, **kw):
+        scenes = [{"id": c["id"], "tts_text": c["tts_text"], "duration": 1.0, "wav": str(Path(out_dir) / f"{c['id']}.wav"),
+                   "steps": [{"lines": st["lines"], "cue": st["cue"], "hl": st["hl"], "start": 0.0, "end": 1.0}
+                             for st in c["steps"]]} for c in cuts]
+        rep = {"cut_checks": [{"id": c["id"], "dur_1.2x": 1.0, "tail_0.15s_rms_dbfs": -70.0,
+                               "head_0.15s_rms_dbfs": -70.0, "tail_pass": True, "head_pass": True} for c in cuts],
+               "all_pass": True, "all_tail_pass": True, "all_head_pass": True}
+        return {"atempo": 1.2, "scenes": scenes}, rep
+
+    monkeypatch.setattr(pipeline.verify, "split_cuts", fake_split)
+    monkeypatch.setattr(pipeline.render, "render_video",
+                        lambda script, meta, post, out_mp4, work_dir, log=print: {
+                            "mp4": str(out_mp4), "duration": 8.0, "bytes": 100, "width": 1080, "height": 1920,
+                            "frames": {}})
+
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
+                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+    assert report["status"] == "ok"
+    assert report["selected"] == ["a"]
+    res = report["results"][0]
+    assert res["status"] == "rendered" and res["video"]["width"] == 1080
+    assert res["youtube"]["title"].endswith("#Shorts")
+    st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
+    assert shorts_state.tts_count(st, "2026-12-27", config.TTS_MODELS[0]) == 1
+    assert not shorts_state.is_uploaded(st, "2026-12-27", "a")
+    assert (tmp_path / "data" / "shorts" / "runs" / "2026-12-27" / "summary.json").is_file()
+
+
+def test_pipeline_no_posts(tmp_path):
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, log=lambda *a, **k: None)
+    assert report["status"] == "no_posts"
+
+
+# ---------------------------------------------------------------- TTS 응답 오디오 추출
+def test_tts_extract_audio_and_save(tmp_path):
+    sr = 24000
+    with wave.open(str(tmp_path / "src.wav"), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(np.zeros(sr // 2, dtype=np.int16).tobytes())
+    data = (tmp_path / "src.wav").read_bytes()
+    resp = {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "audio/wav",
+                                                                  "data": base64.b64encode(data).decode()}}]},
+                            "finishReason": "STOP"}]}
+    mime, raw, finish = tts.extract_audio(resp)
+    assert mime == "audio/wav" and raw == data and finish == "STOP"
+    if shutil.which("ffmpeg"):
+        info = tts.save_response_wav(resp, tmp_path / "out.wav", tmp_path / "raw")
+        assert Path(tmp_path / "out.wav").is_file() and 0.4 <= info["duration"] <= 0.6
+    with pytest.raises(tts.TTSError):
+        tts.extract_audio({"candidates": [{"content": {"parts": []}}]})
+
+
+def test_build_full_text_joins_with_pause():
+    text = tts.build_full_text(["문장 하나.", "문장 둘!"])
+    assert text == "문장 하나." + config.TTS_SEP + "문장 둘!"

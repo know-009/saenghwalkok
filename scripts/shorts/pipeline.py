@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""생활콕 → 생콕(@saengkok) 쇼츠 무인 자동 파이프라인 오케스트레이터.
+
+흐름(글 1편당):
+  1) 당일 발행 리포트에서 글 선택(이미 업로드·당일 실패분 제외, 최대 1~2편)
+  2) 대본 생성 — 무료 LLM 체인(writers/llm.py) → JSON 검증 → 아웃트로(구독·좋아요) 컷은 코드가 항상 덧붙임
+  3) 무료 Gemini TTS(Zephyr, 1.0배속, 통짜 1회) — 429 면 flash-lite 폴백
+  4) 무료 Groq Whisper 전사 → 생략 0%·유사도 검증 → 컷 분할 + 끝 0.15초 무음(≤ -40dBFS) 체크 + atempo=1.20
+     (실패 시 Whisper 재전사 1회 → TTS 재생성 최대 2회 시도, 그래도 실패하면 업로드 중단)
+  5) 1080×1920 검은 배경 템플릿으로 조립 → mp4
+  6) YouTube 생콕 채널에 업로드(성공 ID 는 data/shorts/state.json 에 기록 → 중복 방지)
+
+사용:
+  python scripts/shorts/pipeline.py --count 1
+  python scripts/shorts/pipeline.py --date 2026-12-27 --dry-run --slug hometown-love-donation-2026-guide
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+_THIS = Path(__file__).resolve().parent
+if str(_THIS) not in sys.path:
+    sys.path.insert(0, str(_THIS))
+if str(_THIS.parent) not in sys.path:
+    sys.path.insert(0, str(_THIS.parent))
+
+try:
+    from . import config, posts, render, script_gen, state as shorts_state, tts, verify, whisper, youtube
+except ImportError:  # 스크립트로 직접 실행할 때
+    import config  # type: ignore[no-redef]
+    import posts  # type: ignore[no-redef]
+    import render  # type: ignore[no-redef]
+    import script_gen  # type: ignore[no-redef]
+    import state as shorts_state  # type: ignore[no-redef]
+    import tts  # type: ignore[no-redef]
+    import verify  # type: ignore[no-redef]
+    import whisper  # type: ignore[no-redef]
+    import youtube  # type: ignore[no-redef]
+
+KST = timezone(timedelta(hours=config.KST_TZ_OFFSET_HOURS))
+
+
+def now_iso() -> str:
+    return datetime.now(KST).isoformat(timespec="seconds")
+
+
+def _align_brief(align: dict) -> dict:
+    keys = ("similarity", "similarity_min", "omitted_count", "omitted_chars", "omitted_rate", "extra_count",
+            "substituted_count", "pass_omission_zero", "pass_similarity", "pass", "expected_chars", "got_chars",
+            "whisper_raw")
+    brief = {k: align.get(k) for k in keys}
+    brief["cuts_found"] = sum(1 for c in align.get("cuts", []) if c.get("found_in_transcript"))
+    brief["cuts_total"] = len(align.get("cuts", []))
+    return brief
+
+
+def _write_json(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- 글 1편 처리
+def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: bool = False,
+                 skip_upload: bool = False, work_root: str | Path | None = None,
+                 max_tts: int = config.TTS_DAILY_SOFT_CAP, log=print) -> dict:
+    date, section, slug = plan["date"], plan["section"], plan["slug"]
+    work = Path(work_root or config.WORK_DIR) / date / slug
+    work.mkdir(parents=True, exist_ok=True)
+    result: dict = {"date": date, "slug": slug, "section": section, "status": "failed", "started_at": now_iso()}
+
+    try:
+        post = posts.load_post(root, section, slug)
+    except Exception as e:  # noqa: BLE001
+        result.update(error=f"post_load: {type(e).__name__}: {e}"[:300])
+        shorts_state.record_failure(state, date, slug, "post_load_failed", {"at": now_iso(), "error": result["error"]})
+        return result
+    result.update(title=post["title"], post_url=post["url"])
+
+    # 1) 대본
+    try:
+        script, smeta = script_gen.generate_script(post, log=log)
+    except Exception as e:  # noqa: BLE001
+        result.update(error=f"script: {type(e).__name__}: {e}"[:400])
+        shorts_state.record_failure(state, date, slug, "script_failed", {"at": now_iso(), "error": result["error"]})
+        return result
+    _write_json(work / "script.json", script)
+    result["script"] = {"cuts": len(script["cuts"]), "title": script["youtube_title"], "llm": smeta}
+
+    tts_texts = [c["tts_text"] for c in script["cuts"]]
+    full_text = tts.build_full_text(tts_texts)
+    hint = " ".join(tts_texts)
+    audio_dir = work / "audio"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+
+    # 2) TTS → Whisper 검수 → 컷 분할·잘림 검수 (최대 AUDIO_ATTEMPTS 회)
+    attempts: list[dict] = []
+    chosen: dict | None = None
+    for attempt in range(1, config.AUDIO_ATTEMPTS + 1):
+        wav = work / f"full_1.0x_try{attempt}.wav"
+        try:
+            tinfo = tts.synthesize(full_text, work_dir=work / "tts_raw", out_wav=wav, state=state, date=date,
+                                   soft_cap=max_tts, log=log)
+        except tts.TTSQuotaError as e:
+            result.update(status="quota", error=str(e)[:300])
+            shorts_state.record_failure(state, date, slug, "tts_quota", {"at": now_iso(), "error": result["error"]})
+            return result
+        att: dict = {"attempt": attempt, "tts_model": tinfo["model"], "tts_elapsed": tinfo.get("elapsed"),
+                     "wav_duration": tinfo.get("duration")}
+        try:
+            wres = whisper.transcribe_best(wav, prompt=hint, log=log)
+            align = verify.alignment_check(tts_texts, wres["text"])
+            if not align["pass"]:
+                # Whisper 전사 흔들림일 수 있으니 같은 오디오로 한 번 더 전사해 본다
+                wres2 = whisper.transcribe_best(wav, prompt=hint, log=log)
+                align2 = verify.alignment_check(tts_texts, wres2["text"])
+                if align2["pass"] or align2["similarity"] > align["similarity"]:
+                    wres, align = wres2, align2
+        except whisper.WhisperError as e:
+            att["failure"] = "whisper: " + str(e)[:200]
+            attempts.append(att)
+            log(f"[pipeline] attempt {attempt} whisper 실패: {str(e)[:200]}")
+            continue
+        _write_json(work / f"whisper_try{attempt}.json", wres)
+        att["whisper_model"] = wres["model"]
+        att["alignment"] = _align_brief(align)
+        if not align["pass"]:
+            att["failure"] = "alignment"
+            attempts.append(att)
+            log(f"[pipeline] attempt {attempt} 생략 검수 실패: sim={align['similarity']} "
+                f"omitted={align['omitted_chars']} cuts={att['alignment']['cuts_found']}/{att['alignment']['cuts_total']}")
+            continue
+        try:
+            meta, cut_report = verify.split_cuts(wav, wres, script["cuts"], audio_dir, log=log)
+        except verify.VerifyError as e:
+            att["failure"] = "split: " + str(e)[:200]
+            attempts.append(att)
+            log(f"[pipeline] attempt {attempt} 컷 분할 실패: {str(e)[:200]}")
+            continue
+        _write_json(work / f"cut_verify_try{attempt}.json", cut_report)
+        att["cuts"] = [{"id": c["id"], "dur": c["dur_1.2x"], "tail_db": c["tail_0.15s_rms_dbfs"],
+                        "head_db": c["head_0.15s_rms_dbfs"], "pass": c["tail_pass"] and c["head_pass"]}
+                       for c in cut_report["cut_checks"]]
+        if not cut_report["all_pass"]:
+            att["failure"] = "tail_clip"
+            attempts.append(att)
+            log(f"[pipeline] attempt {attempt} 끝음절 잘림 검수 실패")
+            continue
+        attempts.append(att)
+        chosen = {"meta": meta, "cut_report": cut_report, "tts_model": tinfo["model"],
+                  "whisper_model": wres["model"], "alignment": _align_brief(align)}
+        break
+
+    result["attempts"] = attempts
+    if chosen is None:
+        result.update(error="audio_verify_failed")
+        shorts_state.record_failure(state, date, slug, "audio_verify_failed",
+                                    {"at": now_iso(), "attempts": [a.get("failure") for a in attempts]})
+        log(f"[pipeline] {slug}: 음성 검수 실패 — 업로드 중단")
+        return result
+
+    _write_json(work / "tts_meta.json", chosen["meta"])
+    _write_json(work / "verify_report.json", {"alignment": chosen["alignment"], "audio": chosen["cut_report"]})
+    result["verify"] = {"alignment": chosen["alignment"], "audio_models": {
+        "tts": chosen["tts_model"], "whisper": chosen["whisper_model"]}}
+
+    # 3) 영상 조립
+    out_mp4 = work / f"{slug}_shorts.mp4"
+    try:
+        rinfo = render.render_video(script, chosen["meta"], post, out_mp4, work, log=log)
+    except Exception as e:  # noqa: BLE001
+        result.update(error=f"render: {type(e).__name__}: {e}"[:400])
+        shorts_state.record_failure(state, date, slug, "render_failed", {"at": now_iso(), "error": result["error"]})
+        return result
+    result["video"] = {"mp4": rinfo["mp4"], "duration": rinfo["duration"], "bytes": rinfo["bytes"],
+                       "width": rinfo["width"], "height": rinfo["height"], "frames": rinfo["frames"]}
+    log(f"[pipeline] {slug}: 영상 완성 {rinfo['duration']}s {rinfo['bytes']}B {rinfo['width']}x{rinfo['height']}")
+
+    # 4) 업로드 메타
+    title = script_gen.finalize_title(script["youtube_title"], post)
+    description = script_gen.build_description(script, post)
+    tags = script_gen.build_tags(script)
+    _write_json(work / "youtube_meta.json", {"title": title, "description": description, "tags": tags})
+    result["youtube"] = {"title": title, "tags": tags}
+
+    if dry_run or skip_upload:
+        result.update(status="rendered")
+        log(f"[pipeline] {slug}: dry-run → 업로드 생략 ({title})")
+        return result
+
+    # 5) 업로드
+    try:
+        token = youtube.get_access_token()["access_token"]
+        up = youtube.upload_video(out_mp4, title=title, description=description, tags=tags, access_token=token)
+        log(f"[pipeline] {slug}: 업로드 완료 {up['video_id']} -> {up['url']}")
+        item = youtube.wait_processed(up["video_id"], token, timeout=120)
+        summary = youtube.summarize_video(item)
+    except youtube.YouTubeError as e:
+        result.update(error=f"youtube: {str(e)[:400]}")
+        shorts_state.record_failure(state, date, slug, "upload_failed", {"at": now_iso(), "error": result["error"]})
+        return result
+    shorts_state.record_upload(state, date, slug, {
+        "video_id": up["video_id"], "url": up["url"], "title": title,
+        "privacy": summary.get("privacy") or up.get("privacy"),
+        "upload_status": summary.get("upload_status"), "duration": summary.get("duration"),
+        "uploaded_at": now_iso(), "bytes": up.get("bytes"), "post_url": post["url"],
+        "tts_model": chosen["tts_model"], "whisper_model": chosen["whisper_model"],
+    })
+    result.update(status="uploaded", video_id=up["video_id"], video_url=up["url"], upload_status=summary.get("upload_status"))
+    return result
+
+
+# ---------------------------------------------------------------- 실행
+def run(root: str | Path | None = None, *, date: str | None = None, count: int = 1, dry_run: bool = False,
+        skip_upload: bool = False, force: bool = False, retry: bool = False, slug: str | None = None,
+        slugs: list[str] | None = None, work_root: str | Path | None = None,
+        max_tts: int = config.TTS_DAILY_SOFT_CAP, log=print) -> dict:
+    root = Path(root or config.ROOT)
+    date = date or posts.today_kst()
+    state_path = root / "data" / "shorts" / "state.json"
+    state = shorts_state.load_state(state_path)
+    count = max(1, int(count))   # 무료 TTS 한도 보호는 tts 소프트 상한(max_tts)이 이미 막는다
+
+    report: dict = {"date": date, "started_at": now_iso(), "count_requested": count, "selected": [], "results": []}
+    plans = posts.select_posts(root, date, count, state, force=force, retry=retry, slug=slug, slugs=slugs)
+    report["selected"] = [p["slug"] for p in plans]
+    if not plans:
+        report["status"] = "no_posts"
+        report["finished_at"] = now_iso()
+        _write_json(root / "data" / "shorts" / "runs" / date / "summary.json", report)
+        log(f"[pipeline] {date}: 쇼츠로 만들 새 글이 없습니다.")
+        return report
+
+    for plan in plans:
+        res = process_post(plan, state=state, root=root, dry_run=dry_run, skip_upload=skip_upload,
+                           work_root=work_root, max_tts=max_tts, log=log)
+        report["results"].append(res)
+        shorts_state.prune_tts_calls(state)
+        shorts_state.save_state(state, state_path)
+        _write_json(root / "data" / "shorts" / "runs" / date / f"{plan['slug']}.json", res)
+        if res["status"] == "quota":
+            log("[pipeline] TTS 할당량 소진 — 남은 글은 다음 실행으로 넘깁니다.")
+            break
+
+    statuses = [r["status"] for r in report["results"]]
+    if all(s in ("uploaded", "rendered") for s in statuses):
+        report["status"] = "ok"
+    elif any(s in ("uploaded", "rendered") for s in statuses):
+        report["status"] = "partial"
+    else:
+        report["status"] = "quota" if "quota" in statuses else "failed"
+    report["finished_at"] = now_iso()
+    _write_json(root / "data" / "shorts" / "runs" / date / "summary.json", report)
+    return report
+
+
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description="생활콕 → 생콕 쇼츠 무인 자동 파이프라인")
+    ap.add_argument("--date", default="", help="대상 날짜 YYYY-MM-DD (기본: 오늘 KST)")
+    ap.add_argument("--count", type=int, default=1, help="최대 편수 1~2 (기본 1)")
+    ap.add_argument("--slug", default="", help="특정 슬러그만 처리")
+    ap.add_argument("--slugs", default="", help="쉼표로 구분한 여러 슬러그(지정한 순서대로 처리)")
+    ap.add_argument("--dry-run", action="store_true", help="대본·영상·검수까지만(업로드 안 함)")
+    ap.add_argument("--skip-upload", action="store_true", help="업로드 단계 생략")
+    ap.add_argument("--force", action="store_true", help="이미 업로드한 글이어도 다시 처리")
+    ap.add_argument("--retry", action="store_true", help="당일 실패 기록이 있어도 다시 시도")
+    ap.add_argument("--work-root", default="", help="작업물 출력 폴더(기본 shorts_work)")
+    ap.add_argument("--max-tts", type=int, default=config.TTS_DAILY_SOFT_CAP,
+                    help=f"오늘 TTS 호출 총 상한(기본 {config.TTS_DAILY_SOFT_CAP}, 무료 한도 보호)")
+    return ap.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(argv)
+    t0 = time.time()
+    report = run(
+        date=args.date or None, count=args.count, dry_run=args.dry_run, skip_upload=args.skip_upload,
+        force=args.force, retry=args.retry, slug=args.slug or None,
+        slugs=[s.strip() for s in args.slugs.split(",") if s.strip()] or None,
+        work_root=args.work_root or None, max_tts=args.max_tts,
+    )
+    summary = {
+        "date": report["date"], "status": report["status"], "selected": report["selected"],
+        "elapsed_s": round(time.time() - t0, 1),
+        "results": [{k: r.get(k) for k in ("slug", "status", "video_id", "video_url", "error")} for r in report["results"]],
+    }
+    print("SHORTS_RESULT " + json.dumps(summary, ensure_ascii=False))
+    return 0 if report["status"] in ("ok", "no_posts") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

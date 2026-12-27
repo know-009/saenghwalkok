@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""생활콕 쇼츠 파이프라인 공용 설정 — 경로·규격·무료 한도·템플릿 상수.
+
+비밀값(API 키·토큰)은 여기 두지 않는다. 모두 환경변수로만 읽는다.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+# ---------------------------------------------------------------- 경로
+ROOT = Path(__file__).resolve().parents[2]          # work/saenghwalkok
+SCRIPTS_DIR = ROOT / "scripts"
+ASSETS_DIR = ROOT / "assets"
+IMAGES_DIR = ASSETS_DIR / "images" / "posts"
+CONTENT_DIR = ROOT / "content"
+DATA_DIR = ROOT / "data"
+DAILY_REPORTS_DIR = DATA_DIR / "daily_reports"
+SHORTS_DIR = DATA_DIR / "shorts"
+SHORTS_STATE = SHORTS_DIR / "state.json"
+SHORTS_RUNS = SHORTS_DIR / "runs"
+WORK_DIR = ROOT / "shorts_work"                      # 영상 작업물(.gitignore 대상, Actions artifact)
+
+SITE_URL = "https://koktip.com"
+CHANNEL_HANDLE = "@saengkok"
+BRAND_NAME = "생활콕"
+BRAND_DOMAIN = "koktip.com"
+
+# ---------------------------------------------------------------- 영상 규격
+W, H, FPS = 1080, 1920, 30
+LEAD, GAP, TAIL = 0.30, 0.16, 0.70
+MAX_SHORTS_SECONDS = 179.0                          # YouTube Shorts 상한(3분) — 넘으면 업로드 전 차단
+
+# 프레임(가운데 표/이미지) 영역 — 상단 배지(chip) 전용 줄 포함(검증된 템플릿 배치)
+FX, FY, FW, FH = 60, 406, 960, 720
+FRAME_ASPECT = FW / FH
+
+# 자막 카드
+CAP_ZONE_CENTER_Y = 1300
+CAP_MAX_W = 888
+CAP_MAX_FONT = 84
+CAP_MIN_FONT = 46
+
+# ---------------------------------------------------------------- 팔레트 (검은 배경 국룰)
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+YELLOW = (255, 212, 59)
+BLUE = (47, 107, 255)
+NAVY = (11, 27, 58)
+CAP_FILL = (8, 8, 10)
+CAP_OUTLINE = (255, 255, 255, 95)
+PROG_TRACK = (54, 54, 60)
+FOOT_DIM = (150, 150, 158)
+FOOT_LIGHT = (236, 236, 242)
+
+CHIP_COLORS = {
+    "red": (220, 38, 38),
+    "blue": (47, 107, 255),
+    "amber": (217, 119, 6),
+    "green": (22, 128, 90),
+    "pink": (190, 70, 120),
+    "purple": (124, 58, 237),
+    "teal": (13, 148, 136),
+    "orange": (234, 88, 12),
+    "slate": (71, 85, 105),
+}
+
+# ---------------------------------------------------------------- 무료 TTS (Gemini)
+# 일일 무료 한도: 모델별 10회. 통짜 1회 호출이 기준이고 재시도까지 합쳐 하루 총 8회로 스스로 제한한다.
+TTS_MODELS = ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
+TTS_VOICE = "Zephyr"
+TTS_STYLE = (
+    "clear, calm, natural Korean female announcer for finance and tax tips, "
+    "speaking at normal 1.0x speed with distinct pauses between sentences"
+)
+TTS_SEP = "\n...\n"
+TTS_DAILY_LIMIT = 10
+TTS_DAILY_SOFT_CAP = 8
+TTS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+TTS_TIMEOUT = 280
+
+# ---------------------------------------------------------------- 오디오 후처리
+ATEMPO = 1.20
+LEAD_SIL = 0.20          # 1.0x 기준 앞 무음 여유
+TRAIL_SIL = 0.22         # 1.0x 기준 뒤 무음 여유 (0.05 자연 감쇠 + 0.17 패딩)
+TAIL_KEEP = 0.05
+THR_SPEECH_DB = -50.0
+ANCHOR_DB = -42.0
+CUT_CHECK_SEC = 0.15
+CUT_CHECK_DB = -40.0     # 컷 앞·뒤 0.15초 평균 RMS 가 이 값 이하여야 통과
+FS = 24000
+LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"
+MIX_SR = 44100
+MIX_LEVEL_DB = -15.9
+
+# ---------------------------------------------------------------- Groq Whisper (무료)
+GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
+WHISPER_MODELS = ("whisper-large-v3", "whisper-large-v3-turbo")
+WHISPER_TIMEOUT = 180
+WHISPER_PROMPT_MAX = 800
+ALIGN_SIMILARITY_MIN = 0.97
+AUDIO_ATTEMPTS = 2        # 검수 실패 시 TTS 재생성 포함 최대 시도 횟수
+
+# ---------------------------------------------------------------- LLM 대본
+LLM_CHAIN = "review"      # writers.llm.call("review", ...) → gemini → exaone → local
+LLM_MAX_TOKENS = 6000
+LLM_ATTEMPTS = 2
+MIN_BODY_CUTS, MAX_BODY_CUTS = 5, 6     # 아웃트로 컷은 코드가 항상 덧붙임 → 총 6~7컷
+MAX_LINE_NOSPACE = 18                   # 자막 한 줄(공백 제외 글자 수) — 56px 최소 폰트에서도 안 넘침
+MAX_LINES_PER_STEP = 2
+MAX_STEPS_PER_CUT = 3
+MAX_TTS_TEXT_CHARS = 80
+MAX_BANNER_CHARS = 26
+MAX_PILL_CHARS = 26
+MAX_CHIP_CHARS = 14
+MAX_TITLE_CHARS = 100
+
+# 아웃트로 컷 — 구독·좋아요 유도 멘트(2026-12-27 근 님 요청) 필수 포함
+OUTRO_CTA_TEXT = "생활정보를 빠르게 받고 싶다면 구독과 좋아요 부탁드려요!"
+OUTRO_TAIL_TEXT = "자세한 내용은 설명란의 생활콕에서 확인하세요."
+OUTRO_TTS_TEXT = OUTRO_CTA_TEXT + " " + OUTRO_TAIL_TEXT
+OUTRO_STEPS = [
+    {"lines": ["생활정보 빠르게 받고 싶다면", "구독과 좋아요 부탁드려요!"],
+     "cue": "생활정보를 빠르게", "hl": ["구독과 좋아요"]},
+    {"lines": ["자세한 내용은 설명란", "'생활콕'에서 확인하세요"],
+     "cue": "자세한 내용은", "hl": ["생활콕"]},
+]
+
+# ---------------------------------------------------------------- YouTube (생콕 @saengkok)
+YT_TOKEN_URL = "https://oauth2.googleapis.com/token"
+YT_API = "https://www.googleapis.com/youtube/v3"
+YT_UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
+YT_CATEGORY_ID = "27"     # Education (무료 쇼츠 기본값)
+YT_PRIVACY = "public"
+YT_BASE_HASHTAGS = ("#생활콕", "#생콕", "#Shorts")
+YT_MAX_TAGS_CHARS = 400
+YT_SECRET_NAMES = ("YT_SAENGBAEK_CLIENT_ID", "YT_SAENGBAEK_CLIENT_SECRET", "YT_SAENGBAEK_REFRESH_TOKEN")
+
+# 글 섹션 선호 순위(작을수록 먼저 쇼츠로) — 운세 글은 정보 글 뒤로
+SECTION_PRIORITY = {"trend": 0, "subsidy": 1, "calendar": 2, "schedule": 3, "tools": 4, "fortune": 9}
+
+KST_TZ_OFFSET_HOURS = 9
+
+
+# ---------------------------------------------------------------- 폰트
+FONT_FILES = {
+    "black": ["NotoSansCJKkr-Black.otf"],
+    "bold": ["NotoSansCJKkr-Bold.otf"],
+    "regular": ["NotoSansCJKkr-Regular.ttf", "NotoSansCJKkr-Regular.otf"],
+}
+FONT_REPO_FALLBACK = ASSETS_DIR / "fonts" / "BlackHanSans-Regular.ttf"   # 저장소 내 OFL 한글 폰트(최후 폴백)
+
+
+def font_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    env = (os.environ.get("SHORTS_FONT_DIR") or "").strip()
+    if env:
+        dirs.append(Path(env))
+    dirs.append(ASSETS_DIR / "fonts" / "shorts")
+    # 로컬 개발 편의(샘플 제작 폴더) — 저장소 밖이라 없으면 건너뜀
+    dirs.append(ROOT.parent.parent / "scratch" / "koktip_shorts_sample" / "fonts")
+    dirs.append(Path("/usr/share/fonts/opentype/noto"))
+    return dirs
+
+
+def resolve_font(weight: str) -> str:
+    """weight: black|bold|regular. 노토 산스 한글 폰트가 없으면 저장소 BlackHanSans 로 폴백."""
+    names = FONT_FILES.get(weight) or FONT_FILES["bold"]
+    for d in font_dirs():
+        for n in names:
+            p = d / n
+            if p.is_file() and p.stat().st_size > 1000:
+                return str(p)
+    if FONT_REPO_FALLBACK.is_file():
+        return str(FONT_REPO_FALLBACK)
+    raise FileNotFoundError(
+        "한글 폰트를 찾지 못했습니다. SHORTS_FONT_DIR 에 NotoSansCJKkr-{Black,Bold,Regular} 를 설치하세요 "
+        "(scripts/shorts/install_fonts.sh)."
+    )

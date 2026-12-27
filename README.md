@@ -119,6 +119,16 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 - 필요한 GitHub Actions 시크릿: `DATA_GO_KR_API_KEY`, `DART_API_KEY`, `FINLIFE_API_KEY`, `LG_EXAONE_API_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`(또는 `CLOUDFLARE_WORKERS_TOKEN`), `CLOUDFLARE_ACCOUNT_ID`(선택, 미지정 시 기본 계정).
 - 실행 리포트: `data/daily_reports/YYYY-MM-DD.json`
 
+## 생콕(@saengkok) 쇼츠 무인 자동 업로드
+
+매일 06:30 KST `Daily Publish` 가 성공하면 바로 이어서 `.github/workflows/shorts-publish.yml`(`Shorts Publish`)이 돌아,
+당일 발행 글 중 최대 1~2편으로 1080×1920 세로 쇼츠를 만들어 유튜브 **생콕(@saengkok)** 채널에 업로드한다(피클 크레딧 0원).
+
+- 오케스트레이터: `python3 scripts/shorts/pipeline.py --count 1` (상세: [`docs/SHORTS_PIPELINE.md`](docs/SHORTS_PIPELINE.md))
+- 흐름: 당일 글 선택 → 무료 LLM 대본(아웃트로 `구독과 좋아요` 문구는 코드가 고정으로 덧붙임) → 무료 Gemini TTS(Zephyr, 1.0배속 통짜 1회, 429면 flash-lite 폴백) → Groq Whisper 생략 0%·끝음절 잘림 0% 검사(실패 시 재시도, 그래도 실패하면 업로드 중단) → 1.2배속·-14 LUFS 조립 → 검은 배경 템플릿 렌더 → YouTube 업로드.
+- 업로드 이력·TTS 호출 수·실패 기록은 `data/shorts/state.json`, 실행 리포트는 `data/shorts/runs/YYYY-MM-DD/`. 같은 글은 두 번 올리지 않는다.
+- 필요한 Actions 시크릿: `GROQ_API_KEY`, `YT_SAENGBAEK_CLIENT_ID`, `YT_SAENGBAEK_CLIENT_SECRET`, `YT_SAENGBAEK_REFRESH_TOKEN`(+ 기존 `GEMINI_API_KEY`, `LG_EXAONE_API_KEY`).
+
 ## 글 쓰기 규칙
 
 - 파일: `content/<섹션>/<slug>.md`, 주소: `/<섹션>/<slug>/`

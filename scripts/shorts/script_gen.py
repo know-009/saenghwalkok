@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""쇼츠 대본 생성 — 기존 writers/llm.py 무료 LLM 체인(Gemini→EXAONE→로컬)으로 JSON 대본을 받고,
+규칙 위반은 재시도·결정적 보정하고, 아웃트로(구독·좋아요 유도) 컷은 코드가 항상 덧붙인다.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import re
+import sys
+from pathlib import Path
+
+try:
+    from . import config
+except ImportError:  # 스크립트로 직접 실행할 때
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import config  # type: ignore[no-redef]
+
+SCRIPTS_DIR = Path(__file__).resolve().parents[1]
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from writers import llm as writers_llm  # noqa: E402
+
+
+class ScriptGenerationError(RuntimeError):
+    pass
+
+
+# ---------------------------------------------------------------- 정규화 유틸
+def norm_alnum(s: str) -> str:
+    return "".join(ch.lower() for ch in str(s or "") if ch.isalnum())
+
+
+def _clean_line(s: str) -> str:
+    s = re.sub(r"\s+", " ", str(s or "")).strip().strip('"').strip("'").strip()
+    return s
+
+
+def _nospace_len(s: str) -> int:
+    return len(re.sub(r"\s+", "", s))
+
+
+def _clean_hashtag(t: str) -> str:
+    t = re.sub(r"[^0-9A-Za-z가-힣_#]", "", str(t or "").replace(" ", ""))
+    if not t:
+        return ""
+    if not t.startswith("#"):
+        t = "#" + t
+    return t if len(t) > 1 else ""
+
+
+def normalize_image_key(raw: str, post: dict) -> str:
+    """LLM 이 준 이미지 이름을 cover|photo-1|photo-2|diagram|outro 로 정규화. 없으면 빈 문자열."""
+    s = str(raw or "").strip().lower()
+    s = s.replace("assets/images/posts/", "")
+    if not s:
+        return ""
+    if "outro" in s or s in ("cta", "end", "endcard"):
+        return "outro"
+    if s.startswith("diagram") or ".svg" in s:
+        return "diagram" if post["images"].get("diagram") else ""
+    if s.startswith("cover") or s in ("thumbnail", "thumb"):
+        return "cover" if post["images"].get("cover") else ""
+    m = re.match(r"photo[-_ ]?(\d+)", s)
+    if m:
+        k = f"photo-{m.group(1)}"
+        return k if post["images"].get(k) else ""
+    return ""
+
+
+def outro_cut(index: int) -> dict:
+    """마지막 아웃트로 컷 — 구독·좋아요 유도 멘트 고정(근 님 요청 2026-12-27)."""
+    return {
+        "id": f"s{index}_outro",
+        "role": "outro",
+        "tts_text": config.OUTRO_TTS_TEXT,
+        "steps": copy.deepcopy(config.OUTRO_STEPS),
+        "chip": None,
+        "chip_color": None,
+        "image": "outro",
+        "highlight_rows": [],
+    }
+
+
+def _normalize_steps(raw_steps, tts_text: str) -> tuple[list[dict], list[str]]:
+    errors: list[str] = []
+    steps: list[dict] = []
+    if not isinstance(raw_steps, list) or not raw_steps:
+        return [], ["steps 가 비어 있음"]
+    if len(raw_steps) > config.MAX_STEPS_PER_CUT:
+        raw_steps = raw_steps[: config.MAX_STEPS_PER_CUT]
+    tts_norm = norm_alnum(tts_text)
+    for si, st in enumerate(raw_steps):
+        if not isinstance(st, dict):
+            errors.append(f"step[{si}] 형식 오류")
+            continue
+        raw_lines = st.get("lines")
+        if isinstance(raw_lines, str):
+            raw_lines = [raw_lines]
+        if not isinstance(raw_lines, list) or not (1 <= len(raw_lines) <= config.MAX_LINES_PER_STEP):
+            errors.append(f"step[{si}] lines 는 1~{config.MAX_LINES_PER_STEP}줄")
+            continue
+        lines = [_clean_line(x) for x in raw_lines]
+        lines = [x for x in lines if x]
+        if not lines:
+            errors.append(f"step[{si}] lines 비어 있음")
+            continue
+        for ln in lines:
+            if _nospace_len(ln) > config.MAX_LINE_NOSPACE:
+                errors.append(f"step[{si}] 자막 줄이 너무 김({_nospace_len(ln)}자>{config.MAX_LINE_NOSPACE}): {ln}")
+        hl = st.get("hl")
+        hl_list = [str(x).strip() for x in hl if str(x).strip()] if isinstance(hl, list) else []
+        hl_ok = [x for x in hl_list if any(x in ln for ln in lines)][:3]
+
+        cue = str(st.get("cue") or "").strip()
+        cue_norm = norm_alnum(cue)
+        if not cue_norm or cue_norm not in tts_norm:
+            # cue 가 발음 표기와 어긋나면 첫 줄 앞부분으로 대체 시도, 그래도 없으면 None(비율 폴백)
+            alt_norm = norm_alnum(lines[0])
+            probe = alt_norm[:8]
+            if probe and probe in tts_norm:
+                cue = lines[0]
+            else:
+                cue = ""
+        steps.append({"lines": lines, "cue": cue, "hl": hl_ok})
+    return steps, errors
+
+
+def validate_script(raw: dict, post: dict) -> tuple[dict | None, list[str]]:
+    """LLM 원본 JSON 을 검증·보정한다. 치명 오류가 있으면 (None, errors)."""
+    if not isinstance(raw, dict):
+        return None, ["응답이 JSON 객체가 아님"]
+    errors: list[str] = []
+
+    # 제목
+    title = _clean_line(raw.get("youtube_title") or raw.get("title") or "")
+    if not title:
+        title = _clean_line(post.get("title") or "생활콕 정보")
+        if _nospace_len(title) > 60:
+            title = title[:48].rstrip() + "…"
+
+    # 요약 줄
+    dlines = raw.get("description_lines") or raw.get("summary") or []
+    if isinstance(dlines, str):
+        dlines = [dlines]
+    dlines = [_clean_line(x) for x in dlines if _clean_line(x)][:4]
+    if not dlines:
+        dlines = [_clean_line(x) for x in (post.get("summary") or []) if _clean_line(x)][:3]
+    if not dlines:
+        dlines = [_clean_line(post.get("description") or post.get("title") or "")] if (post.get("description") or post.get("title")) else []
+
+    # 해시태그
+    tags = raw.get("hashtags") or []
+    if isinstance(tags, str):
+        tags = tags.split()
+    hashtags: list[str] = []
+    for t in tags if isinstance(tags, list) else []:
+        h = _clean_hashtag(t)
+        if h and h not in hashtags:
+            hashtags.append(h)
+    hashtags = hashtags[:5]
+
+    top_pill = _clean_line(raw.get("top_pill") or "")
+    if not top_pill or _nospace_len(top_pill) > config.MAX_PILL_CHARS:
+        top_pill = f"생활콕 · 핵심 3분 정리"
+    banner = _clean_line(raw.get("banner") or "")
+    if not banner or _nospace_len(banner) > config.MAX_BANNER_CHARS:
+        banner = top_pill if top_pill != "생활콕 · 핵심 3분 정리" else "생활콕 · 핵심 정리"
+
+    # 컷
+    raw_cuts = raw.get("cuts")
+    if not isinstance(raw_cuts, list) or not raw_cuts:
+        return None, ["cuts 가 없음"]
+    # LLM 이 아웃트로 컷을 스스로 만든 경우 잘라낸다(아웃트로는 코드가 항상 덧붙임)
+    while len(raw_cuts) > config.MIN_BODY_CUTS and isinstance(raw_cuts[-1], dict):
+        last_tts = str(raw_cuts[-1].get("tts_text") or "")
+        if "구독" in last_tts or "좋아요" in last_tts:
+            raw_cuts = raw_cuts[:-1]
+        else:
+            break
+    if len(raw_cuts) > config.MAX_BODY_CUTS:
+        raw_cuts = raw_cuts[: config.MAX_BODY_CUTS]
+    if len(raw_cuts) < config.MIN_BODY_CUTS:
+        errors.append(f"본문 컷이 {len(raw_cuts)}개뿐(최소 {config.MIN_BODY_CUTS}개)")
+
+    avail = [k for k in ("cover", "photo-1", "photo-2", "diagram") if post["images"].get(k)]
+    used_images: set[str] = set()
+    cuts: list[dict] = []
+    for ci, rc in enumerate(raw_cuts):
+        if not isinstance(rc, dict):
+            errors.append(f"cuts[{ci}] 형식 오류")
+            continue
+        tts_text = _clean_line(rc.get("tts_text") or rc.get("spoken") or "")
+        if not tts_text:
+            errors.append(f"cuts[{ci}] tts_text 비어 있음")
+            continue
+        if len(tts_text) > config.MAX_TTS_TEXT_CHARS:
+            errors.append(f"cuts[{ci}] tts_text 가 너무 김({len(tts_text)}자>{config.MAX_TTS_TEXT_CHARS})")
+        steps, serr = _normalize_steps(rc.get("steps"), tts_text)
+        errors.extend(f"cuts[{ci}] {e}" for e in serr)
+        if not steps:
+            continue
+        chip = _clean_line(rc.get("chip") or "") or None
+        if chip and _nospace_len(chip) > config.MAX_CHIP_CHARS:
+            chip = chip[: config.MAX_CHIP_CHARS].strip()
+        chip_color = str(rc.get("chip_color") or "blue").strip().lower()
+        if chip_color not in config.CHIP_COLORS:
+            chip_color = "blue"
+        img = normalize_image_key(rc.get("image"), post)
+        if img == "outro" or img not in avail:
+            img = "cover" if (ci == 0 and "cover" in avail) else (avail[0] if avail else "cover")
+        if ci > 0 and img == "cover" and "cover" in used_images and len(avail) > 1:
+            # 같은 이미지 반복을 줄인다: 아직 안 쓴 이미지가 있으면 그쪽으로
+            for k in avail:
+                if k not in used_images:
+                    img = k
+                    break
+        used_images.add(img)
+        hl_rows: list[int] = []
+        if img == "diagram" and post.get("diagram_is_table") and isinstance(rc.get("highlight_rows"), list):
+            for v in rc["highlight_rows"]:
+                try:
+                    iv = int(v)
+                except (TypeError, ValueError):
+                    continue
+                if 0 <= iv <= 12 and iv not in hl_rows:
+                    hl_rows.append(iv)
+            hl_rows = sorted(hl_rows)[:3]
+        role = "hook" if ci == 0 else "body"
+        cid = "s1_hook" if ci == 0 else f"s{ci + 1}"
+        cuts.append({
+            "id": cid, "role": role, "tts_text": tts_text, "steps": steps,
+            "chip": chip, "chip_color": chip_color if chip else None, "image": img,
+            "highlight_rows": hl_rows,
+        })
+
+    if errors:
+        return None, errors
+
+    total = len(cuts) + 1
+    cuts.append(outro_cut(total))
+    script = {
+        "youtube_title": title,
+        "description_lines": dlines,
+        "hashtags": hashtags,
+        "top_pill": top_pill,
+        "banner": banner,
+        "cuts": cuts,
+    }
+    return script, []
+
+
+# ---------------------------------------------------------------- 제목·설명
+def finalize_title(raw_title: str, post: dict) -> str:
+    t = re.sub(r"\s+", " ", str(raw_title or "").strip()).strip('"').strip()
+    if not t:
+        t = re.sub(r"\s+", " ", str(post.get("title") or "생활콕 정보")).strip()
+    if len(t) > config.MAX_TITLE_CHARS:
+        t = t[: config.MAX_TITLE_CHARS].rstrip()
+    if "#shorts" not in t.lower():
+        suffix = " #Shorts"
+        t = t[: config.MAX_TITLE_CHARS - len(suffix)].rstrip() + suffix
+    return t
+
+
+def full_hashtags(script: dict) -> list[str]:
+    out: list[str] = []
+    for t in list(script.get("hashtags") or []) + list(config.YT_BASE_HASHTAGS):
+        h = _clean_hashtag(t)
+        if h and h.lower() not in {x.lower() for x in out}:
+            out.append(h)
+    return out[:10]
+
+
+def build_description(script: dict, post: dict) -> str:
+    lines = [f"· {ln}" for ln in (script.get("description_lines") or [])]
+    parts = []
+    if lines:
+        parts.append("\n".join(lines))
+    parts.append(f"자세한 내용과 정리 표는 블로그에서 확인하세요 👉 {post['url']}")
+    parts.append(" ".join(full_hashtags(script)))
+    return "\n\n".join(parts)
+
+
+def build_tags(script: dict) -> list[str]:
+    return [h.lstrip("#") for h in full_hashtags(script) if h.lstrip("#")][:8]
+
+
+# ---------------------------------------------------------------- 프롬프트
+def _image_desc(post: dict) -> str:
+    notes = post.get("image_notes") or {}
+    rows = []
+    for k in ("cover", "photo-1", "photo-2"):
+        if post["images"].get(k):
+            rows.append(f"- {k}: {notes.get(k) or k}")
+    if post["images"].get("diagram"):
+        diag_note = notes.get("diagram") or "본문 도표"
+        kind = "표(데이터 행 강조 가능)" if post.get("diagram_is_table") else "도표(그래픽)"
+        nrows = max(0, len(post["tables"][0]["rows"])) if post.get("tables") else 0
+        rows.append(f"- diagram: {diag_note} — {kind}, 표 데이터 행 수 {nrows}")
+    return "\n".join(rows) or "- (이미지 없음: cover 사용)"
+
+
+def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
+    summary = "\n".join(f"- {s}" for s in (post.get("summary") or []))
+    body = (post.get("body_text") or "")[:3600]
+    schema = (
+        '{\n'
+        ' "youtube_title": "클릭하고 싶은 한국어 제목(핵심 숫자·기한 포함, 55자 이내, #Shorts 는 시스템이 붙임)",\n'
+        ' "description_lines": ["핵심 요약 3~4줄(각 40자 이내)"],\n'
+        ' "hashtags": ["#핵심해시태그 3~5개"],\n'
+        ' "top_pill": "맨 위 흰색 pill 문구(예: 고향사랑기부제 · 핵심 3분 정리, 24자 이내)",\n'
+        ' "banner": "노란 배너 문구: 가장 강한 숫자·기한 한 줄(24자 이내, 예: 12/31 마감 · 10만 원 → 13만 원)",\n'
+        ' "cuts": [\n'
+        '   {"tts_text": "이 컷에서 읽을 말(10~60자, 1~2문장, 존댓말)",\n'
+        '    "steps": [{"lines": ["자막 1줄", "자막 2줄"], "cue": "tts_text 에 그대로 있는 첫 구절", "hl": ["강조어"]}],\n'
+        '    "chip": "프레임 위 짧은 배지(12자 이내) 또는 null", "chip_color": "red|blue|amber|green|pink|purple|teal|orange|slate",\n'
+        '    "image": "cover|photo-1|photo-2|diagram", "highlight_rows": [0]}\n'
+        ' ]\n'
+        '}'
+    )
+    rules = f"""규칙:
+1) "cuts" 는 정확히 5~6개. 아웃트로(구독·좋아요 멘트)는 시스템이 자동으로 덧붙이므로 넣지 마세요.
+2) cuts[0] 은 훅: 3~6초, 시선을 끄는 질문·혜택 한 문장(예: "아직도 안 챙기셨나요?").
+3) cuts[1:] 은 핵심 포인트를 한 컷에 하나씩. 글에 있는 숫자·기한·대상만 정확히 쓰고, 글에 없는 사실은 절대 만들지 마세요.
+4) tts_text: 구어체 존댓말 1~2문장, 10~60자. TTS 가 읽을 '발음 표기'로 쓰세요: % 기호 대신 "퍼센트"(예: "백 퍼센트"), → · ~ 같은 기호와 영문 표기는 말로 풀어 쓰세요(예: "고향사랑e음" → "고향사랑 이음", "10만~20만 원" → "10만 원에서 20만 원"). 숫자는 아라비아 숫자로 써도 됩니다("10만 원").
+5) 각 컷 steps 는 1~3개. step 하나가 자막 화면 한 장입니다. lines 는 1~2줄, 각 줄은 공백 제외 16자 이내로 짧고 굵게.
+6) cue 는 그 step 이 말해질 때 tts_text 에 그대로 들어 있는 첫 구절(2~10자, tts_text 와 똑같은 표기). hl 은 lines 안에 글자 그대로 있는 핵심 단어 1~2개(노란색 강조).
+7) chip 은 프레임 위 컬러 배지(예: "12/31 마감", "세액공제 100%", "3분 신청"), 없으면 null. chip_color 는 제시한 색 이름 중 하나.
+8) image: cuts[0] 은 "cover". 숫자·표 설명 컷은 "diagram". 나머지는 "photo-1"/"photo-2" 중 아직 안 쓴 것.
+9) highlight_rows: image 가 "diagram" 이고 표일 때만 강조할 데이터 행 번호 배열(헤더 제외, 첫 행=0). 아니면 생략.
+10) 금지: 글에 없는 추측·과장, 이모지, "구독·좋아요" 문구.
+"""
+    err_block = ""
+    if prev_errors:
+        err_block = "\n[이전 응답의 오류 — 반드시 고쳐 다시 출력]\n" + "\n".join(f"- {e}" for e in prev_errors[:12]) + "\n"
+    return f"""당신은 생활밀착 정보 블로그 '생활콕(koktip.com)'의 유튜브 쇼츠 채널 '생콕(@saengkok)' 대본 작가입니다.
+아래 블로그 글 하나를 세로 쇼츠(총 6~7컷, 약 25~40초) 대본으로 압축하세요.
+출력은 반드시 아래 키만 가진 JSON 객체 하나만, 코드 펜스·설명 없이.
+
+{schema}
+
+{rules}
+[글 정보]
+제목: {post.get('title', '')}
+설명: {post.get('description', '')}
+요약:
+{summary}
+원문 주소: {post.get('url', '')}
+
+[사용 가능한 이미지]
+{_image_desc(post)}
+
+[본문 발췌]
+{body}
+{err_block}"""
+
+
+# ---------------------------------------------------------------- 호출
+def extract_json(text: str) -> dict | None:
+    s = str(text or "").strip()
+    s = re.sub(r"^```(?:json)?\s*", "", s)
+    s = re.sub(r"\s*```$", "", s)
+    start, end = s.find("{"), s.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    try:
+        return json.loads(s[start:end + 1])
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def default_llm_call(prompt: str) -> dict:
+    return writers_llm.call(config.LLM_CHAIN, prompt, max_tokens=config.LLM_MAX_TOKENS)
+
+
+def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMPTS, log=print) -> tuple[dict, dict]:
+    call = llm_call or default_llm_call
+    prev_errors: list[str] = []
+    tried: list[dict] = []
+    for attempt in range(1, attempts + 1):
+        prompt = build_prompt(post, prev_errors)
+        res = call(prompt) or {}
+        if not res.get("ok"):
+            prev_errors = [f"LLM 호출 실패: {str(res.get('error') or res.get('attempts'))[:200]}"]
+            tried.append({"attempt": attempt, "ok": False, "error": prev_errors[0]})
+            log(f"[script] attempt {attempt}: LLM 실패 {prev_errors[0]}")
+            continue
+        raw = extract_json(res.get("text") or "")
+        if raw is None:
+            prev_errors = ["응답이 올바른 JSON 이 아님"]
+            tried.append({"attempt": attempt, "ok": False, "error": prev_errors[0]})
+            log(f"[script] attempt {attempt}: JSON 파싱 실패")
+            continue
+        script, errors = validate_script(raw, post)
+        if script is not None:
+            trace = {
+                "provider": res.get("provider"), "model": res.get("model"),
+                "attempts": attempt, "errors_seen": [t.get("error") for t in tried if t.get("error")],
+            }
+            script["_meta"] = trace
+            cut_secs = sum(len(c["tts_text"]) for c in script["cuts"])
+            log(f"[script] ok via {res.get('provider')}/{res.get('model')} attempt {attempt}: "
+                f"cuts={len(script['cuts'])} chars={cut_secs} title={script['youtube_title']!r}")
+            return script, trace
+        prev_errors = errors
+        tried.append({"attempt": attempt, "ok": False, "error": "; ".join(errors)[:300]})
+        log(f"[script] attempt {attempt} 검증 실패: {errors[:5]}")
+    raise ScriptGenerationError("대본 생성 실패: " + "; ".join(prev_errors)[:500])

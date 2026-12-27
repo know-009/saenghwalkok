@@ -1,0 +1,92 @@
+# 생콕(@saengkok) 쇼츠 무인 자동 파이프라인
+
+생활콕 블로그 글이 매일 06:30 KST `Daily Publish` 로 발행되면, 그 글 중 최대 1~2편으로
+세로 쇼츠(1080×1920)를 만들어 유튜브 **생콕(@saengkok)** 채널에 자동 업로드한다.
+**피클 크레딧 0원** — 무료 Gemini TTS · 무료 Groq Whisper · FFmpeg · Pillow · 무료 YouTube Data API 만 쓴다.
+
+## 흐름
+
+```
+Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/shorts-publish.yml)
+  1. 당일 발행 글 선택  scripts/shorts/posts.py
+       data/daily_reports/YYYY-MM-DD.json 의 published 글 + content/*/*.md (front matter date == 오늘) 합집합
+       이미 업로드(data/shorts/state.json uploads) · 당일 실패분 제외, 섹션 우선순위 trend > subsidy > calendar > schedule > tools > fortune
+  2. 대본  scripts/shorts/script_gen.py
+       writers/llm.py 무료 LLM 체인(review: Gemini→EXAONE→로컬)에게 JSON 대본 요청(5~6 본문 컷)
+       → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 실패 시 1회 재요청
+       → 아웃트로 컷은 코드가 항상 덧붙임:
+          "생활정보를 빠르게 받고 싶다면 구독과 좋아요 부탁드려요! 자세한 내용은 설명란의 생활콕에서 확인하세요."
+  3. 무료 TTS  scripts/shorts/tts.py
+       gemini-3.8-flash-tts (Zephyr) 우선 → 429/한도면 gemini-3.8-flash-lite-tts (Zephyr) 폴백
+       전체 컷을 "\n...\n" 쉼으로 이어 통짜 1회 호출 · 1.0배속 정속 · 스타일 고정
+       모델별 하루 한도 10회, 파이프라인 총 호출은 하루 8회 소프트 상한(data/shorts/state.json)
+  4. 자동 검수 게이트  scripts/shorts/whisper.py · verify.py
+       a) Groq whisper-large-v3 (1.0배속 원본) 전사 → 문자 단위 정렬: 생략 글자 0개 · 컷 문장 전부 존재 · 유사도 ≥ 0.97
+       b) 컷 경계: Whisper 단어 시각으로 컷 순서·구간을 잡고, 실제 분할은 오디오의 가장 긴 무음 구간(≤ -42 dBFS) 중앙
+          (Whisper 단어 시각이 0.1~0.5초 틀어져도 실패하지 않게)
+       c) 컷별 앞 0.20초 · 뒤 0.22초 무음 여유(1.0x) → FFmpeg atempo=1.20 → 컷 앞·뒤 0.15초 RMS ≤ -40 dBFS(끝음절 잘림 0%)
+       실패하면 Whisper 재전사 1회 → TTS 재생성(최대 2회 시도) → 그래도 실패하면 업로드 중단(상태 기록)
+  5. 렌더  scripts/shorts/render.py · svg_raster.py
+       1080×1920 · 30fps · H.264 + AAC(-14 LUFS loudnorm) + faststart
+       검은 배경 #000000 + 상단 흰 pill + 노랑 배너 + 세로 정중앙 표/이미지(도표는 SVG→PNG, 표 행 강조) + 컬러 배지 + 자막 카드 + 노랑 진행바 + 푸터(생활콕 · koktip.com)
+  6. 업로드  scripts/shorts/youtube.py
+       YT_SAENGBAEK_* OAuth(refresh token) → videos.insert Resumable Upload, public, category 27(Education),
+       selfDeclaredMadeForKids=false, 제목 끝 #Shorts, 설명 = 요약 + 블로그 원문 링크 + 해시태그
+       성공한 video_id 는 data/shorts/state.json 에 기록 → 같은 글은 다시 안 올린다
+```
+
+## 파일
+
+| 경로 | 역할 |
+| --- | --- |
+| `scripts/shorts/config.py` | 규격·한도·팔레트·폰트 탐색 |
+| `scripts/shorts/posts.py` | 당일 글 선택·글/이미지/표 로딩 |
+| `scripts/shorts/script_gen.py` | LLM 대본 생성·검증·아웃트로(구독·좋아요) 고정 |
+| `scripts/shorts/tts.py` | Gemini 무료 TTS 1회 호출 + 429 폴백 |
+| `scripts/shorts/whisper.py` | Groq Whisper 전사(단어 타임스탬프) |
+| `scripts/shorts/verify.py` | 생략 0%·유사도 검증, 무음 경계 분할, atempo=1.20, 잘림 검사 |
+| `scripts/shorts/svg_raster.py` | 본문 도표 SVG → 4배 PNG(Pillow) |
+| `scripts/shorts/render.py` | 자막·배지·프레임·오디오 믹스·mp4 조립 |
+| `scripts/shorts/youtube.py` | OAuth 토큰·Resumable Upload·상태 확인 (CLI 겸용) |
+| `scripts/shorts/state.py` | `data/shorts/state.json` (업로드·TTS 호출 수·실패 기록) |
+| `scripts/shorts/pipeline.py` | 오케스트레이터 CLI |
+| `scripts/shorts/install_fonts.sh` | Noto Sans CJK KR(Black/Bold/Regular) 설치 |
+| `.github/workflows/shorts-publish.yml` | Daily Publish 성공 직후 자동 실행 + 수동 실행 |
+| `tests/test_shorts.py` | 회귀 테스트 27개(네트워크 0) |
+| `data/shorts/state.json` · `data/shorts/runs/YYYY-MM-DD/*.json` | 상태·실행 리포트(커밋 대상) |
+| `shorts_work/YYYY-MM-DD/<slug>/` | 작업물(mp4·wav·script.json·verify_report.json) — gitignore, Actions artifact 14일 보관 |
+
+## 필요한 GitHub Actions 시크릿 (know-009/saenghwalkok)
+
+| 시크릿 | 용도 |
+| --- | --- |
+| `GEMINI_API_KEY` | 대본 LLM(기존) + 무료 TTS |
+| `LG_EXAONE_API_KEY` | 대본 LLM 폴백(기존) |
+| `GROQ_API_KEY` | 무료 Whisper 검수 |
+| `YT_SAENGBAEK_CLIENT_ID` · `YT_SAENGBAEK_CLIENT_SECRET` · `YT_SAENGBAEK_REFRESH_TOKEN` | 생콕(@saengkok, 채널 ID `UCIJYm0lz7ZXisqQstoMBgCw`) 업로드 OAuth |
+
+> 이름의 `SAENGBAEK` 은 채널 개설 당시 이름이며 채널 ID 기준으로 묶여 있어 생콕으로 이름을 바꾼 뒤에도 그대로 쓴다.
+
+## 사용법
+
+```bash
+# 오늘 발행 글 중 1편 자동 처리(대본→TTS→검수→렌더→업로드)
+python scripts/shorts/pipeline.py --count 1
+
+# 업로드 없이 확인만
+python scripts/shorts/pipeline.py --date 2026-12-27 --dry-run --slug some-slug
+
+# 특정 글 여러 개를 지정 순서로(오늘 밀린 글 일괄 처리 등)
+python scripts/shorts/pipeline.py --date 2026-12-27 --count 7 --retry \
+  --slugs slug1,slug2,slug3 --max-tts 10
+```
+
+- `--max-tts N`: 그날 TTS 호출 총 상한(기본 8). 무료 한도를 넘지 않게 보호하며, 실제 429 가 나면 그 모델은 그날 소진 처리하고 다음 모델로 폴백, 둘 다 소진이면 즉시 중단한다.
+- Actions 화면에서 `Shorts Publish` → `Run workflow` 로 날짜·편수·dry-run 지정 실행 가능.
+- 업로드만 따로: `python scripts/shorts/youtube.py --file x.mp4 --title "…" --description-file desc.txt --tags "a,b"`.
+
+## 무료 한도 메모
+
+- YouTube Data API: 10,000 units/일, `videos.insert` 1건 = 1,600 units → **하루 약 6편**.
+- Gemini TTS: 모델별 10회/일 전후(실측 429) → 통짜 1회 호출이라 **편당 1회**(재시도 포함 2회). 하루 1~2편이면 여유.
+- Groq Whisper: 무료 티어 분당 요청 제한(편당 1~2회 호출).

@@ -1,0 +1,42 @@
+{
+ "failures": {
+  "2026-12-27:policy-digest-2026-12-27": {
+   "at": "2026-12-27T19:41:29+09:00",
+   "attempts": [
+    "tail_clip",
+    "tail_clip"
+   ],
+   "reason": "audio_verify_failed"
+  }
+ },
+ "tts_calls": {
+  "2026-12-27": {
+   "gemini-3.8-flash-lite-tts": 2,
+   "gemini-3.8-flash-tts": 1
+  }
+ },
+ "tts_exhausted": {
+  "2026-12-27": {
+   "gemini-3.8-flash-tts": {
+    "reason": "HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
+   }
+  }
+ },
+ "uploads": {
+  "2026-12-27:hometown-love-donation-2026-guide": {
+   "bytes": 6221282,
+   "date": "2026-12-27",
+   "duration": "PT36S",
+   "note": "파이프라인 구축 전 첫 영상 수동 업로드(최종 기준판 Zephyr) — 중복 업로드 방지용 기록",
+   "post_url": "https://koktip.com/subsidy/hometown-love-donation-2026-guide/",
+   "privacy": "public",
+   "slug": "hometown-love-donation-2026-guide",
+   "title": "12월 31일 마감! 고향사랑기부제 10만 원 내면 13만 원 돌려받는 법 #Shorts",
+   "upload_status": "processed",
+   "uploaded_at": "2026-12-27T19:32:58+09:00",
+   "url": "https://youtube.com/shorts/mGzoLe4dy3s",
+   "video_id": "mGzoLe4dy3s"
+  }
+ },
+ "version": 1
+}
