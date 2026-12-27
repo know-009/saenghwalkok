@@ -385,8 +385,6 @@ def test_youtube_resumable_upload_requests(tmp_path, monkeypatch):
     def fake_urlopen(req, timeout=60):
         seen.append(req)
         u = req.full_url
-        if "oauth2.googleapis.com/token" in u:
-            return _Resp(json.dumps({"access_token": "tok"}).encode())
         if "uploadType=resumable" in u:
             return _Resp(b"", {"Location": "https://upload.example/session-1"})
         if u == "https://upload.example/session-1":
@@ -399,11 +397,12 @@ def test_youtube_resumable_upload_requests(tmp_path, monkeypatch):
         raise AssertionError("unexpected url " + u)
 
     monkeypatch.setattr(youtube, "_urlopen", fake_urlopen)
+    # access_token 을 직접 넘겨 OAuth 환경변수 없이도(CI 포함) 업로드 요청만 검증한다
     out = youtube.upload_video(mp4, title="제목 #Shorts", description="설명", tags=["생활콕"],
-                               category_id="27", privacy="public")
+                               category_id="27", privacy="public", access_token="tok")
     assert out["video_id"] == "vid123" and out["url"] == "https://youtube.com/shorts/vid123"
-    assert len(seen) == 3
-    init, put = seen[1], seen[2]
+    assert len(seen) == 2
+    init, put = seen[0], seen[1]
     assert init.method == "POST" and "part=snippet,status" in init.full_url
     assert init.headers["X-upload-content-length"] == str(mp4.stat().st_size)
     assert init.headers["Authorization"] == "Bearer tok"
@@ -413,6 +412,24 @@ def test_youtube_resumable_upload_requests(tmp_path, monkeypatch):
     assert put.method == "PUT" and put.data == mp4.read_bytes()
     item = youtube.wait_processed("vid123", "tok", timeout=1, interval=0.01)
     assert youtube.summarize_video(item)["upload_status"] == "processed"
+
+
+def test_youtube_access_token_refresh(monkeypatch):
+    monkeypatch.setenv("YT_SAENGBAEK_CLIENT_ID", "cid-test")
+    monkeypatch.setenv("YT_SAENGBAEK_CLIENT_SECRET", "csec-test")
+    monkeypatch.setenv("YT_SAENGBAEK_REFRESH_TOKEN", "rtok-test")
+    seen = []
+
+    def fake_urlopen(req, timeout=30):
+        seen.append(req)
+        return _Resp(json.dumps({"access_token": "tok2", "expires_in": 3599}).encode())
+
+    monkeypatch.setattr(youtube, "_urlopen", fake_urlopen)
+    tok = youtube.get_access_token()
+    assert tok["access_token"] == "tok2"
+    body = seen[0].data.decode()
+    assert seen[0].full_url == config.YT_TOKEN_URL
+    assert "grant_type=refresh_token" in body and "refresh_token=rtok-test" in body and "client_id=cid-test" in body
 
 
 def test_youtube_requires_env(monkeypatch):
