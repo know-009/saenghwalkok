@@ -230,6 +230,57 @@ def wait_processed(video_id: str, access_token: str, *, timeout: float = 120, in
         time.sleep(interval)
 
 
+# ---------------------------------------------------------------- 첫 고정 댓글 · 설명 수정
+def post_comment(video_id: str, text: str, access_token: str, timeout: float = 30) -> dict:
+    """영상에 최상위 댓글(첫 고정 댓글)을 단다.
+
+    `commentThreads.insert` 는 `youtube.force-ssl` (또는 youtube 스코프)가 필요하다.
+    현재 OAuth 토큰은 `youtube.upload` + `youtube.readonly` 만 가지고 있어 403 이 올 수 있다.
+    스코프를 추가하면 같은 코드로 그대로 자동 게시된다.
+    """
+    url = config.YT_API + "/commentThreads?part=snippet"
+    payload = {"snippet": {"videoId": video_id,
+                            "topLevelComment": {"snippet": {"textOriginal": text}}}}
+    req = urllib.request.Request(
+        url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), method="POST",
+        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json; charset=UTF-8",
+                 "User-Agent": UA},
+    )
+    try:
+        with _urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8", "replace") or "{}")
+    except urllib.error.HTTPError as e:
+        raise YouTubeError(f"댓글 등록 실패 HTTP {e.code}: {_http_detail(e)}") from None
+
+
+def update_video_description(video_id: str, description: str, access_token: str, *,
+                             title: str | None = None, tags: list[str] | None = None,
+                             category_id: str | None = None, timeout: float = 30) -> dict:
+    """기존 영상의 설명(과 필요시 제목·태그)을 수정한다(videos.update, upload 스코프로 가능)."""
+    cur = get_video(video_id, access_token)
+    sn = cur.get("snippet") or {}
+    new_snippet = {
+        "title": title or sn.get("title") or "",
+        "description": description,
+        "categoryId": str(category_id or sn.get("categoryId") or config.YT_CATEGORY_ID),
+    }
+    use_tags = tags if tags is not None else sn.get("tags")
+    if use_tags:
+        new_snippet["tags"] = list(use_tags)
+    req = urllib.request.Request(
+        config.YT_API + "/videos?part=snippet",
+        data=json.dumps({"id": video_id, "snippet": new_snippet}, ensure_ascii=False).encode("utf-8"),
+        method="PUT",
+        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json; charset=UTF-8",
+                 "User-Agent": UA},
+    )
+    try:
+        with _urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8", "replace") or "{}")
+    except urllib.error.HTTPError as e:
+        raise YouTubeError(f"영상 수정 실패 HTTP {e.code}: {_http_detail(e)}") from None
+
+
 def summarize_video(item: dict) -> dict:
     sn = item.get("snippet") or {}
     st = item.get("status") or {}

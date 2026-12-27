@@ -67,7 +67,7 @@ def _write_json(path: Path, data) -> None:
 # ---------------------------------------------------------------- 글 1편 처리
 def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: bool = False,
                  skip_upload: bool = False, work_root: str | Path | None = None,
-                 max_tts: int = config.TTS_DAILY_SOFT_CAP, log=print) -> dict:
+                 comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP, log=print) -> dict:
     date, section, slug = plan["date"], plan["section"], plan["slug"]
     work = Path(work_root or config.WORK_DIR) / date / slug
     work.mkdir(parents=True, exist_ok=True)
@@ -83,13 +83,14 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
 
     # 1) 대본
     try:
-        script, smeta = script_gen.generate_script(post, log=log)
+        script, smeta = script_gen.generate_script(post, comment_style_index=comment_style_index, log=log)
     except Exception as e:  # noqa: BLE001
         result.update(error=f"script: {type(e).__name__}: {e}"[:400])
         shorts_state.record_failure(state, date, slug, "script_failed", {"at": now_iso(), "error": result["error"]})
         return result
     _write_json(work / "script.json", script)
     result["script"] = {"cuts": len(script["cuts"]), "title": script["youtube_title"], "llm": smeta}
+    result["comment"] = {"style": script.get("comment_style"), "text": script.get("comment_text")}
 
     tts_texts = [c["tts_text"] for c in script["cuts"]]
     full_text = tts.build_full_text(tts_texts)
@@ -184,7 +185,10 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
     title = script_gen.finalize_title(script["youtube_title"], post)
     description = script_gen.build_description(script, post)
     tags = script_gen.build_tags(script)
-    _write_json(work / "youtube_meta.json", {"title": title, "description": description, "tags": tags})
+    comment_text = str(script.get("comment_text") or "")
+    _write_json(work / "youtube_meta.json", {"title": title, "description": description, "tags": tags,
+                                              "comment_style": script.get("comment_style"),
+                                              "comment_text": comment_text})
     result["youtube"] = {"title": title, "tags": tags}
 
     if dry_run or skip_upload:
@@ -203,13 +207,34 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
         result.update(error=f"youtube: {str(e)[:400]}")
         shorts_state.record_failure(state, date, slug, "upload_failed", {"at": now_iso(), "error": result["error"]})
         return result
+
+    # 5-1) 첫 고정 댓글 — 스코프(youtube.force-ssl)가 있어야 게시된다. 없으면 상태만 남긴다.
+    comment_status, comment_id = "not_attempted", None
+    if comment_text and item is not None:
+        try:
+            cres = youtube.post_comment(up["video_id"], comment_text, token)
+            comment_id = cres.get("id")
+            comment_status = "posted"
+            log(f"[pipeline] {slug}: 첫 댓글 게시 완료 {comment_id}")
+        except youtube.YouTubeError as e:
+            low = str(e).lower()
+            if "403" in low or "insufficient" in low or "scope" in low:
+                comment_status = "scope_required"
+                log(f"[pipeline] {slug}: 댓글 게시는 OAuth 스코프 추가 필요(설명란에는 반영됨)")
+            else:
+                comment_status = "failed"
+                log(f"[pipeline] {slug}: 댓글 게시 실패 {str(e)[:160]}")
+
     shorts_state.record_upload(state, date, slug, {
         "video_id": up["video_id"], "url": up["url"], "title": title,
         "privacy": summary.get("privacy") or up.get("privacy"),
         "upload_status": summary.get("upload_status"), "duration": summary.get("duration"),
         "uploaded_at": now_iso(), "bytes": up.get("bytes"), "post_url": post["url"],
         "tts_model": chosen["tts_model"], "whisper_model": chosen["whisper_model"],
+        "comment_text": comment_text, "comment_style": script.get("comment_style"),
+        "comment_status": comment_status, "comment_id": comment_id,
     })
+    result["comment"].update({"status": comment_status, "comment_id": comment_id})
     result.update(status="uploaded", video_id=up["video_id"], video_url=up["url"], upload_status=summary.get("upload_status"))
     return result
 
@@ -235,9 +260,10 @@ def run(root: str | Path | None = None, *, date: str | None = None, count: int =
         log(f"[pipeline] {date}: 쇼츠로 만들 새 글이 없습니다.")
         return report
 
-    for plan in plans:
+    style_base = len(state.get("uploads") or {})
+    for i, plan in enumerate(plans):
         res = process_post(plan, state=state, root=root, dry_run=dry_run, skip_upload=skip_upload,
-                           work_root=work_root, max_tts=max_tts, log=log)
+                           work_root=work_root, comment_style_index=style_base + i, max_tts=max_tts, log=log)
         report["results"].append(res)
         shorts_state.prune_tts_calls(state)
         shorts_state.save_state(state, state_path)

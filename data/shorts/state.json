@@ -25,7 +25,12 @@
  "uploads": {
   "2026-12-27:hometown-love-donation-2026-guide": {
    "bytes": 6221282,
+   "comment_id": null,
+   "comment_status": "scope_required",
+   "comment_style": "experience",
+   "comment_text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n혹시 고향사랑기부제, 직접 경험해 보셨나요? 꿀팁이나 주의할 점을 댓글로 나눠 주세요!",
    "date": "2026-12-27",
+   "description_updated_at": "2026-12-27T20:05:00+09:00",
    "duration": "PT36S",
    "note": "파이프라인 구축 전 첫 영상 수동 업로드(최종 기준판 Zephyr) — 중복 업로드 방지용 기록",
    "post_url": "https://koktip.com/subsidy/hometown-love-donation-2026-guide/",

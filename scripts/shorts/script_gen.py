@@ -11,9 +11,10 @@ import sys
 from pathlib import Path
 
 try:
-    from . import config
+    from . import comments, config
 except ImportError:  # 스크립트로 직접 실행할 때
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import comments  # type: ignore[no-redef]
     import config  # type: ignore[no-redef]
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
@@ -127,7 +128,7 @@ def _normalize_steps(raw_steps, tts_text: str) -> tuple[list[dict], list[str]]:
     return steps, errors
 
 
-def validate_script(raw: dict, post: dict) -> tuple[dict | None, list[str]]:
+def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tuple[dict | None, list[str]]:
     """LLM 원본 JSON 을 검증·보정한다. 치명 오류가 있으면 (None, errors)."""
     if not isinstance(raw, dict):
         return None, ["응답이 JSON 객체가 아님"]
@@ -240,14 +241,24 @@ def validate_script(raw: dict, post: dict) -> tuple[dict | None, list[str]]:
 
     total = len(cuts) + 1
     cuts.append(outro_cut(total))
+
+    # 첫 고정 댓글 문구(스타일 로테이션 + 주제 맞춤 질문) — 5개 스타일을 돌아가며 배정
+    topic = comments.topic_of(post, {"topic": raw.get("topic"), "hashtags": hashtags})
+    comment_options = comments.normalize_comment_options(raw.get("comment_options"), topic)
     script = {
         "youtube_title": title,
         "description_lines": dlines,
         "hashtags": hashtags,
         "top_pill": top_pill,
         "banner": banner,
+        "topic": topic,
+        "comment_options": comment_options,
         "cuts": cuts,
     }
+    comment = comments.build_comment(post, script, comment_style_index)
+    script["comment"] = comment
+    script["comment_text"] = comment["text"]
+    script["comment_style"] = comment["style"]
     return script, []
 
 
@@ -278,6 +289,9 @@ def build_description(script: dict, post: dict) -> str:
     parts = []
     if lines:
         parts.append("\n".join(lines))
+    if script.get("comment_text"):
+        # 첫 고정 댓글 문구를 설명란에도 같은 내용으로 남긴다(댓글 API 스코프 없이도 팬이 볼 수 있게)
+        parts.append(str(script["comment_text"]))
     parts.append(f"자세한 내용과 정리 표는 블로그에서 확인하세요 👉 {post['url']}")
     parts.append(" ".join(full_hashtags(script)))
     return "\n\n".join(parts)
@@ -310,6 +324,8 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
         ' "youtube_title": "클릭하고 싶은 한국어 제목(핵심 숫자·기한 포함, 55자 이내, #Shorts 는 시스템이 붙임)",\n'
         ' "description_lines": ["핵심 요약 3~4줄(각 40자 이내)"],\n'
         ' "hashtags": ["#핵심해시태그 3~5개"],\n'
+        ' "topic": "이 글의 핵심 주제어(10자 이내, 예: 고향사랑기부제)",\n'
+        ' "comment_options": ["댓글 선택형 질문에 쓸 갈림길 A(14자 이내)", "갈림길 B(14자 이내)"],\n'
         ' "top_pill": "맨 위 흰색 pill 문구(예: 고향사랑기부제 · 핵심 3분 정리, 24자 이내)",\n'
         ' "banner": "노란 배너 문구: 가장 강한 숫자·기한 한 줄(24자 이내, 예: 12/31 마감 · 10만 원 → 13만 원)",\n'
         ' "cuts": [\n'
@@ -330,7 +346,8 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
 7) chip 은 프레임 위 컬러 배지(예: "12/31 마감", "세액공제 100%", "3분 신청"), 없으면 null. chip_color 는 제시한 색 이름 중 하나.
 8) image: cuts[0] 은 "cover". 숫자·표 설명 컷은 "diagram". 나머지는 "photo-1"/"photo-2" 중 아직 안 쓴 것.
 9) highlight_rows: image 가 "diagram" 이고 표일 때만 강조할 데이터 행 번호 배열(헤더 제외, 첫 행=0). 아니면 생략.
-10) 금지: 글에 없는 추측·과장, 이모지, "구독·좋아요" 문구.
+10) comment_options: 영상 주제에서 나오는 실제 갈림길 두 가지를 A, B 선택지로(예: "10만 원만 내기", "20만 원까지 내기"). 댓글의 "A vs B" 질문에 쓰입니다.
+11) 금지: 글에 없는 추측·과장, 이모지, "구독·좋아요" 문구(아웃트로와 첫 댓글은 시스템이 붙임).
 """
     err_block = ""
     if prev_errors:
@@ -375,7 +392,8 @@ def default_llm_call(prompt: str) -> dict:
     return writers_llm.call(config.LLM_CHAIN, prompt, max_tokens=config.LLM_MAX_TOKENS)
 
 
-def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMPTS, log=print) -> tuple[dict, dict]:
+def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMPTS,
+                    comment_style_index: int = 0, log=print) -> tuple[dict, dict]:
     call = llm_call or default_llm_call
     prev_errors: list[str] = []
     tried: list[dict] = []
@@ -393,7 +411,7 @@ def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMP
             tried.append({"attempt": attempt, "ok": False, "error": prev_errors[0]})
             log(f"[script] attempt {attempt}: JSON 파싱 실패")
             continue
-        script, errors = validate_script(raw, post)
+        script, errors = validate_script(raw, post, comment_style_index=comment_style_index)
         if script is not None:
             trace = {
                 "provider": res.get("provider"), "model": res.get("model"),
@@ -402,7 +420,8 @@ def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMP
             script["_meta"] = trace
             cut_secs = sum(len(c["tts_text"]) for c in script["cuts"])
             log(f"[script] ok via {res.get('provider')}/{res.get('model')} attempt {attempt}: "
-                f"cuts={len(script['cuts'])} chars={cut_secs} title={script['youtube_title']!r}")
+                f"cuts={len(script['cuts'])} chars={cut_secs} title={script['youtube_title']!r} "
+                f"comment_style={script.get('comment_style')}")
             return script, trace
         prev_errors = errors
         tried.append({"attempt": attempt, "ok": False, "error": "; ".join(errors)[:300]})

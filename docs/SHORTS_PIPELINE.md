@@ -11,11 +11,16 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
   1. 당일 발행 글 선택  scripts/shorts/posts.py
        data/daily_reports/YYYY-MM-DD.json 의 published 글 + content/*/*.md (front matter date == 오늘) 합집합
        이미 업로드(data/shorts/state.json uploads) · 당일 실패분 제외, 섹션 우선순위 trend > subsidy > calendar > schedule > tools > fortune
-  2. 대본  scripts/shorts/script_gen.py
+  2. 대본  scripts/shorts/script_gen.py · comments.py
        writers/llm.py 무료 LLM 체인(review: Gemini→EXAONE→로컬)에게 JSON 대본 요청(5~6 본문 컷)
        → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 실패 시 1회 재요청
        → 아웃트로 컷은 코드가 항상 덧붙임:
           "생활정보를 빠르게 받고 싶다면 구독과 좋아요 부탁드려요! 자세한 내용은 설명란의 생활콕에서 확인하세요."
+       → 첫 고정 댓글 문구 `comment_text` 를 5가지 스타일로 돌아가며 자동 생성(2줄):
+          1줄 `'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.` + 2줄 주제 맞춤 질문 1개
+          스타일 순환: experience(경험 공유) → next_topic(다음 주제 요청) → check(간단 체크·공감)
+                       → choice(선택형 A vs B, 대본의 comment_options 사용) → hidden_tip(숨은 꿀팁 제보)
+          같은 문구를 설명란에도 넣고, script.json·youtube_meta.json·state.json 에 저장한다.
   3. 무료 TTS  scripts/shorts/tts.py
        gemini-3.8-flash-tts (Zephyr) 우선 → 429/한도면 gemini-3.8-flash-lite-tts (Zephyr) 폴백
        전체 컷을 "\n...\n" 쉼으로 이어 통짜 1회 호출 · 1.0배속 정속 · 스타일 고정
@@ -31,7 +36,10 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
        검은 배경 #000000 + 상단 흰 pill + 노랑 배너 + 세로 정중앙 표/이미지(도표는 SVG→PNG, 표 행 강조) + 컬러 배지 + 자막 카드 + 노랑 진행바 + 푸터(생활콕 · koktip.com)
   6. 업로드  scripts/shorts/youtube.py
        YT_SAENGBAEK_* OAuth(refresh token) → videos.insert Resumable Upload, public, category 27(Education),
-       selfDeclaredMadeForKids=false, 제목 끝 #Shorts, 설명 = 요약 + 블로그 원문 링크 + 해시태그
+       selfDeclaredMadeForKids=false, 제목 끝 #Shorts, 설명 = 요약 + 첫 고정 댓글 문구 + 블로그 원문 링크 + 해시태그
+       업로드 후 `commentThreads.insert` 로 첫 고정 댓글 게시를 시도한다:
+         · 현재 OAuth 스코프(youtube.upload + youtube.readonly)에는 댓글 권한이 없어 403 → `comment_status: scope_required` 로 기록하고 계속
+         · Google Cloud OAuth 동의 화면에 `youtube.force-ssl` 스코프를 추가해 토큰을 다시 받으면 같은 코드로 그대로 자동 게시된다
        성공한 video_id 는 data/shorts/state.json 에 기록 → 같은 글은 다시 안 올린다
 ```
 
@@ -42,17 +50,18 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
 | `scripts/shorts/config.py` | 규격·한도·팔레트·폰트 탐색 |
 | `scripts/shorts/posts.py` | 당일 글 선택·글/이미지/표 로딩 |
 | `scripts/shorts/script_gen.py` | LLM 대본 생성·검증·아웃트로(구독·좋아요) 고정 |
+| `scripts/shorts/comments.py` | 첫 고정 댓글 문구(5가지 스타일 순환 + 주제 맞춤 질문, 2줄) |
 | `scripts/shorts/tts.py` | Gemini 무료 TTS 1회 호출 + 429 폴백 |
 | `scripts/shorts/whisper.py` | Groq Whisper 전사(단어 타임스탬프) |
 | `scripts/shorts/verify.py` | 생략 0%·유사도 검증, 무음 경계 분할, atempo=1.20, 잘림 검사 |
 | `scripts/shorts/svg_raster.py` | 본문 도표 SVG → 4배 PNG(Pillow) |
 | `scripts/shorts/render.py` | 자막·배지·프레임·오디오 믹스·mp4 조립 |
-| `scripts/shorts/youtube.py` | OAuth 토큰·Resumable Upload·상태 확인 (CLI 겸용) |
+| `scripts/shorts/youtube.py` | OAuth 토큰·Resumable Upload·상태 확인·첫 댓글(commentThreads.insert)·설명 수정 (CLI 겸용) |
 | `scripts/shorts/state.py` | `data/shorts/state.json` (업로드·TTS 호출 수·실패 기록) |
 | `scripts/shorts/pipeline.py` | 오케스트레이터 CLI |
 | `scripts/shorts/install_fonts.sh` | Noto Sans CJK KR(Black/Bold/Regular) 설치 |
 | `.github/workflows/shorts-publish.yml` | Daily Publish 성공 직후 자동 실행 + 수동 실행 |
-| `tests/test_shorts.py` | 회귀 테스트 27개(네트워크 0) |
+| `tests/test_shorts.py` | 회귀 테스트 33개(네트워크 0) |
 | `data/shorts/state.json` · `data/shorts/runs/YYYY-MM-DD/*.json` | 상태·실행 리포트(커밋 대상) |
 | `shorts_work/YYYY-MM-DD/<slug>/` | 작업물(mp4·wav·script.json·verify_report.json) — gitignore, Actions artifact 14일 보관 |
 

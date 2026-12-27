@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from shorts import config, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, youtube
+from shorts import comments, config, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, youtube
 from shorts import pipeline
 
 ROOT = config.ROOT
@@ -115,8 +115,53 @@ def test_finalize_title_and_description():
     assert "https://koktip.com/subsidy/demo/" in desc
     assert "#생활콕" in desc and "#생콕" in desc and "#Shorts" in desc
     assert "· 요약 1" in desc
+    assert script["comment_text"] in desc and comments.GUIDE_LINE in desc   # 첫 고정 댓글 문구가 설명란에도 반영
     tags = script_gen.build_tags(script)
     assert "생활콕" in tags and "Shorts" in tags
+
+
+# ---------------------------------------------------------------- 첫 고정 댓글 (5가지 스타일 로테이션)
+def test_comment_rotation_styles():
+    post = _fake_post(slug="demo", title="고향사랑기부제 10만원 내고 13만원 환급…12월 31일 전 신청 방법")
+    script = {"topic": "고향사랑기부제", "hashtags": ["#고향사랑기부제"],
+              "comment_options": ["10만 원만 내기", "20만 원까지 내기"]}
+    seen = []
+    for i, style in enumerate(comments.COMMENT_STYLES):
+        c = comments.build_comment(post, script, i)
+        assert c["style"] == style
+        lines = c["text"].split("\n")
+        assert len(lines) == 2 and lines[0] == comments.GUIDE_LINE      # 2줄 이내, 첫 줄 안내 고정
+        assert "생활콕" in lines[0] and "채널 프로필 링크" in lines[0]
+        assert len(lines[1]) <= comments.MAX_LINE_CHARS
+        assert ("고향사랑기부제" in lines[1]) or ("10만 원만 내기" in lines[1])
+        seen.append(c["text"])
+    assert len(set(seen)) == len(comments.COMMENT_STYLES)
+    assert len(comments.COMMENT_STYLES) >= 5
+    # 5개를 돌면 처음 스타일로 돌아온다
+    assert comments.build_comment(post, script, 5)["style"] == comments.COMMENT_STYLES[0]
+    # 선택형(A vs B)은 대본의 선택지를 그대로 쓴다
+    assert "10만 원만 내기 vs 20만 원까지 내기" in comments.build_comment(post, script, 3)["text"]
+
+
+def test_comment_fallbacks_without_llm_fields():
+    post = _fake_post(slug="x", title="연말정산 13월의 월급 받는 법")
+    c = comments.build_comment(post, {}, 3)     # topic·options 없음
+    assert c["topic"] and "연말정산" in c["text"]
+    assert len(c["text"].split("\n")) == 2
+    assert comments.normalize_comment_options(["같은 선택", "같은 선택"], "주제")[0] != comments.normalize_comment_options(["같은 선택", "같은 선택"], "주제")[1]
+
+
+def test_validate_script_sets_comment_fields():
+    raw = _raw_script(5)
+    raw["topic"] = "고향사랑기부제"
+    raw["comment_options"] = ["10만 원만 내기", "20만 원까지 내기"]
+    script, errors = script_gen.validate_script(raw, _fake_post(), comment_style_index=2)
+    assert errors == []
+    assert script["comment_style"] == comments.COMMENT_STYLES[2]
+    assert script["comment_text"] == script["comment"]["text"]
+    assert script["comment_text"].startswith(comments.GUIDE_LINE + "\n")
+    assert "고향사랑기부제" in script["comment_text"]
+    assert script["comment_options"] == ["10만 원만 내기", "20만 원까지 내기"]
 
 
 def test_extract_json_handles_fences():
@@ -432,6 +477,45 @@ def test_youtube_access_token_refresh(monkeypatch):
     assert "grant_type=refresh_token" in body and "refresh_token=rtok-test" in body and "client_id=cid-test" in body
 
 
+def test_youtube_post_comment_request(monkeypatch):
+    seen = []
+
+    def fake_urlopen(req, timeout=30):
+        seen.append(req)
+        return _Resp(json.dumps({"id": "comment-1"}).encode())
+
+    monkeypatch.setattr(youtube, "_urlopen", fake_urlopen)
+    res = youtube.post_comment("vid123", "안내\n질문", "tok")
+    assert res["id"] == "comment-1"
+    req = seen[0]
+    assert req.method == "POST" and "/commentThreads?part=snippet" in req.full_url
+    assert req.headers["Authorization"] == "Bearer tok"
+    body = json.loads(req.data.decode())
+    assert body["snippet"]["videoId"] == "vid123"
+    assert body["snippet"]["topLevelComment"]["snippet"]["textOriginal"] == "안내\n질문"
+
+
+def test_youtube_update_description_request(monkeypatch):
+    seen = []
+
+    def fake_urlopen(req, timeout=30):
+        seen.append(req)
+        if req.get_method() == "GET":
+            return _Resp(json.dumps({"items": [{"id": "vid123", "snippet": {
+                "title": "제목 #Shorts", "description": "옛 설명", "categoryId": "27", "tags": ["생활콕"]}}]}).encode())
+        return _Resp(json.dumps({"id": "vid123", "snippet": {"description": "새 설명"}}).encode())
+
+    monkeypatch.setattr(youtube, "_urlopen", fake_urlopen)
+    youtube.update_video_description("vid123", "새 설명\n둘째 줄", "tok")
+    put = seen[1]
+    assert put.method == "PUT" and "/videos?part=snippet" in put.full_url
+    body = json.loads(put.data.decode())
+    assert body["id"] == "vid123"
+    assert body["snippet"]["description"] == "새 설명\n둘째 줄"
+    assert body["snippet"]["title"] == "제목 #Shorts" and body["snippet"]["categoryId"] == "27"
+    assert body["snippet"]["tags"] == ["생활콕"]
+
+
 def test_youtube_requires_env(monkeypatch):
     monkeypatch.delenv("YT_SAENGBAEK_CLIENT_ID", raising=False)
     monkeypatch.delenv("YT_SAENGBAEK_CLIENT_SECRET", raising=False)
@@ -446,7 +530,8 @@ def test_pipeline_dry_run_with_fakes(tmp_path, monkeypatch):
     script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
     script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
 
-    monkeypatch.setattr(pipeline.script_gen, "generate_script", lambda post, log=print: (script, script["_meta"]))
+    monkeypatch.setattr(pipeline.script_gen, "generate_script",
+                        lambda post, comment_style_index=0, log=print: (script, script["_meta"]))
 
     def fake_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
         shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
