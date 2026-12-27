@@ -202,13 +202,69 @@ def test_sector_candidates_cover_buckets_and_plan_contract():
 def test_topic_fingerprint_is_stable_across_days_for_same_data():
     a = {c["plan"]["slug"].rsplit("-", 3)[0]: c["topic_key"] for c in sectors.build_candidates(sample_collected(), "2026-12-24")}
     b = {c["plan"]["slug"].rsplit("-", 3)[0]: c["topic_key"] for c in sectors.build_candidates(sample_collected(), "2026-12-25")}
-    # 날짜별 시리즈(금리·운세)는 날짜를 지문에 포함해 매일 새로 발행
-    assert a["deposit-rates-top"] != b["deposit-rates-top"]
+    # 운세는 날짜별 시리즈라 매일 새로 발행
     assert a["daily-fortune"] != b["daily-fortune"]
+    # 예·적금은 날짜가 아니라 실제 상위 상품·금리 지문이다 — 같은 금리 판도면 다른 날도 같은 키(중복 방지)
+    assert a["deposit-rates-top"] == b["deposit-rates-top"]
+    assert a["saving-rates-top"] == b["saving-rates-top"]
+    assert a["deposit-rates-top"].startswith("deposit-rates:")
     # 같은 수집 내용이면 지원금·공모주·정책·복지부·DART 주제는 같은 지문 → 중복 발행 차단
     for prefix in ("subsidy-digest", "ipo-upcoming", "policy-digest", "mohw-briefing", "dart-disclosures",
                    "issue-brief", "finance-brief", "work-biz-brief", "consumer-brief", "housing-welfare-brief"):
         assert a[prefix] == b[prefix], prefix
+
+
+def test_rate_topic_key_changes_only_when_top_products_or_rates_change():
+    base = sample_collected()
+    key = {c["plan"]["slug"].rsplit("-", 3)[0]: c["topic_key"]
+           for c in sectors.build_candidates(base, "2026-12-25")}
+    # API 응답 순서만 바뀌어도(동률 포함) 지문은 그대로
+    shuffled = sample_collected()
+    shuffled["sources"]["finlife"]["deposit"]["items"].reverse()
+    shuffled["sources"]["finlife"]["saving"]["items"].reverse()
+    key2 = {c["plan"]["slug"].rsplit("-", 3)[0]: c["topic_key"]
+            for c in sectors.build_candidates(shuffled, "2026-12-26")}
+    assert key2["deposit-rates-top"] == key["deposit-rates-top"]
+    assert key2["saving-rates-top"] == key["saving-rates-top"]
+    # 최고금리가 바뀌면 지문이 달라져 새 글로 올라온다
+    changed = sample_collected()
+    dep_items = changed["sources"]["finlife"]["deposit"]["items"]
+    top_item = max(dep_items, key=lambda x: x["max_rate"])
+    top_item["max_rate"] = round(top_item["max_rate"] + 0.3, 2)
+    key3 = {c["plan"]["slug"].rsplit("-", 3)[0]: c["topic_key"]
+            for c in sectors.build_candidates(changed, "2026-12-26")}
+    assert key3["deposit-rates-top"] != key["deposit-rates-top"]
+    assert key3["saving-rates-top"] == key["saving-rates-top"]
+
+
+def test_unchanged_rates_are_duplicate_of_previously_published_article(tmp_path, monkeypatch):
+    """날짜 기반 키로 이미 발행된 이전 예·적금 글과 수집 데이터 지문이 같으면 topic_duplicate."""
+    from sectors import schedule
+
+    root = tmp_path / "site"
+    (root / "content" / "schedule").mkdir(parents=True)
+    (root / "data" / "collected").mkdir(parents=True)
+    (root / "content" / "schedule" / "deposit-rates-top-2026-12-27.md").write_text("---\ntitle: x\n---\n", encoding="utf-8")
+    (root / "data" / "collected" / "2026-12-27.json").write_text(
+        json.dumps(sample_collected(), ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(schedule, "ROOT", root)
+
+    cands = schedule.build_candidates(sample_collected(), "2026-12-28")
+    dep = next(c for c in cands if c["plan"]["slug"] == "deposit-rates-top-2026-12-28")
+    sav = next(c for c in cands if c["plan"]["slug"] == "saving-rates-top-2026-12-28")
+    assert dep.get("duplicate_of") == "deposit-rates-top-2026-12-27"
+    assert sav.get("duplicate_of") is None
+    keep, skipped = daily_pipeline.filter_candidates([dep, sav], daily_pipeline.default_state(), root, "2026-12-28")
+    assert [s["slug"] for s in skipped if s["reason"] == "topic_duplicate"] == ["deposit-rates-top-2026-12-28"]
+    assert "saving-rates-top-2026-12-28" in {c["plan"]["slug"] for c in keep}
+
+    # 금리 판도가 바뀌면 중복 표시가 붙지 않는다
+    changed = sample_collected()
+    top_item = max(changed["sources"]["finlife"]["deposit"]["items"], key=lambda x: x["max_rate"])
+    top_item["max_rate"] = round(top_item["max_rate"] + 0.3, 2)
+    dep2 = next(c for c in schedule.build_candidates(changed, "2026-12-28")
+                if c["plan"]["slug"] == "deposit-rates-top-2026-12-28")
+    assert dep2.get("duplicate_of") is None
 
 
 def test_filter_candidates_blocks_existing_slug_topic_and_failed_today(tmp_path):

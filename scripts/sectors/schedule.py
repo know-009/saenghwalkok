@@ -2,21 +2,29 @@
 """금융·일정 섹터 — 금감원 예·적금 금리 상위, 공모주 청약 일정으로 plan 생성."""
 from __future__ import annotations
 
+import json
 import re
 from datetime import date
+from pathlib import Path
 
-from .common import (DEFAULT_CONSTRAINTS, add_days, clean, clip_mid, fingerprint,
+from .common import (DEFAULT_CONSTRAINTS, ROOT, add_days, clean, clip_mid, fingerprint,
                      guard_fact_line, kr_date, make_plan, parse_day)
 
+RATE_TOP_N = 8
 
-def _rate_candidate(fin: dict, kind: str, today: str, y: int) -> dict | None:
+
+def _normalize_bank(name) -> str:
+    """은행명 표기 흔들림(주식회사·법인 표기)을 지운다 — 지문 비교용."""
+    s = re.sub(r"주식회사", "", clean(name))
+    return re.sub(r"\s+", " ", s).strip() or clean(name)
+
+
+def _rate_top(fin: dict, kind: str) -> tuple[list[dict], int]:
+    """금리 옵션에서 최고금리 상위 N개를 고른다(후보 생성·중복 지문 공용)."""
     data = fin.get(kind) or {}
     items = data.get("items") or []
     if len(items) < 5:
-        return None
-    label = "정기예금" if kind == "deposit" else "적금"
-    slug = f"{kind}-rates-top-{today}"
-
+        return [], 0
     # 정기예금은 12개월 상품 우선. 적금은 1·12·24·36개월이 섞여 있어 전체에서 상위를 고른다.
     if kind == "deposit":
         pool = [it for it in items if str(it.get("term_months")) == "12"] or list(items)
@@ -27,14 +35,66 @@ def _rate_candidate(fin: dict, kind: str, today: str, y: int) -> dict | None:
         key = (clean(it.get("bank")), clean(it.get("product")), str(it.get("term_months")))
         if key not in dedup:
             dedup[key] = it
-    ranked = sorted(dedup.values(),
-                    key=lambda x: (float(x.get("max_rate") or 0), float(x.get("base_rate") or 0)),
-                    reverse=True)
-    top = ranked[:8]
+    # 금리 동률일 때 API 응답 순서가 바뀌어도 지문이 흔들리지 않게 은행·상품명으로 고정한다.
+    ranked = sorted(dedup.values(), key=lambda x: (
+        -float(x.get("max_rate") or 0), -float(x.get("base_rate") or 0),
+        _normalize_bank(x.get("bank")), clean(x.get("product")), str(x.get("term_months"))))
+    return ranked[:RATE_TOP_N], int(data.get("count") or len(items))
+
+
+def rate_signature(kind: str, top: list[dict]) -> str:
+    """상위 금리·상품 구성 지문 — 날짜가 아니라 금리 판도(순위·최고금리·상품)가 바뀔 때만 달라진다."""
+    rows = [
+        "|".join([_normalize_bank(it.get("bank")), clean(it.get("product")), str(it.get("term_months")),
+                  f"{float(it.get('base_rate') or 0):g}", f"{float(it.get('max_rate') or 0):g}"])
+        for it in top
+    ]
+    return fingerprint(f"{kind}-rates", rows)
+
+
+def _signature_from_collected(kind: str, day: str) -> str:
+    """그 날 수집 데이터(data/collected/{day}.json)로 만든 금리 지문."""
+    p = Path(ROOT) / "data" / "collected" / f"{day}.json"
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    fin = (data.get("sources") or {}).get("finlife") or {}
+    if fin.get("status") not in ("ok", "ok_fallback"):
+        return ""
+    top, _count = _rate_top(fin, kind)
+    if len(top) < 4:
+        return ""
+    return rate_signature(kind, top)
+
+
+def _published_rate_duplicates(kind: str, topic_key: str, today: str, state: dict | None) -> str:
+    """기존에 발행된 같은 종류 예·적금 글(날짜 기반 주제 키 포함)과 금리 지문이 같으면 그 슬러그를 돌려준다."""
+    prefix = f"{kind}-rates-top-"
+    days: set[str] = set()
+    for slug, meta in ((state or {}).get("published") or {}).items():
+        if slug.startswith(prefix):
+            d = str((meta or {}).get("date") or slug[len(prefix):])[:10]
+            if parse_day(d) and d < today:
+                days.add(d)
+    content_dir = Path(ROOT) / "content" / "schedule"
+    if content_dir.is_dir():
+        for p in content_dir.glob(prefix + "*.md"):
+            d = p.stem[len(prefix):]
+            if parse_day(d) and d < today:
+                days.add(d)
+    for d in sorted(days, reverse=True):
+        if _signature_from_collected(kind, d) == topic_key:
+            return f"{prefix}{d}"
+    return ""
+
+
+def _rate_candidate(fin: dict, kind: str, today: str, y: int) -> dict | None:
+    label = "정기예금" if kind == "deposit" else "적금"
+    slug = f"{kind}-rates-top-{today}"
+    top, count = _rate_top(fin, kind)
     if len(top) < 4:
         return None
-
-    count = int(data.get("count") or len(items))
     top1 = top[0]
     bank1 = re.sub(r"\s*주식회사|주식회사\s*", "", clean(top1.get("bank"))) or clean(top1.get("bank"))
     title = f"{y}년 {int(today[5:7])}월 {int(today[8:10])}일 {label} 금리 상위 — {bank1} 최고 {float(top1.get('max_rate') or 0):g}%"
@@ -105,8 +165,9 @@ def _rate_candidate(fin: dict, kind: str, today: str, y: int) -> dict | None:
     )
     return {
         "bucket": "schedule",
-        # 금리 시세는 날짜별 시리즈이므로 날짜를 지문에 넣어 매일 새 글로 발행한다(같은 날 재실행은 슬러그로 차단).
-        "topic_key": f"{kind}-rates:{today}",
+        # 날짜가 아니라 상위 8개 상품·은행·금리 요약 지문을 주제 키로 쓴다.
+        # 같은 금리 판도면 며칠이 지나도 같은 키 → topic_duplicate로 건너뛰고, 금리가 바뀌면 새 글로 올라온다.
+        "topic_key": rate_signature(kind, top),
         "priority": 64.0 if kind == "deposit" else 60.0,
         "plan": plan,
     }
@@ -192,8 +253,13 @@ def build_candidates(collected: dict, today: str, state: dict | None = None) -> 
     if fin.get("status") in ("ok", "ok_fallback"):
         for kind in ("deposit", "saving"):
             c = _rate_candidate(fin, kind, today, y)
-            if c:
-                out.append(c)
+            if not c:
+                continue
+            # 날짜 기반 주제 키로 이미 발행된 이전 예·적금 글도 수집 데이터 지문으로 비교해 중복을 막는다.
+            dup = _published_rate_duplicates(kind, c["topic_key"], today, state)
+            if dup:
+                c["duplicate_of"] = dup
+            out.append(c)
     ipo = sources.get("ipo38") or {}
     if ipo.get("status") == "ok":
         c = _ipo_candidate(ipo, today, y)

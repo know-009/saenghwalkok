@@ -236,3 +236,180 @@ def test_generate_one_strips_ai_meta_phrases_before_validate(tmp_path, monkeypat
     assert "팩트 카드" not in captured["body"]
     assert "본문 문장입니다." in captured["body"]
     assert "팩트 카드" not in " ".join(captured["summary"])
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27 실사고 회귀: LLM JSON 파싱·복구·Gemini JSON 모드
+# ---------------------------------------------------------------------------
+
+def _article(**over):
+    art = {"title": "2026년 12월 27일 물가 이슈 정리",
+           "description": "오늘 많이 찾는 물가 관련 기사와 공식 자료를 정리한 설명입니다.",
+           "summary": ["대상·조건 요약", "핵심 수치와 결론 요약", "예외와 다음 행동 안내"],
+           "body": "## 물가 흐름\n\n오늘 오전부터 물가 키워드가 주목을 받고 있습니다.\n\n## 다음 지표\n\n다음 주 발표를 앞두고 있습니다."}
+    art.update(over)
+    return art
+
+
+def test_parse_llm_json_ignores_extra_data_after_first_object():
+    """policy-digest 실사고: 완성된 JSON 뒤에 여분 텍스트/두 번째 블록이 붙어 Extra data가 나던 유형."""
+    first = json.dumps(_article(), ensure_ascii=False, indent=2)
+    raw = first + "\n\n추가 안내: 위 정책은 기관 사정에 따라 달라질 수 있습니다. {\"note\": \"여분 블록\"}"
+    obj = generate.parse_llm_json(raw)
+    assert obj["title"].startswith("2026년 12월 27일")
+    assert obj["body"] == _article()["body"]
+    # 두 번째 JSON 객체가 통째로 붙은 경우도 첫 객체만 취한다
+    raw2 = first + "\n" + json.dumps({"title": "두 번째", "description": "x", "body": "y"}, ensure_ascii=False)
+    assert generate.parse_llm_json(raw2)["title"].startswith("2026년 12월 27일")
+
+
+def test_parse_llm_json_recovers_truncated_fenced_output():
+    """issue-brief 실사고: ```json 펜스 뒤 본문 중간에서 출력이 잘려 닫는 따옴표·중괄호가 없는 유형."""
+    art = _article()
+    full = "```json\n" + json.dumps(art, ensure_ascii=False, indent=2)
+    cut = full.index("물가 키워드가") + len("물가 키워드가")  # 본문 문자열 중간에서 뚝
+    truncated = full[:cut]
+    assert not truncated.rstrip().endswith("}")
+    obj = generate.parse_llm_json(truncated)
+    assert obj["title"] == art["title"]
+    assert obj["description"] == art["description"]
+    assert obj["summary"] == art["summary"]
+    assert obj["body"].startswith("## 물가 흐름") and "물가 키워드가" in obj["body"]
+
+
+def test_parse_llm_json_recovers_truncation_inside_array_and_after_comma():
+    raw = '{"title": "제목", "description": "설명", "body": "## 본문", "summary": ["첫 줄", "둘째'
+    obj = generate.parse_llm_json(raw)
+    assert obj["summary"] == ["첫 줄", "둘째"] and obj["body"] == "## 본문"
+    # 쉼표 뒤에서 잘려도 닫아서 읽는다
+    obj2 = generate.parse_llm_json('{"title": "제목", "description": "설명", "body": "## 본문", ')
+    assert obj2["title"] == "제목" and obj2["body"] == "## 본문"
+    # 필수 필드가 아예 없으면 해석하지 않고 오류로 알린다
+    with pytest.raises(ValueError) as exc:
+        generate.parse_llm_json('{"title": "제목", "description": "설명", ')
+    assert "JSON 필드 누락" in str(exc.value)
+
+
+def test_parse_llm_json_tolerates_smart_quotes_and_control_chars():
+    ctrl = chr(1)
+    raw = ('\ufeff{\u201ctitle\u201d: \u201c스마트따옴표 제목\u201d, \u201cdescription\u201d: \u201c설명\u201d, '
+           '\u201cbody\u201d: \u201c## 1. 본문' + ctrl + ' 정리\u201d}')
+    obj = generate.parse_llm_json(raw)
+    assert obj["title"] == "스마트따옴표 제목"
+    assert ctrl not in obj["body"] and "## 1. 본문" in obj["body"]
+
+
+def test_call_gemini_uses_json_mime_and_enough_output_tokens(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    monkeypatch.delenv("GEMINI_JSON_MODE", raising=False)
+    calls = []
+
+    def fake_post(url, payload, headers=None, timeout=90):
+        calls.append(payload)
+        return {"candidates": [{"finishReason": "STOP",
+                                "content": {"parts": [{"text": json.dumps(_article(), ensure_ascii=False)}]}}]}
+
+    monkeypatch.setattr(llm, "_post_json", fake_post)
+    res = llm.call_gemini("프롬프트", max_tokens=8000)
+    assert res["json_mode"] is True
+    cfg = calls[0]["generationConfig"]
+    assert cfg["responseMimeType"] == "application/json"
+    # 2026-12-27 8,000 토큰에서 3,000~3,600자 기사+thinking이 잘리던 문제 → 넉넉히 확보
+    assert cfg["maxOutputTokens"] >= 16384
+    assert res["truncated"] is False and res["finish_reason"] == "STOP"
+
+
+def test_call_gemini_retries_with_bigger_budget_on_max_tokens(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    calls = []
+
+    def fake_post(url, payload, headers=None, timeout=90):
+        calls.append(payload["generationConfig"])
+        if len(calls) == 1:
+            return {"candidates": [{"finishReason": "MAX_TOKENS",
+                                    "content": {"parts": [{"text": "{\"title\": \"잘린"}]}}]}
+        return {"candidates": [{"finishReason": "STOP",
+                                "content": {"parts": [{"text": json.dumps(_article(), ensure_ascii=False)}]}}]}
+
+    monkeypatch.setattr(llm, "_post_json", fake_post)
+    res = llm.call_gemini("프롬프트", max_tokens=8000)
+    assert len(calls) == 2
+    assert calls[1]["maxOutputTokens"] > calls[0]["maxOutputTokens"]
+    assert calls[1]["responseMimeType"] == "application/json"
+    assert res["truncated"] is False and res["text"].startswith("{\"title\"")
+
+
+def test_call_gemini_falls_back_when_json_mime_unsupported(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy")
+    monkeypatch.setenv("GEMINI_MODEL", "old-model")
+    calls = []
+
+    def fake_post(url, payload, headers=None, timeout=90):
+        calls.append(payload["generationConfig"])
+        if "responseMimeType" in payload["generationConfig"]:
+            raise llm.LLMError('HTTP 400: {"error":{"message":"Unknown name \\"responseMimeType\\" at \'generation_config\'"}}')
+        return {"candidates": [{"finishReason": "STOP",
+                                "content": {"parts": [{"text": json.dumps(_article(), ensure_ascii=False)}]}}]}
+
+    monkeypatch.setattr(llm, "_post_json", fake_post)
+    res = llm.call_gemini("프롬프트")
+    assert len(calls) == 2
+    assert "responseMimeType" in calls[0] and "responseMimeType" not in calls[1]
+    assert res["json_mode"] is False and res["text"].startswith("{")
+
+
+def test_generate_one_retries_once_with_json_only_prompt_after_parse_failure(tmp_path, monkeypatch):
+    root = tmp_path / "site"
+    (root / "scripts" / "writers").mkdir(parents=True)
+    (root / "content").mkdir()
+    monkeypatch.setattr(generate, "ROOT", root)
+    monkeypatch.setattr(generate, "SCRIPTS_DIR", root / "scripts")
+    plan = {"slug": "json-retry-sample", "section": "fortune", "title": "JSON 재시도 샘플 제목",
+            "description": "JSON 파싱 실패 후 복구 재시도를 확인하는 테스트용 설명입니다.",
+            "date": "2026-12-27", "updated": "2026-12-27", "year": 2026,
+            "facts": ["사실 1", "사실 2", "사실 3"]}
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+    prompts = []
+
+    def fake_call(role, prompt, **kw):
+        prompts.append((role, prompt))
+        if role == "draft" and sum(1 for r, _ in prompts if r == "draft") == 1:
+            return {"ok": True, "text": "죄송합니다. JSON이 아닌 설명만 출력했습니다.",
+                    "provider": "fake", "model": "fake"}
+        return {"ok": True, "text": json.dumps(_article(), ensure_ascii=False), "provider": "fake", "model": "fake"}
+
+    monkeypatch.setattr(generate.llm, "call", fake_call)
+    monkeypatch.setattr(generate, "attach_media", lambda plan_, art_: "")
+    monkeypatch.setattr(generate, "validate_article", lambda *a, **k: [])
+
+    rec = generate.generate_one(plan_path)
+    assert rec["ok"] is True
+    draft_prompts = [p for r, p in prompts if r == "draft"]
+    assert len(draft_prompts) == 2 and "JSON 복구 재시도" in draft_prompts[1]
+    steps = {s["step"]: s for s in rec["steps"]}
+    assert steps["draft_parse"]["ok"] is False and steps["draft_json_retry"]["ok"] is True
+
+
+def test_generate_one_reports_error_when_json_retry_also_fails(tmp_path, monkeypatch):
+    root = tmp_path / "site"
+    (root / "scripts" / "writers").mkdir(parents=True)
+    (root / "content").mkdir()
+    monkeypatch.setattr(generate, "ROOT", root)
+    monkeypatch.setattr(generate, "SCRIPTS_DIR", root / "scripts")
+    plan = {"slug": "json-retry-fail", "section": "fortune", "title": "JSON 재시도 실패 제목",
+            "description": "JSON 파싱이 두 번 모두 실패할 때의 테스트용 설명입니다.",
+            "date": "2026-12-27", "updated": "2026-12-27", "year": 2026,
+            "facts": ["사실 1", "사실 2", "사실 3"]}
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+
+    def fake_call(role, prompt, **kw):
+        return {"ok": True, "text": "여전히 JSON 아님", "provider": "fake", "model": "fake"}
+
+    monkeypatch.setattr(generate.llm, "call", fake_call)
+    rec = generate.generate_one(plan_path)
+    assert rec["ok"] is False and "1차 초안 JSON 파싱 실패" in rec["error"]
+    assert sum(1 for s in rec["steps"] if s["step"] == "draft_json_retry") == 1

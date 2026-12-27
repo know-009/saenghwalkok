@@ -144,6 +144,9 @@ def filter_candidates(candidates: list[dict], state: dict, root: Path, today: st
             reason = "already_published_state"
         elif c.get("topic_key") and c["topic_key"] in topic_keys:
             reason = "topic_duplicate"
+        elif c.get("duplicate_of"):
+            # 예·적금처럼 날짜 기반 키로 이미 발행된 글과 데이터 지문이 같을 때(금리 판도 무변동)
+            reason = "topic_duplicate"
         elif slug in failures and (failures[slug].get("date") == today) and not force:
             reason = "failed_today"
         if reason:

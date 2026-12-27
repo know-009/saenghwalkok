@@ -21,6 +21,23 @@ import urllib.request
 UA = "Mozilla/5.0 (compatible; saenghwalkok-writer/1.0)"
 DEFAULT_EXAONE_URL = "https://api.exaone.ai/v1/chat/completions"
 DEFAULT_GEMINI_MODELS = ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-flash-latest"]
+# 2026-12-27 실사고: maxOutputTokens=8000이 thinking 토큰과 겹쳐 3,000~3,600자 기사 JSON이
+# 본문 중간에 잘렸다(닫는 괄호 없음). JSON 응답 자체를 강제(responseMimeType)하고 한도를 넉넉히 잡는다.
+GEMINI_MIN_OUTPUT_TOKENS = 24576
+GEMINI_MAX_OUTPUT_TOKENS_CAP = 49152
+
+
+def _json_mode_unsupported(err: str) -> bool:
+    """responseMimeType(JSON 모드)를 지원하지 않는 모델·게이트웨이의 400 오류인지 판별한다."""
+    low = str(err or "").lower()
+    return ("responsemimetype" in low or "response_mime_type" in low
+            or ("http 400" in low and "unknown name" in low))
+
+
+def _budget_too_large(err: str) -> bool:
+    low = str(err or "").lower()
+    return "http 400" in low and ("maxoutputtokens" in low or "max_output_tokens" in low) and (
+        "exceed" in low or "greater" in low or "more than" in low or "invalid" in low)
 
 
 class LLMError(RuntimeError):
@@ -99,34 +116,68 @@ def call_gemini(prompt: str, max_tokens: int = 8000, timeout: float | None = Non
     models = [m.strip() for m in models_env.split(",") if m.strip()] if models_env else DEFAULT_GEMINI_MODELS
     base = (os.environ.get("GEMINI_API_BASE") or "https://generativelanguage.googleapis.com/v1beta").strip()
     tmo = timeout or _timeout("GEMINI_TIMEOUT", 120)
+    try:
+        floor = int(os.environ.get("GEMINI_MIN_OUTPUT_TOKENS") or GEMINI_MIN_OUTPUT_TOKENS)
+        cap = int(os.environ.get("GEMINI_MAX_OUTPUT_TOKENS_CAP") or GEMINI_MAX_OUTPUT_TOKENS_CAP)
+    except Exception:
+        floor, cap = GEMINI_MIN_OUTPUT_TOKENS, GEMINI_MAX_OUTPUT_TOKENS_CAP
+    cap = max(cap, floor)
+    base_budget = min(max(int(max_tokens), floor), cap)
+    json_mode_env = (os.environ.get("GEMINI_JSON_MODE") or "1").strip().lower()
     last = ""
     for m in models:
-        for attempt in range(3):
+        budget = base_budget
+        json_mode = json_mode_env not in ("0", "false", "off", "no")
+        for budget_try in range(2):
+            transient = 0
+            data = None
             t0 = time.time()
-            try:
-                data = _post_json(
-                    f"{base}/models/{m}:generateContent?key={key}",
-                    {"contents": [{"parts": [{"text": prompt}]}],
-                     "generationConfig": {"maxOutputTokens": int(max_tokens)}},
-                    {}, timeout=tmo,
-                )
+            while True:
+                gen_cfg: dict = {"maxOutputTokens": int(budget)}
+                # 구조화 JSON 응답을 강제해 코드 펜스·여분 텍스트·중간 잘림을 원천 차단한다.
+                if json_mode:
+                    gen_cfg["responseMimeType"] = "application/json"
+                try:
+                    data = _post_json(
+                        f"{base}/models/{m}:generateContent?key={key}",
+                        {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": gen_cfg},
+                        {}, timeout=tmo,
+                    )
+                    break
+                except LLMError as e:
+                    last = str(e)
+                    # JSON 모드를 모르는 모델이면 같은 모델을 JSON 모드 없이 다시 호출한다.
+                    if json_mode and _json_mode_unsupported(last):
+                        json_mode = False
+                        continue
+                    # 출력 한도 상한이 작은 모델이면 한도를 낮춰 한 번 더 시도한다.
+                    if budget > 8192 and _budget_too_large(last):
+                        budget = 8192
+                        continue
+                    # 무인 실행에서 일시적 503·429(과부하)는 짧게 쉬었다가 같은 모델을 다시 시도한다.
+                    if transient < 2 and ("HTTP 503" in last or "HTTP 429" in last or "HTTP 500" in last):
+                        transient += 1
+                        time.sleep(2.0 * transient)
+                        continue
+                    data = None
+                    break
+            if not data:
                 break
-            except LLMError as e:
-                last = str(e)
-                # 무인 실행에서 일시적 503·429(과부하)는 짧게 쉬었다가 같은 모델을 다시 시도한다.
-                if attempt < 2 and ("HTTP 503" in last or "HTTP 429" in last or "HTTP 500" in last):
-                    time.sleep(2.0 * (attempt + 1))
-                    continue
-                data = None
-                break
-        if not data:
-            continue
-        cands = data.get("candidates") or []
-        parts = ((cands[0] if cands else {}).get("content") or {}).get("parts") or []
-        txt = "".join(p.get("text", "") for p in parts).strip()
-        if txt:
-            return {"provider": "gemini", "model": m, "text": txt, "sec": round(time.time() - t0, 2)}
-        last = "빈 응답"
+            cands = data.get("candidates") or []
+            c0 = cands[0] if cands else {}
+            finish = str(c0.get("finishReason") or c0.get("finish_reason") or "").upper()
+            parts = (c0.get("content") or {}).get("parts") or []
+            txt = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict)).strip()
+            if finish == "MAX_TOKENS" and budget < cap and budget_try == 0:
+                # thinking 토큰까지 쓰다 출력 한도에 걸려 JSON이 잘렸다 → 한도를 2배로 올려 같은 모델 재시도
+                last = f"출력 한도(MAX_TOKENS) 도달 — maxOutputTokens={budget}"
+                budget = min(budget * 2, cap)
+                continue
+            if txt:
+                return {"provider": "gemini", "model": m, "text": txt, "sec": round(time.time() - t0, 2),
+                        "finish_reason": finish, "truncated": finish == "MAX_TOKENS", "json_mode": json_mode}
+            last = "빈 응답" + (f" (finish_reason={finish})" if finish else "")
+            break
     raise LLMError(last or "gemini 실패")
 
 

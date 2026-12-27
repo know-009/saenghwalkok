@@ -195,22 +195,142 @@ def review_prompt(plan: dict, draft: dict, errors: list[str] | None = None) -> s
 {JSON_SPEC}"""
 
 
+def _clean_llm_text(text: str) -> str:
+    """모델 출력에서 think 블록·제어문자·마크다운 코드 펜스를 걷어낸다."""
+    t = (text or "").lstrip("\ufeff").strip()
+    t = re.sub(r"<think(?:ing)?>.*?</think(?:ing)?>", "", t, flags=re.S | re.I).strip()
+    # 탭·줄바꿈·CR을 뺀 제어문자는 JSON 문자열 안에서 파싱 오류를 낸다(2026-12-27 실사고 계열).
+    t = "".join(ch for ch in t if ch in "\n\r\t" or ord(ch) >= 0x20)
+    # ```json ... ``` 코드 펜스가 앞·뒤 또는 문장 사이에 섞여도 떼어낸다.
+    t = re.sub(r"```[A-Za-z0-9_+-]*", "", t)
+    return t.strip()
+
+
+def _fix_trailing_commas(raw: str) -> str:
+    """후행 쉼표(, } · , ])를 지운다 — 가장 흔한 LLM JSON 문법 오류."""
+    return re.sub(r",\s*([}\]])", r"\1", raw)
+
+
+def _normalize_smart_quotes(raw: str) -> str:
+    """구조 구분자로 쓴 스마트 따옴표(“ ”)를 일반 큰따옴표로 바꿔 본다(마지막 보정)."""
+    return raw.replace("\u201c", '"').replace("\u201d", '"')
+
+
+def _scan_json_tail(s: str) -> tuple[bool, bool, list[str]]:
+    """문자열·이스케이프·열린 괄호 스택 상태를 센다."""
+    in_str = esc = False
+    stack: list[str] = []
+    for ch in s:
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            stack.append(ch)
+        elif ch in "}]":
+            if stack:
+                stack.pop()
+    return in_str, esc, stack
+
+
+def _last_structural_comma(s: str) -> int:
+    """문자열 밖에서 마지막 쉼표 위치(없으면 -1)."""
+    in_str = esc = False
+    last = -1
+    for i, ch in enumerate(s):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == ",":
+            last = i
+    return last
+
+
+def _repair_truncated_json(raw: str) -> dict | None:
+    """닫는 괄호·따옴표가 빠진 채 잘린 JSON(MAX_TOKENS 등)을 최소 보정해 되살린다."""
+    s = raw.strip()
+    for _ in range(80):
+        s = s.rstrip().rstrip(",").rstrip()
+        if not s.startswith("{"):
+            return None
+        in_str, esc, stack = _scan_json_tail(s)
+        t = s
+        if in_str:
+            if esc:
+                # 잘린 이스케이프(\\ 또는 \\u12)를 떼고 문자열을 닫는다.
+                t = re.sub(r"\\u?[0-9a-fA-F]{0,3}$", "", t)
+            t += '"'
+        closers = "".join("}" if c == "{" else "]" for c in reversed(stack))
+        try:
+            obj = json.loads(t + closers, strict=False)
+        except Exception:
+            obj = None
+        if isinstance(obj, dict):
+            return obj
+        cut = _last_structural_comma(s)
+        if cut <= 0:
+            return None
+        s = s[:cut]
+    return None
+
+
+def _has_article_fields(obj: dict) -> bool:
+    return all(isinstance(obj.get(k), str) and obj[k].strip() for k in ("title", "description", "body"))
+
+
+def _decode_candidate(seg: str) -> dict | None:
+    """'{'부터 시작하는 조각 하나를 유효한 JSON 객체로 읽는다."""
+    dec = json.JSONDecoder(strict=False)
+    for cand in (seg, _fix_trailing_commas(seg), _normalize_smart_quotes(seg)):
+        try:
+            # raw_decode는 첫 유효 JSON 값에서 멈춘다 → Extra data(뒤 여분 텍스트·두 번째 객체)를 버린다.
+            obj, _end = dec.raw_decode(cand)
+        except Exception:
+            continue
+        if isinstance(obj, dict):
+            return obj
+    # 여기까지 실패하면 중간에 잘린 JSON으로 보고 괄호를 닫아 복구한다.
+    for cand in (seg, _normalize_smart_quotes(seg)):
+        obj = _repair_truncated_json(cand)
+        if isinstance(obj, dict):
+            return obj
+    return None
+
+
 def parse_llm_json(text: str) -> dict:
-    t = (text or "").strip()
-    t = re.sub(r"^```(?:json)?\s*", "", t, flags=re.I)
-    t = re.sub(r"\s*```$", "", t)
-    start = t.find("{")
-    end = t.rfind("}")
-    if start < 0 or end <= start:
+    t = _clean_llm_text(text)
+    idx = t.find("{")
+    if idx < 0:
         raise ValueError("JSON 객체를 찾지 못했습니다")
-    raw = t[start:end + 1]
-    try:
-        # 모델이 문자열 안에 줄바꿈·탭을 이스케이프 없이 넣는 경우가 있어 strict=False로 읽는다.
-        obj = json.loads(raw, strict=False)
-    except Exception:
-        # 후행 쉼표 제거 등 흔한 오류 보정
-        fixed = re.sub(r",\s*([}\]])", r"\1", raw)
-        obj = json.loads(fixed, strict=False)
+    obj = None
+    fallback = None
+    tried = 0
+    while idx >= 0 and tried < 40:
+        tried += 1
+        cand = _decode_candidate(t[idx:])
+        if isinstance(cand, dict):
+            if _has_article_fields(cand):
+                obj = cand
+                break
+            if fallback is None:
+                fallback = cand
+        idx = t.find("{", idx + 1)
+    obj = obj or fallback
+    if obj is None:
+        raise ValueError("JSON 객체를 찾지 못했습니다")
     if not isinstance(obj, dict):
         raise ValueError("JSON 최상위가 객체가 아닙니다")
     for k in ("title", "description", "body"):
@@ -222,6 +342,37 @@ def parse_llm_json(text: str) -> dict:
     summary = [str(x).strip() for x in summary if str(x).strip()]
     return {"title": obj["title"].strip(), "description": obj["description"].strip(),
             "summary": summary, "body": obj["body"].strip()}
+
+
+JSON_REPAIR_NOTE = (
+    "\n\n[JSON 복구 재시도 — 직전 출력이 유효한 JSON 객체 하나로 끝나지 않았습니다: {error}]\n"
+    "설명·코드 펜스·인사말을 붙이지 말고, 같은 내용을 유효한 JSON 객체 하나로만 다시 출력하세요. "
+    "문자열 안의 줄바꿈은 \\n으로 이스케이프하고, 닫는 중괄호 }}까지 반드시 출력하세요."
+)
+
+
+def _parse_with_json_retry(which: str, prompt: str, text: str, record: dict, step: str,
+                           max_tokens: int = 8000) -> tuple[dict | None, Exception | None]:
+    """LLM 출력 JSON을 파싱한다. 실패하면 JSON-only 복구 재시도를 1회 한다(2중 안전망)."""
+    try:
+        return parse_llm_json(text), None
+    except Exception as first_err:  # noqa: BLE001
+        error: Exception = first_err
+        record["steps"].append({"step": f"{step}_parse", "ok": False, "error": str(first_err)[:200]})
+    repair_prompt = prompt + JSON_REPAIR_NOTE.format(error=str(error)[:160])
+    res = llm.call(which, repair_prompt, max_tokens=max_tokens)
+    record["steps"].append({"step": f"{step}_json_retry", "ok": bool(res.get("ok")),
+                            "provider": res.get("provider"), "model": res.get("model"),
+                            "sec": res.get("sec"), "error": res.get("error"),
+                            "attempts": res.get("attempts")})
+    if not res.get("ok"):
+        return None, error
+    try:
+        return parse_llm_json(res["text"]), None
+    except Exception as second_err:  # noqa: BLE001
+        record["steps"].append({"step": f"{step}_json_retry_parse", "ok": False,
+                                "error": str(second_err)[:200]})
+        return None, second_err
 
 
 def yaml_quote(s: str) -> str:
@@ -366,10 +517,9 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
         if not res.get("ok"):
             record["error"] = "1차 초안 생성 실패: " + json.dumps(res.get("attempts"), ensure_ascii=False)[:400]
             return record
-        try:
-            art = parse_llm_json(res["text"])
-        except Exception as e:
-            record["error"] = f"1차 초안 JSON 파싱 실패: {e}"
+        art, parse_err = _parse_with_json_retry("draft", draft_prompt(plan), res["text"], record, "draft")
+        if art is None:
+            record["error"] = f"1차 초안 JSON 파싱 실패: {parse_err}"
             record["raw_preview"] = res["text"][:500]
             return record
         art = validate_post.sanitize_article(art, plan["section"])
@@ -400,10 +550,8 @@ def generate_one(plan_path: Path, *, review_only: bool = False, no_write: bool =
             if not no_write:
                 _stash_rejected_draft(plan, art, record, cover_image)
             return record
-        try:
-            new_art = parse_llm_json(res["text"])
-        except Exception as e:
-            record["steps"].append({"step": f"review_{attempt}_parse", "ok": False, "error": str(e)})
+        new_art, _parse_err = _parse_with_json_retry("review", prompt, res["text"], record, f"review_{attempt}")
+        if new_art is None:
             record["raw_preview"] = res["text"][:500]
             continue
         art = validate_post.sanitize_article(new_art, plan["section"])
