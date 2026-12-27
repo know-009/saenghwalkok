@@ -102,6 +102,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
                  comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP,
                  resume: bool = False, log=print) -> dict:
     date, section, slug = plan["date"], plan["section"], plan["slug"]
+    tts_day = posts.today_kst()          # 무료 TTS 호출 한도는 글 날짜가 아니라 실제 실행일 기준으로 센다(밀이행 대비)
     work = Path(work_root or config.WORK_DIR) / date / slug
     work.mkdir(parents=True, exist_ok=True)
     result: dict = {"date": date, "slug": slug, "section": section, "status": "failed", "started_at": now_iso()}
@@ -162,7 +163,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
         else:
             wav = work / f"full_1.0x_try{attempt}.wav"
             try:
-                tinfo = tts.synthesize(full_text, work_dir=work / "tts_raw", out_wav=wav, state=state, date=date,
+                tinfo = tts.synthesize(full_text, work_dir=work / "tts_raw", out_wav=wav, state=state, date=tts_day,
                                        soft_cap=max_tts, log=log)
             except tts.TTSQuotaError as e:
                 result.update(status="quota", error=str(e)[:300])

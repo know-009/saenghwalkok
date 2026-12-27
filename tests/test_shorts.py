@@ -573,7 +573,7 @@ def test_pipeline_dry_run_with_fakes(tmp_path, monkeypatch):
     assert res["status"] == "rendered" and res["video"]["width"] == 1080
     assert res["youtube"]["title"].endswith("#Shorts")
     st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
-    assert shorts_state.tts_count(st, "2026-12-27", config.TTS_MODELS[0]) == 1
+    assert sum(int(v) for day in st["tts_calls"].values() for v in day.values()) == 1   # TTS 한도는 실행일 기준
     assert not shorts_state.is_uploaded(st, "2026-12-27", "a")
     assert (tmp_path / "data" / "shorts" / "runs" / "2026-12-27" / "summary.json").is_file()
 
