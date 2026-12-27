@@ -269,7 +269,7 @@ def make_base(top_pill: str, banner: str) -> Image.Image:
     d.rounded_rectangle([(W - pw) // 2, py0, (W + pw) // 2, py0 + ph], radius=32, fill=config.WHITE)
     d.text((W // 2, py0 + ph // 2 + 1), top_pill, font=pf, fill=config.BLACK, anchor="mm")
     # 메인 배너 — 노랑 배너 + 검정 글자
-    bf, _ = _fit_font("black", banner, 60, 34, W - 140)
+    bf, _ = _fit_font("black", banner, config.BANNER_FONT_MAX, config.BANNER_MIN_FONT, config.BANNER_MAX_W)
     bw = bf.getlength(banner)
     bx0, bx1, by0, by1 = (W - (bw + 96)) / 2, (W + (bw + 96)) / 2, 190, 306
     d.rounded_rectangle([bx0, by0, bx1, by1], radius=28, fill=config.YELLOW)

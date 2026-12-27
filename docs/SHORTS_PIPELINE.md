@@ -14,9 +14,16 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
   2. 대본  scripts/shorts/script_gen.py · comments.py
        writers/llm.py 무료 LLM 체인(review: Gemini→EXAONE→로컬)에게 JSON 대본 요청(5~6 본문 컷)
        → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 실패 시 1회 재요청
-       → 제목·노란 메인 배너 규칙: 제목은 일상어 클릭형(15~60자), 배너는 0.5초 훅 한 줄
-         (공백 제외 8~20자 · 숫자·기한·이득·경고 중 하나 필수 · ~연장·~안내·~요약·~발표·~브리핑 같은
-          건조한 명사형 끝맺음 반려, 행정 용어·축약 금지) — 위반 시 재생성
+       → 제목·노란 메인 배너 규칙: 제목은 일상어 클릭형(15~60자, 목표 25~40자 · 모바일 잘림선 앞 40자 안에 숫자·기한),
+         배너는 0.5초 훅 한 줄(공백 제외 8~20자 · 숫자·기한·이득·경고 중 하나 필수 · ~연장·~안내·~요약·~발표·~브리핑 같은
+          건조한 명사형 끝맺음 반려, 행정 용어·축약 금지, 최소 글자 34px 한 줄 폭(940px) 넘으면 잘림 반려)
+       → 제목 ↔ 배너 한 쌍 검사(yt-package 번안): 제목=검색·정보 요약, 배너=감정·이득·기한 훅. 같은 말·같은 숫자 반복 금지
+         (조사·불용어를 뺀 공유 내용어 2개 이상 또는 숫자 겹침 → 반려·재생성)
+       → 0~3초 훅 검사(yt-script·hookscore 번안, scripts/shorts/hooks.py): cuts[0] 첫 문장을 5요소
+         (구체성·시청자 지목·손실·이득·궁금증·짧음)로 채점(평균 60% + 가장 약한 요소 40%), 45점 미달이거나
+         인사·예고·채널 소개로 시작하면 반려·재생성. 훅 공식 10가지(숫자·금액, 기한·마감, 손실 회피, 통념 뒤집기,
+         시청자 호명, 질문, 경고, 숨은 혜택, 숫자 리스트, 공개·방법)를 프롬프트에 넣고, 통과한 점수는 script.json `hook_check` 에 남긴다
+       → 위반 시 재생성(최대 2회)
        → 아웃트로 컷은 코드가 항상 덧붙임:
           "생활정보를 빠르게 받고 싶다면 구독과 좋아요 부탁드려요! 자세한 내용은 설명란의 생활콕에서 확인하세요."
        → 첫 고정 댓글 문구 `comment_text` 를 5가지 스타일로 돌아가며 자동 생성(2줄):
@@ -49,6 +56,8 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
        업로드 후 `commentThreads.insert` 로 첫 고정 댓글 게시를 시도한다:
          · 현재 OAuth 스코프(youtube.upload + youtube.readonly)에는 댓글 권한이 없어 403 → `comment_status: scope_required` 로 기록하고 계속
          · Google Cloud OAuth 동의 화면에 `youtube.force-ssl` 스코프를 추가해 토큰을 다시 받으면 같은 코드로 그대로 자동 게시된다
+       설명란은 접기 전에 보이는 앞 두 줄이 검색 스니펫이 된다(yt-seo 번안): 요약 2줄 → 원문 링크 → 첫 고정 댓글 문구 → 해시태그
+       태그는 주제어를 맨 앞에 두고 해시태그·브랜드 태그를 중복 없이 최대 10개
        성공한 video_id 는 data/shorts/state.json 에 기록 → 같은 글은 다시 안 올린다
 ```
 
@@ -58,7 +67,8 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
 | --- | --- |
 | `scripts/shorts/config.py` | 규격·한도·팔레트·폰트 탐색 |
 | `scripts/shorts/posts.py` | 당일 글 선택·글/이미지/표 로딩 |
-| `scripts/shorts/script_gen.py` | LLM 대본 생성·검증·아웃트로(구독·좋아요) 고정 |
+| `scripts/shorts/script_gen.py` | LLM 대본 생성·검증(제목·배너·제목↔배너 한 쌍·훅)·아웃트로(구독·좋아요) 고정 |
+| `scripts/shorts/hooks.py` | 한국어 0~3초 훅 품질 검사(yt-script·hookscore 번안 — 공식 10가지 + 5요소 채점) |
 | `scripts/shorts/comments.py` | 첫 고정 댓글 문구(5가지 스타일 순환 + 주제 맞춤 질문, 2줄) |
 | `scripts/shorts/tts.py` | Gemini 무료 TTS 1회 호출 + 429 폴백 |
 | `scripts/shorts/whisper.py` | Groq Whisper 전사(단어 타임스탬프) |
@@ -70,7 +80,7 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
 | `scripts/shorts/pipeline.py` | 오케스트레이터 CLI |
 | `scripts/shorts/install_fonts.sh` | Noto Sans CJK KR(Black/Bold/Regular) 설치 |
 | `.github/workflows/shorts-publish.yml` | Daily Publish 성공 직후 자동 실행 + 수동 실행 |
-| `tests/test_shorts.py` | 회귀 테스트 34개(네트워크 0) |
+| `tests/test_shorts.py` | 회귀 테스트 57개(네트워크 0) |
 | `data/shorts/state.json` · `data/shorts/runs/YYYY-MM-DD/*.json` | 상태·실행 리포트(커밋 대상) |
 | `shorts_work/YYYY-MM-DD/<slug>/` | 작업물(mp4·wav·script.json·verify_report.json) — gitignore, Actions artifact 14일 보관 |
 

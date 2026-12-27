@@ -134,7 +134,8 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
         shorts_state.record_failure(state, date, slug, "script_failed", {"at": now_iso(), "error": result["error"]})
         return result
     _write_json(work / "script.json", script)
-    result["script"] = {"cuts": len(script["cuts"]), "title": script["youtube_title"], "llm": smeta}
+    result["script"] = {"cuts": len(script["cuts"]), "title": script["youtube_title"], "llm": smeta,
+                        "hook": script.get("hook_check")}
     result["comment"] = {"style": script.get("comment_style"), "text": script.get("comment_text")}
 
     tts_texts = [c["tts_text"] for c in script["cuts"]]

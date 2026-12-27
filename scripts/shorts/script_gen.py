@@ -11,11 +11,12 @@ import sys
 from pathlib import Path
 
 try:
-    from . import comments, config
+    from . import comments, config, hooks
 except ImportError:  # 스크립트로 직접 실행할 때
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import comments  # type: ignore[no-redef]
     import config  # type: ignore[no-redef]
+    import hooks  # type: ignore[no-redef]
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 if str(SCRIPTS_DIR) not in sys.path:
@@ -74,7 +75,7 @@ def _plain_language_issues(field: str, text: str) -> list[str]:
 
 
 def title_issues(title: str) -> list[str]:
-    """유튜브 제목(#Shorts 제외) 검사 — 길이 15~60자, 일상어, 행정 용어·축약 금지."""
+    """유튜브 제목(#Shorts 제외) 검사 — 길이 15~60자, 모바일 잘림선(40자), 일상어, 행정 용어·축약 금지."""
     base = _title_base(title)
     issues: list[str] = []
     if len(base) < config.TITLE_MIN_CHARS:
@@ -82,6 +83,13 @@ def title_issues(title: str) -> list[str]:
     elif len(base) > config.TITLE_MAX_CHARS:
         issues.append(
             f"youtube_title 이 너무 김({len(base)}자 > {config.TITLE_MAX_CHARS}자, #Shorts 제외): {base!r}"
+        )
+    # 모바일 피드 잘림(yt-package/title.py: 모바일은 40자 앞팎에서 잘림) — 넘더라도 핵심 숫자·기한이 앞 40자 안에 있어야 한다
+    mobile = config.TITLE_MOBILE_CHARS
+    if len(base) > mobile and not re.search(r"\d", base[:mobile]):
+        issues.append(
+            f"youtube_title 이 모바일 잘림선({mobile}자)을 넘는데 앞 {mobile}자 안에 숫자·기한이 없음({len(base)}자): {base!r} "
+            f"— 핵심 숫자·대상을 앞쪽으로 옮기거나 {mobile}자 안으로 줄이세요"
         )
     issues.extend(_plain_language_issues("youtube_title", base))
     return issues
@@ -105,14 +113,37 @@ def _banner_has_hook_signal(banner: str) -> bool:
     return any(cue in banner for cue in config.BANNER_HOOK_CUES)
 
 
+def _banner_px_width(banner: str, size: int = config.BANNER_MIN_FONT) -> float:
+    """노란 배너 한 줄 폭(px) 어림값 — 렌더 최소 글자 크기(34px)에서 배너 영역(940px)을 넘는지 본다."""
+    em = 0.0
+    for ch in str(banner or ""):
+        if ch == " ":
+            em += 0.30
+        elif ch == "·":
+            em += 0.45
+        elif ch == "→":
+            em += 0.72
+        elif ch.isdigit() or ch.isascii():
+            em += 0.58
+        else:
+            em += 1.0
+    return em * size
+
+
 def banner_issues(banner: str) -> list[str]:
-    """노란 메인 배너(0.5초 훅) 검사 — 길이 6~26자, 일상어, 건조한 명사형 끝맺음·후킹 요소 없음 반려."""
+    """노란 메인 배너(0.5초 훅) 검사 — 길이 6~26자, 한 줄 폭(모바일 잘림), 일상어, 건조한 명사형 끝맺음·후킹 요소 없음 반려."""
     issues: list[str] = []
     n = _nospace_len(banner)
     if n < config.BANNER_MIN_CHARS:
         issues.append(f"banner 가 너무 짧음({n}자 < {config.BANNER_MIN_CHARS}자): {banner!r}")
     elif n > config.MAX_BANNER_CHARS:
         issues.append(f"banner 가 너무 김({n}자 > {config.MAX_BANNER_CHARS}자): {banner!r}")
+    px = _banner_px_width(banner)
+    if px > config.BANNER_MAX_W:
+        issues.append(
+            f"banner 가 한 줄 폭({int(config.BANNER_MAX_W)}px, 최소 글자 {config.BANNER_MIN_FONT}px 기준 어림 {int(px)}px)을 "
+            f"넘어 모바일에서 잘림: {banner!r} — 더 짧게 줄이세요"
+        )
     dry = _banner_dry_ending(banner)
     if dry:
         issues.append(
@@ -125,6 +156,62 @@ def banner_issues(banner: str) -> list[str]:
             "가장 강한 숫자·기한·이득을 앞세운 훅 한 줄로 다시 쓰세요"
         )
     issues.extend(_plain_language_issues("banner", banner))
+    return issues
+
+
+# ---------------------------------------------------------------- 제목 ↔ 배너 한 쌍 검사
+_PARTICLE_SUFFIXES = (
+    "에서는", "에서도", "으로는", "까지는", "부터는", "이라고", "이라는", "에서", "에게", "까지",
+    "부터", "보다", "처럼", "으로", "라고", "이나", "은", "는", "이", "가", "을", "를", "의",
+    "에", "로", "와", "과", "도", "만", "나",
+)
+
+
+def _normalize_pair_text(text: str) -> str:
+    """비교용 정규화 — #Shorts 제거, 12/31·12월 31일 → 12월31일, '10만 원'·'10만원' → 10만원."""
+    s = _title_base(text)
+    s = re.sub(r"(\d{1,2})\s*/\s*(\d{1,2})", r"\1월\2일", s)
+    s = re.sub(r"(\d{1,2})\s*월\s*(\d{1,2})\s*일", r"\1월\2일", s)
+    s = re.sub(r"(\d[\d,.]*)\s*(만|억|천)\s*(원|년|개월|가지|개|명|회|곳)", r"\1\2\3", s)
+    s = re.sub(r"(\d[\d,.]*)\s*(원|년|월|일|개월|가지|개|명|회|곳|%|퍼센트)", r"\1\2", s)
+    return s
+
+
+def _pair_tokens(text: str) -> list[str]:
+    """제목·배너 단어 비교용 토큰 — 조사·불용어·한 글자를 뺀 내용어."""
+    out: list[str] = []
+    for raw in re.findall(r"[0-9A-Za-z가-힣]+", _normalize_pair_text(text)):
+        tok = raw.lower()
+        if len(tok) < 2:
+            continue
+        if re.fullmatch(r"[가-힣]+", tok):
+            for suf in _PARTICLE_SUFFIXES:
+                if tok.endswith(suf) and len(tok) - len(suf) >= 2:
+                    tok = tok[: -len(suf)]
+                    break
+        if tok in config.PAIR_STOPWORDS:
+            continue
+        if tok not in out:
+            out.append(tok)
+    return out
+
+
+def pairing_issues(title: str, banner: str) -> list[str]:
+    """제목 ↔ 노란 배너 한 쌍 검사 — 같은 말·숫자 반복 금지(yt-package/title.py 번안).
+
+    제목 = 검색·정보 요약, 노란 배너 = 감정·이득·기한 훅. 공유 내용어가 2개 이상이거나 숫자가 겹치면
+    한 칸을 같은 말로 두 번 쓰는 것이라 반려한다.
+    """
+    issues: list[str] = []
+    t_tokens = set(_pair_tokens(title))
+    b_tokens = _pair_tokens(banner)
+    shared = [t for t in b_tokens if t in t_tokens]
+    num_shared = [t for t in shared if re.search(r"\d", t)]
+    if num_shared or len(shared) >= 2:
+        issues.append(
+            "youtube_title 과 banner 가 같은 말을 반복함(" + ", ".join(f"'{t}'" for t in shared[:4]) + ") — "
+            "제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
+        )
     return issues
 
 
@@ -215,16 +302,16 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
     raw_title = _clean_line(raw.get("youtube_title") or raw.get("title") or "")
     title = raw_title or _clean_line(post.get("title") or "생활콕 정보")
     if not raw_title:
-        errors.append("youtube_title 없음 — 일상어 클릭형 제목(30~50자, 핵심 숫자·대상·이득) 필요")
+        errors.append("youtube_title 없음 — 일상어 클릭형 제목(25~40자, 핵심 숫자·대상·이득) 필요")
     errors.extend(title_issues(title))
 
-    # 요약 줄
+    # 요약 줄 — 첫 두 줄이 유튜브 검색 스니펫·미리보기에 그대로 보인다(yt-seo)
     dlines = raw.get("description_lines") or raw.get("summary") or []
     if isinstance(dlines, str):
         dlines = [dlines]
-    dlines = [_clean_line(x) for x in dlines if _clean_line(x)][:4]
+    dlines = [_clean_line(x) for x in dlines if _clean_line(x)][:2]
     if not dlines:
-        dlines = [_clean_line(x) for x in (post.get("summary") or []) if _clean_line(x)][:3]
+        dlines = [_clean_line(x) for x in (post.get("summary") or []) if _clean_line(x)][:2]
     if not dlines:
         dlines = [_clean_line(post.get("description") or post.get("title") or "")] if (post.get("description") or post.get("title")) else []
 
@@ -249,6 +336,7 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
         errors.append("banner 없음 — 0.5초에 이목을 끄는 숫자·기한·이득 훅 한 줄(공백 제외 8~20자)로")
     else:
         errors.extend(banner_issues(raw_banner))
+        errors.extend(pairing_issues(title, raw_banner))
         if _nospace_len(banner) > config.MAX_BANNER_CHARS:
             banner = banner[: config.MAX_BANNER_CHARS].strip()
 
@@ -319,6 +407,12 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
             "highlight_rows": hl_rows,
         })
 
+    # 훅 검사 — cuts[0] 의 첫 문장(0~3초 훅)이 밋밋·건조하면 점수 미달로 반려(재생성)
+    hook_check = None
+    if cuts:
+        hook_check = hooks.score_hook(hooks.first_sentence(cuts[0]["tts_text"]))
+        errors.extend(hooks.hook_issues(cuts[0]["tts_text"]))
+
     if errors:
         return None, errors
 
@@ -336,6 +430,7 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
         "banner": banner,
         "topic": topic,
         "comment_options": comment_options,
+        "hook_check": hook_check,
         "cuts": cuts,
     }
     comment = comments.build_comment(post, script, comment_style_index)
@@ -368,20 +463,29 @@ def full_hashtags(script: dict) -> list[str]:
 
 
 def build_description(script: dict, post: dict) -> str:
-    lines = [f"· {ln}" for ln in (script.get("description_lines") or [])]
+    """설명란 — 유튜브가 접기 전에 보여 주는 앞 두 줄(검색 스니펫)에 요약, 바로 밑에 원문 링크를 둔다(yt-seo)."""
+    lines = [f"· {ln}" for ln in (script.get("description_lines") or [])[:2]]
     parts = []
     if lines:
         parts.append("\n".join(lines))
+    parts.append(f"자세한 내용과 정리 표는 블로그에서 확인하세요 👉 {post['url']}")
     if script.get("comment_text"):
         # 첫 고정 댓글 문구를 설명란에도 같은 내용으로 남긴다(댓글 API 스코프 없이도 팬이 볼 수 있게)
         parts.append(str(script["comment_text"]))
-    parts.append(f"자세한 내용과 정리 표는 블로그에서 확인하세요 👉 {post['url']}")
     parts.append(" ".join(full_hashtags(script)))
     return "\n\n".join(parts)
 
 
 def build_tags(script: dict) -> list[str]:
-    return [h.lstrip("#") for h in full_hashtags(script) if h.lstrip("#")][:8]
+    """검색 태그 — 주제어를 맨 앞에 두고 해시태그·브랜드 태그를 이어 붙인다(중복 제거, 최대 YT_MAX_TAGS개)."""
+    out: list[str] = []
+    raw = [script.get("topic")] + list(script.get("hashtags") or []) + list(config.YT_BASE_HASHTAGS)
+    for t in raw:
+        t = re.sub(r"\s+", " ", str(t or "")).strip().lstrip("#").strip()
+        if not t or t.lower() in {x.lower() for x in out}:
+            continue
+        out.append(t)
+    return out[: config.YT_MAX_TAGS]
 
 
 # ---------------------------------------------------------------- 프롬프트
@@ -404,14 +508,14 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     body = (post.get("body_text") or "")[:3600]
     schema = (
         '{\n'
-        ' "youtube_title": "유튜브 제목: 초등학생도 바로 이해하는 일상어 클릭형(30~50자, 핵심 숫자·대상·이득 포함, #Shorts 는 시스템이 붙임)",\n'
-        ' "description_lines": ["핵심 요약 3~4줄(각 40자 이내)"],\n'
-        ' "hashtags": ["#핵심해시태그 3~5개"],\n'
+        ' "youtube_title": "유튜브 제목: 초등학생도 바로 이해하는 일상어 클릭형(25~40자, 핵심 숫자·대상·이득 포함, #Shorts 는 시스템이 붙임)",\n'
+        ' "description_lines": ["핵심 요약 2줄(각 40자 이내) — 첫 두 줄이 검색 스니펫·미리보기에 그대로 보임"],\n'
+        ' "hashtags": ["#핵심해시태그 3~5개 — 제도명·대상·기간 등 검색에 쓸 실제 단어"],\n'
         ' "topic": "이 글의 핵심 주제어(10자 이내, 예: 고향사랑기부제)",\n'
         ' "comment_options": ["댓글 선택형 질문에 쓸 갈림길 A(14자 이내)", "갈림길 B(14자 이내)"],\n'
         ' "top_pill": "맨 위 흰색 pill 문구(예: 고향사랑기부제 · 핵심 3분 정리, 24자 이내)",\n'
         ' "banner": "노란 배너(0.5초 훅): 시선을 끄는 숫자·기한·이득 한 줄(공백 제외 8~20자, 최대 26자, '
-        '예: 12/31 마감 · 10만 원 → 13만 원 / 안 챙기면 손해! 연말정산 3가지)",\n'
+        '예: 12/31 마감! 놓치면 손해 / 안 챙기면 손해! 연말정산 3가지)",\n'
         ' "cuts": [\n'
         '   {"tts_text": "이 컷에서 읽을 말(10~60자, 1~2문장, 존댓말)",\n'
         '    "steps": [{"lines": ["자막 1줄", "자막 2줄"], "cue": "tts_text 에 그대로 있는 첫 구절", "hl": ["강조어"]}],\n'
@@ -427,18 +531,35 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     banner_good = " / ".join(f'"{x}"' for x in config.BANNER_GOOD_EXAMPLES)
     banner_bad = " / ".join(f'"{x}"' for x in config.BANNER_BAD_EXAMPLES)
     dry_endings = "·".join(f"~{x}" for x in config.BANNER_DRY_ENDINGS)
+    hook_good = " / ".join(f'"{x}"' for x in config.HOOK_GOOD_EXAMPLES)
+    hook_bad = " / ".join(f'"{x}"' for x in config.HOOK_BAD_EXAMPLES)
+    formula_lines = "\n".join(
+        f"     · {f['name']}: {f['shape']} (예: \"{f['example']}\")" for f in hooks.HOOK_FORMULAS
+    )
+    h_lo, h_hi = config.HOOK_BREVITY_CHARS
+    mobile = config.TITLE_MOBILE_CHARS
     rules = f"""규칙:
 1) "cuts" 는 정확히 5~6개. 아웃트로(구독·좋아요 멘트)는 시스템이 자동으로 덧붙이므로 넣지 마세요.
 1-1) youtube_title 작성 규칙(시청자는 영상 전에 제목만 보고 누릅니다):
-   · 초등학생도 바로 이해하는 일상어로, '누가·얼마·언제까지·무엇이 달라지는지(또는 무엇을 받는지)'가 제목만 봐도 보이게 씁니다. 공백 포함 {tlo}~{thi}자(#Shorts 제외, {config.TITLE_MIN_CHARS}~{config.TITLE_MAX_CHARS}자 범위 밖이면 반려), 궁금증이나 이득이 느껴지는 클릭형(질문·느낌표 허용).
+   · 초등학생도 바로 이해하는 일상어로, '누가·얼마·언제까지·무엇이 달라지는지(또는 무엇을 받는지)'가 제목만 봐도 보이게 씁니다. 공백 포함 {tlo}~{thi}자(#Shorts 제외, {config.TITLE_MIN_CHARS}~{config.TITLE_MAX_CHARS}자 범위 밖이면 반려), 모바일 피드 잘림선인 앞 {mobile}자 안에 핵심 숫자·대상이 다 보이게(숫자·기한이 앞 {mobile}자 밖에만 있으면 반려), 궁금증이나 이득이 느껴지는 클릭형(질문·느낌표 허용).
    · 행정 용어를 그대로 쓰거나 줄여 쓰지 마세요. 금지 용어: {banned}. 쉬운 말로 바꿔 쓰세요(예: '부탄가스 판매부과금 면제' → '부탄가스 값 부담 덜어', '국세 납부기한 연장' → '세금 내는 기한 늘려', '장애인 고용부담금' → '회사가 내는 장애인 고용 부담금').
    · 주어·대상이 빠져 뜻이 안 통하는 축약 금지: {ambig} 같은 조합은 쓰지 마세요(나쁜 예: "부탄가스 면제 연장" — 무엇이 면제되는지 안 보임). 좋은 예: "우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지", "12월 31일 마감! 고향사랑기부제 10만 원 내면 13만 원 돌려받는 법".
    · 글에 없는 숫자·사실, 과장·낚시('충격', '무조건', '역대급') 금지.
 1-2) banner(노란 배너)는 영상 맨 위에서 시청자가 0.5초 만에 눈에 담는 '쇼츠 메인 훅'입니다. 보도자료 제목·요약처럼 쓰지 말고, 스크롤을 멈추게 하는 강한 한 줄(질문·느낌표·경고·숫자·기한·이득)로 쓰세요.
-   · 공백 제외 {blo}~{bhi}자(최대 {config.MAX_BANNER_CHARS}자). 숫자·금액·기한·이득·경고·변화·궁금증 중 최소 하나가 반드시 보여야 합니다. 좋은 예: {banner_good}
+   · 공백 제외 {blo}~{bhi}자(최대 {config.MAX_BANNER_CHARS}자, 한 줄에 들어가야 하므로 최소 글자 {config.BANNER_MIN_FONT}px에서도 영상 폭 안에 들어가는 길이). 숫자·금액·기한·이득·경고·변화·궁금증 중 최소 하나가 반드시 보여야 합니다. 좋은 예: {banner_good}
    · 건조한 행정 명사형 끝맺음 금지({dry_endings}). 나쁜 예: {banner_bad} — 모두 반려·재생성됩니다.
    · 행정 용어·축약 금지(제목과 동일). 글에 없는 숫자·사실, 과장·낚시('충격', '무조건', '역대급') 금지.
-2) cuts[0] 은 훅: 3~6초, 시선을 끄는 질문·혜택 한 문장(예: "아직도 안 챙기셨나요?").
+1-3) cuts[0] 의 첫 문장은 영상이 시작되자마자 0~3초 안에 나오는 '훅'입니다. 인사·자기소개·"이번 영상에서는 ~알아보겠습니다" 같은 예고로 시작하지 말고, 아래 훅 공식 중 글에 맞는 것을 골라 첫 문장을 쓰세요(첫 문장은 공백 제외 {h_lo}~{h_hi}자, cuts[0] 전체는 1~2문장):
+{formula_lines}
+   · 좋은 훅은 다섯 가지 중 셋 이상을 갖습니다: ①구체성(숫자·금액·기한) ②시청자 지목(여러분·~시나요?·~라면) ③손실·이득(손해·놓치면·못 받는) ④궁금증(질문·'아직도·모르셨죠?') ⑤짧음(0~3초에 끝나는 한 문장).
+   · 좋은 예: {hook_good}
+   · 나쁜 예(반려): {hook_bad}
+1-4) youtube_title 과 banner 는 한 쌍입니다. 같은 단어·같은 숫자를 반복하면 한 칸을 버리는 것입니다. 서로 보완하세요.
+   · 제목 = 검색창에 칠 말과 정보 요약. 노란 배너 = 감정·이득·기한·경고 훅.
+   · 나쁜 예(반복): 제목 "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법" + 배너 "12/31 마감 · 10만 원 → 13만 원" (제목의 숫자를 그대로 반복).
+   · 좋은 예(보완): 제목 "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법" + 배너 "12/31 마감! 놓치면 손해".
+   · 제목에 이미 나온 숫자·단어를 배너에 다시 쓰지 마세요(공유 단어 2개 이상 또는 숫자 중복이면 반려).
+1-5) description_lines 는 딱 2줄(각 40자 이내). 첫 두 줄이 유튜브 검색 스니펫·미리보기에 그대로 보입니다. 시청자가 검색창에 칠 핵심 검색어(제도 이름·대상·숫자·기한)를 넣어 '이 영상이 무엇을 주는지'를 두 줄 안에 보여 주세요.
 3) cuts[1:] 은 핵심 포인트를 한 컷에 하나씩. 글에 있는 숫자·기한·대상만 정확히 쓰고, 글에 없는 사실은 절대 만들지 마세요.
 4) tts_text: 구어체 존댓말 1~2문장, 10~60자. TTS 가 읽을 '발음 표기'로 쓰세요: % 기호 대신 "퍼센트"(예: "백 퍼센트"), → · ~ 같은 기호와 영문 표기는 말로 풀어 쓰세요(예: "고향사랑e음" → "고향사랑 이음", "10만~20만 원" → "10만 원에서 20만 원"). 숫자는 아라비아 숫자로 써도 됩니다("10만 원").
 5) 각 컷 steps 는 1~3개. step 하나가 자막 화면 한 장입니다. lines 는 1~2줄, 각 줄은 공백 제외 16자 이내로 짧고 굵게.
@@ -519,9 +640,10 @@ def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMP
             }
             script["_meta"] = trace
             cut_secs = sum(len(c["tts_text"]) for c in script["cuts"])
+            hc = script.get("hook_check") or {}
             log(f"[script] ok via {res.get('provider')}/{res.get('model')} attempt {attempt}: "
                 f"cuts={len(script['cuts'])} chars={cut_secs} title={script['youtube_title']!r} "
-                f"comment_style={script.get('comment_style')}")
+                f"hook={hooks.format_score(hc) if hc else 'n/a'} comment_style={script.get('comment_style')}")
             return script, trace
         prev_errors = errors
         tried.append({"attempt": attempt, "ok": False, "error": "; ".join(errors)[:300]})

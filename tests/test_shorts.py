@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from shorts import comments, config, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, whisper, youtube
+from shorts import comments, config, hooks, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, whisper, youtube
 from shorts import pipeline
 
 ROOT = config.ROOT
@@ -19,22 +19,28 @@ REPO_DIAGRAM = ROOT / "assets" / "images" / "posts" / "hometown-love-donation-20
 
 
 def _raw_script(n_cuts: int = 5) -> dict:
-    cuts = []
-    for i in range(n_cuts):
+    # cuts[0] 은 0~3초 훅(첫 문장 점수 통과) · 배너는 제목과 같은 숫자를 반복하지 않는 보완 훅
+    cuts = [{
+        "tts_text": "12월 31일 지나면 1만 원 못 받습니다. 아직도 안 챙기셨나요?",
+        "steps": [{"lines": ["12월 31일 마감", "1만 원 못 받으면 손해"],
+                   "cue": "12월 31일", "hl": ["1만 원", "없는단어"]}],
+        "chip": "배지 1", "chip_color": "red", "image": "cover",
+    }]
+    for i in range(1, n_cuts):
         k = i + 1
         cuts.append({
             "tts_text": f"테스트 {k}번째 문장입니다. 숫자 {k}만 원을 확인하세요.",
             "steps": [{"lines": [f"테스트 {k}번째 문장", f"숫자 {k}만 원"],
                        "cue": f"테스트 {k}번째", "hl": [f"{k}만 원", "없는단어"]}],
             "chip": f"배지 {k}", "chip_color": "red" if i % 2 == 0 else "unknown",
-            "image": "cover" if i == 0 else "photo-1",
+            "image": "photo-1",
         })
     return {
         "youtube_title": "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법",
         "description_lines": ["요약 1", "요약 2"],
         "hashtags": ["#테스트", "태그 둘"],
         "top_pill": "생활콕 · 핵심 3분 정리",
-        "banner": "12/31 마감 · 10만 원 → 13만 원",
+        "banner": "12/31 마감! 놓치면 손해",
         "cuts": cuts,
     }
 
@@ -167,10 +173,10 @@ def test_validate_script_retries_on_awkward_title_and_banner():
 
     raw = _raw_script(5)
     raw["youtube_title"] = "우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지"
-    raw["banner"] = "우박 피해 세금 2년, 놓치면 손해"
+    raw["banner"] = "놓치면 그냥 손해! 지금 확인"
     script, errors = script_gen.validate_script(raw, _fake_post())
     assert errors == [] and script["youtube_title"] == raw["youtube_title"]
-    assert script["banner"] == "우박 피해 세금 2년, 놓치면 손해"
+    assert script["banner"] == "놓치면 그냥 손해! 지금 확인"
 
 
 def test_validate_script_requires_title_and_banner():
@@ -198,6 +204,132 @@ def test_build_prompt_has_banner_hook_rules():
         assert good in prompt
     for bad in config.BANNER_BAD_EXAMPLES:
         assert bad in prompt
+
+
+# ---------------------------------------------------------------- 훅 품질 검증 (yt-script 번안)
+def test_hook_score_accepts_good_korean_hooks():
+    for good in config.HOOK_GOOD_EXAMPLES:
+        sc = hooks.score_hook(good)
+        assert sc["verdict"] >= config.HOOK_MIN_VERDICT, (good, sc)
+        assert sc["band"] in ("WORKABLE", "STRONG")
+        assert sc["formula"] != "미분류"
+        assert hooks.hook_issues(good) == [], good
+    # 훅 공식 예시도 스스로 통과한다(프롬프트에 예시로 나가는 문장)
+    for f in hooks.HOOK_FORMULAS:
+        assert hooks.hook_issues(f["example"]) == [], f
+
+
+def test_hook_score_uses_weakest_link():
+    # 네 요소가 강해도 하나(손실·이득)가 죽으면 점수가 깎인다 — hookscore.py 의 min 가중
+    flat = hooks.score_hook("정부가 새로운 정책을 발표했습니다.")
+    assert flat["verdict"] < config.HOOK_MIN_VERDICT and flat["band"] == "WEAK"
+    assert flat["weakest"] in flat["properties"]
+    strong = hooks.score_hook("고향사랑기부제 10만 원 내면 13만 원 돌려받는 거 아셨어요?")
+    assert strong["verdict"] > flat["verdict"]
+    assert [k for k, _ in hooks._PROPS] == ["specificity", "address", "stakes", "curiosity", "brevity"]
+
+
+def test_hook_issues_rejects_flat_and_greeting_hooks():
+    for bad in config.HOOK_BAD_EXAMPLES:
+        issues = hooks.hook_issues(bad)
+        assert issues, bad
+        assert any(("훅 점수 미달" in e) or ("인사" in e) for e in issues)
+    assert any("인사" in e for e in hooks.hook_issues("안녕하세요, 생활콕입니다."))
+    # 첫 문장(0~3초 훅)만 본다
+    assert hooks.first_sentence("12월 31일 지나면 1만 원 못 받습니다. 아직도 안 챙기셨나요?") == "12월 31일 지나면 1만 원 못 받습니다."
+    assert hooks.hook_issues("12월 31일 지나면 1만 원 못 받습니다. 참고하세요.") == []
+
+
+def test_validate_script_retries_on_flat_hook_and_records_hook_check():
+    raw = _raw_script(5)
+    raw["cuts"][0]["tts_text"] = "이번 영상에서는 고향사랑기부제에 대해 알아보겠습니다."
+    raw["cuts"][0]["steps"] = [{"lines": ["고향사랑기부제"], "cue": "고향사랑기부제", "hl": []}]
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert script is None
+    assert any("훅" in e for e in errors)
+
+    script, errors = script_gen.validate_script(_raw_script(5), _fake_post())
+    assert errors == []
+    hc = script["hook_check"]
+    assert hc["verdict"] >= config.HOOK_MIN_VERDICT and hc["formula"] == "기한·마감"
+    assert hc["text"] == "12월 31일 지나면 1만 원 못 받습니다."
+
+
+# ---------------------------------------------------------------- 제목 ↔ 노란 배너 한 쌍 (yt-package 번안)
+def test_pairing_issues_flags_duplicate_title_and_banner():
+    # 1호 제목·배너처럼 같은 숫자(10만 원 → 13만 원)를 두 번 쓰면 반려
+    bad = script_gen.pairing_issues("고향사랑기부제 10만 원 내면 13만 원 돌려받는 법",
+                                    "12/31 마감 · 10만 원 → 13만 원")
+    assert any("반복" in e for e in bad)
+    # 날짜 표기가 달라도(12/31 ↔ 12월 31일), 띄어쓰기가 달라도(10만원 ↔ 10만 원) 같은 숫자·금액이면 중복으로 본다
+    dup = script_gen.pairing_issues("12월 31일 마감! 연말정산 900만 원 챙겨서 148만 원 받는 법",
+                                    "12/31 마감 · 900만 원 채우기")
+    assert any("반복" in e for e in dup)
+    assert script_gen.pairing_issues("고향사랑기부제 10만원 내면 13만원 돌려받는 법", "10만 원 → 13만 원")
+    # 제목=검색·정보 요약, 배너=감정·이득·기한 훅으로 서로 다른 말이면 통과
+    assert script_gen.pairing_issues("고향사랑기부제 10만 원 내면 13만 원 돌려받는 법", "12/31 마감! 놓치면 손해") == []
+    assert script_gen.pairing_issues("우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지",
+                                     "놓치면 그냥 손해! 지금 확인") == []
+
+
+def test_validate_script_retries_on_repeated_title_banner():
+    raw = _raw_script(5)
+    raw["banner"] = "12/31 마감 · 10만 원 → 13만 원"
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert script is None
+    assert any("반복" in e for e in errors)
+
+
+def test_title_issues_mobile_cutoff():
+    # 모바일 잘림선(40자)을 넘으면서 앞 40자에 숫자·기한이 없으면 반려
+    long_no_num = "가나다라마바사아자차카타파하" * 3 + "가나다라마바사아자차"
+    assert config.TITLE_MOBILE_CHARS < len(long_no_num) <= config.TITLE_MAX_CHARS
+    assert any("모바일" in e for e in script_gen.title_issues(long_no_num))
+    # 이미 올라간 두 제목(41자)은 앞 40자 안에 숫자가 다 있어 통과
+    assert script_gen.title_issues("12월 31일 마감! 고향사랑기부제 10만 원 내면 13만 원 돌려받는 법") == []
+    assert script_gen.title_issues("서귀포 우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지") == []
+
+
+def test_banner_issues_flags_mobile_overflow():
+    wide = "가 나 다 라 마 바 사 아 자 차 카 타 파 하 가 나 다 라 마 바 사 아 자 차 파 하"
+    assert script_gen._nospace_len(wide) == config.MAX_BANNER_CHARS
+    assert any("잘림" in e for e in script_gen.banner_issues(wide))
+    assert not any("잘림" in e for e in script_gen.banner_issues("12/31 마감 · 10만 원 → 13만 원"))
+
+
+def test_build_prompt_has_hook_formula_and_pair_rules():
+    prompt = script_gen.build_prompt(_fake_post())
+    assert "0~3초" in prompt and "훅 공식" in prompt
+    for f in hooks.HOOK_FORMULAS:
+        assert f["name"] in prompt and f["example"] in prompt
+    for good in config.HOOK_GOOD_EXAMPLES:
+        assert good in prompt
+    for bad in config.HOOK_BAD_EXAMPLES:
+        assert bad in prompt
+    assert "같은 단어·같은 숫자를 반복" in prompt and "서로 보완" in prompt
+    assert "검색 스니펫" in prompt and "모바일 피드 잘림선" in prompt
+
+
+def test_description_above_fold_link_and_two_line_summary():
+    raw = _raw_script(5)
+    raw["description_lines"] = ["요약 1", "요약 2", "요약 3"]
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert errors == []
+    assert script["description_lines"] == ["요약 1", "요약 2"]       # 첫 두 줄만(검색 스니펫)
+    desc = script_gen.build_description(script, _fake_post())
+    blocks = desc.split("\n\n")
+    assert blocks[0] == "· 요약 1\n· 요약 2"
+    assert blocks[1].startswith("자세한 내용") and "https://koktip.com/subsidy/demo/" in blocks[1]   # 링크가 접기 전 위쪽
+    assert script["comment_text"] in desc
+    assert desc.index("https://koktip.com") < desc.index(script["comment_text"])
+
+
+def test_build_tags_puts_topic_first_without_duplicates():
+    script = {"topic": "연말정산", "hashtags": ["#연말정산", "#세금", "#13월의월급"], "comment_text": "x"}
+    tags = script_gen.build_tags(script)
+    assert tags[0] == "연말정산" and tags.count("연말정산") == 1
+    assert "세금" in tags and "생활콕" in tags and "Shorts" in tags
+    assert len(tags) <= config.YT_MAX_TAGS
 
 
 def test_finalize_title_and_description():
