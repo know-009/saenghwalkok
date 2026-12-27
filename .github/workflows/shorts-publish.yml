@@ -1,0 +1,120 @@
+name: Shorts Publish
+
+# 매일 06:30 KST Daily Publish(블로그 발행)가 "성공"으로 끝난 직후 자동으로 이어서 실행된다.
+# (workflow_run) 또는 Actions 화면에서 workflow_dispatch 로 수동 실행(날짜·편수·dry-run 지정).
+# 흐름: 당일 발행 글 선택 → 무료 LLM 대본 → 무료 Gemini TTS(Zephyr 1.0x, 통짜 1회)
+#       → 무료 Groq Whisper 생략 0%·끝음절 잘림 0% 검수 → 1.2배속·-14 LUFS 조립
+#       → 1080×1920 검은 배경 템플릿 렌더 → 생콕(@saengkok) 유튜브 업로드 → 상태 커밋
+on:
+  workflow_run:
+    workflows: ["Daily Publish"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "대상 날짜 YYYY-MM-DD (비우면 오늘 KST)"
+        required: false
+        default: ""
+      count:
+        description: "최대 편수 1~2 (기본 1)"
+        required: false
+        default: "1"
+      dry_run:
+        description: "업로드 없이 대본·영상·검수까지만"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts-publish
+  cancel-in-progress: false
+
+jobs:
+  shorts-publish:
+    # Daily Publish 가 실패·취소된 날에는 쇼츠를 만들지 않는다(발행 성공 뒤 안전하게 이어짐).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -1
+
+      - name: Cache Korean fonts for shorts
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/koktip-shorts-fonts
+          key: shorts-fonts-noto-cjk-kr-v1
+
+      - name: Install Korean fonts for shorts
+        run: |
+          bash scripts/shorts/install_fonts.sh "$HOME/.cache/koktip-shorts-fonts"
+          echo "SHORTS_FONT_DIR=$HOME/.cache/koktip-shorts-fonts" >> "$GITHUB_ENV"
+
+      - name: Run shorts unit tests (quick gate)
+        run: python -m pytest -q tests/test_shorts.py
+
+      - name: Run shorts pipeline (script -> TTS -> Whisper verify -> render -> YouTube upload)
+        id: shorts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LG_EXAONE_API_KEY: ${{ secrets.LG_EXAONE_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          YT_SAENGBAEK_CLIENT_ID: ${{ secrets.YT_SAENGBAEK_CLIENT_ID }}
+          YT_SAENGBAEK_CLIENT_SECRET: ${{ secrets.YT_SAENGBAEK_CLIENT_SECRET }}
+          YT_SAENGBAEK_REFRESH_TOKEN: ${{ secrets.YT_SAENGBAEK_REFRESH_TOKEN }}
+          PYTHONUNBUFFERED: "1"
+          INPUT_DATE: ${{ github.event.inputs.date }}
+          INPUT_COUNT: ${{ github.event.inputs.count }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          COUNT="${INPUT_COUNT:-1}"
+          ARGS="--count $COUNT"
+          if [ -n "$INPUT_DATE" ]; then ARGS="$ARGS --date $INPUT_DATE"; fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python scripts/shorts/pipeline.py $ARGS
+
+      - name: Upload shorts artifacts (mp4 · script · verify report)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts-run-${{ github.run_id }}
+          path: shorts_work/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit shorts state and reports
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/shorts 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No shorts state changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(saenghwalkok): 생콕 쇼츠 자동 상태 $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase --autostash origin main
+          git push origin main
