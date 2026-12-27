@@ -1,12 +1,12 @@
 {
   "date": "2026-12-27",
-  "started_at": "2026-12-27T11:39:03+09:00",
+  "started_at": "2026-12-27T12:39:29+09:00",
   "status": "published",
-  "count_requested": 2,
+  "count_requested": 1,
   "collect": {},
   "candidates": {
     "total": 13,
-    "available": 6,
+    "available": 1,
     "skipped": [
       {
         "slug": "subsidy-digest-2026-12-27",
@@ -19,6 +19,12 @@
         "section": "schedule",
         "reason": "slug_exists",
         "topic_key": "deposit-rates:76564d1ad21b1118"
+      },
+      {
+        "slug": "issue-brief-2026-12-27",
+        "section": "trend",
+        "reason": "slug_exists",
+        "topic_key": "issue:9ff2f47d88ae9906"
       },
       {
         "slug": "saving-rates-top-2026-12-27",
@@ -39,10 +45,34 @@
         "topic_key": "dart:c9342c789f42b8b1"
       },
       {
+        "slug": "finance-brief-2026-12-27",
+        "section": "trend",
+        "reason": "failed_today",
+        "topic_key": "finance-brief:2cb5465ca6eedd7a"
+      },
+      {
         "slug": "mohw-briefing-2026-12-27",
         "section": "trend",
         "reason": "topic_duplicate",
         "topic_key": "mohw:d19f209ba56d4cb8"
+      },
+      {
+        "slug": "work-biz-brief-2026-12-27",
+        "section": "trend",
+        "reason": "failed_today",
+        "topic_key": "work-biz-brief:e94766b89680dc0a"
+      },
+      {
+        "slug": "consumer-brief-2026-12-27",
+        "section": "trend",
+        "reason": "failed_today",
+        "topic_key": "consumer-brief:6ac4bb39fa1f081a"
+      },
+      {
+        "slug": "housing-welfare-brief-2026-12-27",
+        "section": "trend",
+        "reason": "failed_today",
+        "topic_key": "housing-welfare-brief:c59002d3f5fb6b8e"
       },
       {
         "slug": "daily-fortune-2026-12-27",
@@ -53,12 +83,6 @@
     ],
     "selected": [
       {
-        "slug": "issue-brief-2026-12-27",
-        "section": "trend",
-        "bucket": "trend",
-        "topic_key": "issue:9ff2f47d88ae9906"
-      },
-      {
         "slug": "policy-digest-2026-12-27",
         "section": "trend",
         "bucket": "trend",
@@ -66,44 +90,19 @@
       }
     ],
     "errors": [],
-    "reserve": [
-      {
-        "slug": "finance-brief-2026-12-27",
-        "section": "trend",
-        "bucket": "trend",
-        "topic_key": "finance-brief:2cb5465ca6eedd7a"
-      },
-      {
-        "slug": "work-biz-brief-2026-12-27",
-        "section": "trend",
-        "bucket": "trend",
-        "topic_key": "work-biz-brief:e94766b89680dc0a"
-      },
-      {
-        "slug": "consumer-brief-2026-12-27",
-        "section": "trend",
-        "bucket": "trend",
-        "topic_key": "consumer-brief:6ac4bb39fa1f081a"
-      },
-      {
-        "slug": "housing-welfare-brief-2026-12-27",
-        "section": "trend",
-        "bucket": "trend",
-        "topic_key": "housing-welfare-brief:c59002d3f5fb6b8e"
-      }
-    ],
-    "max_attempts": 6
+    "reserve": [],
+    "max_attempts": 1
   },
   "articles": [
     {
-      "slug": "issue-brief-2026-12-27",
+      "slug": "policy-digest-2026-12-27",
       "section": "trend",
       "bucket": "trend",
       "ok": true,
       "status": "published",
-      "title": "2026년 12월 27일 물가 경제 이슈와 국민연금 핵심 정보 정리",
-      "chars": 6094,
-      "cover_image": "/assets/images/posts/issue-brief-2026-12-27/cover.jpg",
+      "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
+      "chars": 4965,
+      "cover_image": "/assets/images/posts/policy-digest-2026-12-27/cover.jpg",
       "mix": {
         "cover": {
           "kind": "cover-ai",
@@ -111,134 +110,43 @@
         },
         "photos": [
           {
-            "url": "/assets/images/posts/issue-brief-2026-12-27/photo-1.jpg",
+            "url": "/assets/images/posts/policy-digest-2026-12-27/photo-1.jpg",
             "kind": "photo-ai",
-            "style": "studio_object"
+            "style": "isometric_3d"
           },
           {
-            "url": "/assets/images/posts/issue-brief-2026-12-27/photo-2.jpg",
+            "url": "/assets/images/posts/policy-digest-2026-12-27/photo-2.jpg",
             "kind": "photo-ai",
-            "style": "watercolor"
+            "style": "flat_illustration"
           }
         ],
         "diagram": "list"
       },
-      "topic_key": "issue:9ff2f47d88ae9906"
-    },
-    {
-      "slug": "policy-digest-2026-12-27",
-      "section": "trend",
-      "bucket": "trend",
-      "ok": false,
-      "status": "rejected",
-      "errors": [
-        "ImageGenError: 본문 사진 2 생성 실패(4회 재시도): AI 검수 부적합(score=2, garbled=False, weird=False): 정부 세금 납부 및 부탄가스 부과금 면제 정책 안내 글에 나뭇잎 무늬가 그려진 파란색 봉투와 서류 이미지는 주제와 연관성이 낮습니다."
-      ],
       "topic_key": "policy:ed8a70b76a7acbf5"
-    },
-    {
-      "slug": "finance-brief-2026-12-27",
-      "section": "trend",
-      "bucket": "trend",
-      "ok": false,
-      "status": "rejected",
-      "errors": [
-        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
-      ],
-      "topic_key": "finance-brief:2cb5465ca6eedd7a"
-    },
-    {
-      "slug": "work-biz-brief-2026-12-27",
-      "section": "trend",
-      "bucket": "trend",
-      "ok": false,
-      "status": "rejected",
-      "errors": [
-        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
-      ],
-      "topic_key": "work-biz-brief:e94766b89680dc0a"
-    },
-    {
-      "slug": "consumer-brief-2026-12-27",
-      "section": "trend",
-      "bucket": "trend",
-      "ok": false,
-      "status": "rejected",
-      "errors": [
-        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
-      ],
-      "topic_key": "consumer-brief:6ac4bb39fa1f081a"
-    },
-    {
-      "slug": "housing-welfare-brief-2026-12-27",
-      "section": "trend",
-      "bucket": "trend",
-      "ok": false,
-      "status": "rejected",
-      "errors": [
-        "본문에 공식 출처 https 링크가 1개 이상 필요합니다."
-      ],
-      "topic_key": "housing-welfare-brief:c59002d3f5fb6b8e"
     }
   ],
   "checks": {
     "build": {
       "rc": 0,
-      "tail": "[build] 완료: 전체 51페이지 · 생성 51 · 증분 스킵 0 · 삭제 0 · 정적파일 갱신 111 → /home/runner/work/saenghwalkok/saenghwalkok/public"
+      "tail": "[build] 완료: 전체 52페이지 · 생성 52 · 증분 스킵 0 · 삭제 0 · 정적파일 갱신 115 → /home/runner/work/saenghwalkok/saenghwalkok/public"
     },
     "pytest": {
       "rc": 0,
-      "tail": "........................................................................ [ 22%]\n........................................................................ [ 44%]\n........................................................................ [ 66%]\n........................................................................ [ 89%]\n...................................                                      [100%]\n323 passed in 18.47s"
+      "tail": "........................................................................ [ 22%]\n........................................................................ [ 44%]\n........................................................................ [ 66%]\n........................................................................ [ 88%]\n......................................                                   [100%]\n326 passed in 27.46s"
     },
     "layout": {
       "rc": 0,
-      "tail": "{\n \"pages\": 51,\n \"stress_fixture\": true,\n \"viewports\": [\n  \"320x640\",\n  \"375x812\",\n  \"1280x900\"\n ],\n \"zoom200\": false,\n \"checks\": 156,\n \"table_checks\": {\n  \"tables\": 117,\n  \"cells\": 2992,\n  \"card_tables\": 72,\n  \"scroll_tables\": 45,\n  \"images\": 285\n },\n \"tool_checks\": 67,\n \"keyboard_tab_steps\": 8,\n \"keyboard_focus_path\": [\n  \"a.skip-link\",\n  \"a.logo\",\n  \"button.header-search\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\"\n ],\n \"failures\": 0,\n \"details\": []\n}"
+      "tail": "{\n \"pages\": 52,\n \"stress_fixture\": true,\n \"viewports\": [\n  \"320x640\",\n  \"375x812\",\n  \"1280x900\"\n ],\n \"zoom200\": false,\n \"checks\": 159,\n \"table_checks\": {\n  \"tables\": 120,\n  \"cells\": 3044,\n  \"card_tables\": 75,\n  \"scroll_tables\": 45,\n  \"images\": 297\n },\n \"tool_checks\": 67,\n \"keyboard_tab_steps\": 8,\n \"keyboard_focus_path\": [\n  \"a.skip-link\",\n  \"a.logo\",\n  \"button.header-search\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\"\n ],\n \"failures\": 0,\n \"details\": []\n}"
     }
   },
   "published_count": 1,
   "published_slugs": [
-    "issue-brief-2026-12-27"
+    "policy-digest-2026-12-27"
   ],
   "has_changes": true,
-  "attempts": 6,
-  "fallback_used": 4,
-  "drafts_rejected": [
-    {
-      "slug": "policy-digest-2026-12-27",
-      "section": "trend",
-      "has_draft": false,
-      "md": "",
-      "meta": "drafts/rejected/2026-12-27/policy-digest-2026-12-27.meta.json"
-    },
-    {
-      "slug": "finance-brief-2026-12-27",
-      "section": "trend",
-      "has_draft": true,
-      "md": "drafts/rejected/2026-12-27/finance-brief-2026-12-27.md",
-      "meta": "drafts/rejected/2026-12-27/finance-brief-2026-12-27.meta.json"
-    },
-    {
-      "slug": "work-biz-brief-2026-12-27",
-      "section": "trend",
-      "has_draft": true,
-      "md": "drafts/rejected/2026-12-27/work-biz-brief-2026-12-27.md",
-      "meta": "drafts/rejected/2026-12-27/work-biz-brief-2026-12-27.meta.json"
-    },
-    {
-      "slug": "consumer-brief-2026-12-27",
-      "section": "trend",
-      "has_draft": true,
-      "md": "drafts/rejected/2026-12-27/consumer-brief-2026-12-27.md",
-      "meta": "drafts/rejected/2026-12-27/consumer-brief-2026-12-27.meta.json"
-    },
-    {
-      "slug": "housing-welfare-brief-2026-12-27",
-      "section": "trend",
-      "has_draft": true,
-      "md": "drafts/rejected/2026-12-27/housing-welfare-brief-2026-12-27.md",
-      "meta": "drafts/rejected/2026-12-27/housing-welfare-brief-2026-12-27.meta.json"
-    }
-  ],
+  "attempts": 1,
+  "fallback_used": 0,
+  "drafts_rejected": [],
   "collect_note": "기존 수집 데이터 사용",
   "indexnow": {
     "ok": null,
@@ -248,9 +156,9 @@
     "urls": [
       "https://koktip.com/",
       "https://koktip.com/trend/",
-      "https://koktip.com/trend/issue-brief-2026-12-27/"
+      "https://koktip.com/trend/policy-digest-2026-12-27/"
     ],
     "error": ""
   },
-  "finished_at": "2026-12-27T12:33:23+09:00"
+  "finished_at": "2026-12-27T12:57:27+09:00"
 }

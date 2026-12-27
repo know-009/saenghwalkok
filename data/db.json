@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m2-4",
   "global_hash": "8cd2ec40f6ce29ee8b1e8022adcd9831",
-  "updated_at": "2026-12-27T12:32:40+09:00",
+  "updated_at": "2026-12-27T12:56:26+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -10,7 +10,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "페이지를 찾을 수 없습니다",
-      "fingerprint": "724b4ec04424dc51cf58167e9b8ef5a1"
+      "fingerprint": "e6e97328de7890df533ecb6d7898f754"
     },
     "about/index.html": {
       "url": "/about/",
@@ -154,7 +154,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "생활콕",
-      "fingerprint": "fe89fe002bd5b420015c674ab9417627"
+      "fingerprint": "f1b136ef2fea0149459c2fe61f77ca32"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -362,7 +362,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 연말 정책 변화 5가지: 부탄 부과금 면제부터 잊힐 권리까지",
-      "fingerprint": "9e21700bb150ba38c8a9e9bba24bfa83"
+      "fingerprint": "8f0ca4a97b285a181f5d14ef31daf0b7"
     },
     "trend/dart-weekly-disclosures-2026-12-24/index.html": {
       "url": "/trend/dart-weekly-disclosures-2026-12-24/",
@@ -370,7 +370,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "DART 최근 7일 공시 — 주요사항보고 290건·발행공시 730건 한눈에",
-      "fingerprint": "9f6d2eefad916c91244a55dcda9b053b"
+      "fingerprint": "4cfb2b4f76534a53ba02b8341fd5c499"
     },
     "trend/index.html": {
       "url": "/trend/",
@@ -378,7 +378,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "트렌드 해결법",
-      "fingerprint": "86652e3d34fa17807c9c485f3a50409e"
+      "fingerprint": "0fe4f48b151fc2c679aac545b14b7266"
     },
     "trend/issue-brief-2026-12-25/index.html": {
       "url": "/trend/issue-brief-2026-12-25/",
@@ -386,7 +386,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 국민연금 국내주식 투자 비중 축소와 출산 인정 기간 확대 소식이에요",
-      "fingerprint": "b9e47e15fa01712d3fd030e674bbb5a2"
+      "fingerprint": "817804c1e0a5037b27e00f1cf4353449"
     },
     "trend/issue-brief-2026-12-26/index.html": {
       "url": "/trend/issue-brief-2026-12-26/",
@@ -394,7 +394,7 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 생활·경제 이슈 — 금리 핵심 정리",
-      "fingerprint": "875c39e2561d5ad7d97181d57976a56d"
+      "fingerprint": "62a632c24d82361db11af9c04865afdd"
     },
     "trend/issue-brief-2026-12-27/index.html": {
       "url": "/trend/issue-brief-2026-12-27/",
@@ -402,7 +402,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 물가 경제 이슈와 국민연금 핵심 정보 정리",
-      "fingerprint": "76e6364e9b56fff25260a099347a208f"
+      "fingerprint": "9c671e142064ef765e234584079e4f76"
     },
     "trend/mohw-weekly-briefing-2026-12-24/index.html": {
       "url": "/trend/mohw-weekly-briefing-2026-12-24/",
@@ -410,7 +410,15 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "보건복지부 12월 넷째 주 소식: 상급종합병원 47개소 지정 및 의료혁신 녹서",
-      "fingerprint": "fcbb1ce04345643be17661825292f0bf"
+      "fingerprint": "d10836c13da690c024669e4d156f1e31"
+    },
+    "trend/policy-digest-2026-12-27/index.html": {
+      "url": "/trend/policy-digest-2026-12-27/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-27",
+      "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
+      "fingerprint": "6ddad28e58230893652a70922d05083f"
     }
   }
 }

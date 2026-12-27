@@ -1,0 +1,96 @@
+{
+  "slug": "policy-digest-2026-12-27",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-27/01-policy-digest-2026-12-27.json",
+  "started_at": "2026-12-27T12:39:29+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 49.58,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 43.62,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "media_1",
+      "ok": false,
+      "error": "ImageGenError: 본문 사진 1 생성 실패(4회 재시도): AI 검수 부적합(score=2, garbled=False, weird=False): 정부 정책 및 세금 연장 지원이라는 글 주제와 겨울 풍경 일러스트가 전혀 관련이 없습니다."
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "대표 이미지(cover_image)가 front matter에 없습니다.",
+        "본문 중간 이미지(실사·AI 사진, 도표 제외)가 최소 1장 필요합니다(대표 이미지와 합쳐 최소 2장).",
+        "글 실제 이미지(대표 포함, SVG 도표 제외)가 0장입니다. 최소 2장(2~3장)이 필요합니다.",
+        "본문 도표(SVG 인포그래픽)가 0장입니다. 정확히 1장이 필요합니다."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 18.65,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "media_error": "ImageGenError: 본문 사진 1 생성 실패(4회 재시도): AI 검수 부적합(score=4, garbled=True, weird=False): 문서와 동전이 있으나 문서 위와 내용에 읽을 수 없는 깨진 글자와 부자연스러운 문양들이 가득해 정책 소식 포스팅에 쓰기 적절하지 않습니다.",
+  "draft_errors": [
+    "문단 하나가 341자로 300자를 넘습니다. 문단을 나눠 주세요.",
+    "대표 이미지(cover_image)가 front matter에 없습니다.",
+    "본문 중간 이미지(실사·AI 사진, 도표 제외)가 최소 1장 필요합니다(대표 이미지와 합쳐 최소 2장).",
+    "글 실제 이미지(대표 포함, SVG 도표 제외)가 0장입니다. 최소 2장(2~3장)이 필요합니다.",
+    "본문 도표(SVG 인포그래픽)가 0장입니다. 정확히 1장이 필요합니다."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "2026년 12월 27일 정책 소식 — 서귀포 우박 피해 세금 연장 및 주요 생활 정보",
+    "description": "2026년 12월 정책브리핑 소식을 정리했어요. 서귀포 우박 피해 납세 지원부터 부탄가스 부과금 면제 연장까지 실생활 혜택을 확인하세요.",
+    "chars": 3938
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 4965,
+    "paragraphs": 29,
+    "sentences": 99,
+    "avg_sentence_len": 48.7,
+    "long_sentences_over_80": 5,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
+    "description": "2026년 12월 말 발표된 정책들을 모았어요. 서귀포 우박 피해 지원과 부탄가스 면제 연장, 장애인 고용부담금 인상 소식을 확인하세요.",
+    "chars": 4965
+  },
+  "written": "content/trend/policy-digest-2026-12-27.md",
+  "cover_image": "/assets/images/posts/policy-digest-2026-12-27/cover.jpg",
+  "finished_at": "2026-12-27T12:56:25+09:00"
+}

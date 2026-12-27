@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T12:33:23+09:00",
+  "updated_at": "2026-12-27T12:57:27+09:00",
   "published": {
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
@@ -91,6 +91,15 @@
       "date": "2026-12-27",
       "topic_key": "issue:9ff2f47d88ae9906",
       "published_at": "2026-12-27T12:33:23+09:00"
+    },
+    "policy-digest-2026-12-27": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
+      "url": "/trend/policy-digest-2026-12-27/",
+      "date": "2026-12-27",
+      "topic_key": "policy:ed8a70b76a7acbf5",
+      "published_at": "2026-12-27T12:57:27+09:00"
     }
   },
   "topic_keys": {
@@ -111,7 +120,8 @@
     "deposit-rates:2026-12-27": "deposit-rates-top-2026-12-27",
     "fortune:2026-12-27": "daily-fortune-2026-12-27",
     "saving-rates:2026-12-27": "saving-rates-top-2026-12-27",
-    "issue:9ff2f47d88ae9906": "issue-brief-2026-12-27"
+    "issue:9ff2f47d88ae9906": "issue-brief-2026-12-27",
+    "policy:ed8a70b76a7acbf5": "policy-digest-2026-12-27"
   },
   "failures": {
     "policy-digest-2026-12-26": {
