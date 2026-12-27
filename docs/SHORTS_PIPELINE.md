@@ -26,10 +26,16 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
        전체 컷을 "\n...\n" 쉼으로 이어 통짜 1회 호출 · 1.0배속 정속 · 스타일 고정
        모델별 하루 한도 10회, 파이프라인 총 호출은 하루 8회 소프트 상한(data/shorts/state.json)
   4. 자동 검수 게이트  scripts/shorts/whisper.py · verify.py
-       a) Groq whisper-large-v3 (1.0배속 원본) 전사 → 문자 단위 정렬: 생략 글자 0개 · 컷 문장 전부 존재 · 유사도 ≥ 0.97
+       a) Groq whisper-large-v3 (1.0배속 원본) 전사 → 문자 단위 정렬:
+          생략 글자 0개 · 컷 문장 전부 존재 · 대본 덮은 비율(coverage) ≥ 0.97 · precision ≥ 0.80
+          (Whisper 가 문장을 중복·환각으로 덧붙여도 대본이 전부 전사됐으면 탈락시키지 않음)
+          ※ Groq prompt 제한은 글자 수가 아니라 UTF-8 바이트(896B) — 840B 로 자르고, 400 이면 prompt 없이 재시도
        b) 컷 경계: Whisper 단어 시각으로 컷 순서·구간을 잡고, 실제 분할은 오디오의 가장 긴 무음 구간(≤ -42 dBFS) 중앙
           (Whisper 단어 시각이 0.1~0.5초 틀어져도 실패하지 않게)
-       c) 컷별 앞 0.20초 · 뒤 0.22초 무음 여유(1.0x) → FFmpeg atempo=1.20 → 컷 앞·뒤 0.15초 RMS ≤ -40 dBFS(끝음절 잘림 0%)
+       c) 컷별 앞 0.20초 · 뒤 0.30초 무음 여유(1.0x) → FFmpeg atempo=1.20 → 잘림 검수
+          · 컷 앞·뒤 0.15초 평균 RMS ≤ -40 dBFS (1.2배속에서도 0.15초 무음 여유가 남는지)
+          · 발화 끝 30ms 평균 레벨 ≤ -30 dBFS (끝음절이 높은 소리 그대로 잘리지 않고 자연 감쇠로 끝나는지)
+          · 컷 뒤 자연 감쇠 꼬리는 -48dB 아래로 떨어질 때까지 최대 0.15초까지 유지
        실패하면 Whisper 재전사 1회 → TTS 재생성(최대 2회 시도) → 그래도 실패하면 업로드 중단(상태 기록)
   5. 렌더  scripts/shorts/render.py · svg_raster.py
        1080×1920 · 30fps · H.264 + AAC(-14 LUFS loudnorm) + faststart
@@ -61,7 +67,7 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
 | `scripts/shorts/pipeline.py` | 오케스트레이터 CLI |
 | `scripts/shorts/install_fonts.sh` | Noto Sans CJK KR(Black/Bold/Regular) 설치 |
 | `.github/workflows/shorts-publish.yml` | Daily Publish 성공 직후 자동 실행 + 수동 실행 |
-| `tests/test_shorts.py` | 회귀 테스트 33개(네트워크 0) |
+| `tests/test_shorts.py` | 회귀 테스트 34개(네트워크 0) |
 | `data/shorts/state.json` · `data/shorts/runs/YYYY-MM-DD/*.json` | 상태·실행 리포트(커밋 대상) |
 | `shorts_work/YYYY-MM-DD/<slug>/` | 작업물(mp4·wav·script.json·verify_report.json) — gitignore, Actions artifact 14일 보관 |
 

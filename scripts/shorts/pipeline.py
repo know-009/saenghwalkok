@@ -50,9 +50,9 @@ def now_iso() -> str:
 
 
 def _align_brief(align: dict) -> dict:
-    keys = ("similarity", "similarity_min", "omitted_count", "omitted_chars", "omitted_rate", "extra_count",
-            "substituted_count", "pass_omission_zero", "pass_similarity", "pass", "expected_chars", "got_chars",
-            "whisper_raw")
+    keys = ("similarity", "similarity_min", "coverage", "precision", "omitted_count", "omitted_chars",
+            "omitted_rate", "substituted_expected_chars", "extra_count", "substituted_count",
+            "pass_omission_zero", "pass_similarity", "pass", "expected_chars", "got_chars", "whisper_raw")
     brief = {k: align.get(k) for k in keys}
     brief["cuts_found"] = sum(1 for c in align.get("cuts", []) if c.get("found_in_transcript"))
     brief["cuts_total"] = len(align.get("cuts", []))
@@ -144,7 +144,8 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
             continue
         _write_json(work / f"cut_verify_try{attempt}.json", cut_report)
         att["cuts"] = [{"id": c["id"], "dur": c["dur_1.2x"], "tail_db": c["tail_0.15s_rms_dbfs"],
-                        "head_db": c["head_0.15s_rms_dbfs"], "pass": c["tail_pass"] and c["head_pass"]}
+                        "head_db": c["head_0.15s_rms_dbfs"], "decay_db": c.get("last_30ms_speech_dbfs"),
+                        "pass": c.get("pass", c["tail_pass"] and c["head_pass"])}
                        for c in cut_report["cut_checks"]]
         if not cut_report["all_pass"]:
             att["failure"] = "tail_clip"

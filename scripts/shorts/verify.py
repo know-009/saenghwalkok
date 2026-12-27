@@ -28,6 +28,9 @@ except ImportError:  # 스크립트로 직접 실행할 때
 class VerifyError(RuntimeError):
     pass
 
+# Whisper 환각(문장 중복 덧붙임)은 있어도 대본과 맞는 비중(precision)이 이 이상이면 통과
+ALIGN_PRECISION_MIN = 0.80
+
 
 def norm_text(s: str) -> str:
     return "".join(ch.lower() for ch in str(s or "") if ch.isalnum())
@@ -55,19 +58,28 @@ def alignment_check(tts_texts: list[str], whisper_text: str,
         nt = norm_text(t)
         cuts.append({"index": i, "chars": len(nt), "found_in_transcript": bool(nt) and nt in got})
     omitted_chars = sum(len(m["expected"]) for m in missing)
+    substituted_expected = sum(len(s["expected"]) for s in subs)
+    matched = sum(i2 - i1 for tag, i1, i2, _j1, _j2 in sm.get_opcodes() if tag == "equal")
     omitted_rate = round(omitted_chars / max(1, len(exp)), 4)
     similarity = round(sm.ratio(), 4)
+    # Whisper 가 문장을 중복·환각으로 덧붙이는 경우(대본은 전부 그대로 전사됨)를 탈락시키지 않도록
+    # '대본을 얼마나 덮었는가(coverage)' 와 '전사문 중 대본과 맞는 비율(precision)' 을 따로 본다.
+    coverage = round(matched / max(1, len(exp)), 4)
+    precision = round(matched / max(1, len(got)), 4)
     return {
         "expected_chars": len(exp), "got_chars": len(got),
         "similarity": similarity, "similarity_min": similarity_min,
+        "coverage": coverage, "precision": precision,
         "omitted_count": len(missing), "omitted_chars": omitted_chars, "omitted_rate": omitted_rate,
+        "substituted_expected_chars": substituted_expected,
         "omitted": missing[:20],
         "extra_count": len(extra), "extra": extra[:10],
         "substituted_count": len(subs), "substituted": subs[:10],
         "cuts": cuts,
         "pass_omission_zero": omitted_chars == 0 and all(c["found_in_transcript"] for c in cuts),
-        "pass_similarity": similarity >= similarity_min,
-        "pass": omitted_chars == 0 and all(c["found_in_transcript"] for c in cuts) and similarity >= similarity_min,
+        "pass_similarity": coverage >= similarity_min,
+        "pass": (omitted_chars == 0 and all(c["found_in_transcript"] for c in cuts)
+                 and coverage >= similarity_min and precision >= ALIGN_PRECISION_MIN),
         "expected_raw": exp, "whisper_raw": got,
     }
 
@@ -299,7 +311,31 @@ def split_cuts(wav_path: str | Path, whisper: dict, cuts: list[dict], out_dir: s
             raise VerifyError(f"컷 {cid}: 발화 구간이 너무 짧습니다({onset:.2f}~{offset:.2f})")
 
         s_idx = int(round(onset * config.FS))
-        e_idx = min(len(x), int(round((offset + tail_keep) * config.FS)))
+        # 자연 감쇠 꼬리: 발화 끝(offset) 뒤 마지막 소리가 -48dB 아래로 내려갈 때까지,
+        # 최대 0.15초까지만 더 유지한다(빠른 감쇠는 기존 0.05초 그대로).
+        tail_limit = (bounds[k] if k < n_cuts - 1 else dur_total) - 0.01
+        tail_max = min(offset + 0.15, tail_limit)
+        tail_end = min(offset + tail_keep, tail_limit)
+        if tail_max > tail_end:
+            # offset 뒤로 소리가 -48dB 아래 30ms 이상 이어지면 그 지점까지 꼬리로 보고,
+            # 소리가 계속 높게 이어지면(=끝음절이 잘릴 위험) 최대 0.15초까지 따라간다.
+            j = off_f
+            j1 = min(len(fdb), int(math.ceil(tail_max * 100)))
+            last_loud = off_f
+            quiet_run = 0
+            while j < j1:
+                if fdb[j] > -48.0:
+                    last_loud = j + 1
+                    quiet_run = 0
+                else:
+                    quiet_run += 1
+                    if quiet_run >= 3:
+                        break
+                j += 1
+            if last_loud > off_f:
+                tail_end = max(tail_end, last_loud * 0.01)
+        tail_end = max(offset + 0.01, min(tail_end, tail_max))
+        e_idx = min(len(x), int(round(tail_end * config.FS)))
         speech = x[s_idx:e_idx].copy()
         decay_db = float(np.mean(to_db(np.sqrt(np.mean(speech[-int(0.03 * config.FS):] ** 2) + 1e-18))))
         fi, fo = int(config.FS * 0.002), int(config.FS * 0.008)
@@ -369,6 +405,7 @@ def split_cuts(wav_path: str | Path, whisper: dict, cuts: list[dict], out_dir: s
             "id": cid,
             "onset_1.0x": round(onset, 3), "offset_1.0x": round(offset, 3),
             "speech_1.0x": round(offset - onset, 3),
+            "tail_kept_1.0x": round(tail_end - offset, 3),
             "dur_1.2x": round(out_dur, 3),
             "trail_sil_from_offset_1.0x": round(trail_from_offset, 3),
             "tail_0.15s_rms_dbfs": round(tail_db, 1),
@@ -376,11 +413,13 @@ def split_cuts(wav_path: str | Path, whisper: dict, cuts: list[dict], out_dir: s
             "last_30ms_speech_dbfs": round(decay_db, 1),
             "tail_pass": tail_db <= config.CUT_CHECK_DB,
             "head_pass": head_db <= config.CUT_CHECK_DB,
+            "decay_pass": decay_db <= config.DECAY_CHECK_DB,
             "discarded_gap_after": gap_after,
         }
+        rec["pass"] = rec["tail_pass"] and rec["head_pass"] and rec["decay_pass"]
         cut_reports.append(rec)
         log(f"[cuts] {cid}: {onset:.2f}-{offset:.2f}s -> {out_dur:.2f}s(1.2x) "
-            f"tail={tail_db:.1f}dB head={head_db:.1f}dB pass={rec['tail_pass'] and rec['head_pass']}")
+            f"tail={tail_db:.1f}dB head={head_db:.1f}dB decay={decay_db:.1f}dB pass={rec['pass']}")
         scenes_meta.append({
             "id": cid,
             "tts_text": cut["tts_text"],
@@ -393,14 +432,16 @@ def split_cuts(wav_path: str | Path, whisper: dict, cuts: list[dict], out_dir: s
 
     tail_all = all(c["tail_pass"] for c in cut_reports)
     head_all = all(c["head_pass"] for c in cut_reports)
+    decay_all = all(c["decay_pass"] for c in cut_reports)
     report = {
         "source": {"file": str(wav_path), "dur_1.0x": round(dur_total, 3), "atempo": atempo,
                    "sample_rate": config.FS, "tail_check_db": config.CUT_CHECK_DB,
-                   "tail_check_sec": config.CUT_CHECK_SEC},
+                   "tail_check_sec": config.CUT_CHECK_SEC, "decay_check_db": config.DECAY_CHECK_DB,
+                   "lead_sil_1.0x": lead_sil, "trail_sil_1.0x": trail_sil},
         "whisper": {"model": whisper.get("model"), "word_count": len(words), "text": whisper.get("text", "")},
         "cut_checks": cut_reports,
-        "all_tail_pass": tail_all, "all_head_pass": head_all,
-        "all_pass": tail_all and head_all,
+        "all_tail_pass": tail_all, "all_head_pass": head_all, "all_decay_pass": decay_all,
+        "all_pass": tail_all and head_all and decay_all,
     }
     meta = {"atempo": atempo, "scenes": scenes_meta, "total_speech_1.2x": round(sum(s["duration"] for s in scenes_meta), 3)}
     return meta, report

@@ -230,7 +230,8 @@ def test_split_cuts_detects_clipped_tail(tmp_path):
         {"word": "마바사아", "start": 0.82, "end": 1.08}]}
     _meta, report = verify.split_cuts(wav, whisper, _two_cuts(), tmp_path / "audio", log=lambda *a, **k: None)
     assert report["all_pass"] is False
-    assert report["cut_checks"][1]["tail_pass"] is False
+    assert report["cut_checks"][1]["decay_pass"] is False      # 발화 끝까지 소리가 높게 이어짐 = 끝음절 잘림
+    assert report["cut_checks"][1]["pass"] is False
 
 
 def test_cut_spans_raises_when_text_missing():
