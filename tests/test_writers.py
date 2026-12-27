@@ -18,6 +18,28 @@ GUIDE = REPO / "docs" / "WRITING_GUIDE.md"
 PLAN_DIR = REPO / "scripts" / "writers" / "plans"
 
 
+def _valid_body(head: str = "## 1. 테스트\n\n", marker: str = "", total: int = 1800) -> str:
+    """ARTICLE_SCHEMA(1500~8000자 · '## ' 시작)를 만족하는 테스트용 본문."""
+    body = head + (marker + "\n\n" if marker else "")
+    unit = "생활 정보를 쉽게 정리한 안내 문장입니다. 공식 자료를 기준으로 확인했습니다. "
+    while len(body) < total:
+        body += unit
+    return body.rstrip()
+
+
+def _valid_article(**over):
+    """글 JSON 스키마(제목 8~80 · 설명 30~160 · summary 3줄 · 본문 1500~8000자)를 만족하는 stub."""
+    art = {
+        "title": "테스트용 생활 정보 안내 제목",
+        "description": "테스트에 사용하는 충분히 긴 설명 문장으로 최소 길이를 넉넉히 채운 설명입니다.",
+        "summary": ["대상과 조건을 정리한 요약입니다.", "핵심 수치와 결론을 정리한 요약입니다.",
+                    "예외와 다음 행동을 정리한 요약입니다."],
+        "body": _valid_body(),
+    }
+    art.update(over)
+    return art
+
+
 def test_writing_guide_exists_with_fixed_rules():
     assert GUIDE.is_file()
     doc = GUIDE.read_text(encoding="utf-8")
@@ -46,7 +68,7 @@ def test_prompt_contains_guide_and_fact_card():
 
 def test_parse_llm_json_handles_fences():
     raw = '설명\n```json\n{"title": "2027년 최저임금 안내", "description": "설명", "body": "## 1. 요약\\n\\n본문"}\n```'
-    obj = generate.parse_llm_json(raw)
+    obj = generate.parse_llm_json(raw, validate_schema=False)
     assert obj["title"].startswith("2027") and obj["body"].startswith("## 1.")
     with pytest.raises(Exception):
         generate.parse_llm_json("not json")
@@ -55,7 +77,7 @@ def test_parse_llm_json_handles_fences():
 def test_parse_llm_json_tolerates_raw_control_chars():
     # 모델이 JSON 문자열 안에 이스케이프 없는 줄바꿈을 넣어도 읽는다.
     raw = '{"title": "2026년 금리 안내", "description": "설명", "body": "## 1. 요약\n\n본문"}'
-    obj = generate.parse_llm_json(raw)
+    obj = generate.parse_llm_json(raw, validate_schema=False)
     assert obj["title"].startswith("2026") and "\n\n본문" in obj["body"]
 
 
@@ -119,8 +141,7 @@ def test_generate_one_stashes_rejected_draft_outside_content(tmp_path, monkeypat
     }
     plan_path = tmp_path / "plan.json"
     plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
-    art = {"title": "테스트 제목", "description": "테스트 설명", "summary": [],
-           "body": "## 1. 테스트\n\nMARKER-REJECTED-DRAFT 본문"}
+    art = _valid_article(body=_valid_body(marker="MARKER-REJECTED-DRAFT 본문"))
 
     def fake_call(role, prompt, **kw):
         return {"ok": True, "text": json.dumps(art, ensure_ascii=False), "provider": "fake", "model": "fake"}
@@ -177,8 +198,7 @@ def test_first_review_receives_draft_validation_errors(tmp_path, monkeypatch):
             "facts": ["사실 1", "사실 2", "사실 3"]}
     plan_path = tmp_path / "plan.json"
     plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
-    art = {"title": "테스트 제목", "description": "테스트 설명", "summary": [],
-           "body": "## 1. 테스트\n\n본문"}
+    art = _valid_article(body=_valid_body(marker="본문"))
     prompts = []
 
     def fake_call(role, prompt, **kw):
@@ -217,8 +237,10 @@ def test_generate_one_strips_ai_meta_phrases_before_validate(tmp_path, monkeypat
             "facts": ["사실 1", "사실 2", "사실 3"]}
     plan_path = tmp_path / "plan.json"
     plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
-    art = {"title": "테스트 제목", "description": "테스트 설명", "summary": ["팩트 카드에 근거한 요약입니다."],
-           "body": "## 1. 테스트\n\n본문 문장입니다. 팩트 카드에 없는 내용은 임의로 해석하지 않습니다."}
+    art = _valid_article(
+        summary=["팩트 카드에 근거한 요약입니다.", "두 번째 요약 문장입니다.", "세 번째 요약 문장입니다."],
+        body=_valid_body(marker="본문 문장입니다. 팩트 카드에 없는 내용은 임의로 해석하지 않습니다."),
+    )
     captured: dict = {}
 
     def fake_call(role, prompt, **kw):
@@ -243,10 +265,13 @@ def test_generate_one_strips_ai_meta_phrases_before_validate(tmp_path, monkeypat
 # ---------------------------------------------------------------------------
 
 def _article(**over):
-    art = {"title": "2026년 12월 27일 물가 이슈 정리",
-           "description": "오늘 많이 찾는 물가 관련 기사와 공식 자료를 정리한 설명입니다.",
-           "summary": ["대상·조건 요약", "핵심 수치와 결론 요약", "예외와 다음 행동 안내"],
-           "body": "## 물가 흐름\n\n오늘 오전부터 물가 키워드가 주목을 받고 있습니다.\n\n## 다음 지표\n\n다음 주 발표를 앞두고 있습니다."}
+    art = _valid_article(
+        title="2026년 12월 27일 물가 이슈 정리",
+        description="오늘 많이 찾는 물가 관련 기사와 공식 자료를 정리한 설명입니다.",
+        summary=["대상·조건 요약입니다.", "핵심 수치와 결론 요약입니다.", "예외와 다음 행동 안내입니다."],
+        body=_valid_body(head="## 물가 흐름\n\n오늘 오전부터 물가 키워드가 주목을 받고 있습니다.\n\n"
+                              "## 다음 지표\n\n다음 주 발표를 앞두고 있습니다.\n\n"),
+    )
     art.update(over)
     return art
 
@@ -270,7 +295,7 @@ def test_parse_llm_json_recovers_truncated_fenced_output():
     cut = full.index("물가 키워드가") + len("물가 키워드가")  # 본문 문자열 중간에서 뚝
     truncated = full[:cut]
     assert not truncated.rstrip().endswith("}")
-    obj = generate.parse_llm_json(truncated)
+    obj = generate.parse_llm_json(truncated, validate_schema=False)
     assert obj["title"] == art["title"]
     assert obj["description"] == art["description"]
     assert obj["summary"] == art["summary"]
@@ -279,14 +304,14 @@ def test_parse_llm_json_recovers_truncated_fenced_output():
 
 def test_parse_llm_json_recovers_truncation_inside_array_and_after_comma():
     raw = '{"title": "제목", "description": "설명", "body": "## 본문", "summary": ["첫 줄", "둘째'
-    obj = generate.parse_llm_json(raw)
+    obj = generate.parse_llm_json(raw, validate_schema=False)
     assert obj["summary"] == ["첫 줄", "둘째"] and obj["body"] == "## 본문"
     # 쉼표 뒤에서 잘려도 닫아서 읽는다
-    obj2 = generate.parse_llm_json('{"title": "제목", "description": "설명", "body": "## 본문", ')
+    obj2 = generate.parse_llm_json('{"title": "제목", "description": "설명", "body": "## 본문", ', validate_schema=False)
     assert obj2["title"] == "제목" and obj2["body"] == "## 본문"
     # 필수 필드가 아예 없으면 해석하지 않고 오류로 알린다
     with pytest.raises(ValueError) as exc:
-        generate.parse_llm_json('{"title": "제목", "description": "설명", ')
+        generate.parse_llm_json('{"title": "제목", "description": "설명", ', validate_schema=False)
     assert "JSON 필드 누락" in str(exc.value)
 
 
@@ -294,7 +319,7 @@ def test_parse_llm_json_tolerates_smart_quotes_and_control_chars():
     ctrl = chr(1)
     raw = ('\ufeff{\u201ctitle\u201d: \u201c스마트따옴표 제목\u201d, \u201cdescription\u201d: \u201c설명\u201d, '
            '\u201cbody\u201d: \u201c## 1. 본문' + ctrl + ' 정리\u201d}')
-    obj = generate.parse_llm_json(raw)
+    obj = generate.parse_llm_json(raw, validate_schema=False)
     assert obj["title"] == "스마트따옴표 제목"
     assert ctrl not in obj["body"] and "## 1. 본문" in obj["body"]
 
@@ -446,3 +471,101 @@ def test_generate_one_continues_when_review_media_attach_fails(tmp_path, monkeyp
     rec = generate.generate_one(plan_path)
     assert rec["ok"] is True
     assert any(s.get("step") == "media_1" and s["ok"] is False for s in rec["steps"])
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27 보완: LLM 글 JSON 스키마 선검증(jsonschema 4.26.0) — 이미지 생성 전 차단
+# ---------------------------------------------------------------------------
+
+def test_parse_llm_json_rejects_schema_violations_with_korean_errors():
+    good = _article()
+    cases = [
+        ("summary", {**good, "summary": good["summary"][:2]}),
+        ("summary", {**good, "summary": good["summary"] + ["추가 요약 한 줄입니다."]}),
+        ("summary", {**good, "summary": ["가" * 61, *good["summary"][1:]]}),
+        ("title", {**good, "title": "짧은제목일곱자"[:7]}),
+        ("title", {**good, "title": "가" * 81}),
+        ("description", {**good, "description": "가" * 29}),
+        ("body", {**good, "body": "## 소제목\n\n" + "가" * 1491}),  # 1499자
+        ("body", {**good, "body": "소제목 없이 시작하는 본문입니다. " * 100}),
+        ("body", {**good, "body": "## 소제목\n\n" + "가" * 7993}),  # 8001자
+    ]
+    for field, obj in cases:
+        with pytest.raises(generate.ArticleSchemaError) as exc:
+            generate.parse_llm_json(json.dumps(obj, ensure_ascii=False))
+        assert field in str(exc.value) and "스키마" in str(exc.value), str(exc.value)
+
+
+def test_article_schema_boundaries_accept_valid_values():
+    ok = _article(
+        title="가" * 8, description="나" * 30,
+        summary=["다" * 60, "라", "마"],
+        body="## 소제목\n\n" + "바" * 1492,  # 정확히 1500자
+    )
+    assert generate.article_schema_errors(ok) == []
+    ok8000 = _article(body="## 소제목\n\n" + "바" * 7992)  # 정확히 8000자
+    assert generate.article_schema_errors(ok8000) == []
+
+
+def test_article_schema_accepts_all_published_posts_and_rejected_drafts():
+    """이미 발행한 글 29편 + 반려 초안 전부가 스키마를 통과해야 한다(정상 글 역반려 0)."""
+    from markdown_lite import parse_front_matter
+    files = [p for p in (REPO / "content").rglob("*.md") if "_pages" not in p.parts]
+    assert len(files) >= 29
+    drafts = sorted((REPO / "drafts").rglob("*.md")) if (REPO / "drafts").is_dir() else []
+    for p in files + drafts:
+        front, body = parse_front_matter(p.read_text(encoding="utf-8"))
+        obj = {"title": str(front.get("title", "")), "description": str(front.get("description", "")),
+               "summary": front.get("summary") if isinstance(front.get("summary"), list) else [],
+               "body": body.strip()}
+        assert generate.article_schema_errors(obj) == [], p
+
+
+def test_schema_violation_triggers_json_retry_before_media(tmp_path, monkeypatch):
+    """구조 위반(요약 1줄)은 attach_media(이미지 생성) 전에 JSON 재시도로 바로잡는다."""
+    root = tmp_path / "site"
+    (root / "scripts" / "writers").mkdir(parents=True)
+    (root / "content").mkdir()
+    monkeypatch.setattr(generate, "ROOT", root)
+    monkeypatch.setattr(generate, "SCRIPTS_DIR", root / "scripts")
+    plan = {"slug": "schema-retry-sample", "section": "fortune", "title": "스키마 재시도 테스트 제목",
+            "description": "스키마 위반 시 이미지 생성 전에 JSON 재시도하는지 확인하는 테스트 설명입니다.",
+            "date": "2026-12-27", "updated": "2026-12-27", "year": 2026,
+            "facts": ["사실 1", "사실 2", "사실 3"]}
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+    bad = _article(summary=["요약이 한 줄뿐입니다."])
+    good = _article()
+    events: list[str] = []
+    prompts: list[tuple[str, str]] = []
+
+    def fake_call(role, prompt, **kw):
+        events.append(f"{role}:{len(prompts)}")
+        prompts.append((role, prompt))
+        if role == "draft":
+            n = sum(1 for r, _ in prompts if r == "draft")
+            text = json.dumps(bad if n == 1 else good, ensure_ascii=False)
+        else:
+            text = json.dumps(good, ensure_ascii=False)
+        return {"ok": True, "text": text, "provider": "fake", "model": "fake"}
+
+    def fake_attach(plan_, art_):
+        events.append("media")
+        return ""
+
+    monkeypatch.setattr(generate.llm, "call", fake_call)
+    monkeypatch.setattr(generate, "attach_media", fake_attach)
+    monkeypatch.setattr(generate, "validate_article", lambda *a, **k: [])
+
+    rec = generate.generate_one(plan_path)
+    assert rec["ok"] is True
+    steps = {s["step"]: s for s in rec["steps"]}
+    assert steps["draft_parse"]["ok"] is False and "스키마" in steps["draft_parse"]["error"]
+    assert steps["draft_json_retry"]["ok"] is True
+    # 초안 1차(위반) → JSON 재시도 → 그 다음에야 media(이미지 생성)가 시작된다
+    assert events[:3] == ["draft:0", "draft:1", "media"], events
+    draft_prompts = [p for r, p in prompts if r == "draft"]
+    assert len(draft_prompts) == 2
+    assert "JSON 복구 재시도" in draft_prompts[1]
+    assert "summary" in draft_prompts[1] or "요약" in draft_prompts[1]
+    assert "3줄" in draft_prompts[1]

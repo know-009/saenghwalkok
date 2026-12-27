@@ -27,6 +27,22 @@ from pathlib import Path
 from PIL import Image, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# ── 본문 유사도 중복 차단(2026-12-27, rapidfuzz 4.0.1) ──────────────────────
+# 날짜만 바꾼 재발행·문단 일부만 고친 근중복 글을 발행 전에 차단한다.
+# 제목은 일일 연재끼리도 90점대(예: 예·적금 상위 글 96~98)라 오탐 위험이 커서 본문으로만 판정한다.
+# 기발행 29편 실측: 본문 최고 76.6(12-25↔12-26 예·적금), 다른 시리즈 간 최고 61.6 → 임계 85에서 오탐 0.
+BODY_SIMILARITY_THRESHOLD = 85.0
+_SIM_IMG_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_SIM_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_SIM_TAG_RE = re.compile(r"<[^>]+>")
+_SIM_NONWORD_RE = re.compile(r"[^0-9A-Za-z\uac00-\ud7a3]+")
+_BODY_CORPUS_CACHE: dict[str, tuple[tuple, list[tuple[str, str, str]]]] = {}
+try:  # rapidfuzz 미설치 환경에서도 검증기 자체는 깨지지 않게(유사도 검사만 건너뜀)
+    from rapidfuzz import fuzz as _rf_fuzz, process as _rf_process
+except Exception:  # pragma: no cover - requirements.txt에 rapidfuzz==4.0.1 핀
+    _rf_fuzz = None
+    _rf_process = None
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -704,6 +720,73 @@ def media_errors(front: dict, body: str, root: Path | str | None = None) -> list
     return errors
 
 
+def normalize_body_for_similarity(body: str) -> str:
+    """유사도 비교용 본문 정규화: 이미지·태그·링크 URL을 걷어내고 한글·영숫자 토큰만 남긴다."""
+    text = _SIM_IMG_RE.sub(" ", body or "")
+    text = _SIM_LINK_RE.sub(r"\1", text)
+    text = _SIM_TAG_RE.sub(" ", text)
+    text = _SIM_NONWORD_RE.sub(" ", text)
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def _load_body_corpus(content_dir: Path) -> list[tuple[str, str, str]]:
+    """content/<section>/*.md → [(section, slug, 정규화 본문)] (파일 mtime·size 기준 캐시)."""
+    files = iter_post_files(content_dir)
+    sig = tuple((str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in files)
+    key = str(content_dir)
+    cached = _BODY_CORPUS_CACHE.get(key)
+    if cached and cached[0] == sig:
+        return cached[1]
+    corpus: list[tuple[str, str, str]] = []
+    for p in files:
+        try:
+            _front, body = parse_front_matter(p.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        corpus.append((p.parent.name, p.stem, normalize_body_for_similarity(body)))
+    _BODY_CORPUS_CACHE[key] = (sig, corpus)
+    return corpus
+
+
+def body_similarity_errors(body: str, *, section: str = "", name: str = "",
+                           root: Path | str | None = None,
+                           threshold: float = BODY_SIMILARITY_THRESHOLD) -> list[str]:
+    """기발행 글(content/) 대비 본문 유사도가 임계 이상이면 반려 오류를 돌려준다.
+
+    - 비교 대상: `content/<section>/*.md` 발행 글 전체(검증 중인 자기 자신 파일은 제외).
+    - 판정: rapidfuzz `fuzz.token_set_ratio(정규화 본문, 기발행 본문) >= threshold`(기본 85.0).
+    - rapidfuzz가 없는 환경에서는 빈 목록(검사 건너뜀).
+    """
+    if _rf_process is None or _rf_fuzz is None:
+        return []
+    base = Path(root or ROOT)
+    corpus = _load_body_corpus(base / "content")
+    self_stem = Path(name).stem if name else ""
+    texts: list[str] = []
+    owners: list[tuple[str, str]] = []
+    for sec, slug, norm in corpus:
+        if self_stem and sec == section and slug == self_stem:
+            continue
+        if not norm:
+            continue
+        texts.append(norm)
+        owners.append((sec, slug))
+    if not texts:
+        return []
+    cand = normalize_body_for_similarity(body)
+    if not cand:
+        return []
+    best = _rf_process.extractOne(cand, texts, scorer=_rf_fuzz.token_set_ratio, score_cutoff=threshold)
+    if not best:
+        return []
+    score = float(best[1])
+    sec, slug = owners[int(best[2])]
+    return [
+        f"본문 유사도 중복 의심: 기발행 글 '{slug}'(content/{sec})과 본문 유사도 {score:.1f}"
+        f"(기준 {threshold:.0f} 이상) — 같은 내용을 다시 쓰지 말고 다른 주제·관점·구성으로 새로 써 주세요."
+    ]
+
+
 def validate_text(front: dict, body: str, constants: list[dict], *, section: str = "", name: str = "",
                   root: Path | str | None = None) -> list[str]:
     errors: list[str] = []
@@ -840,6 +923,11 @@ def validate_text(front: dict, body: str, constants: list[dict], *, section: str
 
     # (8) 이미지: 대표 1장 + 본문 1장 이상, alt 비어 있지 않음, 실제 파일·매니페스트 존재
     errors.extend(media_errors(front, body, root))
+
+    # (9) 본문 유사도 중복 차단: 기발행 content/ 대비 rapidfuzz token_set_ratio ≥ 85.0
+    #     (검증 대상 파일 이름이 있을 때만 — 자기 자신 파일은 제외하고 비교한다.)
+    if name:
+        errors.extend(body_similarity_errors(body, section=section, name=name, root=root))
 
     # --- 3. AI 상투 문구 ----------------------------------------------------
     # 2026-12-26: 표현 몇 개로 반려하지 않는다. 생성 단계에서 자동 치환하고,

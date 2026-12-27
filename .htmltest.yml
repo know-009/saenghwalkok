@@ -1,0 +1,14 @@
+# 생활콕 빌드 산출물(public/) 내부 링크·이미지·앵커 검사 — wjdp/htmltest v0.17.0 (MIT)
+# 실행: python3 scripts/check_links.py   (또는 htmltest -c .htmltest.yml -l 3 public)
+# 외부 URL 요청은 하지 않는다(CheckExternal: false) — 내부 링크·해시 앵커·로컬 이미지만 검사.
+DirectoryPath: "public"
+CheckExternal: false
+CheckInternal: true
+CheckInternalHash: true
+CheckMailto: false
+CheckFavicon: false
+CheckMetaRefresh: false
+CheckImages: true
+CacheExpires: "0s"
+# 캐시·로그는 저장소 밖으로 두지 않고 gitignore 대상 폴더에만 남긴다.
+OutputDir: ".htmltest-cache"

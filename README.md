@@ -25,7 +25,9 @@ data/
 templates/              # base · index · hub · article · page · tool · 404 (순수 {{token}} 치환)
 scripts/
   build.py              # 정적 빌드 엔진(증분 빌드 + 도구 페이지)
-  validate_post.py      # 발행 전 팩트체크·품질 검증 (우회 플래그 없음)
+  validate_post.py      # 발행 전 팩트체크·품질 검증 (우회 플래그 없음, 본문 유사도 중복 차단 포함)
+  check_links.py        # 빌드 산출물 내부 링크·이미지·앵커 검사 (wjdp/htmltest v0.17.0 래퍼, 외부 요청 0)
+  check_seo.py          # 빌드 산출물 SEO·JSON-LD·사이트맵 1:1 정합 검사 (표준 라이브러리만)
   saju.py               # 사주·만세력·삼재 계산 코어 (lunar-python 고정)
   gen_fortune_data.py   # 사주·일진 클라이언트 기준표 생성기
   tool_pages.py         # 오늘의 운세·사주·꿈해몽·예적금 계산기 페이지 정의
@@ -57,11 +59,13 @@ tests/                  # 사주 고정 벡터 · 팩트체크 · 빌드 · 디�
 ```bash
 pip install -r requirements.txt
 
-python scripts/validate_post.py   # 모든 글 팩트체크 + 이미지(대표 1 + 본문 1, alt, 파일 존재)
+python scripts/validate_post.py   # 모든 글 팩트체크 + 이미지(대표 1 + 본문 1, alt, 파일 존재) + 본문 유사도 중복(≥85)
 python scripts/build.py           # 증분 빌드 → public/
 python scripts/build.py --full    # 전체 재생성
 python scripts/build.py --clean   # public/ 비우고 전체 빌드
-python -m pytest -q               # 테스트 136개(이미지 파이프라인·디자인 시스템 회귀 포함)
+python scripts/check_links.py     # public/ 내부 링크·이미지·앵커 검사 (htmltest, 0.05초)
+python scripts/check_seo.py       # public/ SEO·JSON-LD·사이트맵 정합 검사 (0.13초)
+python -m pytest -q               # 테스트 341개(이미지 파이프라인·디자인 시스템·사이트 검사 회귀 포함)
 python scripts/check_layout.py --zoom   # 320/375/1280 레이아웃·키보드·200%·도구 동작 검증(Playwright)
 python scripts/check_media.py     # 375×812에서 모든 글 이미지 로드(naturalWidth>0)·alt 검증 + 스크린샷
 
@@ -96,6 +100,9 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 - **반영**: front matter `cover_image:` + 본문 `![alt](경로 "캡션.")` 이미지 줄들을 멱등하게 삽입한다. 빌더가 `figure.post-cover`/`figure.post-figure`로 렌더하고 `og:image`·`twitter:card`·Article JSON-LD `image`를 대표 이미지로 연결한다. 크기·alt·생성 경로(provider/model/prompt)·품질(quality)·비전 검수(ai_review)·SHA-256은 `assets/images/posts/manifest.json`을 단일 기준으로 쓴다.
 - **검증 게이트**(`validate_post.py`): 실제 사진(대표 포함, SVG 도표 제외) 최소 2장~최대 3장 + 도표 1장, `alt` 5자 이상, 로컬 경로·파일 존재·매니페스트. AI 생성 이미지는 엔트로피·표준편차·파일 크기(단색·깨짐 차단)와 Gemini 비전 검수 기록 필수, 서로 다른 글에 같은 파일(SHA-256)·같은 외부 출처가 중복되면 실패. `check_layout.py`·`check_media.py`가 375px에서 넘침 0·이미지 로드(`naturalWidth>0`)를 확인한다.
 - **글 생성기 연동**: `scripts/writers/generate.py`가 저장 전에 같은 파이프라인(`attach_media`)을 실행한다. GitHub Actions에서는 `GEMINI_API_KEY`(기획·검수)와 선택 `CLOUDFLARE_AI_TOKEN`(Workers AI 우선)만 있으면 나머지는 키 없이도 동작한다.
+- **LLM JSON 계약 선검증(2026-12-27)**: `generate.py`의 `parse_llm_json`이 반환 직전 `ARTICLE_SCHEMA`(제목 8~80자 · 설명 30~160자 · summary 정확히 3줄(각 1~60자) · body 1,500~8,000자에 `## ` 소제목 시작)를 jsonschema 4.26.0으로 1회 검증한다. 구조 위반이면 `attach_media`(AI 이미지 생성) 전에 `ArticleSchemaError`로 즉시 JSON 재시도(`_parse_with_json_retry`)를 한다.
+- **본문 유사도 중복 차단(2026-12-27)**: `validate_post.py`가 기발행 `content/` 글과 본문을 정규화해 rapidfuzz 4.0.1 `token_set_ratio ≥ 85.0`이면 반려한다(자기 자신 파일 제외, 제목이 아닌 본문 기준 — 일일 연재 제목은 90점대라 제목 판정은 오탐 위험).
+- **빌드 후 링크·SEO 검사(2026-12-27)**: `scripts/check_links.py`(wjdp/htmltest v0.17.0, `/workspace/.local/bin/htmltest` · `$HTMLTEST` · PATH 순 탐색, 미설치 환경은 안내 후 건너뜀)와 `scripts/check_seo.py`(표준 라이브러리)가 `public/`의 깨진 내부 링크·이미지·앵커, canonical·description·h1·OG·JSON-LD·사이트맵 1:1을 확인한다. `work/tests/run_sector.py --sector lint`와 `pytest`에 연동되어 있다.
 
 ## 3단계 — GitHub Actions 무인 일일 자동 발행
 

@@ -4,3 +4,7 @@ pytest==9.2.0
 blake3==1.0.12
 # 이미지 파이프라인(자체 생성 대표 카드 1200×630 PNG) — scripts/media/thumbs.py
 Pillow==13.0.0
+# 본문 유사도 중복 차단(scripts/validate_post.py, token_set_ratio >= 85.0) — 2026-12-27
+rapidfuzz==4.0.1
+# LLM 글 JSON 응답 계약 선검증(scripts/writers/generate.py, 이미지 생성 전) — 2026-12-27
+jsonschema==4.26.0

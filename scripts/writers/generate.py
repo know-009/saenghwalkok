@@ -136,6 +136,84 @@ JSON_SPEC = """출력은 오직 JSON 객체 하나만. 코드 펜스·설명·�
 - body 안에 "사이트 출처 박스"·면책 문단·기준일 머리말을 따로 만들지 않는다(사이트가 자동으로 붙인다)."""
 
 
+# ── LLM 글 JSON 응답 계약(2026-12-27, jsonschema 4.26.0) ────────────────────
+# parse_llm_json 반환 직전 — 즉 attach_media(이미지 생성) 전에 — 1회 선검증한다.
+# 구조 위반이면 ArticleSchemaError(ValueError)를 올려 _parse_with_json_retry가 즉시 JSON 재시도를 한다.
+# lower bound 1500자는 validate_post.MIN_CHARS(정보 1800·운세/도구 1600)보다 여유를 둔 값,
+# upper bound 8000자는 validate_post.MAX_CHARS(FAQ 제외 순수 텍스트 5000자)에 마크다운·FAQ 여유
+# (실측 최대 2,023자)를 더한 실제 원문 최대치(~7,000자)를 넘기지 않도록 잡은 값이다.
+ARTICLE_BODY_MIN = 1500
+ARTICLE_BODY_MAX = 8000
+ARTICLE_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["title", "description", "summary", "body"],
+    "properties": {
+        "title": {"type": "string", "minLength": 8, "maxLength": 80},
+        "description": {"type": "string", "minLength": 30, "maxLength": 160},
+        "summary": {
+            "type": "array", "minItems": 3, "maxItems": 3,
+            "items": {"type": "string", "minLength": 1, "maxLength": 60},
+        },
+        "body": {
+            "type": "string", "minLength": ARTICLE_BODY_MIN, "maxLength": ARTICLE_BODY_MAX,
+            "pattern": r"^\s*##\s+\S",
+        },
+    },
+}
+
+try:  # jsonschema 미설치 환경에서도 생성 파이프라인은 깨지지 않게(스키마 검사만 건너뜀)
+    from jsonschema import Draft202012Validator as _Draft202012Validator
+except Exception:  # pragma: no cover - requirements.txt에 jsonschema==4.26.0 핀
+    _Draft202012Validator = None
+
+_ARTICLE_VALIDATOR = None
+
+
+class ArticleSchemaError(ValueError):
+    """LLM 응답이 글 JSON 계약(필드·길이·형식)을 어겼을 때 — JSON 재시도 신호."""
+
+
+def _article_validator():
+    global _ARTICLE_VALIDATOR
+    if _Draft202012Validator is None:
+        return None
+    if _ARTICLE_VALIDATOR is None:
+        _ARTICLE_VALIDATOR = _Draft202012Validator(ARTICLE_SCHEMA)
+    return _ARTICLE_VALIDATOR
+
+
+def _format_schema_error(e) -> str:
+    loc = ".".join(str(x) for x in e.absolute_path) or "(root)"
+    if e.validator == "required":
+        missing = [x for x in e.validator_value if x not in e.instance]
+        return f"필수 필드 누락: {', '.join(missing)}"
+    if e.validator == "minLength":
+        return f"{loc}: {len(e.instance)}자로 최소 {e.validator_value}자 미만"
+    if e.validator == "maxLength":
+        return f"{loc}: {len(e.instance)}자로 최대 {e.validator_value}자 초과"
+    if e.validator == "minItems":
+        exact = e.validator_value == e.schema.get("maxItems")
+        return (f"{loc}: {len(e.instance)}줄로 기준 {e.validator_value}줄과 다름" if exact
+                else f"{loc}: {len(e.instance)}개로 최소 {e.validator_value}개 미만")
+    if e.validator == "maxItems":
+        return f"{loc}: {len(e.instance)}개로 최대 {e.validator_value}개 초과"
+    if e.validator == "pattern":
+        return f"{loc}: 본문이 '## ' 소제목으로 시작하지 않음"
+    if e.validator == "type":
+        return f"{loc}: 타입 오류({e.message})"
+    return f"{loc}: {e.message}"
+
+
+def article_schema_errors(art: dict) -> list[str]:
+    """글 JSON dict가 ARTICLE_SCHEMA를 만족하는지 검사해 한국어 오류 목록을 돌려준다."""
+    validator = _article_validator()
+    if validator is None:
+        return []
+    errs = sorted(validator.iter_errors(art), key=lambda e: [str(x) for x in e.absolute_path])
+    return [_format_schema_error(e) for e in errs]
+
+
 def draft_prompt(plan: dict) -> str:
     target = target_chars_label(plan.get("section", ""), plan)
     return f"""너는 대한민국 생활·금융·정책 정보를 10년 넘게 취재해 온 전문 기자다.
@@ -310,7 +388,13 @@ def _decode_candidate(seg: str) -> dict | None:
     return None
 
 
-def parse_llm_json(text: str) -> dict:
+def parse_llm_json(text: str, *, validate_schema: bool = True) -> dict:
+    """LLM 출력에서 글 JSON 객체를 추출한다.
+
+    기본(validate_schema=True)은 ARTICLE_SCHEMA(제목·설명·summary 3줄·본문 길이·'## ' 시작)를
+    1회 검증해 위반 시 ArticleSchemaError를 올린다 — _parse_with_json_retry가 즉시 JSON 재시도한다.
+    JSON 추출·복구 로직만 단위 테스트할 때는 validate_schema=False로 끈다.
+    """
     t = _clean_llm_text(text)
     idx = t.find("{")
     if idx < 0:
@@ -340,13 +424,20 @@ def parse_llm_json(text: str) -> dict:
     if not isinstance(summary, list):
         summary = []
     summary = [str(x).strip() for x in summary if str(x).strip()]
-    return {"title": obj["title"].strip(), "description": obj["description"].strip(),
-            "summary": summary, "body": obj["body"].strip()}
+    art = {"title": obj["title"].strip(), "description": obj["description"].strip(),
+           "summary": summary, "body": obj["body"].strip()}
+    if validate_schema:
+        schema_errs = article_schema_errors(art)
+        if schema_errs:
+            raise ArticleSchemaError("LLM JSON 스키마 위반: " + "; ".join(schema_errs[:8]))
+    return art
 
 
 JSON_REPAIR_NOTE = (
-    "\n\n[JSON 복구 재시도 — 직전 출력이 유효한 JSON 객체 하나로 끝나지 않았습니다: {error}]\n"
+    "\n\n[JSON 복구 재시도 — 직전 출력이 글 JSON 계약을 충족하지 못했습니다: {error}]\n"
     "설명·코드 펜스·인사말을 붙이지 말고, 같은 내용을 유효한 JSON 객체 하나로만 다시 출력하세요. "
+    "title 8~80자, description 30~160자, summary 정확히 3줄(각 1~60자), "
+    f"body {ARTICLE_BODY_MIN}~{ARTICLE_BODY_MAX}자로 '## ' 소제목부터 시작해야 합니다. "
     "문자열 안의 줄바꿈은 \\n으로 이스케이프하고, 닫는 중괄호 }}까지 반드시 출력하세요."
 )
 

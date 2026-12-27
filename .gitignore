@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+# htmltest 캐시·로그(scripts/check_links.py)
+.htmltest-cache/
 # 빌드 산출물 (python3 scripts/build.py 로 생성)
 public/*
 !public/.gitkeep

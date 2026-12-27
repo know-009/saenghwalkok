@@ -354,3 +354,70 @@ def test_blocks_missing_official_link_and_few_faq(sample, constants):
     assert any("공식 출처 https 링크" in e for e in _errs(front, body2, constants))
     cut = body.split("### Q2.")[0]
     assert any("FAQ 항목" in e for e in _errs(front, cut, constants))
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-27 보완: 본문 유사도 중복 차단(rapidfuzz token_set_ratio ≥ 85.0)
+# ---------------------------------------------------------------------------
+
+def _write_post(root: Path, section: str, slug: str, body: str) -> Path:
+    d = root / "content" / section
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / f"{slug}.md"
+    p.write_text(f'---\ntitle: "테스트 글 제목입니다"\n---\n\n{body}', encoding="utf-8")
+    return p
+
+
+def test_body_similarity_blocks_near_duplicate_and_excludes_self(sample, tmp_path):
+    root = tmp_path / "site"
+    body = sample[1]
+    _write_post(root, "tools", "existing-post", body)
+    # 날짜만 바꿔 재발행한 것처럼 거의 같은 본문 → 차단
+    dup = body.replace("2027년", "2028년").replace("2026년", "2027년")
+    errs = validate_post.body_similarity_errors(dup, section="tools", name="new-post", root=root)
+    assert any("본문 유사도 중복" in e and "existing-post" in e for e in errs), errs
+    # 자기 자신 파일(확장자 유무 모두)은 비교 대상에서 제외 — 기발행 글 재검증이 자기 자신과 막히지 않는다
+    assert validate_post.body_similarity_errors(body, section="tools", name="existing-post", root=root) == []
+    assert validate_post.body_similarity_errors(body, section="tools", name="existing-post.md", root=root) == []
+    # 무관한 본문은 오탐 없음
+    other = "## 다른 주제 안내\n\n" + "서로 다른 내용의 문장을 길게 적어 채웁니다. " * 60
+    assert validate_post.body_similarity_errors(other, section="tools", name="other-post", root=root) == []
+    # 다른 섹션은 같은 slug라도 별개 파일 — 자기 제외는 section+slug가 둘 다 같을 때만
+    _write_post(root, "fortune", "existing-post", other)
+    errs_other_section = validate_post.body_similarity_errors(body, section="fortune", name="existing-post", root=root)
+    assert any("본문 유사도 중복" in e and "existing-post" in e for e in errs_other_section), errs_other_section
+
+
+def test_validate_text_integrates_body_similarity_gate(sample, constants, tmp_path):
+    front, body = sample
+    root = tmp_path / "site"
+    _write_post(root, "tools", "existing-post", body)
+    errs = validate_post.validate_text(front, body, constants, section="tools", name="new-post", root=root)
+    assert any("본문 유사도 중복" in e for e in errs), errs
+    # 같은 파일 이름이면 자기 자신 제외 → 유사도 오류 없음
+    errs_self = validate_post.validate_text(front, body, constants, section="tools", name="existing-post.md", root=root)
+    assert not any("본문 유사도" in e for e in errs_self), errs_self
+    # 이름 없는 단위 호출(name="")은 기존처럼 유사도 검사를 건너뛴다
+    assert not any("본문 유사도" in e for e in _errs(front, body, constants))
+    # 임계값 경계: 어휘 절반만 겹치는 본문은 85 미만이라 통과하고, 그 점수보다 낮은 임계에서는 걸린다
+    only = "사과 바나나 포도 딸기 수박 참외 복숭아 자두 살구 체리"
+    mixed = "사과 바나나 포도 딸기 수박 자동차 기차 비행기 배 버스 지하철 트럭 오토바이 자전거"
+    _write_post(root, "calendar", "token-a", f"## 과일\n\n{only * 6}")
+    score = validate_post._rf_fuzz.token_set_ratio(
+        validate_post.normalize_body_for_similarity(f"## 과일\n\n{mixed * 6}"),
+        validate_post.normalize_body_for_similarity(f"## 과일\n\n{only * 6}"))
+    assert 40.0 < score < 85.0, score
+    cand = f"## 과일\n\n{mixed * 6}"
+    assert validate_post.body_similarity_errors(cand, section="calendar", name="token-b", root=root) == []
+    assert validate_post.body_similarity_errors(
+        cand, section="calendar", name="token-b", root=root, threshold=score - 1.0)
+
+
+def test_published_posts_have_no_body_similarity_duplicates():
+    """이미 발행한 글 29편은 서로 임계 85 미만(실측 최고 76.6) — 기존 글 오탐 0."""
+    files = validate_post.iter_post_files()
+    assert len(files) >= 29
+    for p in files:
+        _front, body = parse_front_matter(p.read_text(encoding="utf-8"))
+        errs = validate_post.body_similarity_errors(body, section=p.parent.name, name=p.name)
+        assert errs == [], errs
