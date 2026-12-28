@@ -3,8 +3,8 @@
  "slug": "finance-brief-2026-12-28",
  "section": "trend",
  "status": "failed",
- "started_at": "2026-12-28T21:49:33+09:00",
+ "started_at": "2026-12-28T23:01:25+09:00",
  "title": "2027년 통화신용정책 운영방향 및 금융 세정 지원 확인",
  "post_url": "https://koktip.com/trend/finance-brief-2026-12-28/",
- "error": "script: ScriptGenerationError: 대본 생성 실패: youtube_title 과 banner 가 같은 말을 반복함('경제', '정책', '3가지') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
+ "error": "script: ScriptGenerationError: 대본 생성 실패: youtube_title 과 banner 가 같은 말을 반복함('세금', '경제', '정책', '3가지') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요; 훅 점수 미달(44점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 100·궁금 24·짧음 100] — 첫 문장 '이거 안 챙기면 세금 부담 그대로 떠안게 됩니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
 }
