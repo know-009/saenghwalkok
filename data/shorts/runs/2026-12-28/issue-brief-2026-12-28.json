@@ -2,38 +2,9 @@
  "date": "2026-12-28",
  "slug": "issue-brief-2026-12-28",
  "section": "trend",
- "status": "quota",
- "started_at": "2026-12-28T07:36:12+09:00",
+ "status": "failed",
+ "started_at": "2026-12-28T21:39:54+09:00",
  "title": "배민 상품권 등록 방법과 신세계 현대 백화점 온라인 사용처",
  "post_url": "https://koktip.com/trend/issue-brief-2026-12-28/",
- "script": {
-  "cuts": 6,
-  "title": "배민 상품권 등록법과 신세계·현대백화점 온라인 사용처 꿀팁",
-  "llm": {
-   "provider": "gemini",
-   "model": "gemini-3.5-flash-lite",
-   "attempts": 1,
-   "errors_seen": []
-  },
-  "hook": {
-   "text": "아직도 배민 상품권 16자리 등록법 모르셨나요?",
-   "properties": {
-    "specificity": 56,
-    "address": 76,
-    "stakes": 36,
-    "curiosity": 76,
-    "brevity": 100
-   },
-   "verdict": 56,
-   "band": "WORKABLE",
-   "weakest": "stakes",
-   "formula": "질문",
-   "formula_hits": 2
-  }
- },
- "comment": {
-  "style": "check",
-  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n상품권 활용법 챙기셨나요? 이미 알고 계셨다면 '알고 있었어요' 한 줄 부탁드려요!"
- },
- "error": "모든 TTS 모델 실패: gemini-3.8-flash-tts: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and bi | gemini-3.8-flash-lite-tts: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan "
+ "error": "script: ScriptGenerationError: 대본 생성 실패: 훅 점수 미달(44점 < 45점, 약점 stakes) — 첫 문장 '아직도 상품권 그냥 쓰고 계신가요?' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지나면 사라지는'처럼 안 챙겼을 때 잃는 것을 말하세요"
 }
