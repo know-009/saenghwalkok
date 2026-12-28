@@ -11,9 +11,10 @@ import sys
 from pathlib import Path
 
 try:
-    from . import comments, config, hooks, speech
+    from . import caption_lines, comments, config, hooks, speech
 except ImportError:  # 스크립트로 직접 실행할 때
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import caption_lines  # type: ignore[no-redef]
     import comments  # type: ignore[no-redef]
     import config  # type: ignore[no-redef]
     import hooks  # type: ignore[no-redef]
@@ -296,11 +297,15 @@ def _normalize_steps(raw_steps, tts_text: str) -> tuple[list[dict], list[str]]:
         if not lines:
             errors.append(f"step[{si}] lines 비어 있음")
             continue
+        hl = st.get("hl")
+        hl_list = [str(x).strip() for x in hl if str(x).strip()] if isinstance(hl, list) else []
+        # 품사 기반 자막 줄바꿈 보정(kiwipiepy, 0토큰) — 너무 긴 줄은 LLM 재요청 없이
+        # 어절 경계에서 조사·어미를 붙인 채 다시 나눈다. 쪼갤 수 없으면 기존처럼 오류로 남긴다.
+        lines = caption_lines.refit_caption_lines(lines, max_chars=config.MAX_LINE_NOSPACE,
+                                                  max_lines=config.MAX_LINES_PER_STEP, protect=hl_list)
         for ln in lines:
             if _nospace_len(ln) > config.MAX_LINE_NOSPACE:
                 errors.append(f"step[{si}] 자막 줄이 너무 김({_nospace_len(ln)}자>{config.MAX_LINE_NOSPACE}): {ln}")
-        hl = st.get("hl")
-        hl_list = [str(x).strip() for x in hl if str(x).strip()] if isinstance(hl, list) else []
         hl_ok = [x for x in hl_list if any(x in ln for ln in lines)][:3]
 
         cue = speech.speech_text(str(st.get("cue") or "").strip())

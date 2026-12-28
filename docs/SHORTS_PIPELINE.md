@@ -21,6 +21,11 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
   2. 대본  scripts/shorts/script_gen.py · comments.py
        writers/llm.py 무료 LLM 체인(review: Gemini→EXAONE→로컬)에게 JSON 대본 요청(5~6 본문 컷)
        → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 실패 시 오류를 알려 주고 최대 4회까지 재요청(LLM_ATTEMPTS=4)
+       → 자막 줄바꿈 보정(scripts/shorts/caption_lines.py, kiwipiepy 품사 분할 · 오프라인 0토큰):
+         LLM 이 자막 한 줄을 길게 줘도 재요청 없이 어절(공백) 경계에서만 다시 나눈다. 어절 중간은 쪼개지 않으므로
+         조사·어미가 줄 첫머리에 홀로 오지 않고, 종결·연결 어미(EF/EC)·문장부호·조사 뒤에서 끊는다.
+         관형사·관형형(MM/ETM) 뒤·의존명사 앞·강조어(hl) 가운데는 피한다. Kiwi 모델은 프로세스당 1회 초기화해 재사용.
+         kiwipiepy 가 없는 환경·예외 입력은 같은 규칙의 어절 경계 DP 폴백, 쪼갤 수 없는 한 어절은 기존처럼 반려·재요청.
        → 제목·노란 메인 배너 규칙: 제목은 일상어 클릭형(15~60자, 목표 25~40자 · 모바일 잘림선 앞 40자 안에 숫자·기한),
          배너는 0.5초 훅 한 줄(공백 제외 8~20자 · 숫자·기한·이득·경고 중 하나 필수 · ~연장·~안내·~요약·~발표·~브리핑 같은
           건조한 명사형 끝맺음 반려, 행정 용어·축약 금지, 최소 글자 34px 한 줄 폭(940px) 넘으면 잘림 반려)
@@ -45,6 +50,15 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
        ※ 무료 한도는 태평양 자정 = 17:00 KST(겨울)에 리셋 → 호출 수·소진 표시를 달력 날짜가 아니라
           17:00 KST 에 시작하는 '한도 창(quota day)' 라벨(`posts.quota_day_kst`)로 센다.
           그래서 17:15 KST 재시도가 새 창의 한도를 그대로 쓴다(아침 07:36 의 429 가 저녁까지 막지 않는다)
+  3-1. 문장 사이 무음 컷  scripts/shorts/silence.py (auto-editor, Unlicense·무료)
+       TTS 1.0x 원본에서 문장 사이의 긴 무음만 정밀하게 다듬는다 — **Whisper 타이밍 추출·컷 분할 이전**에 적용해
+       Whisper 전사와 컷 경계·자막 싱크가 모두 다듬어진 wav 기준으로 맞는다.
+       · `--margin 0.12sec --edit audio:threshold=-38dB` — 말 앞뒤 0.12초 여유를 남겨 말머리를 자르지 않고,
+         문장 사이 무음은 최소 0.24초를 유지해 `verify.find_cut_boundaries`(컷 사이 무음 간격 ≥ 0.08초)를 그대로 만족
+       · 실측(2026-12-28 4호 TTS 42.99s): 38.00s(-4.99s). 긴 쉼 6곳(0.86~1.31s → 0.29~0.36s)만 줄고
+         말 소리(>-38dB) 총량은 28.98s → 29.00s 그대로 · 컷 경계 무음 0.29~0.32s · 잘림 검수 all_pass
+       · 결과는 `shorts_work/<날짜>/<슬러그>/trimmed/full_1.0x_tryN.wav`(원본 보존 · --resume 재사용 대상 아님)
+       · auto-editor 미설치·실행 실패·결과 검증 실패·줄일 무음 없음 → 경고만 남기고 원본 오디오 유지(파이프라인 비중단)
   4. 자동 검수 게이트  scripts/shorts/whisper.py · verify.py
        a) Groq whisper-large-v3 (1.0배속 원본) 전사 → 문자 단위 정렬:
           생략 글자 0개 · 컷 문장 전부 존재 · 대본 덮은 비율(coverage) ≥ 0.97 · precision ≥ 0.80
@@ -81,6 +95,8 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
 | `scripts/shorts/hooks.py` | 한국어 0~3초 훅 품질 검사(yt-script·hookscore 번안 — 공식 10가지 + 5요소 채점) |
 | `scripts/shorts/comments.py` | 첫 고정 댓글 문구(5가지 스타일 순환 + 주제 맞춤 질문, 2줄) |
 | `scripts/shorts/tts.py` | Gemini 무료 TTS 1회 호출 + 429 폴백 |
+| `scripts/shorts/silence.py` | TTS 1.0x 문장 사이 긴 무음 컷(auto-editor 래퍼, Whisper·컷 분할 전) |
+| `scripts/shorts/caption_lines.py` | 자막 줄바꿈 품사 기반 분할(kiwipiepy, 오프라인 0토큰, 폴백 내장) |
 | `scripts/shorts/whisper.py` | Groq Whisper 전사(단어 타임스탬프) |
 | `scripts/shorts/verify.py` | 생략 0%·유사도 검증, 무음 경계 분할, atempo=1.20, 잘림 검사 |
 | `scripts/shorts/svg_raster.py` | 본문 도표 SVG → 4배 PNG(Pillow) |
@@ -91,7 +107,7 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
 | `scripts/shorts/pending.py` | 미처리 글 빠른 확인(서드파티 0 — Actions 0건 즉시 종료용) |
 | `scripts/shorts/install_fonts.sh` | Noto Sans CJK KR(Black/Bold/Regular) 설치 |
 | `.github/workflows/shorts-publish.yml` | Daily Publish 성공 직후 + 매일 17:15 KST 재시도(cron) + 수동 실행 |
-| `tests/test_shorts.py` | 회귀 테스트 64개(네트워크 0) |
+| `tests/test_shorts.py` | 회귀 테스트 84개(네트워크 0) |
 | `data/shorts/state.json` · `data/shorts/runs/YYYY-MM-DD/*.json` | 상태·실행 리포트(커밋 대상) |
 | `shorts_work/YYYY-MM-DD/<slug>/` | 작업물(mp4·wav·script.json·verify_report.json) — gitignore, Actions artifact 14일 보관 |
 

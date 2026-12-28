@@ -84,6 +84,15 @@ TTS_TIMEOUT = 280
 TTS_QUOTA_RESET_HOUR_KST = 17
 
 # ---------------------------------------------------------------- 오디오 후처리
+# TTS 1.0x 원본의 문장 사이 긴 무음만 자동 컷(auto-editor, scripts/shorts/silence.py) —
+# 반드시 Whisper 타이밍 추출·컷 분할 전에 적용한다(둘 다 다듬어진 wav 기준 → 자막 싱크 유지).
+# margin 0.12초 여유 → 문장 사이 무음이 최소 0.24초 남아 find_cut_boundaries 요구(0.08초) 충족.
+SILENCE_TRIM = True
+SILENCE_TRIM_MARGIN = "0.12sec"
+SILENCE_TRIM_EDIT = "audio:threshold=-38dB"
+SILENCE_TRIM_TIMEOUT = 120
+SILENCE_TRIM_MIN_RATIO = 0.4     # 결과가 원본의 40% 미만이면 말이 잘렸을 수 있어 원본 유지
+
 ATEMPO = 1.20
 LEAD_SIL = 0.20          # 1.0x 기준 앞 무음 여유
 # 1.0x 기준 뒤 무음 여유. atempo=1.20 은 길이를 1/1.2 로 줄이고 WSOLA 특성상 앞뒤 여유도 30~50ms 더먹는다.

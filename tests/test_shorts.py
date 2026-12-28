@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from shorts import comments, config, hooks, pending as shorts_pending, posts, render, script_gen, speech, state as shorts_state, svg_raster, tts, verify, whisper, youtube
+from shorts import caption_lines, comments, config, hooks, pending as shorts_pending, posts, render, script_gen, silence, speech, state as shorts_state, svg_raster, tts, verify, whisper, youtube
 from shorts import pipeline
 
 ROOT = config.ROOT
@@ -1161,3 +1161,236 @@ def test_shorts_workflow_has_1715_retry_schedule_and_fast_skip():
     assert "--pending-days 7 --retry --count 6" in text                 # 17:15 스케줄 실행 인자
     assert "scripts/shorts/pending.py" in text and "has_pending" in text  # 0건이면 API 호출 없이 정상 종료
     assert "workflow_dispatch:" in text and "workflow_run:" in text
+
+
+# ---------------------------------------------------------------- 자막 줄바꿈(kiwipiepy 품사) · TTS 무음 컷(auto-editor)
+def test_caption_split_pos_keeps_eojeol_and_avoids_particle_heads():
+    # 조사·어미가 줄 첫머리에 홀로 오지 않고 어절(공백) 경계에서만 나뉜다
+    text = "전월세 보증금 1억 원 이하 무주택 세대주는 17퍼센트까지 환급이 가능합니다."
+    lines = caption_lines.split_lines(text, max_chars=18, max_lines=2)
+    assert lines is not None and len(lines) == 2
+    assert " ".join(lines) == text                     # 어절 순서·글자 그대로
+    assert all(caption_lines.nospace_len(ln) <= 18 for ln in lines)
+    words = text.split()
+    assert " ".join(lines).split() == words            # 단어 중간을 쪼개지 않음
+    kiwi = caption_lines.get_kiwi()
+    if kiwi is not None:
+        toks = kiwi.tokenize(lines[1])
+        assert not toks[0].tag.startswith(("J", "E"))   # 둘째 줄이 조사·어미로 시작하지 않음
+        assert lines[1].split()[0] not in caption_lines.BARE_PARTICLE_WORDS
+    # Kiwi 모델은 1회만 초기화해 재사용한다
+    assert caption_lines.get_kiwi() is caption_lines.get_kiwi()
+
+
+def test_caption_split_clause_endings_and_protect():
+    text = "12월 31일 지나면 1만 원 못 받습니다. 아직도 안 챙기셨나요?"
+    lines = caption_lines.split_lines(text, max_chars=18, max_lines=2)
+    assert lines == ["12월 31일 지나면 1만 원 못 받습니다.", "아직도 안 챙기셨나요?"]
+    # 강조어(protect) 가운데를 가로지르지 않는다
+    text2 = "전월세 보증금 1억 원 이하 무주택 세대주는 17퍼센트까지 환급이 가능합니다."
+    plain = caption_lines.split_lines(text2, 14, 3)
+    kept = caption_lines.split_lines(text2, 14, 3, protect=["무주택 세대주는"])
+    assert plain is not None and kept is not None
+    assert sum("무주택 세대주는" in ln for ln in kept) == 1
+    assert all(caption_lines.nospace_len(ln) <= 14 for ln in kept)
+    assert " ".join(kept) == text2
+
+
+def test_caption_split_fallback_without_kiwipiepy_and_edge_inputs(monkeypatch):
+    # kiwipiepy 미설치(또는 로드 실패) 환경 → 같은 규칙의 어절 경계 DP 폴백
+    monkeypatch.setattr(caption_lines, "_KIWI_LOADED", True)
+    monkeypatch.setattr(caption_lines, "_KIWI", None)
+    assert caption_lines.get_kiwi() is None
+    text = "연금저축과 IRP 세액공제 한도를 놓치면 최대 148만 원을 손해 볼 수 있습니다."
+    lines = caption_lines.split_lines(text, max_chars=18, max_lines=2)
+    assert lines is not None and len(lines) == 2 and " ".join(lines) == text
+    assert all(caption_lines.nospace_len(ln) <= 18 for ln in lines)
+    assert lines[1].split()[0] not in caption_lines.BARE_PARTICLE_WORDS
+    # 예외 입력 — 빈 문자열·공백은 [], 쪼갤 수 없는 한 어절은 None
+    assert caption_lines.split_lines("", 18, 2) == [] and caption_lines.split_lines("   ", 18, 2) == []
+    assert caption_lines.split_lines("가" * 25, 18, 2) is None
+    assert caption_lines.split_lines("짧음", 18, 2) == ["짧음"]
+    # 줄 수 제한 안에 못 넣으면 None
+    assert caption_lines.split_lines("가나다 라마바 사아자 차카타 파하가 나다라", 8, 2) is None
+
+
+def test_validate_script_repairs_long_caption_line_with_pos_split():
+    # LLM 이 자막 한 줄을 길게 줘도(쪼갤 수 있는 어절이면) 재요청 없이 품사 기반으로 다시 나눈다
+    raw = _raw_script(5)
+    long_line = "연금저축과 IRP 세액공제 한도를 놓치면 최대 148만 원을 손해"
+    raw["cuts"][1]["steps"] = [{"lines": [long_line], "cue": "연금저축과", "hl": ["148만 원"]}]
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert errors == [] and script is not None
+    lines = script["cuts"][1]["steps"][0]["lines"]
+    assert len(lines) == 2 and " ".join(lines) == long_line
+    assert all(script_gen._nospace_len(ln) <= config.MAX_LINE_NOSPACE for ln in lines)
+    assert script["cuts"][1]["steps"][0]["hl"] == ["148만 원"]
+    # 이미 짧은 줄은 LLM 이 고른 줄바꿈을 그대로 둔다
+    raw = _raw_script(5)
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert errors == [] and script["cuts"][0]["steps"][0]["lines"] == ["12월 31일 마감", "1만 원 못 받으면 손해"]
+
+
+def test_requirements_and_workflow_install_caption_and_trim_tools():
+    req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    assert "kiwipiepy==" in req and "auto-editor==" in req
+    wf = (ROOT / ".github" / "workflows" / "shorts-publish.yml").read_text(encoding="utf-8")
+    assert "pip install -r requirements.txt" in wf            # Actions 러너도 두 도구를 함께 설치한다
+    assert config.SILENCE_TRIM is True and config.SILENCE_TRIM_MARGIN == "0.12sec"
+    assert "-38dB" in config.SILENCE_TRIM_EDIT
+
+
+def test_silence_trim_missing_binary_keeps_original(tmp_path, monkeypatch):
+    wav = tmp_path / "in.wav"
+    wav.write_bytes(b"RIFF" + b"\x00" * 64)
+    monkeypatch.setattr(silence, "probe_duration", lambda p: 10.0)
+    monkeypatch.setattr(silence, "find_auto_editor", lambda: None)
+    res = silence.trim_silence(wav, tmp_path / "out.wav", log=lambda *a, **k: None)
+    assert res["applied"] is False and res["reason"] == "auto_editor_missing"
+    assert res["before_sec"] == 10.0 and res["output"] is None
+    assert not (tmp_path / "out.wav").exists()
+
+
+def test_silence_trim_runner_failure_and_no_saving_keep_original(tmp_path, monkeypatch):
+    wav = tmp_path / "in.wav"
+    wav.write_bytes(b"RIFF" + b"\x00" * 64)
+    monkeypatch.setattr(silence, "find_auto_editor", lambda: "/bin/false")
+    monkeypatch.setattr(silence, "probe_duration", lambda p: 10.0)
+
+    class _R:
+        returncode = 2
+        stdout = ""
+        stderr = "boom"
+
+    monkeypatch.setattr(silence.subprocess, "run", lambda *a, **k: _R())
+    res = silence.trim_silence(wav, tmp_path / "out1.wav", log=lambda *a, **k: None)
+    assert res["applied"] is False and res["reason"].startswith("auto_editor_failed")
+
+    out = tmp_path / "out2.wav"
+
+    def fake_run(cmd, **kw):
+        Path(cmd[cmd.index("-o") + 1]).write_bytes(b"RIFF" + b"\x00" * 2048)   # 결과는 원본과 같은 길이
+        return _R() if False else type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    monkeypatch.setattr(silence.subprocess, "run", fake_run)
+    # 입력 10.0s, 출력도 10.0s → 줄일 무음이 없어 원본 유지
+    monkeypatch.setattr(silence, "probe_duration", lambda p: 10.0)
+    res2 = silence.trim_silence(wav, out, log=lambda *a, **k: None)
+    assert res2["applied"] is False and res2["reason"] == "no_saving"
+
+    # 입력 10.0s, 출력 2.0s(원본의 40% 미만) → 말이 잘렸을 수 있어 원본 유지
+    calls = {"n": 0}
+
+    def probe(path):
+        calls["n"] += 1
+        return 10.0 if calls["n"] == 1 else 2.0
+
+    monkeypatch.setattr(silence, "probe_duration", probe)
+    res3 = silence.trim_silence(wav, out, log=lambda *a, **k: None)
+    assert res3["applied"] is False and res3["reason"] == "output_too_short"
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None or silence.find_auto_editor() is None,
+                    reason="ffmpeg 또는 auto-editor 없음")
+def test_silence_trim_real_wav_removes_only_long_gaps(tmp_path):
+    # 말 0.4s — 긴 쉼 1.2s — 말 0.4s — 짧은 쉼 0.15s — 말 0.4s — 긴 쉼 1.2s — 말 0.4s
+    wav = tmp_path / "in.wav"
+    segs = [(0.0, 0.4, 0.3), (1.6, 2.0, 0.3), (2.15, 2.55, 0.3), (3.75, 4.15, 0.3)]
+    _write_tone_wav(wav, segs, total=4.15)
+    res = silence.trim_silence(wav, tmp_path / "trimmed" / "out.wav", log=lambda *a, **k: None)
+    assert res["applied"] is True and res["reason"] == "ok"
+    assert res["before_sec"] == 4.15 and res["after_sec"] < res["before_sec"] - 1.0
+    # 말(톤) 네 구간은 모두 남아 있다 — 전체 발화 시간은 그대로, 사이 무음만 줄었다
+    x = verify.decode_mono(res["output"], config.FS)
+    fdb = verify.to_db(verify.rms_frames(x, config.FS, 10))
+    loud = fdb > -38.0
+    assert abs(float(loud.sum()) * 0.01 - 1.6) <= 0.1
+    islands: list[list[float]] = []
+    s = None
+    for i, v in enumerate(loud):
+        if v and s is None:
+            s = i
+        elif not v and s is not None:
+            islands.append([s * 0.01, i * 0.01])
+            s = None
+    if s is not None:
+        islands.append([s * 0.01, len(loud) * 0.01])
+    merged: list[list[float]] = []
+    for a, b in islands:
+        if merged and a - merged[-1][1] < 0.08:
+            merged[-1][1] = b
+        else:
+            merged.append([a, b])
+    assert len(merged) == 4 and all(0.3 <= b - a <= 0.5 for a, b in merged)
+    gaps = [merged[i + 1][0] - merged[i][1] for i in range(3)]
+    assert all(g >= 0.12 for g in gaps)                 # margin 0.12초 여유 — 말머리 안 잘림
+    assert 0.2 <= gaps[0] <= 0.45 and 0.2 <= gaps[2] <= 0.45   # 긴 쉼 두 곳이 줄었다
+    assert gaps[1] <= 0.3                                # 짧은 쉼(0.15s)은 그대로
+
+
+def test_pipeline_trims_silence_before_whisper_and_split(tmp_path, monkeypatch):
+    # 무음 컷은 Whisper 타이밍 추출 전에 적용돼 Whisper·split_cuts 모두 다듬어진 wav 를 받는다
+    _make_site(tmp_path)
+    script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
+    script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
+    monkeypatch.setattr(pipeline.script_gen, "generate_script",
+                        lambda post, comment_style_index=0, log=print: (script, script["_meta"]))
+
+    def fake_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+        shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
+        Path(out_wav).write_bytes(b"RIFF" + b"\x00" * 64)
+        return {"model": config.TTS_MODELS[0], "duration": 12.0, "elapsed": 1.0}
+
+    monkeypatch.setattr(pipeline.tts, "synthesize", fake_synth)
+
+    def fake_trim(wav, out_path, log=print, **kw):
+        Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(out_path).write_bytes(b"TRIMMED")
+        return {"applied": True, "input": str(wav), "output": str(out_path), "before_sec": 12.0,
+                "after_sec": 9.5, "removed_sec": 2.5, "reason": "ok"}
+
+    monkeypatch.setattr(pipeline.silence, "trim_silence", fake_trim)
+    seen: dict = {}
+
+    def fake_whisper(wav, prompt="", log=print, **kw):
+        seen.setdefault("whisper", []).append(str(wav))
+        return {"model": "fake", "text": "ok", "words": []}
+
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best", fake_whisper)
+    monkeypatch.setattr(pipeline.verify, "alignment_check",
+                        lambda texts, got, **kw: {"pass": True, "similarity": 1.0, "coverage": 1.0, "precision": 1.0,
+                                                  "omitted_count": 0, "omitted_chars": 0, "omitted_rate": 0.0,
+                                                  "extra_count": 0, "substituted_count": 0, "expected_chars": 10,
+                                                  "got_chars": 10, "cuts": [{"found_in_transcript": True}] * len(texts),
+                                                  "pass_omission_zero": True, "pass_similarity": True, "whisper_raw": got})
+
+    def fake_split(wav, wres, cuts, out_dir, log=print, **kw):
+        seen["split"] = str(wav)
+        scenes = [{"id": c["id"], "tts_text": c["tts_text"], "duration": 1.0,
+                   "wav": str(Path(out_dir) / f"{c['id']}.wav"),
+                   "steps": [{"lines": st["lines"], "cue": st["cue"], "hl": st["hl"], "start": 0.0, "end": 1.0}
+                             for st in c["steps"]]} for c in cuts]
+        rep = {"cut_checks": [{"id": c["id"], "dur_1.2x": 1.0, "tail_0.15s_rms_dbfs": -70.0, "head_0.15s_rms_dbfs": -70.0,
+                               "last_30ms_speech_dbfs": -60.0, "tail_pass": True, "head_pass": True, "decay_pass": True,
+                               "pass": True} for c in cuts],
+               "all_pass": True, "all_tail_pass": True, "all_head_pass": True, "all_decay_pass": True}
+        return {"atempo": 1.2, "scenes": scenes}, rep
+
+    monkeypatch.setattr(pipeline.verify, "split_cuts", fake_split)
+    monkeypatch.setattr(pipeline.render, "render_video",
+                        lambda script, meta, post, out_mp4, work_dir, log=print: {
+                            "mp4": str(out_mp4), "duration": 8.0, "bytes": 100, "width": 1080, "height": 1920, "frames": {}})
+
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
+                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+    assert report["status"] == "ok"
+    res = report["results"][0]
+    trim = res["attempts"][0]["trim"]
+    assert trim["applied"] is True and trim["removed_sec"] == 2.5
+    trimmed_path = str(tmp_path / "work" / "2026-12-27" / "a" / "trimmed" / "full_1.0x_try1.wav")
+    assert seen["whisper"] == [trimmed_path] and seen["split"] == trimmed_path
+    assert res["verify"]["silence_trim"]["applied"] is True
+    # 트림 결과는 재사용 대조 glob(full_1.0x_try*.wav)에 걸리지 않는다
+    src = json.loads((tmp_path / "work" / "2026-12-27" / "a" / "tts_source.json").read_text(encoding="utf-8"))
+    assert pipeline._reusable_wavs(tmp_path / "work" / "2026-12-27" / "a", src["tts_hash"])[0] == [
+        tmp_path / "work" / "2026-12-27" / "a" / "full_1.0x_try1.wav"]

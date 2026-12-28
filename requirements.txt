@@ -10,6 +10,11 @@ rapidfuzz==4.0.1
 jsonschema==4.26.0
 # 생콕 쇼츠 파이프라인 오디오/프레임 처리(scripts/shorts/render.py·verify.py) — 2026-12-27
 numpy==2.5.4
+# 생콕 쇼츠 자막 줄바꿈 품사 기반 분할(scripts/shorts/caption_lines.py, 오프라인·0토큰) — 2026-12-29
+kiwipiepy==0.26.0
+# 생콕 쇼츠 TTS 문장 사이 긴 무음 컷(scripts/shorts/silence.py → auto-editor CLI) — 2026-12-29
+# 휠 manylinux_2_38_x86_64: ubuntu-latest(24.04) OK · ffmpeg 는 shorts-publish.yml 이 설치
+auto-editor==31.13.0
 # 이슈 발굴 2단계: Google Trends 관련·급상승 질의(scripts/collectors/issue_trends.py) — 2026-12-27
 # 429·타임아웃·미설치 시 해당 키워드만 건너뛰는 안전 폴백 내장
 # (의존 requests·selenium; explore는 브라우저 실행 없이 동작)

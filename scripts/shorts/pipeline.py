@@ -5,6 +5,7 @@
   1) 당일 발행 리포트에서 글 선택(이미 업로드·당일 실패분 제외, 최대 1~2편)
   2) 대본 생성 — 무료 LLM 체인(writers/llm.py) → JSON 검증 → 아웃트로(구독·좋아요) 컷은 코드가 항상 덧붙임
   3) 무료 Gemini TTS(Zephyr, 1.0배속, 통짜 1회) — 429 면 flash-lite 폴백
+  3-1) auto-editor 로 문장 사이 긴 무음만 컷(margin 0.12s·-38dB, 미설치·실패 시 원본 유지) — Whisper·컷 분할 전
   4) 무료 Groq Whisper 전사 → 생략 0%·유사도 검증 → 컷 분할 + 끝 0.15초 무음(≤ -40dBFS) 체크 + atempo=1.20
      (실패 시 Whisper 재전사 1회 → TTS 재생성 최대 2회 시도, 그래도 실패하면 업로드 중단)
   5) 1080×1920 검은 배경 템플릿으로 조립 → mp4
@@ -32,12 +33,13 @@ if str(_THIS.parent) not in sys.path:
     sys.path.insert(0, str(_THIS.parent))
 
 try:
-    from . import config, posts, render, script_gen, state as shorts_state, tts, verify, whisper, youtube
+    from . import config, posts, render, script_gen, silence, state as shorts_state, tts, verify, whisper, youtube
 except ImportError:  # 스크립트로 직접 실행할 때
     import config  # type: ignore[no-redef]
     import posts  # type: ignore[no-redef]
     import render  # type: ignore[no-redef]
     import script_gen  # type: ignore[no-redef]
+    import silence  # type: ignore[no-redef]
     import state as shorts_state  # type: ignore[no-redef]
     import tts  # type: ignore[no-redef]
     import verify  # type: ignore[no-redef]
@@ -182,12 +184,21 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
             _write_json(work / "tts_source.json", {"tts_hash": tts_sha, "wav": wav.name, "model": tinfo.get("model")})
         att: dict = {"attempt": attempt, "tts_model": tinfo["model"], "tts_elapsed": tinfo.get("elapsed"),
                      "wav_duration": tinfo.get("duration")}
+        # TTS 1.0x 문장 사이 긴 무음만 정밀 제거(auto-editor) — Whisper 타이밍 추출·split_cuts 전에
+        # 적용해야 전사 시각·자막 싱크가 모두 다듬어진 오디오 기준으로 맞는다.
+        # 미설치·실패 시 원본 wav 그대로 사용(경고만 남김).
+        wav_sync = wav
+        if config.SILENCE_TRIM:
+            trim = silence.trim_silence(wav, work / "trimmed" / f"full_1.0x_try{attempt}.wav", log=log)
+            att["trim"] = {k: trim.get(k) for k in ("applied", "before_sec", "after_sec", "removed_sec", "reason")}
+            if trim.get("applied") and trim.get("output"):
+                wav_sync = Path(trim["output"])
         try:
-            wres = whisper.transcribe_best(wav, prompt=hint, log=log)
+            wres = whisper.transcribe_best(wav_sync, prompt=hint, log=log)
             align = verify.alignment_check(tts_texts, wres["text"])
             if not align["pass"]:
                 # Whisper 전사 흔들림일 수 있으니 같은 오디오로 한 번 더 전사해 본다
-                wres2 = whisper.transcribe_best(wav, prompt=hint, log=log)
+                wres2 = whisper.transcribe_best(wav_sync, prompt=hint, log=log)
                 align2 = verify.alignment_check(tts_texts, wres2["text"])
                 if align2["pass"] or align2["similarity"] > align["similarity"]:
                     wres, align = wres2, align2
@@ -206,7 +217,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
                 f"omitted={align['omitted_chars']} cuts={att['alignment']['cuts_found']}/{att['alignment']['cuts_total']}")
             continue
         try:
-            meta, cut_report = verify.split_cuts(wav, wres, script["cuts"], audio_dir, log=log)
+            meta, cut_report = verify.split_cuts(wav_sync, wres, script["cuts"], audio_dir, log=log)
         except verify.VerifyError as e:
             att["failure"] = "split: " + str(e)[:200]
             attempts.append(att)
@@ -224,7 +235,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
             continue
         attempts.append(att)
         chosen = {"meta": meta, "cut_report": cut_report, "tts_model": tinfo["model"],
-                  "whisper_model": wres["model"], "alignment": _align_brief(align)}
+                  "whisper_model": wres["model"], "alignment": _align_brief(align), "trim": att.get("trim")}
         break
 
     result["attempts"] = attempts
@@ -238,7 +249,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
     _write_json(work / "tts_meta.json", chosen["meta"])
     _write_json(work / "verify_report.json", {"alignment": chosen["alignment"], "audio": chosen["cut_report"]})
     result["verify"] = {"alignment": chosen["alignment"], "audio_models": {
-        "tts": chosen["tts_model"], "whisper": chosen["whisper_model"]}}
+        "tts": chosen["tts_model"], "whisper": chosen["whisper_model"]}, "silence_trim": chosen.get("trim")}
 
     # 3) 영상 조립
     out_mp4 = work / f"{slug}_shorts.mp4"
