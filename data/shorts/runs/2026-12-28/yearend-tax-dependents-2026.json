@@ -3,8 +3,97 @@
  "slug": "yearend-tax-dependents-2026",
  "section": "subsidy",
  "status": "failed",
- "started_at": "2026-12-28T21:41:02+09:00",
+ "started_at": "2026-12-28T21:58:24+09:00",
  "title": "부모님·배우자 부양가족 공제 150만원 조건과 중복공제 주의",
  "post_url": "https://koktip.com/subsidy/yearend-tax-dependents-2026/",
- "error": "script: ScriptGenerationError: 대본 생성 실패: banner 에 시선을 끄는 요소(숫자·기한·이득·경고·질문)가 없음: '중복 공제 가산세 폭탄 주의' — 가장 강한 숫자·기한·이득을 앞세운 훅 한 줄로 다시 쓰세요"
+ "script": {
+  "cuts": 7,
+  "title": "연말정산 부모님·배우자 150만 원 공제 조건과 중복 공제 피하는 법",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "attempts": 2,
+   "errors_seen": [
+    "youtube_title 과 banner 가 같은 말을 반복함('소득', '100만원', '넘으면') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요; 훅 점수 미달(37점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 48·궁금 24·짧음 100] — 첫 문장 '부모님 공제 올렸다가 나중에 가산세까지 토해낼 수 있습니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
+   ]
+  },
+  "hook": {
+   "text": "부모님 공제 올렸다가 나중에 가산세까지 토해내야 하는 거 아셨나요?",
+   "properties": {
+    "specificity": 34,
+    "address": 96,
+    "stakes": 48,
+    "curiosity": 42,
+    "brevity": 94
+   },
+   "verdict": 51,
+   "band": "WORKABLE",
+   "weakest": "specificity",
+   "formula": "질문",
+   "formula_hits": 2
+  }
+ },
+ "comment": {
+  "style": "next_topic",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n부양가족공제 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!"
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 13.1,
+   "wav_duration": 45.63,
+   "whisper_model": "whisper-large-v3",
+   "alignment": {
+    "similarity": 0.9953,
+    "similarity_min": 0.97,
+    "coverage": 0.9953,
+    "precision": 0.9953,
+    "omitted_count": 0,
+    "omitted_chars": 0,
+    "omitted_rate": 0.0,
+    "substituted_expected_chars": 1,
+    "extra_count": 0,
+    "substituted_count": 1,
+    "pass_omission_zero": false,
+    "pass_similarity": true,
+    "pass": false,
+    "expected_chars": 215,
+    "got_chars": 215,
+    "whisper_raw": "부모님공제올렸다가나중에가산세까지토해내야하는거아셨나요2026년귀속연말정산기본공제는대상자한명당연150만원입니다부모님은60세이상자녀는20세이하여야나이요건을충족합니다배우자와부양가족은연간소득금액이100만원이하여야합니다글로소득만있다면총급여500만원까지공제대상에들어갑니다다른가족과중복으로올리면가산세가붙으니반드시확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+    "cuts_found": 6,
+    "cuts_total": 7
+   },
+   "failure": "alignment"
+  },
+  {
+   "attempt": 2,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 11.3,
+   "wav_duration": 42.36,
+   "whisper_model": "whisper-large-v3",
+   "alignment": {
+    "similarity": 0.8443,
+    "similarity_min": 0.97,
+    "coverage": 0.7442,
+    "precision": 0.9756,
+    "omitted_count": 2,
+    "omitted_chars": 47,
+    "omitted_rate": 0.2186,
+    "substituted_expected_chars": 8,
+    "extra_count": 0,
+    "substituted_count": 1,
+    "pass_omission_zero": false,
+    "pass_similarity": false,
+    "pass": false,
+    "expected_chars": 215,
+    "got_chars": 164,
+    "whisper_raw": "부모님공제올렸다가나중에가산세까지토해내야하는거아셨나요2026년귀속연말정산기본공제는대상자한명당연150만원입니다부모님은60세이상자녀는20세이하여야나이요건을충족합니다배우자와부양가족은연간소득금액이100만원이하여야합니다근로소득만있다면총급여500만원까지공제대상에들어갑니다생활정보가필요하면구독과좋아요부탁드려요",
+    "cuts_found": 5,
+    "cuts_total": 7
+   },
+   "failure": "alignment"
+  }
+ ],
+ "error": "audio_verify_failed"
 }

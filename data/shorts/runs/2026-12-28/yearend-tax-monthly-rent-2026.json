@@ -2,9 +2,201 @@
  "date": "2026-12-28",
  "slug": "yearend-tax-monthly-rent-2026",
  "section": "subsidy",
- "status": "failed",
- "started_at": "2026-12-28T21:41:32+09:00",
+ "status": "uploaded",
+ "started_at": "2026-12-28T21:59:23+09:00",
  "title": "월세 세액공제 2026 총급여 8천만 원 이하 조건과 17% 환급 방법",
  "post_url": "https://koktip.com/subsidy/yearend-tax-monthly-rent-2026/",
- "error": "script: ScriptGenerationError: 대본 생성 실패: youtube_title 과 banner 가 같은 말을 반복함('최대', '170만원') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
+ "script": {
+  "cuts": 6,
+  "title": "총급여 8천만 원 이하 직장인 월세 17퍼센트 환급받는 법",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "attempts": 3,
+   "errors_seen": [
+    "youtube_title 과 banner 가 같은 말을 반복함('월세', '최대', '17') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요",
+    "banner 에 시선을 끄는 요소(숫자·기한·이득·경고·질문)가 없음: '월세 내고 있다면 꼭 확인하세요' — 가장 강한 숫자·기한·이득을 앞세운 훅 한 줄로 다시 쓰세요"
+   ]
+  },
+  "hook": {
+   "text": "총급여 8천만 원 이하라면 최대 170만 원 돌려받는 월세 세액공제 꼭 챙기세요.",
+   "properties": {
+    "specificity": 78,
+    "address": 96,
+    "stakes": 100,
+    "curiosity": 24,
+    "brevity": 64
+   },
+   "verdict": 53,
+   "band": "WORKABLE",
+   "weakest": "curiosity",
+   "formula": "숫자·금액",
+   "formula_hits": 1
+  }
+ },
+ "comment": {
+  "style": "check",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n월세세액공제, 오늘 처음 알았다면 댓글에 '확인' 한 번만 남겨 주세요!",
+  "status": "posted",
+  "comment_id": "Ugya_LvOhsZLcxQ5t7x4AaABAg"
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 11.9,
+   "wav_duration": 44.37,
+   "whisper_model": "whisper-large-v3",
+   "alignment": {
+    "similarity": 0.8148,
+    "similarity_min": 0.97,
+    "coverage": 0.7,
+    "precision": 0.9747,
+    "omitted_count": 2,
+    "omitted_chars": 58,
+    "omitted_rate": 0.2636,
+    "substituted_expected_chars": 8,
+    "extra_count": 0,
+    "substituted_count": 1,
+    "pass_omission_zero": false,
+    "pass_similarity": false,
+    "pass": false,
+    "expected_chars": 220,
+    "got_chars": 158,
+    "whisper_raw": "총급여8천만원이하라면최대170만원돌려받는월세세액공제꼭챙기세요2026년귀속월세세액공제는총급여8천만원이하무주택세대주가대상입니다총급여5500만원이하는17퍼센트초과부터8천만원이하는15퍼센트를공제받습니다계약서주소지와주민등록등본주소가같아야하며전입신고가필수입니다생활정보가필요하면생활콕에서확인하세요",
+    "cuts_found": 4,
+    "cuts_total": 6
+   },
+   "failure": "alignment"
+  },
+  {
+   "attempt": 2,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 11.9,
+   "wav_duration": 43.99,
+   "whisper_model": "whisper-large-v3",
+   "alignment": {
+    "similarity": 1.0,
+    "similarity_min": 0.97,
+    "coverage": 1.0,
+    "precision": 1.0,
+    "omitted_count": 0,
+    "omitted_chars": 0,
+    "omitted_rate": 0.0,
+    "substituted_expected_chars": 0,
+    "extra_count": 0,
+    "substituted_count": 0,
+    "pass_omission_zero": true,
+    "pass_similarity": true,
+    "pass": true,
+    "expected_chars": 220,
+    "got_chars": 220,
+    "whisper_raw": "총급여8천만원이하라면최대170만원돌려받는월세세액공제꼭챙기세요2026년귀속월세세액공제는총급여8천만원이하무주택세대주가대상입니다총급여5500만원이하는17퍼센트초과부터8천만원이하는15퍼센트를공제받습니다계약서주소지와주민등록등본주소가같아야하며전입신고가필수입니다집주인동의없이홈택스에서직접신청하거나5년이내경정청구로돌려받을수있습니다생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+    "cuts_found": 6,
+    "cuts_total": 6
+   },
+   "cuts": [
+    {
+     "id": "s1_hook",
+     "dur": 5.85,
+     "tail_db": -180.0,
+     "head_db": -85.6,
+     "decay_db": -58.5,
+     "pass": true
+    },
+    {
+     "id": "s2",
+     "dur": 5.735,
+     "tail_db": -180.0,
+     "head_db": -95.0,
+     "decay_db": -56.7,
+     "pass": true
+    },
+    {
+     "id": "s3",
+     "dur": 6.29,
+     "tail_db": -180.0,
+     "head_db": -66.1,
+     "decay_db": -59.9,
+     "pass": true
+    },
+    {
+     "id": "s4",
+     "dur": 4.757,
+     "tail_db": -180.0,
+     "head_db": -97.3,
+     "decay_db": -57.9,
+     "pass": true
+    },
+    {
+     "id": "s5",
+     "dur": 5.808,
+     "tail_db": -180.0,
+     "head_db": -78.4,
+     "decay_db": -63.5,
+     "pass": true
+    },
+    {
+     "id": "s6_outro",
+     "dur": 6.393,
+     "tail_db": -180.0,
+     "head_db": -74.0,
+     "decay_db": -32.7,
+     "pass": true
+    }
+   ]
+  }
+ ],
+ "verify": {
+  "alignment": {
+   "similarity": 1.0,
+   "similarity_min": 0.97,
+   "coverage": 1.0,
+   "precision": 1.0,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 0,
+   "extra_count": 0,
+   "substituted_count": 0,
+   "pass_omission_zero": true,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 220,
+   "got_chars": 220,
+   "whisper_raw": "총급여8천만원이하라면최대170만원돌려받는월세세액공제꼭챙기세요2026년귀속월세세액공제는총급여8천만원이하무주택세대주가대상입니다총급여5500만원이하는17퍼센트초과부터8천만원이하는15퍼센트를공제받습니다계약서주소지와주민등록등본주소가같아야하며전입신고가필수입니다집주인동의없이홈택스에서직접신청하거나5년이내경정청구로돌려받을수있습니다생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+   "cuts_found": 6,
+   "cuts_total": 6
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3"
+  }
+ },
+ "video": {
+  "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-monthly-rent-2026/yearend-tax-monthly-rent-2026_shorts.mp4",
+  "duration": 36.633,
+  "bytes": 4174942,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-monthly-rent-2026/frames/verify_hook.png",
+   "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-monthly-rent-2026/frames/verify_body.png"
+  }
+ },
+ "youtube": {
+  "title": "총급여 8천만 원 이하 직장인 월세 17퍼센트 환급받는 법 #Shorts",
+  "tags": [
+   "월세세액공제",
+   "연말정산",
+   "무주택세대주",
+   "경정청구",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "EFJaR8X3tTE",
+ "video_url": "https://youtube.com/shorts/EFJaR8X3tTE",
+ "upload_status": "processed"
 }

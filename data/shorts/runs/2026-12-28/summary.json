@@ -4,15 +4,14 @@
   "2026-12-28",
   "2026-12-27"
  ],
- "started_at": "2026-12-28T21:39:54+09:00",
- "count_requested": 6,
+ "started_at": "2026-12-28T21:48:56+09:00",
+ "count_requested": 5,
  "selected": [
   "issue-brief-2026-12-28",
   "finance-brief-2026-12-28",
   "yearend-tax-card-ratio-2026",
   "yearend-tax-dependents-2026",
-  "yearend-tax-monthly-rent-2026",
-  "yearend-tax-pension-irp-2026"
+  "yearend-tax-monthly-rent-2026"
  ],
  "results": [
   {
@@ -20,98 +19,66 @@
    "slug": "issue-brief-2026-12-28",
    "section": "trend",
    "status": "failed",
-   "started_at": "2026-12-28T21:39:54+09:00",
+   "started_at": "2026-12-28T21:48:56+09:00",
    "title": "배민 상품권 등록 방법과 신세계 현대 백화점 온라인 사용처",
    "post_url": "https://koktip.com/trend/issue-brief-2026-12-28/",
-   "error": "script: ScriptGenerationError: 대본 생성 실패: 훅 점수 미달(44점 < 45점, 약점 stakes) — 첫 문장 '아직도 상품권 그냥 쓰고 계신가요?' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지나면 사라지는'처럼 안 챙겼을 때 잃는 것을 말하세요"
+   "error": "script: ScriptGenerationError: 대본 생성 실패: youtube_title 과 banner 가 같은 말을 반복함('14퍼센트') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
   },
   {
    "date": "2026-12-28",
    "slug": "finance-brief-2026-12-28",
    "section": "trend",
    "status": "failed",
-   "started_at": "2026-12-28T21:40:15+09:00",
+   "started_at": "2026-12-28T21:49:33+09:00",
    "title": "2027년 통화신용정책 운영방향 및 금융 세정 지원 확인",
    "post_url": "https://koktip.com/trend/finance-brief-2026-12-28/",
-   "error": "script: ScriptGenerationError: 대본 생성 실패: youtube_title 과 banner 가 같은 말을 반복함('재해', '피해', '세금') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요; 훅 점수 미달(42점 < 45점, 약점 stakes) — 첫 문장 '재해 피해 입으셨나요?' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지나면 사라지는'처럼 안 챙겼을 때 잃는 것을 말하세요"
+   "error": "script: ScriptGenerationError: 대본 생성 실패: youtube_title 과 banner 가 같은 말을 반복함('경제', '정책', '3가지') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
   },
   {
    "date": "2026-12-28",
    "slug": "yearend-tax-card-ratio-2026",
    "section": "subsidy",
-   "status": "failed",
-   "started_at": "2026-12-28T21:40:43+09:00",
+   "status": "uploaded",
+   "started_at": "2026-12-28T21:57:06+09:00",
    "title": "신용카드·체크카드 25% 황금비율…소득공제 계산과 2026 한도",
    "post_url": "https://koktip.com/subsidy/yearend-tax-card-ratio-2026/",
-   "error": "script: ScriptGenerationError: 대본 생성 실패: youtube_title 과 banner 가 같은 말을 반복함('신용카드', '2배', '늘리') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요; 훅 점수 미달(44점 < 45점, 약점 stakes) — 첫 문장 '아직도 신용카드만 쓰고 계신가요?' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지나면 사라지는'처럼 안 챙겼을 때 잃는 것을 말하세요"
-  },
-  {
-   "date": "2026-12-28",
-   "slug": "yearend-tax-dependents-2026",
-   "section": "subsidy",
-   "status": "failed",
-   "started_at": "2026-12-28T21:41:02+09:00",
-   "title": "부모님·배우자 부양가족 공제 150만원 조건과 중복공제 주의",
-   "post_url": "https://koktip.com/subsidy/yearend-tax-dependents-2026/",
-   "error": "script: ScriptGenerationError: 대본 생성 실패: banner 에 시선을 끄는 요소(숫자·기한·이득·경고·질문)가 없음: '중복 공제 가산세 폭탄 주의' — 가장 강한 숫자·기한·이득을 앞세운 훅 한 줄로 다시 쓰세요"
-  },
-  {
-   "date": "2026-12-28",
-   "slug": "yearend-tax-monthly-rent-2026",
-   "section": "subsidy",
-   "status": "failed",
-   "started_at": "2026-12-28T21:41:32+09:00",
-   "title": "월세 세액공제 2026 총급여 8천만 원 이하 조건과 17% 환급 방법",
-   "post_url": "https://koktip.com/subsidy/yearend-tax-monthly-rent-2026/",
-   "error": "script: ScriptGenerationError: 대본 생성 실패: youtube_title 과 banner 가 같은 말을 반복함('최대', '170만원') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
-  },
-  {
-   "date": "2026-12-28",
-   "slug": "yearend-tax-pension-irp-2026",
-   "section": "subsidy",
-   "status": "uploaded",
-   "started_at": "2026-12-28T21:41:55+09:00",
-   "title": "연금저축·IRP 900만원 세액공제 12월 31일 마감, 환급액 비교",
-   "post_url": "https://koktip.com/subsidy/yearend-tax-pension-irp-2026/",
    "script": {
     "cuts": 7,
-    "title": "연금저축 IRP 900만 원 채우면 148만 원 돌려받는 법",
+    "title": "2026년 카드 소득공제! 연봉 25%까진 신용카드 그 뒤엔 체크카드 쓰세요",
     "llm": {
      "provider": "gemini",
      "model": "gemini-3-flash-preview",
-     "attempts": 2,
-     "errors_seen": [
-      "youtube_title 과 banner 가 같은 말을 반복함('148만원') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
-     ]
+     "attempts": 1,
+     "errors_seen": []
     },
     "hook": {
-     "text": "12월 31일 지나면 못 받는 돈이 최대 148만 원이나 됩니다.",
+     "text": "카드 쓰는 법만 바꿔도 212만 원 더 돌려받을 수 있습니다.",
      "properties": {
-      "specificity": 100,
+      "specificity": 56,
       "address": 26,
-      "stakes": 100,
+      "stakes": 88,
       "curiosity": 24,
       "brevity": 100
      },
-     "verdict": 52,
+     "verdict": 45,
      "band": "WORKABLE",
      "weakest": "curiosity",
-     "formula": "기한·마감",
-     "formula_hits": 2
+     "formula": "숫자·금액",
+     "formula_hits": 1
     }
    },
    "comment": {
-    "style": "check",
-    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n연금계좌 세액공제 챙기셨나요? 이미 알고 계셨다면 '알고 있었어요' 한 줄 부탁드려요!",
+    "style": "experience",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n여러분은 카드 소득공제 어떻게 하고 계세요? 실제 경험을 댓글로 알려 주세요!",
     "status": "posted",
-    "comment_id": "UgwRdwt62ziR4pSSZwZ4AaABAg"
+    "comment_id": "UgyKRpvBfrxFv2jAtPt4AaABAg"
    },
    "attempts": [
     {
      "attempt": 1,
      "tts_model": "gemini-3.8-flash-tts",
-     "tts_elapsed": 12.4,
-     "wav_duration": 45.79,
+     "tts_elapsed": 11.5,
+     "wav_duration": 43.99,
      "whisper_model": "whisper-large-v3",
      "alignment": {
       "similarity": 1.0,
@@ -127,153 +94,67 @@
       "pass_omission_zero": true,
       "pass_similarity": true,
       "pass": true,
-      "expected_chars": 229,
-      "got_chars": 229,
-      "whisper_raw": "12월31일지나면못받는돈이최대148만원이나됩니다연금저축600만원에아이알피300만원을더해900만원까지인정되는데요연봉5500만원이하라면165퍼센트넘으면132퍼센트를돌려받습니다여러은행에나눠만들어도전체합계900만원한도라는점꼭기억하세요31일오후4시에마감하는곳이많으니미리입금하는게안전합니다중도에해지하면받은혜택다시다뱉어내야하니여윳돈으로만넣으세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+      "expected_chars": 216,
+      "got_chars": 216,
+      "whisper_raw": "카드쓰는법만바꿔도212만원더돌려받을수있습니다우선연봉의25퍼센트까지는혜택이많은신용카드를먼저쓰세요25퍼센트문턱을넘었다면공제율이2배인체크카드로갈아타야합니다전통시장과대중교통은40퍼센트나깎아주니까적극활용하세요2026년부터는자녀가있다면공제한도가1명당50만원씩더늘어납니다지금바로카드사용액확인하고황금비율로결제수단을바꿔보세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
       "cuts_found": 7,
       "cuts_total": 7
      },
      "cuts": [
       {
        "id": "s1_hook",
-       "dur": 4.441,
+       "dur": 4.307,
        "tail_db": -180.0,
-       "head_db": -80.0,
-       "decay_db": -62.8,
+       "head_db": -100.5,
+       "decay_db": -53.9,
        "pass": true
       },
       {
        "id": "s2",
-       "dur": 5.182,
+       "dur": 4.726,
        "tail_db": -180.0,
-       "head_db": -83.5,
-       "decay_db": -67.4,
+       "head_db": -64.1,
+       "decay_db": -66.7,
        "pass": true
       },
       {
        "id": "s3",
-       "dur": 5.86,
+       "dur": 4.882,
        "tail_db": -180.0,
-       "head_db": -88.8,
-       "decay_db": -56.9,
+       "head_db": -69.7,
+       "decay_db": -57.9,
        "pass": true
       },
       {
        "id": "s4",
-       "dur": 4.933,
+       "dur": 4.157,
        "tail_db": -180.0,
-       "head_db": -76.8,
-       "decay_db": -62.1,
+       "head_db": -66.3,
+       "decay_db": -50.3,
        "pass": true
       },
       {
        "id": "s5",
-       "dur": 4.333,
+       "dur": 5.674,
        "tail_db": -180.0,
-       "head_db": -74.9,
-       "decay_db": -73.5,
+       "head_db": -82.6,
+       "decay_db": -69.1,
        "pass": true
       },
       {
        "id": "s6",
-       "dur": 4.777,
+       "dur": 4.307,
        "tail_db": -180.0,
-       "head_db": -75.0,
-       "decay_db": -65.6,
+       "head_db": -86.3,
+       "decay_db": -64.8,
        "pass": true
       },
       {
        "id": "s7_outro",
-       "dur": 6.575,
+       "dur": 6.973,
        "tail_db": -180.0,
-       "head_db": -73.8,
-       "decay_db": -29.2,
-       "pass": false
-      }
-     ],
-     "failure": "tail_clip"
-    },
-    {
-     "attempt": 2,
-     "tts_model": "gemini-3.8-flash-tts",
-     "tts_elapsed": 12.4,
-     "wav_duration": 46.87,
-     "whisper_model": "whisper-large-v3",
-     "alignment": {
-      "similarity": 1.0,
-      "similarity_min": 0.97,
-      "coverage": 1.0,
-      "precision": 1.0,
-      "omitted_count": 0,
-      "omitted_chars": 0,
-      "omitted_rate": 0.0,
-      "substituted_expected_chars": 0,
-      "extra_count": 0,
-      "substituted_count": 0,
-      "pass_omission_zero": true,
-      "pass_similarity": true,
-      "pass": true,
-      "expected_chars": 229,
-      "got_chars": 229,
-      "whisper_raw": "12월31일지나면못받는돈이최대148만원이나됩니다연금저축600만원에아이알피300만원을더해900만원까지인정되는데요연봉5500만원이하라면165퍼센트넘으면132퍼센트를돌려받습니다여러은행에나눠만들어도전체합계900만원한도라는점꼭기억하세요31일오후4시에마감하는곳이많으니미리입금하는게안전합니다중도에해지하면받은혜택다시다뱉어내야하니여윳돈으로만넣으세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
-      "cuts_found": 7,
-      "cuts_total": 7
-     },
-     "cuts": [
-      {
-       "id": "s1_hook",
-       "dur": 4.7,
-       "tail_db": -180.0,
-       "head_db": -69.1,
-       "decay_db": -54.3,
-       "pass": true
-      },
-      {
-       "id": "s2",
-       "dur": 5.073,
-       "tail_db": -180.0,
-       "head_db": -101.9,
-       "decay_db": -63.9,
-       "pass": true
-      },
-      {
-       "id": "s3",
-       "dur": 6.01,
-       "tail_db": -180.0,
-       "head_db": -66.2,
-       "decay_db": -68.6,
-       "pass": true
-      },
-      {
-       "id": "s4",
-       "dur": 4.824,
-       "tail_db": -180.0,
-       "head_db": -86.8,
-       "decay_db": -59.3,
-       "pass": true
-      },
-      {
-       "id": "s5",
-       "dur": 4.301,
-       "tail_db": -180.0,
-       "head_db": -74.3,
-       "decay_db": -67.2,
-       "pass": true
-      },
-      {
-       "id": "s6",
-       "dur": 4.441,
-       "tail_db": -180.0,
-       "head_db": -77.5,
-       "decay_db": -59.5,
-       "pass": true
-      },
-      {
-       "id": "s7_outro",
-       "dur": 6.683,
-       "tail_db": -180.0,
-       "head_db": -73.9,
-       "decay_db": -34.1,
+       "head_db": -72.9,
+       "decay_db": -35.6,
        "pass": true
       }
      ]
@@ -294,9 +175,9 @@
      "pass_omission_zero": true,
      "pass_similarity": true,
      "pass": true,
-     "expected_chars": 229,
-     "got_chars": 229,
-     "whisper_raw": "12월31일지나면못받는돈이최대148만원이나됩니다연금저축600만원에아이알피300만원을더해900만원까지인정되는데요연봉5500만원이하라면165퍼센트넘으면132퍼센트를돌려받습니다여러은행에나눠만들어도전체합계900만원한도라는점꼭기억하세요31일오후4시에마감하는곳이많으니미리입금하는게안전합니다중도에해지하면받은혜택다시다뱉어내야하니여윳돈으로만넣으세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+     "expected_chars": 216,
+     "got_chars": 216,
+     "whisper_raw": "카드쓰는법만바꿔도212만원더돌려받을수있습니다우선연봉의25퍼센트까지는혜택이많은신용카드를먼저쓰세요25퍼센트문턱을넘었다면공제율이2배인체크카드로갈아타야합니다전통시장과대중교통은40퍼센트나깎아주니까적극활용하세요2026년부터는자녀가있다면공제한도가1명당50만원씩더늘어납니다지금바로카드사용액확인하고황금비율로결제수단을바꿔보세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
      "cuts_found": 7,
      "cuts_total": 7
     },
@@ -306,35 +187,336 @@
     }
    },
    "video": {
-    "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-pension-irp-2026/yearend-tax-pension-irp-2026_shorts.mp4",
-    "duration": 37.992,
-    "bytes": 4534644,
+    "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-card-ratio-2026/yearend-tax-card-ratio-2026_shorts.mp4",
+    "duration": 36.986,
+    "bytes": 4240498,
     "width": 1080,
     "height": 1920,
     "frames": {
-     "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-pension-irp-2026/frames/verify_hook.png",
-     "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-pension-irp-2026/frames/verify_body.png"
+     "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-card-ratio-2026/frames/verify_hook.png",
+     "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-card-ratio-2026/frames/verify_body.png"
     }
    },
    "youtube": {
-    "title": "연금저축 IRP 900만 원 채우면 148만 원 돌려받는 법 #Shorts",
+    "title": "2026년 카드 소득공제! 연봉 25%까진 신용카드 그 뒤엔 체크카드 쓰세요 #Shorts",
     "tags": [
-     "연금계좌 세액공제",
-     "연금저축",
-     "IRP",
-     "세액공제",
+     "카드 소득공제",
      "연말정산",
-     "절세혜택",
+     "소득공제",
+     "신용카드",
+     "체크카드",
+     "2026년",
      "생활콕",
      "생콕",
      "Shorts"
     ]
    },
-   "video_id": "Kdl8g_eSJbA",
-   "video_url": "https://youtube.com/shorts/Kdl8g_eSJbA",
+   "video_id": "o0O7xRP4Dm8",
+   "video_url": "https://youtube.com/shorts/o0O7xRP4Dm8",
+   "upload_status": "processed"
+  },
+  {
+   "date": "2026-12-28",
+   "slug": "yearend-tax-dependents-2026",
+   "section": "subsidy",
+   "status": "failed",
+   "started_at": "2026-12-28T21:58:24+09:00",
+   "title": "부모님·배우자 부양가족 공제 150만원 조건과 중복공제 주의",
+   "post_url": "https://koktip.com/subsidy/yearend-tax-dependents-2026/",
+   "script": {
+    "cuts": 7,
+    "title": "연말정산 부모님·배우자 150만 원 공제 조건과 중복 공제 피하는 법",
+    "llm": {
+     "provider": "gemini",
+     "model": "gemini-3.5-flash-lite",
+     "attempts": 2,
+     "errors_seen": [
+      "youtube_title 과 banner 가 같은 말을 반복함('소득', '100만원', '넘으면') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요; 훅 점수 미달(37점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 48·궁금 24·짧음 100] — 첫 문장 '부모님 공제 올렸다가 나중에 가산세까지 토해낼 수 있습니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
+     ]
+    },
+    "hook": {
+     "text": "부모님 공제 올렸다가 나중에 가산세까지 토해내야 하는 거 아셨나요?",
+     "properties": {
+      "specificity": 34,
+      "address": 96,
+      "stakes": 48,
+      "curiosity": 42,
+      "brevity": 94
+     },
+     "verdict": 51,
+     "band": "WORKABLE",
+     "weakest": "specificity",
+     "formula": "질문",
+     "formula_hits": 2
+    }
+   },
+   "comment": {
+    "style": "next_topic",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n부양가족공제 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!"
+   },
+   "attempts": [
+    {
+     "attempt": 1,
+     "tts_model": "gemini-3.8-flash-tts",
+     "tts_elapsed": 13.1,
+     "wav_duration": 45.63,
+     "whisper_model": "whisper-large-v3",
+     "alignment": {
+      "similarity": 0.9953,
+      "similarity_min": 0.97,
+      "coverage": 0.9953,
+      "precision": 0.9953,
+      "omitted_count": 0,
+      "omitted_chars": 0,
+      "omitted_rate": 0.0,
+      "substituted_expected_chars": 1,
+      "extra_count": 0,
+      "substituted_count": 1,
+      "pass_omission_zero": false,
+      "pass_similarity": true,
+      "pass": false,
+      "expected_chars": 215,
+      "got_chars": 215,
+      "whisper_raw": "부모님공제올렸다가나중에가산세까지토해내야하는거아셨나요2026년귀속연말정산기본공제는대상자한명당연150만원입니다부모님은60세이상자녀는20세이하여야나이요건을충족합니다배우자와부양가족은연간소득금액이100만원이하여야합니다글로소득만있다면총급여500만원까지공제대상에들어갑니다다른가족과중복으로올리면가산세가붙으니반드시확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+      "cuts_found": 6,
+      "cuts_total": 7
+     },
+     "failure": "alignment"
+    },
+    {
+     "attempt": 2,
+     "tts_model": "gemini-3.8-flash-tts",
+     "tts_elapsed": 11.3,
+     "wav_duration": 42.36,
+     "whisper_model": "whisper-large-v3",
+     "alignment": {
+      "similarity": 0.8443,
+      "similarity_min": 0.97,
+      "coverage": 0.7442,
+      "precision": 0.9756,
+      "omitted_count": 2,
+      "omitted_chars": 47,
+      "omitted_rate": 0.2186,
+      "substituted_expected_chars": 8,
+      "extra_count": 0,
+      "substituted_count": 1,
+      "pass_omission_zero": false,
+      "pass_similarity": false,
+      "pass": false,
+      "expected_chars": 215,
+      "got_chars": 164,
+      "whisper_raw": "부모님공제올렸다가나중에가산세까지토해내야하는거아셨나요2026년귀속연말정산기본공제는대상자한명당연150만원입니다부모님은60세이상자녀는20세이하여야나이요건을충족합니다배우자와부양가족은연간소득금액이100만원이하여야합니다근로소득만있다면총급여500만원까지공제대상에들어갑니다생활정보가필요하면구독과좋아요부탁드려요",
+      "cuts_found": 5,
+      "cuts_total": 7
+     },
+     "failure": "alignment"
+    }
+   ],
+   "error": "audio_verify_failed"
+  },
+  {
+   "date": "2026-12-28",
+   "slug": "yearend-tax-monthly-rent-2026",
+   "section": "subsidy",
+   "status": "uploaded",
+   "started_at": "2026-12-28T21:59:23+09:00",
+   "title": "월세 세액공제 2026 총급여 8천만 원 이하 조건과 17% 환급 방법",
+   "post_url": "https://koktip.com/subsidy/yearend-tax-monthly-rent-2026/",
+   "script": {
+    "cuts": 6,
+    "title": "총급여 8천만 원 이하 직장인 월세 17퍼센트 환급받는 법",
+    "llm": {
+     "provider": "gemini",
+     "model": "gemini-3.5-flash-lite",
+     "attempts": 3,
+     "errors_seen": [
+      "youtube_title 과 banner 가 같은 말을 반복함('월세', '최대', '17') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요",
+      "banner 에 시선을 끄는 요소(숫자·기한·이득·경고·질문)가 없음: '월세 내고 있다면 꼭 확인하세요' — 가장 강한 숫자·기한·이득을 앞세운 훅 한 줄로 다시 쓰세요"
+     ]
+    },
+    "hook": {
+     "text": "총급여 8천만 원 이하라면 최대 170만 원 돌려받는 월세 세액공제 꼭 챙기세요.",
+     "properties": {
+      "specificity": 78,
+      "address": 96,
+      "stakes": 100,
+      "curiosity": 24,
+      "brevity": 64
+     },
+     "verdict": 53,
+     "band": "WORKABLE",
+     "weakest": "curiosity",
+     "formula": "숫자·금액",
+     "formula_hits": 1
+    }
+   },
+   "comment": {
+    "style": "check",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n월세세액공제, 오늘 처음 알았다면 댓글에 '확인' 한 번만 남겨 주세요!",
+    "status": "posted",
+    "comment_id": "Ugya_LvOhsZLcxQ5t7x4AaABAg"
+   },
+   "attempts": [
+    {
+     "attempt": 1,
+     "tts_model": "gemini-3.8-flash-tts",
+     "tts_elapsed": 11.9,
+     "wav_duration": 44.37,
+     "whisper_model": "whisper-large-v3",
+     "alignment": {
+      "similarity": 0.8148,
+      "similarity_min": 0.97,
+      "coverage": 0.7,
+      "precision": 0.9747,
+      "omitted_count": 2,
+      "omitted_chars": 58,
+      "omitted_rate": 0.2636,
+      "substituted_expected_chars": 8,
+      "extra_count": 0,
+      "substituted_count": 1,
+      "pass_omission_zero": false,
+      "pass_similarity": false,
+      "pass": false,
+      "expected_chars": 220,
+      "got_chars": 158,
+      "whisper_raw": "총급여8천만원이하라면최대170만원돌려받는월세세액공제꼭챙기세요2026년귀속월세세액공제는총급여8천만원이하무주택세대주가대상입니다총급여5500만원이하는17퍼센트초과부터8천만원이하는15퍼센트를공제받습니다계약서주소지와주민등록등본주소가같아야하며전입신고가필수입니다생활정보가필요하면생활콕에서확인하세요",
+      "cuts_found": 4,
+      "cuts_total": 6
+     },
+     "failure": "alignment"
+    },
+    {
+     "attempt": 2,
+     "tts_model": "gemini-3.8-flash-tts",
+     "tts_elapsed": 11.9,
+     "wav_duration": 43.99,
+     "whisper_model": "whisper-large-v3",
+     "alignment": {
+      "similarity": 1.0,
+      "similarity_min": 0.97,
+      "coverage": 1.0,
+      "precision": 1.0,
+      "omitted_count": 0,
+      "omitted_chars": 0,
+      "omitted_rate": 0.0,
+      "substituted_expected_chars": 0,
+      "extra_count": 0,
+      "substituted_count": 0,
+      "pass_omission_zero": true,
+      "pass_similarity": true,
+      "pass": true,
+      "expected_chars": 220,
+      "got_chars": 220,
+      "whisper_raw": "총급여8천만원이하라면최대170만원돌려받는월세세액공제꼭챙기세요2026년귀속월세세액공제는총급여8천만원이하무주택세대주가대상입니다총급여5500만원이하는17퍼센트초과부터8천만원이하는15퍼센트를공제받습니다계약서주소지와주민등록등본주소가같아야하며전입신고가필수입니다집주인동의없이홈택스에서직접신청하거나5년이내경정청구로돌려받을수있습니다생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+      "cuts_found": 6,
+      "cuts_total": 6
+     },
+     "cuts": [
+      {
+       "id": "s1_hook",
+       "dur": 5.85,
+       "tail_db": -180.0,
+       "head_db": -85.6,
+       "decay_db": -58.5,
+       "pass": true
+      },
+      {
+       "id": "s2",
+       "dur": 5.735,
+       "tail_db": -180.0,
+       "head_db": -95.0,
+       "decay_db": -56.7,
+       "pass": true
+      },
+      {
+       "id": "s3",
+       "dur": 6.29,
+       "tail_db": -180.0,
+       "head_db": -66.1,
+       "decay_db": -59.9,
+       "pass": true
+      },
+      {
+       "id": "s4",
+       "dur": 4.757,
+       "tail_db": -180.0,
+       "head_db": -97.3,
+       "decay_db": -57.9,
+       "pass": true
+      },
+      {
+       "id": "s5",
+       "dur": 5.808,
+       "tail_db": -180.0,
+       "head_db": -78.4,
+       "decay_db": -63.5,
+       "pass": true
+      },
+      {
+       "id": "s6_outro",
+       "dur": 6.393,
+       "tail_db": -180.0,
+       "head_db": -74.0,
+       "decay_db": -32.7,
+       "pass": true
+      }
+     ]
+    }
+   ],
+   "verify": {
+    "alignment": {
+     "similarity": 1.0,
+     "similarity_min": 0.97,
+     "coverage": 1.0,
+     "precision": 1.0,
+     "omitted_count": 0,
+     "omitted_chars": 0,
+     "omitted_rate": 0.0,
+     "substituted_expected_chars": 0,
+     "extra_count": 0,
+     "substituted_count": 0,
+     "pass_omission_zero": true,
+     "pass_similarity": true,
+     "pass": true,
+     "expected_chars": 220,
+     "got_chars": 220,
+     "whisper_raw": "총급여8천만원이하라면최대170만원돌려받는월세세액공제꼭챙기세요2026년귀속월세세액공제는총급여8천만원이하무주택세대주가대상입니다총급여5500만원이하는17퍼센트초과부터8천만원이하는15퍼센트를공제받습니다계약서주소지와주민등록등본주소가같아야하며전입신고가필수입니다집주인동의없이홈택스에서직접신청하거나5년이내경정청구로돌려받을수있습니다생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+     "cuts_found": 6,
+     "cuts_total": 6
+    },
+    "audio_models": {
+     "tts": "gemini-3.8-flash-tts",
+     "whisper": "whisper-large-v3"
+    }
+   },
+   "video": {
+    "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-monthly-rent-2026/yearend-tax-monthly-rent-2026_shorts.mp4",
+    "duration": 36.633,
+    "bytes": 4174942,
+    "width": 1080,
+    "height": 1920,
+    "frames": {
+     "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-monthly-rent-2026/frames/verify_hook.png",
+     "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-monthly-rent-2026/frames/verify_body.png"
+    }
+   },
+   "youtube": {
+    "title": "총급여 8천만 원 이하 직장인 월세 17퍼센트 환급받는 법 #Shorts",
+    "tags": [
+     "월세세액공제",
+     "연말정산",
+     "무주택세대주",
+     "경정청구",
+     "생활콕",
+     "생콕",
+     "Shorts"
+    ]
+   },
+   "video_id": "EFJaR8X3tTE",
+   "video_url": "https://youtube.com/shorts/EFJaR8X3tTE",
    "upload_status": "processed"
   }
  ],
  "status": "partial",
- "finished_at": "2026-12-28T21:44:14+09:00"
+ "finished_at": "2026-12-28T22:01:41+09:00"
 }

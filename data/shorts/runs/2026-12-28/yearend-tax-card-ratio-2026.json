@@ -2,9 +2,180 @@
  "date": "2026-12-28",
  "slug": "yearend-tax-card-ratio-2026",
  "section": "subsidy",
- "status": "failed",
- "started_at": "2026-12-28T21:40:43+09:00",
+ "status": "uploaded",
+ "started_at": "2026-12-28T21:57:06+09:00",
  "title": "신용카드·체크카드 25% 황금비율…소득공제 계산과 2026 한도",
  "post_url": "https://koktip.com/subsidy/yearend-tax-card-ratio-2026/",
- "error": "script: ScriptGenerationError: 대본 생성 실패: youtube_title 과 banner 가 같은 말을 반복함('신용카드', '2배', '늘리') — 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요; 훅 점수 미달(44점 < 45점, 약점 stakes) — 첫 문장 '아직도 신용카드만 쓰고 계신가요?' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지나면 사라지는'처럼 안 챙겼을 때 잃는 것을 말하세요"
+ "script": {
+  "cuts": 7,
+  "title": "2026년 카드 소득공제! 연봉 25%까진 신용카드 그 뒤엔 체크카드 쓰세요",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3-flash-preview",
+   "attempts": 1,
+   "errors_seen": []
+  },
+  "hook": {
+   "text": "카드 쓰는 법만 바꿔도 212만 원 더 돌려받을 수 있습니다.",
+   "properties": {
+    "specificity": 56,
+    "address": 26,
+    "stakes": 88,
+    "curiosity": 24,
+    "brevity": 100
+   },
+   "verdict": 45,
+   "band": "WORKABLE",
+   "weakest": "curiosity",
+   "formula": "숫자·금액",
+   "formula_hits": 1
+  }
+ },
+ "comment": {
+  "style": "experience",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n여러분은 카드 소득공제 어떻게 하고 계세요? 실제 경험을 댓글로 알려 주세요!",
+  "status": "posted",
+  "comment_id": "UgyKRpvBfrxFv2jAtPt4AaABAg"
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 11.5,
+   "wav_duration": 43.99,
+   "whisper_model": "whisper-large-v3",
+   "alignment": {
+    "similarity": 1.0,
+    "similarity_min": 0.97,
+    "coverage": 1.0,
+    "precision": 1.0,
+    "omitted_count": 0,
+    "omitted_chars": 0,
+    "omitted_rate": 0.0,
+    "substituted_expected_chars": 0,
+    "extra_count": 0,
+    "substituted_count": 0,
+    "pass_omission_zero": true,
+    "pass_similarity": true,
+    "pass": true,
+    "expected_chars": 216,
+    "got_chars": 216,
+    "whisper_raw": "카드쓰는법만바꿔도212만원더돌려받을수있습니다우선연봉의25퍼센트까지는혜택이많은신용카드를먼저쓰세요25퍼센트문턱을넘었다면공제율이2배인체크카드로갈아타야합니다전통시장과대중교통은40퍼센트나깎아주니까적극활용하세요2026년부터는자녀가있다면공제한도가1명당50만원씩더늘어납니다지금바로카드사용액확인하고황금비율로결제수단을바꿔보세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+    "cuts_found": 7,
+    "cuts_total": 7
+   },
+   "cuts": [
+    {
+     "id": "s1_hook",
+     "dur": 4.307,
+     "tail_db": -180.0,
+     "head_db": -100.5,
+     "decay_db": -53.9,
+     "pass": true
+    },
+    {
+     "id": "s2",
+     "dur": 4.726,
+     "tail_db": -180.0,
+     "head_db": -64.1,
+     "decay_db": -66.7,
+     "pass": true
+    },
+    {
+     "id": "s3",
+     "dur": 4.882,
+     "tail_db": -180.0,
+     "head_db": -69.7,
+     "decay_db": -57.9,
+     "pass": true
+    },
+    {
+     "id": "s4",
+     "dur": 4.157,
+     "tail_db": -180.0,
+     "head_db": -66.3,
+     "decay_db": -50.3,
+     "pass": true
+    },
+    {
+     "id": "s5",
+     "dur": 5.674,
+     "tail_db": -180.0,
+     "head_db": -82.6,
+     "decay_db": -69.1,
+     "pass": true
+    },
+    {
+     "id": "s6",
+     "dur": 4.307,
+     "tail_db": -180.0,
+     "head_db": -86.3,
+     "decay_db": -64.8,
+     "pass": true
+    },
+    {
+     "id": "s7_outro",
+     "dur": 6.973,
+     "tail_db": -180.0,
+     "head_db": -72.9,
+     "decay_db": -35.6,
+     "pass": true
+    }
+   ]
+  }
+ ],
+ "verify": {
+  "alignment": {
+   "similarity": 1.0,
+   "similarity_min": 0.97,
+   "coverage": 1.0,
+   "precision": 1.0,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 0,
+   "extra_count": 0,
+   "substituted_count": 0,
+   "pass_omission_zero": true,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 216,
+   "got_chars": 216,
+   "whisper_raw": "카드쓰는법만바꿔도212만원더돌려받을수있습니다우선연봉의25퍼센트까지는혜택이많은신용카드를먼저쓰세요25퍼센트문턱을넘었다면공제율이2배인체크카드로갈아타야합니다전통시장과대중교통은40퍼센트나깎아주니까적극활용하세요2026년부터는자녀가있다면공제한도가1명당50만원씩더늘어납니다지금바로카드사용액확인하고황금비율로결제수단을바꿔보세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+   "cuts_found": 7,
+   "cuts_total": 7
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3"
+  }
+ },
+ "video": {
+  "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-card-ratio-2026/yearend-tax-card-ratio-2026_shorts.mp4",
+  "duration": 36.986,
+  "bytes": 4240498,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-card-ratio-2026/frames/verify_hook.png",
+   "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-28/yearend-tax-card-ratio-2026/frames/verify_body.png"
+  }
+ },
+ "youtube": {
+  "title": "2026년 카드 소득공제! 연봉 25%까진 신용카드 그 뒤엔 체크카드 쓰세요 #Shorts",
+  "tags": [
+   "카드 소득공제",
+   "연말정산",
+   "소득공제",
+   "신용카드",
+   "체크카드",
+   "2026년",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "o0O7xRP4Dm8",
+ "video_url": "https://youtube.com/shorts/o0O7xRP4Dm8",
+ "upload_status": "processed"
 }
