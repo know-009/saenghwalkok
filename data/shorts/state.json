@@ -25,6 +25,11 @@
     "alignment"
    ],
    "reason": "audio_verify_failed"
+  },
+  "2026-12-29:issue-brief-2026-12-29": {
+   "at": "2026-12-29T07:09:02+09:00",
+   "error": "오늘 TTS 호출 소프트 상한(8회) 도달 — 다음 날 다시 시도",
+   "reason": "tts_quota"
   }
  },
  "tts_calls": {
