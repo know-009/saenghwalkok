@@ -256,6 +256,14 @@ def test_validate_script_retries_on_flat_hook_and_records_hook_check():
 
 
 # ---------------------------------------------------------------- 제목 ↔ 노란 배너 한 쌍 (yt-package 번안)
+def test_hook_issues_message_includes_five_element_scores():
+    # 재요청 때 LLM 이 약한 요소를 바로 고칠 수 있게 5요소 점수를 오류 메시지에 함께 알려 준다
+    issues = hooks.hook_issues("아직도 상품권 그냥 쓰고 계신가요?")
+    msg = " ".join(issues)
+    assert "훅 점수 미달" in msg
+    assert "구체성" in msg and "지목" in msg and "손익" in msg and "궁금" in msg and "짧음" in msg
+
+
 def test_pairing_issues_flags_duplicate_title_and_banner():
     # 1호 제목·배너처럼 같은 숫자(10만 원 → 13만 원)를 두 번 쓰면 반려
     bad = script_gen.pairing_issues("고향사랑기부제 10만 원 내면 13만 원 돌려받는 법",

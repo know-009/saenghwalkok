@@ -114,7 +114,7 @@ AUDIO_ATTEMPTS = 2        # 검수 실패 시 TTS 재생성 포함 최대 시도
 # ---------------------------------------------------------------- LLM 대본
 LLM_CHAIN = "review"      # writers.llm.call("review", ...) → gemini → exaone → local
 LLM_MAX_TOKENS = 6000
-LLM_ATTEMPTS = 2
+LLM_ATTEMPTS = 4        # 2026-12-28: 훅·배너·제목↔배너 규칙이 빡세서 시도당 통과율이 낮다 → 오류 피드백 재요청을 4회까지
 MIN_BODY_CUTS, MAX_BODY_CUTS = 5, 6     # 아웃트로 컷은 코드가 항상 덧붙임 → 총 6~7컷
 MAX_LINE_NOSPACE = 18                   # 자막 한 줄(공백 제외 글자 수) — 56px 최소 폰트에서도 안 넘침
 MAX_LINES_PER_STEP = 2

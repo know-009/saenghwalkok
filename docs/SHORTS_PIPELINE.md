@@ -20,7 +20,7 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
        이미 업로드(data/shorts/state.json uploads) · 실패분(--retry 없으면) 제외, 섹션 우선순위 trend > subsidy > calendar > schedule > tools > fortune
   2. 대본  scripts/shorts/script_gen.py · comments.py
        writers/llm.py 무료 LLM 체인(review: Gemini→EXAONE→로컬)에게 JSON 대본 요청(5~6 본문 컷)
-       → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 실패 시 1회 재요청
+       → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 실패 시 오류를 알려 주고 최대 4회까지 재요청(LLM_ATTEMPTS=4)
        → 제목·노란 메인 배너 규칙: 제목은 일상어 클릭형(15~60자, 목표 25~40자 · 모바일 잘림선 앞 40자 안에 숫자·기한),
          배너는 0.5초 훅 한 줄(공백 제외 8~20자 · 숫자·기한·이득·경고 중 하나 필수 · ~연장·~안내·~요약·~발표·~브리핑 같은
           건조한 명사형 끝맺음 반려, 행정 용어·축약 금지, 최소 글자 34px 한 줄 폭(940px) 넘으면 잘림 반려)
@@ -30,7 +30,7 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
          (구체성·시청자 지목·손실·이득·궁금증·짧음)로 채점(평균 60% + 가장 약한 요소 40%), 45점 미달이거나
          인사·예고·채널 소개로 시작하면 반려·재생성. 훅 공식 10가지(숫자·금액, 기한·마감, 손실 회피, 통념 뒤집기,
          시청자 호명, 질문, 경고, 숨은 혜택, 숫자 리스트, 공개·방법)를 프롬프트에 넣고, 통과한 점수는 script.json `hook_check` 에 남긴다
-       → 위반 시 재생성(최대 2회)
+       → 위반 시 재생성(최대 4회 — 훅 점수는 구체성·지목·손익·궁금·짧음 5요소 점수까지 오류 메시지로 알려 줌)
        → 아웃트로 컷은 코드가 항상 덧붙임:
           "생활정보를 빠르게 받고 싶다면 구독과 좋아요 부탁드려요! 자세한 내용은 설명란의 생활콕에서 확인하세요."
        → 첫 고정 댓글 문구 `comment_text` 를 5가지 스타일로 돌아가며 자동 생성(2줄):

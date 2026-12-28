@@ -241,8 +241,10 @@ def hook_issues(tts_text: str) -> list[str]:
         )
     sc = score_hook(first)
     if sc["verdict"] < config.HOOK_MIN_VERDICT:
+        p = sc["properties"]
         issues.append(
-            f"훅 점수 미달({sc['verdict']}점 < {config.HOOK_MIN_VERDICT}점, 약점 {sc['weakest']}) — "
+            f"훅 점수 미달({sc['verdict']}점 < {config.HOOK_MIN_VERDICT}점, 약점 {sc['weakest']}) "
+            f"[구체성 {p['specificity']}·지목 {p['address']}·손익 {p['stakes']}·궁금 {p['curiosity']}·짧음 {p['brevity']}] — "
             f"첫 문장 {first!r} 이(가) 밋밋합니다. {FIX[sc['weakest']]}"
         )
     return issues
