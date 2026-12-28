@@ -18,11 +18,12 @@ import urllib.request
 from pathlib import Path
 
 try:
-    from . import config
+    from . import config, speech
     from . import state as shorts_state
 except ImportError:  # 스크립트로 직접 실행할 때
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import config  # type: ignore[no-redef]
+    import speech  # type: ignore[no-redef]
     import state as shorts_state  # type: ignore[no-redef]
 
 UA = "Mozilla/5.0 (compatible; koktip-shorts-tts/1.0)"
@@ -152,4 +153,9 @@ def synthesize(text: str, *, work_dir: str | Path, out_wav: str | Path, state: d
 
 
 def build_full_text(tts_texts: list[str]) -> str:
-    return config.TTS_SEP.join(str(t).strip() for t in tts_texts if str(t).strip())
+    """컷 대본을 통짜 TTS 입력으로 이어 붙인다.
+
+    숫자는 TTS 가 읽기 좋도록 한국어 수사 띄어 읽기로 바꾼다("14%"→"십사 퍼센트",
+    "12도"→"십이 도"). 이미 한글로 바뀐 tts_text(script_gen 이 저장한 것)는 그대로 둔다(멱등).
+    """
+    return config.TTS_SEP.join(speech.speech_text(str(t).strip()) for t in tts_texts if str(t).strip())

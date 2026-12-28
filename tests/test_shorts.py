@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import shutil
 import wave
 from pathlib import Path
@@ -11,7 +12,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from shorts import comments, config, hooks, pending as shorts_pending, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, whisper, youtube
+from shorts import comments, config, hooks, pending as shorts_pending, posts, render, script_gen, speech, state as shorts_state, svg_raster, tts, verify, whisper, youtube
 from shorts import pipeline
 
 ROOT = config.ROOT
@@ -288,6 +289,59 @@ def test_validate_script_retries_on_repeated_title_banner():
     assert any("반복" in e for e in errors)
 
 
+def test_pairing_issues_allows_one_shared_number():
+    # 2026-12-28 완화: 핵심 숫자 1개·공유 단어 2개까지는 허용(한파 '영하 12도'·'14%' 글 탈락 방지)
+    assert script_gen.pairing_issues("한파 특보! 영하 12도 내려가면 수도관 동파 주의하세요",
+                                     "영하 12도! 아직도 옷 얇게 입나요") == []
+    assert script_gen.pairing_issues("신용카드 25% 문턱, 연말정산 준비하셨나요?",
+                                     "25% 넘기면 유리한 카드") == []
+    assert script_gen.pairing_issues("연말정산 부모님·배우자 공제 조건",
+                                     "부모님 공제 총정리") == []          # 공유 내용어 2개(숫자 0)도 허용
+    # 숫자 2개가 겹치면 여전히 반려
+    assert any("반복" in e for e in script_gen.pairing_issues(
+        "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법", "10만 원 → 13만 원"))
+
+
+def test_pairing_issues_rejects_three_shared_words():
+    # 공유 내용어 3개 이상은 숫자가 1개뿐이어도 반려
+    three = script_gen.pairing_issues("정부 경제 정책 3가지 핵심만 정리했습니다",
+                                      "경제 정책 3가지 놓치면 손해")
+    assert any("반복" in e for e in three) and "공유 단어 3개 이상" in three[0]
+    three_words = script_gen.pairing_issues("2026 연말정산 부모님·배우자 공제 조건",
+                                            "부모님 배우자 공제 꿀팁")
+    assert any("반복" in e for e in three_words)
+
+
+def test_validate_script_allows_title_banner_with_one_shared_number():
+    raw = _raw_script(5)
+    raw["youtube_title"] = "한파 특보! 영하 12도 내려가면 수도관 동파 주의하세요"
+    raw["banner"] = "영하 12도! 아직도 옷 얇게 입나요"
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert errors == [] and script is not None
+    assert script["banner"] == "영하 12도! 아직도 옷 얇게 입나요"
+
+
+def test_validate_script_tts_text_spells_numbers_but_screen_keeps_digits():
+    script, errors = script_gen.validate_script(_raw_script(5), _fake_post())
+    assert errors == []
+    hook = script["cuts"][0]
+    # TTS 대본(tts_text)만 한글 수사 띄어 읽기 — cue 는 tts_text 안에 그대로 있는 구절
+    assert hook["tts_text"] == "십이월 삼십일일 지나면 일만 원 못 받습니다. 아직도 안 챙기셨나요?"
+    assert hook["steps"][0]["cue"] == "십이월 삼십일일"
+    assert hook["steps"][0]["cue"] in hook["tts_text"]
+    # 화면에 보이는 제목·배너·자막·chip 은 아라비아 숫자 그대로
+    assert script["youtube_title"] == "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법"
+    assert script["banner"] == "12/31 마감! 놓치면 손해"
+    assert hook["steps"][0]["lines"] == ["12월 31일 마감", "1만 원 못 받으면 손해"]
+    assert hook["chip"] == "배지 1"
+    assert script["cuts"][1]["tts_text"] == "테스트 두 번째 문장입니다. 숫자 이만 원을 확인하세요."
+    assert script["cuts"][1]["steps"][0]["cue"] == "테스트 두 번째"
+    assert script["cuts"][1]["steps"][0]["lines"] == ["테스트 2번째 문장", "숫자 2만 원"]
+    # 훅 점수는 숫자가 보이는 원문("12월 31일") 기준 그대로
+    assert script["hook_check"]["text"] == "12월 31일 지나면 1만 원 못 받습니다."
+    assert script["hook_check"]["verdict"] >= config.HOOK_MIN_VERDICT
+
+
 def test_title_issues_mobile_cutoff():
     # 모바일 잘림선(40자)을 넘으면서 앞 40자에 숫자·기한이 없으면 반려
     long_no_num = "가나다라마바사아자차카타파하" * 3 + "가나다라마바사아자차"
@@ -413,6 +467,58 @@ def test_alignment_check_pass_and_fail():
     bad = verify.alignment_check(texts, "12월 31일 전 10만 원 내면 아직도 안 챙기셨나요?")
     assert bad["pass"] is False and bad["omitted_chars"] > 0
     assert bad["cuts"][0]["found_in_transcript"] is False
+
+
+def test_verify_norm_matches_digits_and_korean_numbers():
+    # 대본이 한글 수사("구백만 원")여도 Whisper 가 숫자("900만 원")로 전사하면 같은 문자열로 비교된다
+    assert verify.norm_text("구백만 원") == verify.norm_text("900만 원") == verify.norm_text("9,000,000원")
+    assert verify.norm_text("십사 퍼센트") == verify.norm_text("14%")
+    assert verify.norm_text("십이월 삼십일일") == verify.norm_text("12월 31일")
+    ok = verify.alignment_check(["구백만 원을 채워보세요.", "십사 퍼센트 오릅니다."],
+                                "900만 원을 채워보세요. 14% 오릅니다.")
+    assert ok["pass"] is True and ok["similarity"] == 1.0 and ok["omitted_chars"] == 0
+    ok2 = verify.alignment_check(["14% 오릅니다."], "십사 퍼센트 오릅니다.")
+    assert ok2["pass"] is True
+    bad = verify.alignment_check(["구백만 원을 채워보세요."], "900만 원 채워보세요.")  # '을' 누락
+    assert bad["pass"] is False and bad["omitted_chars"] > 0
+
+
+def test_verify_cut_spans_and_cue_accept_digit_transcript_for_korean_script():
+    words = [
+        {"word": "12월", "start": 0.0, "end": 0.4}, {"word": "31일", "start": 0.4, "end": 0.8},
+        {"word": "지나면", "start": 0.8, "end": 1.2}, {"word": "900만", "start": 1.4, "end": 1.9},
+        {"word": "원을", "start": 1.9, "end": 2.2}, {"word": "채워보세요.", "start": 2.2, "end": 2.8},
+    ]
+    spans = verify.cut_spans(["십이월 삼십일일 지나면", "구백만 원을 채워보세요."], words,
+                             log=lambda *a, **k: None)
+    assert spans[0]["start"] == 0.0 and spans[0]["end"] == 1.2
+    assert spans[1]["start"] == 1.4 and spans[1]["end"] == 2.8
+    stream, wspans = verify._word_stream(words)
+    ws, _cur = verify._find_word_start("구백만 원", words, stream, wspans, 0, len(stream))
+    assert ws == 1.4
+
+
+# ---------------------------------------------------------------- TTS 발음 숫자 한글 띄어 읽기
+def test_speech_number_korean_reading_examples():
+    assert speech.sino_korean(14) == "십사" and speech.sino_korean(9000000) == "구백만"
+    assert speech.sino_korean(1485000) == "백사십팔만오천" and speech.sino_korean(2026) == "이천이십육"
+    assert [speech.native_korean(n) for n in (1, 2, 3, 10, 20, 21)] == ["한", "두", "세", "열", "스무", "스물한"]
+    assert speech.speech_text("14%") == "십사 퍼센트"
+    assert speech.speech_text("12도") == "십이 도"
+    assert speech.speech_text("900만 원") == "구백만 원"
+    assert speech.speech_text("900만원") == "구백만 원"
+    assert speech.speech_text("12월 31일 마감") == "십이월 삼십일일 마감"
+    assert speech.speech_text("최대 148만 5,000원") == "최대 백사십팔만 오천 원"
+    assert speech.speech_text("16.5% 인상") == "십육점오 퍼센트 인상"
+    assert speech.speech_text("3가지 혜택, 3개월, 2시간") == "세 가지 혜택, 삼 개월, 두 시간"
+    assert speech.speech_text("총급여 8,000만 원") == "총급여 팔천만 원"
+    assert speech.speech_text("1억 2,000만 원") == "일억 이천만 원"
+    assert speech.speech_text("소득세법 제59조") == "소득세법 제오십구조"        # 법 조항은 '조'를 배수로 읽지 않음
+    out = speech.speech_text("2026년 12월 31일 14% 900만 원")
+    assert not re.search(r"\d", out)
+    # 멱등 — 이미 한글 수사면 그대로 둔다
+    assert speech.speech_text(out) == out
+    assert speech.speech_text(speech.speech_text("14% 12도 900만 원")) == speech.speech_text("14% 12도 900만 원")
 
 
 # ---------------------------------------------------------------- 컷 분할 + 잘림 체크
@@ -903,6 +1009,14 @@ def test_tts_extract_audio_and_save(tmp_path):
 def test_build_full_text_joins_with_pause():
     text = tts.build_full_text(["문장 하나.", "문장 둘!"])
     assert text == "문장 하나." + config.TTS_SEP + "문장 둘!"
+
+
+def test_build_full_text_spells_numbers_for_tts():
+    # 예전 script.json(아라비아 숫자)으로 resume 해도 TTS 입력은 한글 띄어 읽기로 나간다
+    out = tts.build_full_text(["14% 오릅니다.", "900만 원이면 됩니다."])
+    assert out == "십사 퍼센트 오릅니다." + config.TTS_SEP + "구백만 원이면 됩니다."
+    korean = "십사 퍼센트 오릅니다."
+    assert tts.build_full_text([korean]) == korean             # 이미 한글 수사면 그대로(멱등)
 
 
 def test_whisper_trim_prompt_counts_utf8_bytes():

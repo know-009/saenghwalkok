@@ -19,10 +19,11 @@ from pathlib import Path
 import numpy as np
 
 try:
-    from . import config
+    from . import config, speech
 except ImportError:  # 스크립트로 직접 실행할 때
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import config  # type: ignore[no-redef]
+    import speech  # type: ignore[no-redef]
 
 
 class VerifyError(RuntimeError):
@@ -33,7 +34,12 @@ ALIGN_PRECISION_MIN = 0.80
 
 
 def norm_text(s: str) -> str:
-    return "".join(ch.lower() for ch in str(s or "") if ch.isalnum())
+    """비교용 정규화 — 숫자는 TTS 발음용 한글 수사로 맞춘 뒤 영숫자만 남긴다.
+
+    대본의 tts_text("구백만 원")와 Whisper 전사("900만 원")처럼 숫자 표기가 달라도
+    speech.speech_text 를 양쪽에 똑같이 적용해 같은 문자열로 비교한다.
+    """
+    return "".join(ch.lower() for ch in speech.speech_text(s) if ch.isalnum())
 
 
 # ---------------------------------------------------------------- 1) Whisper 생략 체크

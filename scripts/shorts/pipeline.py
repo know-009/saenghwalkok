@@ -32,12 +32,13 @@ if str(_THIS.parent) not in sys.path:
     sys.path.insert(0, str(_THIS.parent))
 
 try:
-    from . import config, posts, render, script_gen, state as shorts_state, tts, verify, whisper, youtube
+    from . import config, posts, render, script_gen, speech, state as shorts_state, tts, verify, whisper, youtube
 except ImportError:  # 스크립트로 직접 실행할 때
     import config  # type: ignore[no-redef]
     import posts  # type: ignore[no-redef]
     import render  # type: ignore[no-redef]
     import script_gen  # type: ignore[no-redef]
+    import speech  # type: ignore[no-redef]
     import state as shorts_state  # type: ignore[no-redef]
     import tts  # type: ignore[no-redef]
     import verify  # type: ignore[no-redef]
@@ -147,7 +148,8 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
 
     tts_texts = [c["tts_text"] for c in script["cuts"]]
     full_text = tts.build_full_text(tts_texts)
-    hint = " ".join(tts_texts)
+    # Whisper 힌트도 실제로 읽히는 발음(한글 수사)으로 맞춘다 — 예전 script.json(아라비아 숫자)도 동일하게 변환됨
+    hint = " ".join(speech.speech_text(t) for t in tts_texts)
     audio_dir = work / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
 

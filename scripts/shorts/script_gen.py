@@ -11,12 +11,13 @@ import sys
 from pathlib import Path
 
 try:
-    from . import comments, config, hooks
+    from . import comments, config, hooks, speech
 except ImportError:  # 스크립트로 직접 실행할 때
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import comments  # type: ignore[no-redef]
     import config  # type: ignore[no-redef]
     import hooks  # type: ignore[no-redef]
+    import speech  # type: ignore[no-redef]
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 if str(SCRIPTS_DIR) not in sys.path:
@@ -199,17 +200,20 @@ def _pair_tokens(text: str) -> list[str]:
 def pairing_issues(title: str, banner: str) -> list[str]:
     """제목 ↔ 노란 배너 한 쌍 검사 — 같은 말·숫자 반복 금지(yt-package/title.py 번안).
 
-    제목 = 검색·정보 요약, 노란 배너 = 감정·이득·기한 훅. 공유 내용어가 2개 이상이거나 숫자가 겹치면
-    한 칸을 같은 말로 두 번 쓰는 것이라 반려한다.
+    제목 = 검색·정보 요약, 노란 배너 = 감정·이득·기한 훅. 공유 내용어가 3개 이상이거나
+    숫자가 2개 이상 겹치면 한 칸을 같은 말로 두 번 쓰는 것이라 반려한다.
+    핵심 숫자 1개가 겹치는 것(예: '14%', '영하 12도')은 허용한다(근 님 지시 2026-12-28:
+    숫자 1개 글들이 계속 탈락하던 것을 완화).
     """
     issues: list[str] = []
     t_tokens = set(_pair_tokens(title))
     b_tokens = _pair_tokens(banner)
     shared = [t for t in b_tokens if t in t_tokens]
     num_shared = [t for t in shared if re.search(r"\d", t)]
-    if num_shared or len(shared) >= 2:
+    if len(shared) >= 3 or len(num_shared) >= 2:
         issues.append(
             "youtube_title 과 banner 가 같은 말을 반복함(" + ", ".join(f"'{t}'" for t in shared[:4]) + ") — "
+            "공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. "
             "제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
         )
     return issues
@@ -248,6 +252,26 @@ def outro_cut(index: int) -> dict:
     }
 
 
+def _norm_index_map(text: str) -> tuple[str, list[int]]:
+    """norm_alnum 문자열과 그 글자들이 text 에서 있던 원래 위치 목록."""
+    idx = [i for i, ch in enumerate(text) if ch.isalnum()]
+    return "".join(text[i].lower() for i in idx), idx
+
+
+def _literal_cue(cue: str, tts_text: str) -> str:
+    """정규화(norm_alnum) 기준으로 tts_text 안에 있으면 실제 부분 문자열을 돌려준다."""
+    target = norm_alnum(cue)
+    if not target:
+        return ""
+    if cue in tts_text:
+        return cue
+    norm, idx = _norm_index_map(tts_text)
+    p = norm.find(target)
+    if p < 0:
+        return ""
+    return tts_text[idx[p]: idx[p + len(target) - 1] + 1]
+
+
 def _normalize_steps(raw_steps, tts_text: str) -> tuple[list[dict], list[str]]:
     errors: list[str] = []
     steps: list[dict] = []
@@ -278,14 +302,17 @@ def _normalize_steps(raw_steps, tts_text: str) -> tuple[list[dict], list[str]]:
         hl_list = [str(x).strip() for x in hl if str(x).strip()] if isinstance(hl, list) else []
         hl_ok = [x for x in hl_list if any(x in ln for ln in lines)][:3]
 
-        cue = str(st.get("cue") or "").strip()
+        cue = speech.speech_text(str(st.get("cue") or "").strip())
         cue_norm = norm_alnum(cue)
-        if not cue_norm or cue_norm not in tts_norm:
+        if cue_norm and cue_norm in tts_norm:
+            cue = _literal_cue(cue, tts_text)
+        else:
             # cue 가 발음 표기와 어긋나면 첫 줄 앞부분으로 대체 시도, 그래도 없으면 None(비율 폴백)
-            alt_norm = norm_alnum(lines[0])
-            probe = alt_norm[:8]
-            if probe and probe in tts_norm:
-                cue = lines[0]
+            alt = speech.speech_text(lines[0])
+            probe = norm_alnum(alt)[:8]
+            alt_cue = _literal_cue(probe, tts_text) if probe else ""
+            if probe and probe in tts_norm and alt_cue:
+                cue = alt_cue
             else:
                 cue = ""
         steps.append({"lines": lines, "cue": cue, "hl": hl_ok})
@@ -359,16 +386,19 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
     avail = [k for k in ("cover", "photo-1", "photo-2", "diagram") if post["images"].get(k)]
     used_images: set[str] = set()
     cuts: list[dict] = []
+    raw_cut_texts: list[str] = []
     for ci, rc in enumerate(raw_cuts):
         if not isinstance(rc, dict):
             errors.append(f"cuts[{ci}] 형식 오류")
             continue
-        tts_text = _clean_line(rc.get("tts_text") or rc.get("spoken") or "")
-        if not tts_text:
+        raw_tts_text = _clean_line(rc.get("tts_text") or rc.get("spoken") or "")
+        if not raw_tts_text:
             errors.append(f"cuts[{ci}] tts_text 비어 있음")
             continue
-        if len(tts_text) > config.MAX_TTS_TEXT_CHARS:
-            errors.append(f"cuts[{ci}] tts_text 가 너무 김({len(tts_text)}자>{config.MAX_TTS_TEXT_CHARS})")
+        if len(raw_tts_text) > config.MAX_TTS_TEXT_CHARS:
+            errors.append(f"cuts[{ci}] tts_text 가 너무 김({len(raw_tts_text)}자>{config.MAX_TTS_TEXT_CHARS})")
+        # TTS 대본만 숫자를 한국어 수사 띄어 읽기로 바꾼다(화면 steps.lines·제목·배너·chip 은 아라비아 숫자 그대로)
+        tts_text = speech.speech_text(raw_tts_text)
         steps, serr = _normalize_steps(rc.get("steps"), tts_text)
         errors.extend(f"cuts[{ci}] {e}" for e in serr)
         if not steps:
@@ -406,12 +436,15 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
             "chip": chip, "chip_color": chip_color if chip else None, "image": img,
             "highlight_rows": hl_rows,
         })
+        raw_cut_texts.append(raw_tts_text)
 
     # 훅 검사 — cuts[0] 의 첫 문장(0~3초 훅)이 밋밋·건조하면 점수 미달로 반려(재생성)
+    # 훅 점수는 숫자("12월 31일", "1만 원")가 보이는 원문 기준으로 채점한다(한글 수사 변환 전).
     hook_check = None
     if cuts:
-        hook_check = hooks.score_hook(hooks.first_sentence(cuts[0]["tts_text"]))
-        errors.extend(hooks.hook_issues(cuts[0]["tts_text"]))
+        first_raw = raw_cut_texts[0]
+        hook_check = hooks.score_hook(hooks.first_sentence(first_raw))
+        errors.extend(hooks.hook_issues(first_raw))
 
     if errors:
         return None, errors
@@ -558,10 +591,10 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
    · 제목 = 검색창에 칠 말과 정보 요약. 노란 배너 = 감정·이득·기한·경고 훅.
    · 나쁜 예(반복): 제목 "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법" + 배너 "12/31 마감 · 10만 원 → 13만 원" (제목의 숫자를 그대로 반복).
    · 좋은 예(보완): 제목 "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법" + 배너 "12/31 마감! 놓치면 손해".
-   · 제목에 이미 나온 숫자·단어를 배너에 다시 쓰지 마세요(공유 단어 2개 이상 또는 숫자 중복이면 반려).
+   · 제목에 이미 나온 숫자·단어를 배너에 되풀이하지 마세요(공유 단어 3개 이상 또는 숫자 2개 이상 겹치면 반려, 핵심 숫자 1개가 겹치는 것은 허용).
 1-5) description_lines 는 딱 2줄(각 40자 이내). 첫 두 줄이 유튜브 검색 스니펫·미리보기에 그대로 보입니다. 시청자가 검색창에 칠 핵심 검색어(제도 이름·대상·숫자·기한)를 넣어 '이 영상이 무엇을 주는지'를 두 줄 안에 보여 주세요.
 3) cuts[1:] 은 핵심 포인트를 한 컷에 하나씩. 글에 있는 숫자·기한·대상만 정확히 쓰고, 글에 없는 사실은 절대 만들지 마세요.
-4) tts_text: 구어체 존댓말 1~2문장, 10~60자. TTS 가 읽을 '발음 표기'로 쓰세요: % 기호 대신 "퍼센트"(예: "백 퍼센트"), → · ~ 같은 기호와 영문 표기는 말로 풀어 쓰세요(예: "고향사랑e음" → "고향사랑 이음", "10만~20만 원" → "10만 원에서 20만 원"). 숫자는 아라비아 숫자로 써도 됩니다("10만 원").
+4) tts_text: 구어체 존댓말 1~2문장, 10~60자. TTS 가 읽을 '발음 표기'로 쓰세요: % 기호 대신 "퍼센트"(예: "백 퍼센트"), → · ~ 같은 기호와 영문 표기는 말로 풀어 쓰세요(예: "고향사랑e음" → "고향사랑 이음", "10만~20만 원" → "10만 원에서 20만 원"). 숫자는 아라비아 숫자로 쓰세요("14퍼센트", "900만 원", "12월 31일") — 시스템이 TTS 발음용 한글 띄어 읽기("십사 퍼센트", "구백만 원", "십이월 삼십일일")로 자동 변환합니다. 화면 자막 steps.lines 는 아라비아 숫자 그대로 쓰세요.
 5) 각 컷 steps 는 1~3개. step 하나가 자막 화면 한 장입니다. lines 는 1~2줄, 각 줄은 공백 제외 16자 이내로 짧고 굵게.
 6) cue 는 그 step 이 말해질 때 tts_text 에 그대로 들어 있는 첫 구절(2~10자, tts_text 와 똑같은 표기). hl 은 lines 안에 글자 그대로 있는 핵심 단어 1~2개(노란색 강조).
 7) chip 은 프레임 위 컬러 배지(예: "12/31 마감", "세액공제 100%", "3분 신청"), 없으면 null. chip_color 는 제시한 색 이름 중 하나.
