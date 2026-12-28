@@ -1,16 +1,23 @@
 # 생콕(@saengkok) 쇼츠 무인 자동 파이프라인
 
-생활콕 블로그 글이 매일 06:30 KST `Daily Publish` 로 발행되면, 그 글 중 최대 1~2편으로
+생활콕 블로그 글이 매일 06:30 KST `Daily Publish` 로 발행되면, 그 글 중 최대 3편으로
 세로 쇼츠(1080×1920)를 만들어 유튜브 **생콕(@saengkok)** 채널에 자동 업로드한다.
+아침 실행이 무료 한도 등으로 못 올린 날은 **매일 17:15 KST 자동 재시도**(`schedule`)가
+최근 7일(쇼츠 시작일 `2026-12-27` 이후)의 미처리·실패 글을 최신 날짜부터 이어서 처리한다.
 **피클 크레딧 0원** — 무료 Gemini TTS · 무료 Groq Whisper · FFmpeg · Pillow · 무료 YouTube Data API 만 쓴다.
 
 ## 흐름
 
 ```
 Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/shorts-publish.yml)
-  1. 당일 발행 글 선택  scripts/shorts/posts.py
-       data/daily_reports/YYYY-MM-DD.json 의 published 글 + content/*/*.md (front matter date == 오늘) 합집합
-       이미 업로드(data/shorts/state.json uploads) · 당일 실패분 제외, 섹션 우선순위 trend > subsidy > calendar > schedule > tools > fortune
+매일 17:15 KST ─schedule(cron '15 8 * * *')─▶ 같은 워크플로우(미처리 재시도)
+  0. 빠른 확인  scripts/shorts/pending.py  (서드파티 0 · 네트워크 0)
+       미처리 글이 0편이면 TTS·YouTube API 를 전혀 부르지 않고 0건 처리로 정상 종료(success)
+       있다면 다음 단계 진행 — 17:15 재시도는 --pending-days 7 --retry --count 6
+  1. 글 선택  scripts/shorts/posts.py
+       data/daily_reports/YYYY-MM-DD.json 의 published 글 + content/*/*.md (front matter date == 해당 날짜) 합집합
+       --pending-days N: 오늘(또는 --date)부터 거꾸로 N일을 최신순으로 훑어 밀린 날 글까지 채운다(2026-12-27 이전은 제외)
+       이미 업로드(data/shorts/state.json uploads) · 실패분(--retry 없으면) 제외, 섹션 우선순위 trend > subsidy > calendar > schedule > tools > fortune
   2. 대본  scripts/shorts/script_gen.py · comments.py
        writers/llm.py 무료 LLM 체인(review: Gemini→EXAONE→로컬)에게 JSON 대본 요청(5~6 본문 컷)
        → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 실패 시 1회 재요청
@@ -35,6 +42,9 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
        gemini-3.8-flash-tts (Zephyr) 우선 → 429/한도면 gemini-3.8-flash-lite-tts (Zephyr) 폴백
        전체 컷을 "\n...\n" 쉼으로 이어 통짜 1회 호출 · 1.0배속 정속 · 스타일 고정
        모델별 하루 한도 10회, 파이프라인 총 호출은 하루 8회 소프트 상한(data/shorts/state.json)
+       ※ 무료 한도는 태평양 자정 = 17:00 KST(겨울)에 리셋 → 호출 수·소진 표시를 달력 날짜가 아니라
+          17:00 KST 에 시작하는 '한도 창(quota day)' 라벨(`posts.quota_day_kst`)로 센다.
+          그래서 17:15 KST 재시도가 새 창의 한도를 그대로 쓴다(아침 07:36 의 429 가 저녁까지 막지 않는다)
   4. 자동 검수 게이트  scripts/shorts/whisper.py · verify.py
        a) Groq whisper-large-v3 (1.0배속 원본) 전사 → 문자 단위 정렬:
           생략 글자 0개 · 컷 문장 전부 존재 · 대본 덮은 비율(coverage) ≥ 0.97 · precision ≥ 0.80
@@ -77,10 +87,11 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
 | `scripts/shorts/render.py` | 자막·배지·프레임·오디오 믹스·mp4 조립 |
 | `scripts/shorts/youtube.py` | OAuth 토큰·Resumable Upload·상태 확인·첫 댓글(commentThreads.insert)·설명 수정 (CLI 겸용) |
 | `scripts/shorts/state.py` | `data/shorts/state.json` (업로드·TTS 호출 수·실패 기록) |
-| `scripts/shorts/pipeline.py` | 오케스트레이터 CLI |
+| `scripts/shorts/pipeline.py` | 오케스트레이터 CLI (`--pending-days` `--retry` `--check-only`) |
+| `scripts/shorts/pending.py` | 미처리 글 빠른 확인(서드파티 0 — Actions 0건 즉시 종료용) |
 | `scripts/shorts/install_fonts.sh` | Noto Sans CJK KR(Black/Bold/Regular) 설치 |
-| `.github/workflows/shorts-publish.yml` | Daily Publish 성공 직후 자동 실행 + 수동 실행 |
-| `tests/test_shorts.py` | 회귀 테스트 57개(네트워크 0) |
+| `.github/workflows/shorts-publish.yml` | Daily Publish 성공 직후 + 매일 17:15 KST 재시도(cron) + 수동 실행 |
+| `tests/test_shorts.py` | 회귀 테스트 64개(네트워크 0) |
 | `data/shorts/state.json` · `data/shorts/runs/YYYY-MM-DD/*.json` | 상태·실행 리포트(커밋 대상) |
 | `shorts_work/YYYY-MM-DD/<slug>/` | 작업물(mp4·wav·script.json·verify_report.json) — gitignore, Actions artifact 14일 보관 |
 
@@ -98,8 +109,14 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
 ## 사용법
 
 ```bash
-# 오늘 발행 글 중 1편 자동 처리(대본→TTS→검수→렌더→업로드)
-python scripts/shorts/pipeline.py --count 1
+# 오늘 발행 글 중 최대 3편 자동 처리(대본→TTS→검수→렌더→업로드)
+python scripts/shorts/pipeline.py --count 3
+
+# 17:15 KST 재시도와 같은 방식: 최근 7일 미처리·실패분을 오늘부터 거꾸로 이어서(최대 6편)
+python scripts/shorts/pipeline.py --pending-days 7 --retry --count 6
+
+# 처리 없이 미처리 글만 확인(네트워크 0) — Actions 가 0건일 때 즉시 정상 종료하는 데 쓴다
+python scripts/shorts/pending.py --pending-days 7 --retry --count 6
 
 # 업로드 없이 확인만
 python scripts/shorts/pipeline.py --date 2026-12-27 --dry-run --slug some-slug
@@ -109,13 +126,18 @@ python scripts/shorts/pipeline.py --date 2026-12-27 --count 7 --retry \
   --slugs slug1,slug2,slug3 --max-tts 10
 ```
 
-- `--max-tts N`: 그날 TTS 호출 총 상한(기본 8). 무료 한도를 넘지 않게 보호하며, 실제 429 가 나면 그 모델은 그날 소진 처리하고 다음 모델로 폴백, 둘 다 소진이면 즉시 중단한다.
+- `--max-tts N`: 그 한도 창의 TTS 호출 총 상한(기본 8). 무료 한도를 넘지 않게 보호하며, 실제 429 가 나면 그 모델은 그 창 소진 처리하고 다음 모델로 폴백, 둘 다 소진이면 즉시 중단한다. YouTube 무료 쿼터(quotaExceeded·uploadLimitExceeded)도 같은 `quota` 상태로 중단해 남은 글을 다음 17:15 재시도에 넘긴다.
+- `--pending-days N`: 오늘(또는 `--date`)부터 거꾸로 N일을 최신순으로 훑어 밀린 글을 채운다. 쇼츠 시작일 `2026-12-27` 이전 글은 제외(`config.SHORTS_BACKLOG_SINCE`).
+- `--retry`: 이전에 실패 기록이 있는 글도 다시 시도한다(17:15 재시도·수동 일괄은 항상 켠다).
+- `--check-only`: 처리 없이 미처리 글 개수·목록만 `SHORTS_PENDING {...}` 으로 출력.
+- 종료 코드: `ok`·`no_posts`·한도 소진(`quota`, 일부만 올라가 `partial` 인 경우 포함)은 **0**(다음 17:15 가 이어받음), 검수·업로드 같은 한도 외 실패가 남으면 **1**.
 - `--resume`: 작업 폴더(`shorts_work/<날짜>/<슬러그>/`)의 기존 `script.json` 敶 TTS wav 를 재사용해 새 LLM·TTS 호출 없이 검수·렌더·업로드만 다시 한다. `tts_source.json` 의 대본 해시가 다르면(대본이 새로 생성된 경우) wav 를 재사용하지 않는다.
-- Actions 화면에서 `Shorts Publish` → `Run workflow` 로 날짜·편수·dry-run 지정 실행 가능.
+- Actions 화면에서 `Shorts Publish` → `Run workflow` 로 날짜·편수(1~10)·`pending_days`·`retry`·`dry_run` 지정 실행 가능.
 - 업로드만 따로: `python scripts/shorts/youtube.py --file x.mp4 --title "…" --description-file desc.txt --tags "a,b"`.
 
 ## 무료 한도 메모
 
-- YouTube Data API: 10,000 units/일, `videos.insert` 1건 = 1,600 units → **하루 약 6편**.
-- Gemini TTS: 모델별 10회/일 전후(실측 429) → 통짜 1회 호출이라 **편당 1회**(재시도 포함 2회). 하루 1~2편이면 여유.
+- YouTube Data API: 10,000 units/일, `videos.insert` 1건 = 1,600 units → **하루 약 6편**(댓글 50 units 포함).
+- Gemini TTS: 모델별 10회/일 전후(실측 429) → 통짜 1회 호출이라 **편당 1회**(재시도 포함 2회). 하루 8회 소프트 상한.
+- 무료 한도 리셋 시각은 태평양 자정 = **17:00 KST(겨울 기준)** → 매일 **17:15 KST** 스케줄 재시도가 리셋 직후 빈 한도로 밀린 글을 이어서 처리한다.
 - Groq Whisper: 무료 티어 분당 요청 제한(편당 1~2회 호출).

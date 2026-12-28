@@ -11,8 +11,9 @@
   6) YouTube 생콕 채널에 업로드(성공 ID 는 data/shorts/state.json 에 기록 → 중복 방지)
 
 사용:
-  python scripts/shorts/pipeline.py --count 1
+  python scripts/shorts/pipeline.py --count 3
   python scripts/shorts/pipeline.py --date 2026-12-27 --dry-run --slug hometown-love-donation-2026-guide
+  python scripts/shorts/pipeline.py --pending-days 7 --retry --count 6   # 17:15 KST 재시도: 최근 7일 미처리·실패분 이어서
 """
 from __future__ import annotations
 
@@ -60,6 +61,12 @@ def _align_brief(align: dict) -> dict:
     return brief
 
 
+def _is_youtube_quota_error(msg: str) -> bool:
+    """YouTube Data API 무료 쿼터(10,000 units/일 ≈ 6편) 소진 응답인지."""
+    low = str(msg or "").lower()
+    return any(k in low for k in ("quotaexceeded", "uploadlimitexceeded", "dailylimitexceeded", "quota exceeded"))
+
+
 def _write_json(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -102,7 +109,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
                  comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP,
                  resume: bool = False, log=print) -> dict:
     date, section, slug = plan["date"], plan["section"], plan["slug"]
-    tts_day = posts.today_kst()          # 무료 TTS 호출 한도는 글 날짜가 아니라 실제 실행일 기준으로 센다(밀이행 대비)
+    tts_day = posts.quota_day_kst()     # 무료 TTS 한도 창(17:00 KST 리셋) 기준 — 달력 날짜가 아니라 17:00 에 시작하는 창으로 센다
     work = Path(work_root or config.WORK_DIR) / date / slug
     work.mkdir(parents=True, exist_ok=True)
     result: dict = {"date": date, "slug": slug, "section": section, "status": "failed", "started_at": now_iso()}
@@ -266,6 +273,11 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
         item = youtube.wait_processed(up["video_id"], token, timeout=120)
         summary = youtube.summarize_video(item)
     except youtube.YouTubeError as e:
+        if _is_youtube_quota_error(str(e)):
+            result.update(status="quota", error=f"youtube: {str(e)[:400]}")
+            shorts_state.record_failure(state, date, slug, "youtube_quota", {"at": now_iso(), "error": result["error"]})
+            log(f"[pipeline] {slug}: YouTube 무료 쿼터 소진 — 남은 글은 다음 17:15 재시도로 넘깁니다.")
+            return result
         result.update(error=f"youtube: {str(e)[:400]}")
         shorts_state.record_failure(state, date, slug, "upload_failed", {"at": now_iso(), "error": result["error"]})
         return result
@@ -302,24 +314,46 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
 
 
 # ---------------------------------------------------------------- 실행
+def _window_dates(date: str | None, pending_days: int) -> list[str]:
+    """처리할 날짜 목록(최신순). pending_days>=2 면 date(기본 오늘)부터 거꾸로 N일 — 쇼츠 시작일 이전은 제외."""
+    if pending_days and int(pending_days) > 0:
+        return posts.pending_dates(date, int(pending_days)) or [date or posts.today_kst()]
+    return [date or posts.today_kst()]
+
+
+def pending_plans(root: str | Path | None = None, *, date: str | None = None, count: int = 1,
+                  pending_days: int = 0, force: bool = False, retry: bool = False, slug: str | None = None,
+                  slugs: list[str] | None = None) -> dict:
+    """처리 없이 지금 선택될 글 목록만 돌려준다(빠른 건너뛰기 확인용 — 네트워크 호출 0)."""
+    root = Path(root or config.ROOT)
+    dates = _window_dates(date, pending_days)
+    state = shorts_state.load_state(root / "data" / "shorts" / "state.json")
+    plans = posts.collect_pending(root, dates, count, state, force=force, retry=retry, slug=slug, slugs=slugs)
+    return {"dates": dates, "pending": len(plans),
+            "plans": [{"date": p["date"], "section": p["section"], "slug": p["slug"], "title": p["title"]}
+                      for p in plans]}
+
+
 def run(root: str | Path | None = None, *, date: str | None = None, count: int = 1, dry_run: bool = False,
         skip_upload: bool = False, force: bool = False, retry: bool = False, slug: str | None = None,
         slugs: list[str] | None = None, work_root: str | Path | None = None,
-        max_tts: int = config.TTS_DAILY_SOFT_CAP, resume: bool = False, log=print) -> dict:
+        max_tts: int = config.TTS_DAILY_SOFT_CAP, resume: bool = False, pending_days: int = 0,
+        log=print) -> dict:
     root = Path(root or config.ROOT)
-    date = date or posts.today_kst()
+    dates = _window_dates(date, pending_days)
     state_path = root / "data" / "shorts" / "state.json"
     state = shorts_state.load_state(state_path)
     count = max(1, int(count))   # 무료 TTS 한도 보호는 tts 소프트 상한(max_tts)이 이미 막는다
 
-    report: dict = {"date": date, "started_at": now_iso(), "count_requested": count, "selected": [], "results": []}
-    plans = posts.select_posts(root, date, count, state, force=force, retry=retry, slug=slug, slugs=slugs)
+    report: dict = {"date": dates[0], "dates": dates, "started_at": now_iso(), "count_requested": count,
+                    "selected": [], "results": []}
+    plans = posts.collect_pending(root, dates, count, state, force=force, retry=retry, slug=slug, slugs=slugs)
     report["selected"] = [p["slug"] for p in plans]
     if not plans:
         report["status"] = "no_posts"
         report["finished_at"] = now_iso()
-        _write_json(root / "data" / "shorts" / "runs" / date / "summary.json", report)
-        log(f"[pipeline] {date}: 쇼츠로 만들 새 글이 없습니다.")
+        _write_json(root / "data" / "shorts" / "runs" / dates[0] / "summary.json", report)
+        log(f"[pipeline] {', '.join(dates)}: 쇼츠로 만들 새 글이 없습니다.")
         return report
 
     style_base = len(state.get("uploads") or {})
@@ -330,9 +364,9 @@ def run(root: str | Path | None = None, *, date: str | None = None, count: int =
         report["results"].append(res)
         shorts_state.prune_tts_calls(state)
         shorts_state.save_state(state, state_path)
-        _write_json(root / "data" / "shorts" / "runs" / date / f"{plan['slug']}.json", res)
+        _write_json(root / "data" / "shorts" / "runs" / plan["date"] / f"{plan['slug']}.json", res)
         if res["status"] == "quota":
-            log("[pipeline] TTS 할당량 소진 — 남은 글은 다음 실행으로 넘깁니다.")
+            log("[pipeline] 무료 한도(TTS·YouTube) 소진 — 남은 글은 다음 17:15 재시도에서 이어서 처리합니다.")
             break
 
     statuses = [r["status"] for r in report["results"]]
@@ -343,14 +377,16 @@ def run(root: str | Path | None = None, *, date: str | None = None, count: int =
     else:
         report["status"] = "quota" if "quota" in statuses else "failed"
     report["finished_at"] = now_iso()
-    _write_json(root / "data" / "shorts" / "runs" / date / "summary.json", report)
+    _write_json(root / "data" / "shorts" / "runs" / dates[0] / "summary.json", report)
     return report
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="생활콕 → 생콕 쇼츠 무인 자동 파이프라인")
     ap.add_argument("--date", default="", help="대상 날짜 YYYY-MM-DD (기본: 오늘 KST)")
-    ap.add_argument("--count", type=int, default=1, help="최대 편수 1~2 (기본 1)")
+    ap.add_argument("--count", type=int, default=1, help="최대 편수(기본 1, 한도 보호는 TTS 소프트 상한·쿼터 중단이 맡는다)")
+    ap.add_argument("--pending-days", type=int, default=0,
+                    help="오늘(또는 --date) 포함 최근 N일을 최신순으로 훑어 미처리·밀린 글을 이어서 처리 (0=지정 날짜만)")
     ap.add_argument("--slug", default="", help="특정 슬러그만 처리")
     ap.add_argument("--slugs", default="", help="쉼표로 구분한 여러 슬러그(지정한 순서대로 처리)")
     ap.add_argument("--dry-run", action="store_true", help="대본·영상·검수까지만(업로드 안 함)")
@@ -362,25 +398,39 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                     help=f"오늘 TTS 호출 총 상한(기본 {config.TTS_DAILY_SOFT_CAP}, 무료 한도 보호)")
     ap.add_argument("--resume", action="store_true",
                     help="작업 폴더의 기존 script.json·TTS wav 를 재사용(새 LLM·TTS 호출 없이 검수·렌더·업로드만)")
+    ap.add_argument("--check-only", action="store_true",
+                    help="처리 없이 지금 선택될 미처리 글 개수·목록만 출력(빠른 건너뛰기용)")
     return ap.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     t0 = time.time()
+    slugs = [s.strip() for s in args.slugs.split(",") if s.strip()] or None
+    if args.check_only:
+        chk = pending_plans(date=args.date or None, count=args.count, pending_days=args.pending_days,
+                            force=args.force, retry=args.retry, slug=args.slug or None, slugs=slugs)
+        print("SHORTS_PENDING " + json.dumps(chk, ensure_ascii=False))
+        return 0
     report = run(
         date=args.date or None, count=args.count, dry_run=args.dry_run, skip_upload=args.skip_upload,
-        force=args.force, retry=args.retry, slug=args.slug or None,
-        slugs=[s.strip() for s in args.slugs.split(",") if s.strip()] or None,
+        force=args.force, retry=args.retry, slug=args.slug or None, slugs=slugs,
         work_root=args.work_root or None, max_tts=args.max_tts, resume=args.resume,
+        pending_days=args.pending_days,
     )
     summary = {
-        "date": report["date"], "status": report["status"], "selected": report["selected"],
-        "elapsed_s": round(time.time() - t0, 1),
-        "results": [{k: r.get(k) for k in ("slug", "status", "video_id", "video_url", "error")} for r in report["results"]],
+        "date": report["date"], "dates": report.get("dates"), "status": report["status"],
+        "selected": report["selected"], "elapsed_s": round(time.time() - t0, 1),
+        "results": [{k: r.get(k) for k in ("date", "slug", "status", "video_id", "video_url", "error")}
+                    for r in report["results"]],
     }
     print("SHORTS_RESULT " + json.dumps(summary, ensure_ascii=False))
-    return 0 if report["status"] in ("ok", "no_posts") else 1
+    # 무료 한도 소진(quota)은 17:15 KST 재시도가 이어서 처리하므로 정상 종료로 본다.
+    # 검수·업로드 등 한도가 아닌 실패가 하나라도 남으면 exit 1 로 드러낸다.
+    blocking = [r for r in report["results"] if r.get("status") not in ("uploaded", "rendered", "quota")]
+    if report["status"] in ("ok", "no_posts") or not blocking:
+        return 0
+    return 1
 
 
 if __name__ == "__main__":

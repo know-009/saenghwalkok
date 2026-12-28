@@ -122,9 +122,10 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 ## 생콕(@saengkok) 쇼츠 무인 자동 업로드
 
 매일 06:30 KST `Daily Publish` 가 성공하면 바로 이어서 `.github/workflows/shorts-publish.yml`(`Shorts Publish`)이 돌아,
-당일 발행 글 중 최대 1~2편으로 1080×1920 세로 쇼츠를 만들어 유튜브 **생콕(@saengkok)** 채널에 업로드한다(피클 크레딧 0원).
+당일 발행 글 중 최대 3편으로 1080×1920 세로 쇼츠를 만들어 유튜브 **생콕(@saengkok)** 채널에 업로드한다(피클 크레딧 0원).
+아침 실행이 무료 한도 등으로 못 올린 날은 **매일 17:15 KST 자동 재시도**(`schedule`, `--pending-days 7 --retry --count 6` — 최근 7일 미처리·실패 글을 최신 날짜부터 이어서)가 처리하고, 미처리 글이 0편이면 API 호출 없이 0건 처리로 정상 종료한다.
 
-- 오케스트레이터: `python3 scripts/shorts/pipeline.py --count 1` (상세: [`docs/SHORTS_PIPELINE.md`](docs/SHORTS_PIPELINE.md))
+- 오케스트레이터: `python3 scripts/shorts/pipeline.py --count 3` (상세: [`docs/SHORTS_PIPELINE.md`](docs/SHORTS_PIPELINE.md))
 - 흐름: 당일 글 선택 → 무료 LLM 대본(아웃트로 `구독과 좋아요` 문구는 코드가 고정으로 덧붙임) → 무료 Gemini TTS(Zephyr, 1.0배속 통짜 1회, 429면 flash-lite 폴백) → Groq Whisper 생략 0%·끝음절 잘림 0% 검사(실패 시 재시도, 그래도 실패하면 업로드 중단) → 1.2배속·-14 LUFS 조립 → 검은 배경 템플릿 렌더 → YouTube 업로드 → 첫 고정 댓글 문구(5가지 스타일 순환, 설명란에도 반영; 댓글 게시는 `youtube.force-ssl` 스코프 추가 시 자동).
 - 업로드 이력·TTS 호출 수·실패 기록은 `data/shorts/state.json`, 실행 리포트는 `data/shorts/runs/YYYY-MM-DD/`. 같은 글은 두 번 올리지 않는다.
 - 필요한 Actions 시크릿: `GROQ_API_KEY`, `YT_SAENGBAEK_CLIENT_ID`, `YT_SAENGBAEK_CLIENT_SECRET`, `YT_SAENGBAEK_REFRESH_TOKEN`(+ 기존 `GEMINI_API_KEY`, `LG_EXAONE_API_KEY`).

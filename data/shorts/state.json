@@ -16,24 +16,12 @@
  },
  "tts_calls": {
   "2026-12-27": {
-   "gemini-3.8-flash-lite-tts": 7,
-   "gemini-3.8-flash-tts": 1
-  },
-  "2026-12-28": {
-   "gemini-3.8-flash-lite-tts": 1,
-   "gemini-3.8-flash-tts": 1
+   "gemini-3.8-flash-lite-tts": 8,
+   "gemini-3.8-flash-tts": 2
   }
  },
  "tts_exhausted": {
   "2026-12-27": {
-   "gemini-3.8-flash-lite-tts": {
-    "reason": "HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
-   },
-   "gemini-3.8-flash-tts": {
-    "reason": "HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
-   }
-  },
-  "2026-12-28": {
    "gemini-3.8-flash-lite-tts": {
     "reason": "HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
    },

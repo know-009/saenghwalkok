@@ -34,6 +34,34 @@ def today_kst(now: datetime | None = None) -> str:
     return (now or datetime.now(KST)).astimezone(KST).strftime("%Y-%m-%d")
 
 
+def quota_day_kst(now: datetime | None = None) -> str:
+    """무료 한도 창(17:00 KST 리셋) 라벨 — 17:00 이전이면 전날 날짜.
+
+    Gemini TTS·YouTube Data API 무료 한도는 태평양 자정(= 17:00 KST, 겨울 PST)에 리셋된다.
+    17:00 이전에 잡은 429·소진 표시는 다음 날 17:00 까지 같은 창이므로, 호출 수를 달력 날짜가 아니라
+    이 '한도 창' 라벨로 세야 17:15 KST 재시도가 새 한도를 제대로 쓴다.
+    """
+    n = (now or datetime.now(KST)).astimezone(KST)
+    return (n - timedelta(hours=config.TTS_QUOTA_RESET_HOUR_KST)).strftime("%Y-%m-%d")
+
+
+def pending_dates(end: str | None = None, days: int = 2, since: str | None = None) -> list[str]:
+    """미처리 글을 훑을 날짜 목록 — 최신 날짜부터 내려간다(오늘 → 어제 → …).
+
+    days=1 이면 end 하루만, days=7 이면 end 부터 7일 전까지. 쇼츠 시작일(SHORTS_BACKLOG_SINCE)보다
+    앞선 날짜는 제외한다(채널 개설 전 글은 쇼츠로 만들지 않는다).
+    """
+    last = datetime.strptime(end or today_kst(), "%Y-%m-%d").date()
+    floor = datetime.strptime(since or config.SHORTS_BACKLOG_SINCE, "%Y-%m-%d").date()
+    first = max(last - timedelta(days=max(0, int(days) - 1)), floor)
+    out: list[str] = []
+    d = last
+    while d >= first:
+        out.append(d.strftime("%Y-%m-%d"))
+        d -= timedelta(days=1)
+    return out
+
+
 def load_report(root: Path, date: str) -> dict | None:
     p = Path(root) / "data" / "daily_reports" / f"{date}.json"
     if not p.is_file():
@@ -120,6 +148,23 @@ def select_posts(root: Path, date: str, count: int, state: dict, *, force: bool 
         rank = {s: i for i, s in enumerate(slugs or ([slug] if slug else []))}
         plans.sort(key=lambda p: rank.get(p["slug"], 999))
     return plans[: max(0, int(count))]
+
+
+def collect_pending(root: Path, dates: list[str], count: int, state: dict, *, force: bool = False,
+                    retry: bool = False, slug: str | None = None, slugs: list[str] | None = None) -> list[dict]:
+    """날짜 목록(최신순)을 훑어 아직 쇼츠로 안 만든 글을 최대 count 편 고른다.
+
+    오늘(최신 날짜) 글을 섹션 우선순위대로 먼저 고르고, 남는 칸으로 어제·그제의 밀린 글을 채운다.
+    """
+    plans: list[dict] = []
+    remaining = max(0, int(count))
+    for d in dates:
+        if remaining <= 0:
+            break
+        got = select_posts(root, d, remaining, state, force=force, retry=retry, slug=slug, slugs=slugs)
+        plans.extend(got)
+        remaining -= len(got)
+    return plans
 
 
 def _parse_tables(body: str) -> list[dict]:

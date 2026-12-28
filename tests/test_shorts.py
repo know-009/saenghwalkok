@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from shorts import comments, config, hooks, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, whisper, youtube
+from shorts import comments, config, hooks, pending as shorts_pending, posts, render, script_gen, state as shorts_state, svg_raster, tts, verify, whisper, youtube
 from shorts import pipeline
 
 ROOT = config.ROOT
@@ -904,3 +904,110 @@ def test_whisper_trim_prompt_counts_utf8_bytes():
     assert 0 < len(out) and len(out.encode("utf-8")) <= 840
     assert long.startswith(out)
     assert whisper.trim_prompt("짧은 문장입니다", 840) == "짧은 문장입니다"
+
+
+# ---------------------------------------------------------------- 17:15 KST 재시도 · 한도 창(quota day) · 밀린 글 이어하기
+def test_quota_day_resets_at_17_kst_and_pending_dates_newest_first():
+    from datetime import datetime, timedelta, timezone
+    kst = timezone(timedelta(hours=9))
+    # Gemini TTS·YouTube 무료 한도는 17:00 KST(태평양 자정)에 리셋 → 17:00 전은 전날 창
+    assert posts.quota_day_kst(datetime(2026, 12, 28, 16, 59, tzinfo=kst)) == "2026-12-27"
+    assert posts.quota_day_kst(datetime(2026, 12, 28, 17, 0, tzinfo=kst)) == "2026-12-28"
+    assert posts.quota_day_kst(datetime(2026, 12, 29, 6, 30, tzinfo=kst)) == "2026-12-28"   # 아침 06:30 은 전날 17:00 에 연 창
+    assert posts.quota_day_kst(datetime(2026, 12, 29, 17, 15, tzinfo=kst)) == "2026-12-29"
+    # 날짜 목록은 최신순(오늘 → 어제), 쇼츠를 처음 올린 날(2026-12-27) 이전은 건드리지 않는다
+    assert posts.pending_dates("2026-12-28", 7) == ["2026-12-28", "2026-12-27"]
+    assert posts.pending_dates("2026-12-30", 2) == ["2026-12-30", "2026-12-29"]
+    assert posts.pending_dates("2026-12-26", 7) == []
+    assert posts.pending_dates("2026-12-28", 1) == ["2026-12-28"]
+
+
+def _make_site_two_days(root: Path) -> None:
+    _make_site(root)                       # 2026-12-27: subsidy a, fortune b
+    d = root / "content" / "trend"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "c.md").write_text('---\ntitle: "c 제목"\ndescription: "c 설명"\ndate: 2026-12-28\n---\n\n## 본문\n내용\n',
+                            encoding="utf-8")
+    im = root / "assets" / "images" / "posts" / "c"
+    im.mkdir(parents=True, exist_ok=True)
+    (im / "cover.jpg").write_bytes(b"jpg")
+
+
+def test_pipeline_pending_days_picks_today_first_then_yesterday(tmp_path, monkeypatch):
+    _make_site_two_days(tmp_path)
+    calls = []
+
+    def fake_process(plan, **kw):
+        calls.append((plan["date"], plan["slug"]))
+        return {"date": plan["date"], "slug": plan["slug"], "status": "uploaded",
+                "video_id": "v", "video_url": "u"}
+
+    monkeypatch.setattr(pipeline, "process_post", fake_process)
+    report = pipeline.run(root=tmp_path, date="2026-12-28", count=2, pending_days=2, retry=True,
+                          log=lambda *a, **k: None)
+    assert report["dates"] == ["2026-12-28", "2026-12-27"]        # 새 창: 오늘부터 내려간다
+    assert report["selected"] == ["c", "a"]                       # 오늘(trend c) 먼저, 남는 칸으로 어제(subsidy a)
+    assert calls == [("2026-12-28", "c"), ("2026-12-27", "a")]
+    assert report["status"] == "ok"
+
+
+def test_pipeline_pending_days_nothing_left_is_noop(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    st = shorts_state.default_state()
+    shorts_state.record_upload(st, "2026-12-27", "a", {"video_id": "v"})
+    shorts_state.record_upload(st, "2026-12-27", "b", {"video_id": "v"})
+    shorts_state.save_state(st, tmp_path / "data" / "shorts" / "state.json")
+
+    def boom(*a, **k):
+        raise AssertionError("미처리 글이 없으면 TTS·업로드를 부르지 않는다")
+
+    monkeypatch.setattr(pipeline, "process_post", boom)
+    chk = shorts_pending.pending_summary(tmp_path, date="2026-12-27", count=6, pending_days=7, retry=True)
+    assert chk["pending"] == 0 and chk["dates"] == ["2026-12-27"]
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=6, pending_days=7, retry=True,
+                          log=lambda *a, **k: None)
+    assert report["status"] == "no_posts" and report["selected"] == []
+
+
+def test_pipeline_stops_on_quota_status_without_wasting_more_calls(tmp_path, monkeypatch):
+    _make_site_two_days(tmp_path)
+    calls = []
+
+    def fake_process(plan, **kw):
+        calls.append(plan["slug"])
+        return {"date": plan["date"], "slug": plan["slug"], "status": "quota", "error": "HTTP 429"}
+
+    monkeypatch.setattr(pipeline, "process_post", fake_process)
+    report = pipeline.run(root=tmp_path, date="2026-12-28", count=6, pending_days=2, retry=True,
+                          log=lambda *a, **k: None)
+    assert len(report["selected"]) == 3 and calls == ["c"]         # 첫 글이 한도면 나머지는 다음 17:15 로
+    assert report["status"] == "quota"
+
+
+def test_pipeline_main_exit_codes_for_quota_vs_failure(tmp_path, monkeypatch, capsys):
+    _make_site(tmp_path)
+    monkeypatch.setattr(pipeline, "run", lambda **kw: {
+        "date": "2026-12-27", "dates": ["2026-12-27"], "status": "quota", "selected": ["a"],
+        "results": [{"slug": "a", "status": "quota"}]})
+    assert pipeline.main(["--date", "2026-12-27", "--count", "1"]) == 0     # 한도 소진은 17:15 재시도가 이어받으므로 정상
+    assert "SHORTS_RESULT" in capsys.readouterr().out
+    monkeypatch.setattr(pipeline, "run", lambda **kw: {
+        "date": "2026-12-27", "dates": ["2026-12-27"], "status": "failed", "selected": ["a"],
+        "results": [{"slug": "a", "status": "failed", "error": "audio_verify_failed"}]})
+    assert pipeline.main(["--date", "2026-12-27", "--count", "1"]) == 1     # 실제 실패는 exit 1
+
+
+def test_youtube_quota_error_detection():
+    assert pipeline._is_youtube_quota_error(
+        '업로드 세션 시작 실패 HTTP 403: {"error":{"errors":[{"reason":"quotaExceeded"}]}}')
+    assert pipeline._is_youtube_quota_error("uploadLimitExceeded")
+    assert not pipeline._is_youtube_quota_error("토큰 갱신 실패 HTTP 400: invalid_grant")
+
+
+def test_shorts_workflow_has_1715_retry_schedule_and_fast_skip():
+    wf = ROOT / ".github" / "workflows" / "shorts-publish.yml"
+    text = wf.read_text(encoding="utf-8")
+    assert "schedule:" in text and 'cron: "15 8 * * *"' in text       # 매일 17:15 KST 재시도
+    assert "--pending-days 7 --retry --count 6" in text                 # 17:15 스케줄 실행 인자
+    assert "scripts/shorts/pending.py" in text and "has_pending" in text  # 0건이면 API 호출 없이 정상 종료
+    assert "workflow_dispatch:" in text and "workflow_run:" in text
