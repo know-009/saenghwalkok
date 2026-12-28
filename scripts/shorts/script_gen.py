@@ -244,6 +244,7 @@ def outro_cut(index: int) -> dict:
         "id": f"s{index}_outro",
         "role": "outro",
         "tts_text": config.OUTRO_TTS_TEXT,
+        "tts_hint": config.OUTRO_TTS_TEXT,
         "steps": copy.deepcopy(config.OUTRO_STEPS),
         "chip": None,
         "chip_color": None,
@@ -432,7 +433,7 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
         role = "hook" if ci == 0 else "body"
         cid = "s1_hook" if ci == 0 else f"s{ci + 1}"
         cuts.append({
-            "id": cid, "role": role, "tts_text": tts_text, "steps": steps,
+            "id": cid, "role": role, "tts_text": tts_text, "tts_hint": raw_tts_text, "steps": steps,
             "chip": chip, "chip_color": chip_color if chip else None, "image": img,
             "highlight_rows": hl_rows,
         })

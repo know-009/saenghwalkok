@@ -32,13 +32,12 @@ if str(_THIS.parent) not in sys.path:
     sys.path.insert(0, str(_THIS.parent))
 
 try:
-    from . import config, posts, render, script_gen, speech, state as shorts_state, tts, verify, whisper, youtube
+    from . import config, posts, render, script_gen, state as shorts_state, tts, verify, whisper, youtube
 except ImportError:  # 스크립트로 직접 실행할 때
     import config  # type: ignore[no-redef]
     import posts  # type: ignore[no-redef]
     import render  # type: ignore[no-redef]
     import script_gen  # type: ignore[no-redef]
-    import speech  # type: ignore[no-redef]
     import state as shorts_state  # type: ignore[no-redef]
     import tts  # type: ignore[no-redef]
     import verify  # type: ignore[no-redef]
@@ -148,8 +147,9 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
 
     tts_texts = [c["tts_text"] for c in script["cuts"]]
     full_text = tts.build_full_text(tts_texts)
-    # Whisper 힌트도 실제로 읽히는 발음(한글 수사)으로 맞춘다 — 예전 script.json(아라비아 숫자)도 동일하게 변환됨
-    hint = " ".join(speech.speech_text(t) for t in tts_texts)
+    # Whisper 힌트는 아라비아 숫자 원문(tts_hint)으로 준다 — 힌트까지 한글 수사로 주면 Whisper 가
+    # "16자리"를 "열여섯자리"처럼 고유어 수사로 바꿔 전사해 대본과 어긋날 수 있다.
+    hint = " ".join(str(c.get("tts_hint") or c["tts_text"]) for c in script["cuts"])
     audio_dir = work / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
 

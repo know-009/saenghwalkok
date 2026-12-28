@@ -335,6 +335,8 @@ def test_validate_script_tts_text_spells_numbers_but_screen_keeps_digits():
     assert hook["steps"][0]["lines"] == ["12월 31일 마감", "1만 원 못 받으면 손해"]
     assert hook["chip"] == "배지 1"
     assert script["cuts"][1]["tts_text"] == "테스트 두 번째 문장입니다. 숫자 이만 원을 확인하세요."
+    assert script["cuts"][1]["tts_hint"] == "테스트 2번째 문장입니다. 숫자 2만 원을 확인하세요."   # Whisper 힌트는 숫자 원문
+    assert hook["tts_hint"] == "12월 31일 지나면 1만 원 못 받습니다. 아직도 안 챙기셨나요?"
     assert script["cuts"][1]["steps"][0]["cue"] == "테스트 두 번째"
     assert script["cuts"][1]["steps"][0]["lines"] == ["테스트 2번째 문장", "숫자 2만 원"]
     # 훅 점수는 숫자가 보이는 원문("12월 31일") 기준 그대로
@@ -474,6 +476,8 @@ def test_verify_norm_matches_digits_and_korean_numbers():
     assert verify.norm_text("구백만 원") == verify.norm_text("900만 원") == verify.norm_text("9,000,000원")
     assert verify.norm_text("십사 퍼센트") == verify.norm_text("14%")
     assert verify.norm_text("십이월 삼십일일") == verify.norm_text("12월 31일")
+    # Whisper 가 고유어 수사로 전사해도("열여섯자리") 대본("열여섯 자리")과 같게 본다
+    assert verify.norm_text("열여섯 자리") == verify.norm_text("16자리") == verify.norm_text("열여섯자리")
     ok = verify.alignment_check(["구백만 원을 채워보세요.", "십사 퍼센트 오릅니다."],
                                 "900만 원을 채워보세요. 14% 오릅니다.")
     assert ok["pass"] is True and ok["similarity"] == 1.0 and ok["omitted_chars"] == 0
@@ -511,6 +515,8 @@ def test_speech_number_korean_reading_examples():
     assert speech.speech_text("최대 148만 5,000원") == "최대 백사십팔만 오천 원"
     assert speech.speech_text("16.5% 인상") == "십육점오 퍼센트 인상"
     assert speech.speech_text("3가지 혜택, 3개월, 2시간") == "세 가지 혜택, 삼 개월, 두 시간"
+    assert speech.speech_text("16자리 번호") == "열여섯 자리 번호"      # Whisper 가 고유어로 전사하는 단위
+    assert speech.speech_text("3종 세트") == "세 종 세트"
     assert speech.speech_text("총급여 8,000만 원") == "총급여 팔천만 원"
     assert speech.speech_text("1억 2,000만 원") == "일억 이천만 원"
     assert speech.speech_text("소득세법 제59조") == "소득세법 제오십구조"        # 법 조항은 '조'를 배수로 읽지 않음
