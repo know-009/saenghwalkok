@@ -65,7 +65,7 @@ _STEM_TAGS = frozenset({"VV", "VA", "VX", "XSV", "XSA"})
 _NOUN_TAGS = frozenset({"NNG", "NNP", "NNB", "NR", "NP", "SL", "SN"})
 # 줄 첫머리로 떨어지면 어색한 의존명사(앞말과 붙여 읽어야 하는 말)
 DEPENDENT_NOUNS = frozenset({
-    "수", "것", "거", "줄", "게", "데", "듯", "뻔", "척", "만큼", "때", "때문",
+    "수", "것", "거", "건", "걸", "줄", "게", "데", "듯", "뻔", "척", "만큼", "때", "때문",
     "분", "명", "년", "월", "일", "개", "가지", "주",
 })
 # kiwipiepy 가 없을 때의 폴백 어절 판별 — 홀로 쓰인 조사/어미류
@@ -108,8 +108,12 @@ def _boundary_penalty(last_tags: list[tuple[str, str]], next_tags: list[tuple[st
             cost += 8.0          # 조사·어미가 줄 첫머리에 홀로 오지 않게
         elif nt == "MM":
             cost += 2.0
+        elif nt == "VX":
+            cost += 6.0          # 보조용언('않았어요'·'있습니다')을 줄 첫머리에 두지 않는다
         elif nt in {"NNG", "NNP", "NNB"} and last_tags and last_tags[-1][1] in {"NNG", "NNP", "NNB"}:
             cost += 2.0          # 명사+명사(합성어·명사구) 경계는 조금 피한다(예: 신혼집 / 보증금)
+        if last_tags and last_tags[-1][1] == "JKO" and nt in {"VV", "VA", "VX", "XSV", "XSA"}:
+            cost += 4.0          # 목적어(을/를)와 서술어를 떼지 않는다(예: 숨을 / 죽였고)
     if next_word in DEPENDENT_NOUNS:
         cost += 5.0
     return cost
