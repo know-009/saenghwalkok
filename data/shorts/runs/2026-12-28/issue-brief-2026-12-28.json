@@ -2,8 +2,8 @@
  "date": "2026-12-28",
  "slug": "issue-brief-2026-12-28",
  "section": "trend",
- "status": "failed",
- "started_at": "2026-12-28T23:00:24+09:00",
+ "status": "uploaded",
+ "started_at": "2026-12-28T23:09:20+09:00",
  "title": "배민 상품권 등록 방법과 신세계 현대 백화점 온라인 사용처",
  "post_url": "https://koktip.com/trend/issue-brief-2026-12-28/",
  "script": {
@@ -35,13 +35,15 @@
  },
  "comment": {
   "style": "experience",
-  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n여러분은 상품권 활용법 어떻게 하고 계세요? 실제 경험을 댓글로 알려 주세요!"
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n여러분은 상품권 활용법 어떻게 하고 계세요? 실제 경험을 댓글로 알려 주세요!",
+  "status": "posted",
+  "comment_id": "UgyLhUvIkDAvuni2OoV4AaABAg"
  },
  "attempts": [
   {
    "attempt": 1,
-   "tts_model": "gemini-3.8-flash-tts",
-   "tts_elapsed": 11.5,
+   "tts_model": "reused",
+   "tts_elapsed": 0,
    "wav_duration": 42.16,
    "whisper_model": "whisper-large-v3",
    "alignment": {
@@ -60,7 +62,7 @@
     "pass": false,
     "expected_chars": 211,
     "got_chars": 211,
-    "whisper_raw": "통양이랑남해지역사랑상품권할인율이십사퍼센트로오른다는거아셨나요배민앱하단마이배민메뉴에서십육자리번호를넣으면포인트로즉시바뀝니다신세계상품권은쓱페이앱에서쓱머니로바꾸면스타벅스나에스에스지닷컴에서쓰기편해요홀로그램이없는구권은백화점데스크를방문해야신권이나포인트로바꿀수있습니다주요상품권의혜택과변경된수치를표로한눈에정리해드릴게요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+    "whisper_raw": "통양이랑남해지역사랑상품권할인율이14퍼센트로오른다는거아셨나요배민앱하단마이배민메뉴에서16자리번호를넣으면포인트로즉시바뀝니다신세계상품권은쓱페이앱에서쓱머니로바꾸면스타벅스나에스에스지닷컴에서쓰기편해요홀로그램이없는9권은백화점데스크를방문해야신권이나포인트로바꿀수있습니다주요상품권의혜택과변경된수치를표로한눈에정리해드릴게요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
     "cuts_found": 5,
     "cuts_total": 6
    },
@@ -68,32 +70,133 @@
   },
   {
    "attempt": 2,
-   "tts_model": "gemini-3.8-flash-tts",
-   "tts_elapsed": 11.4,
+   "tts_model": "reused",
+   "tts_elapsed": 0,
    "wav_duration": 42.99,
    "whisper_model": "whisper-large-v3",
    "alignment": {
-    "similarity": 0.9882,
+    "similarity": 1.0,
     "similarity_min": 0.97,
-    "coverage": 0.9905,
-    "precision": 0.9858,
+    "coverage": 1.0,
+    "precision": 1.0,
     "omitted_count": 0,
     "omitted_chars": 0,
     "omitted_rate": 0.0,
-    "substituted_expected_chars": 2,
+    "substituted_expected_chars": 0,
     "extra_count": 0,
-    "substituted_count": 1,
-    "pass_omission_zero": false,
+    "substituted_count": 0,
+    "pass_omission_zero": true,
     "pass_similarity": true,
-    "pass": false,
+    "pass": true,
     "expected_chars": 211,
-    "got_chars": 212,
-    "whisper_raw": "통영이랑남해지역사랑상품권할인율이십사퍼센트로오른다는거아셨나요배민앱하단마이배민메뉴에서열여섯자리번호를넣으면포인트로즉시바뀝니다신세계상품권은쓱페이앱에서쓱머니로바꾸면스타벅스나에스에스지닷컴에서쓰기편해요홀로그램이없는구권은백화점데스크를방문해야신권이나포인트로바꿀수있습니다주요상품권의혜택과변경된수치를표로한눈에정리해드릴게요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
-    "cuts_found": 5,
+    "got_chars": 211,
+    "whisper_raw": "통영이랑남해지역사랑상품권할인율이14퍼센트로오른다는거아셨나요배민앱하단마이배민메뉴에서16자리번호를넣으면포인트로즉시바뀝니다신세계상품권은쓱페이앱에서쓱머니로바꾸면스타벅스나에스에스지닷컴에서쓰기편해요홀로그램이없는9권은백화점데스크를방문해야신권이나포인트로바꿀수있습니다주요상품권의혜택과변경된수치를표로한눈에정리해드릴게요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+    "cuts_found": 6,
     "cuts_total": 6
    },
-   "failure": "alignment"
+   "cuts": [
+    {
+     "id": "s1_hook",
+     "dur": 5.358,
+     "tail_db": -180.0,
+     "head_db": -106.9,
+     "decay_db": -57.7,
+     "pass": true
+    },
+    {
+     "id": "s2",
+     "dur": 5.182,
+     "tail_db": -180.0,
+     "head_db": -100.4,
+     "decay_db": -63.7,
+     "pass": true
+    },
+    {
+     "id": "s3",
+     "dur": 6.351,
+     "tail_db": -180.0,
+     "head_db": -70.1,
+     "decay_db": -55.7,
+     "pass": true
+    },
+    {
+     "id": "s4",
+     "dur": 5.409,
+     "tail_db": -180.0,
+     "head_db": -72.9,
+     "decay_db": -56.4,
+     "pass": true
+    },
+    {
+     "id": "s5",
+     "dur": 4.017,
+     "tail_db": -180.0,
+     "head_db": -101.7,
+     "decay_db": -60.5,
+     "pass": true
+    },
+    {
+     "id": "s6_outro",
+     "dur": 6.75,
+     "tail_db": -180.0,
+     "head_db": -69.9,
+     "decay_db": -30.5,
+     "pass": true
+    }
+   ]
   }
  ],
- "error": "audio_verify_failed"
+ "verify": {
+  "alignment": {
+   "similarity": 1.0,
+   "similarity_min": 0.97,
+   "coverage": 1.0,
+   "precision": 1.0,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 0,
+   "extra_count": 0,
+   "substituted_count": 0,
+   "pass_omission_zero": true,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 211,
+   "got_chars": 211,
+   "whisper_raw": "통영이랑남해지역사랑상품권할인율이14퍼센트로오른다는거아셨나요배민앱하단마이배민메뉴에서16자리번호를넣으면포인트로즉시바뀝니다신세계상품권은쓱페이앱에서쓱머니로바꾸면스타벅스나에스에스지닷컴에서쓰기편해요홀로그램이없는9권은백화점데스크를방문해야신권이나포인트로바꿀수있습니다주요상품권의혜택과변경된수치를표로한눈에정리해드릴게요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+   "cuts_found": 6,
+   "cuts_total": 6
+  },
+  "audio_models": {
+   "tts": "reused",
+   "whisper": "whisper-large-v3"
+  }
+ },
+ "video": {
+  "mp4": "/workspace/work/saenghwalkok/shorts_work/2026-12-28/issue-brief-2026-12-28/issue-brief-2026-12-28_shorts.mp4",
+  "duration": 34.867,
+  "bytes": 4564191,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook.png": "/workspace/work/saenghwalkok/shorts_work/2026-12-28/issue-brief-2026-12-28/frames/verify_hook.png",
+   "verify_body.png": "/workspace/work/saenghwalkok/shorts_work/2026-12-28/issue-brief-2026-12-28/frames/verify_body.png"
+  }
+ },
+ "youtube": {
+  "title": "통영·남해 지역사랑상품권 14퍼센트 할인받는 법과 상품권 사용법 총정리 #Shorts",
+  "tags": [
+   "상품권 활용법",
+   "지역사랑상품권",
+   "배민상품권",
+   "신세계상품권",
+   "할인율인상",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "i0Q4pFevc_U",
+ "video_url": "https://youtube.com/shorts/i0Q4pFevc_U",
+ "upload_status": "processed"
 }
