@@ -34,12 +34,12 @@ ALIGN_PRECISION_MIN = 0.80
 
 
 def norm_text(s: str) -> str:
-    """비교용 정규화 — 숫자는 TTS 발음용 한글 수사로 맞춘 뒤 영숫자만 남긴다.
+    """비교용 정규화 — 숫자는 TTS 발음 표기로 맞춘 뒤 한글 수사도 아라비아 숫자로 통일하고 영숫자만 남긴다.
 
-    대본의 tts_text("구백만 원")와 Whisper 전사("900만 원")처럼 숫자 표기가 달라도
-    speech.speech_text 를 양쪽에 똑같이 적용해 같은 문자열로 비교한다.
+    대본의 tts_text("구백만 원", "십육 자리")와 Whisper 전사("900만 원", "열여섯 자리")처럼
+    숫자 표기가 달라도 speech.canonical_numbers 를 양쪽에 똑같이 적용해 같은 문자열로 비교한다.
     """
-    return "".join(ch.lower() for ch in speech.speech_text(s) if ch.isalnum())
+    return "".join(ch.lower() for ch in speech.canonical_numbers(s) if ch.isalnum())
 
 
 # ---------------------------------------------------------------- 1) Whisper 생략 체크

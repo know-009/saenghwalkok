@@ -433,7 +433,10 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
         role = "hook" if ci == 0 else "body"
         cid = "s1_hook" if ci == 0 else f"s{ci + 1}"
         cuts.append({
-            "id": cid, "role": role, "tts_text": tts_text, "tts_hint": raw_tts_text, "steps": steps,
+            "id": cid, "role": role, "tts_text": tts_text,
+            # Whisper 힌트는 아라비아 숫자 원문 — LLM 이 수사로 쓴 경우에도 숫자로 바꿔 준다(숫자로 전사 유도)
+            "tts_hint": raw_tts_text if re.search(r"\d", raw_tts_text) else speech.canonical_numbers(raw_tts_text),
+            "steps": steps,
             "chip": chip, "chip_color": chip_color if chip else None, "image": img,
             "highlight_rows": hl_rows,
         })

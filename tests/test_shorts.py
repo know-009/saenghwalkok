@@ -344,6 +344,17 @@ def test_validate_script_tts_text_spells_numbers_but_screen_keeps_digits():
     assert script["hook_check"]["verdict"] >= config.HOOK_MIN_VERDICT
 
 
+def test_validate_script_tts_hint_digits_when_llm_writes_korean_numerals():
+    # LLM 이 숫자를 한글로 써도 Whisper 힌트(tts_hint)는 숫자로 건네 고유어 전사(열여섯)를 줄인다
+    raw = _raw_script(5)
+    raw["cuts"][1]["tts_text"] = "마이배민에서 십육 자리 번호를 넣으면 됩니다."
+    raw["cuts"][1]["steps"] = [{"lines": ["16자리 번호 입력"], "cue": "마이배민에서", "hl": []}]
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert errors == []
+    assert script["cuts"][1]["tts_text"] == "마이배민에서 십육 자리 번호를 넣으면 됩니다."   # TTS 입력은 한글 수사 그대로
+    assert script["cuts"][1]["tts_hint"] == "마이배민에서 16 자리 번호를 넣으면 됩니다."    # Whisper 힌트는 숫자
+
+
 def test_title_issues_mobile_cutoff():
     # 모바일 잘림선(40자)을 넘으면서 앞 40자에 숫자·기한이 없으면 반려
     long_no_num = "가나다라마바사아자차카타파하" * 3 + "가나다라마바사아자차"
@@ -525,6 +536,17 @@ def test_speech_number_korean_reading_examples():
     # 멱등 — 이미 한글 수사면 그대로 둔다
     assert speech.speech_text(out) == out
     assert speech.speech_text(speech.speech_text("14% 12도 900만 원")) == speech.speech_text("14% 12도 900만 원")
+
+
+def test_speech_canonical_numbers_unifies_digits_and_korean_numerals():
+    canon = speech.canonical_numbers
+    assert canon("네이버") == "네이버" and canon("한국") == "한국" and canon("세금") == "세금"
+    assert canon("통영이랑 남해") == "통영이랑 남해"
+    assert verify.norm_text("십육 자리") == verify.norm_text("열여섯 자리") == verify.norm_text("16자리") == verify.norm_text("십육자리") == verify.norm_text("열여섯자리")
+    assert verify.norm_text("백사십팔만 오천 원") == verify.norm_text("148만 5,000원") == verify.norm_text("1,485,000원")
+    assert verify.norm_text("일억 이천만 원") == verify.norm_text("1억 2,000만 원") == verify.norm_text("120,000,000원")
+    assert verify.norm_text("십이월 삼십일일") == verify.norm_text("12월 31일") == verify.norm_text("십이월 31일")
+    assert verify.norm_text("십삼일") != verify.norm_text("십일일")        # 13일과 11일을 뭉개지 않는다
 
 
 # ---------------------------------------------------------------- 컷 분할 + 잘림 체크
