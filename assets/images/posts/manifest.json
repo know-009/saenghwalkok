@@ -4188,6 +4188,532 @@
       "sha256": "f96a8ee1b8db3bfc064a1df0d5e2c9b3f0bc24b0b8fb1e08757b68bd5d43d3e9",
       "generated_at": "2026-12-27",
       "url": "/assets/images/posts/yearend-tax-2026-december-checklist/photo-2.jpg"
+    },
+    "/assets/images/posts/yearend-tax-card-ratio-2026/cover.jpg": {
+      "slug": "yearend-tax-card-ratio-2026",
+      "section": "subsidy",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "나무 테이블 위에 놓인 갈색 가죽 지갑",
+      "caption": "신용카드와 체크카드를 보관하는 갈색 가죽 지갑입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a credit card sticking out of a brown leather wallet on a wooden table, close-up, soft daylight, photography, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, indoor scene by a sunlit window, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 21881576,
+      "quality": {
+        "ok": true,
+        "entropy": 7.55,
+        "stddev": 58.0,
+        "mean": 88.8,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "지갑 이미지는 신용카드 및 소득공제 관련 글의 주제인 지갑과 카드 보관을 직접적으로 연상시키므로 자연스럽습니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:35:21+09:00",
+        "alt": "나무 테이블 위에 놓인 갈색 가죽 지갑",
+        "caption": "신용카드와 체크카드를 보관하는 갈색 가죽 지갑입니다."
+      },
+      "sha256": "ba6fb77fcd01aa945c1aa57633a15ebb5128a5b467396859a684cfea5e3e5f64",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-card-ratio-2026/cover.jpg"
+    },
+    "/assets/images/posts/yearend-tax-card-ratio-2026/diagram-1.svg": {
+      "slug": "yearend-tax-card-ratio-2026",
+      "section": "subsidy",
+      "kind": "diagram",
+      "diagram_type": "cards",
+      "width": 400,
+      "height": 398,
+      "alt": "신용카드·체크카드 25% 황금비율…소득공제 계산과 2026 한도 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-card-ratio-2026/diagram-1.svg"
+    },
+    "/assets/images/posts/yearend-tax-card-ratio-2026/photo-1.jpg": {
+      "slug": "yearend-tax-card-ratio-2026",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "결제 단말기를 표현한 3D 아이소메트릭 일러스트",
+      "caption": "카드 결제와 소득공제 계산을 떠올리게 하는 단말기 모형입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a card payment terminal on a store counter, close-up, soft daylight, photography, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, rounded isometric diorama block, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1135938136,
+      "quality": {
+        "ok": true,
+        "entropy": 6.62,
+        "stddev": 50.4,
+        "mean": 115.6,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "결제 단말기 형태의 3D 아이소메트릭 일러스트로 카드 결제 및 소득공제 관련 글과 자연스럽게 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:35:28+09:00",
+        "alt": "결제 단말기를 표현한 3D 아이소메트릭 일러스트",
+        "caption": "카드 결제와 소득공제 계산을 떠올리게 하는 단말기 모형입니다."
+      },
+      "sha256": "edb8180806ceec8b0dfe24938db44468c5c80efd1f9d98561a8234672a913323",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-card-ratio-2026/photo-1.jpg"
+    },
+    "/assets/images/posts/yearend-tax-dependents-2026/cover.jpg": {
+      "slug": "yearend-tax-dependents-2026",
+      "section": "subsidy",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1200,
+      "height": 630,
+      "alt": "가을 공원 벤치에 나란히 앉아 있는 노부부의 뒷모습",
+      "caption": "부모님 부양가족 공제 혜택을 꼼꼼히 확인해 보세요.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "an elderly couple sitting on a park bench in autumn, seen from behind, warm light, photography, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, centered on a plain backdrop, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1037006060,
+      "quality": {
+        "ok": true,
+        "entropy": 7.3,
+        "stddev": 55.4,
+        "mean": 76.6,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "부양가족 공제 대상인 부모님을 연상시키는 노부부의 모습으로 주제와 잘 어울림.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:28:52+09:00",
+        "alt": "가을 공원 벤치에 나란히 앉아 있는 노부부의 뒷모습",
+        "caption": "부모님 부양가족 공제 혜택을 꼼꼼히 확인해 보세요."
+      },
+      "sha256": "f013fe9b42986e3717ab8831ca80b29070b67d55bb11ed359b2ce4863b1e081e",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-dependents-2026/cover.jpg"
+    },
+    "/assets/images/posts/yearend-tax-dependents-2026/diagram-1.svg": {
+      "slug": "yearend-tax-dependents-2026",
+      "section": "subsidy",
+      "kind": "diagram",
+      "diagram_type": "cards",
+      "width": 400,
+      "height": 390,
+      "alt": "부모님·배우자 부양가족 공제 150만원 조건과 중복공제 주의 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-dependents-2026/diagram-1.svg"
+    },
+    "/assets/images/posts/yearend-tax-dependents-2026/photo-1.jpg": {
+      "slug": "yearend-tax-dependents-2026",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "flat_illustration",
+      "width": 1024,
+      "height": 576,
+      "alt": "책상 위에 놓인 세무 서류와 펜을 든 손",
+      "caption": "연말정산 서류를 검토하는 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "clean flat vector illustration of an adult child and elderly parents sitting together at a wooden table reviewing official tax documents and a calculator, warm muted colors, rounded shapes, subtle grain, minimal editorial style, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, soft-focus close-up of natural objects, empty plain background, studio lighting, minimal, clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style, wide horizontal layout, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 552198199,
+      "quality": {
+        "ok": true,
+        "entropy": 7.65,
+        "stddev": 69.8,
+        "mean": 147.4,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "서류와 필기구 모습이 세무 및 연말정산 관련 주제와 자연스럽게 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:32:03+09:00",
+        "alt": "책상 위에 놓인 세무 서류와 펜을 든 손",
+        "caption": "연말정산 서류를 검토하는 모습입니다."
+      },
+      "sha256": "0e7770d87d62c716e7b2744f02163eaebbf7c9b5fc56ff368cc5220310265188",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-dependents-2026/photo-1.jpg"
+    },
+    "/assets/images/posts/yearend-tax-dependents-2026/photo-2.jpg": {
+      "slug": "yearend-tax-dependents-2026",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "숲속 길을 손잡고 걷는 네 명의 가족 뒷모습",
+      "caption": "부양가족 공제 대상과 요건을 미리 확인하세요.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a family of three holding hands walking in a park, seen from behind, warm light, photography, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, centered vignette composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1615605774,
+      "quality": {
+        "ok": true,
+        "entropy": 7.85,
+        "stddev": 66.3,
+        "mean": 121.7,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "부양가족 공제와 관련된 가족의 화목한 모습을 따뜻한 일러스트로 잘 표현하여 블로그 글에 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:32:51+09:00",
+        "alt": "숲속 길을 손잡고 걷는 네 명의 가족 뒷모습",
+        "caption": "부양가족 공제 대상과 요건을 미리 확인하세요."
+      },
+      "sha256": "54059831cc7efc32205a1b37aa000ec1cb0f5ff84f68c539f6af48ea5d48aa81",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-dependents-2026/photo-2.jpg"
+    },
+    "/assets/images/posts/yearend-tax-monthly-rent-2026/cover.jpg": {
+      "slug": "yearend-tax-monthly-rent-2026",
+      "section": "subsidy",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "원룸 창가와 침대",
+      "caption": "원룸 침실의 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a small empty studio apartment room with a bed, a bright window and a wooden desk, interior photography, natural daylight, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, close-up crop on the main subject, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 11517673,
+      "quality": {
+        "ok": true,
+        "entropy": 7.26,
+        "stddev": 61.5,
+        "mean": 117.3,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "월세 세액공제와 관련된 원룸 내부 침대와 책상의 모습이 자연스럽게 표현되어 있습니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:17:45+09:00",
+        "alt": "원룸 창가와 침대",
+        "caption": "원룸 침실의 모습입니다."
+      },
+      "sha256": "6907dc54ca7a6bcd9a142fba5d020d5f9e0fd8183748820dd3723928b898ac0e",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-monthly-rent-2026/cover.jpg"
+    },
+    "/assets/images/posts/yearend-tax-monthly-rent-2026/diagram-1.svg": {
+      "slug": "yearend-tax-monthly-rent-2026",
+      "section": "subsidy",
+      "kind": "diagram",
+      "diagram_type": "cards",
+      "width": 400,
+      "height": 389,
+      "alt": "월세 세액공제 2026 총급여 8천만 원 이하 조건과 17% 환급 방법 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-monthly-rent-2026/diagram-1.svg"
+    },
+    "/assets/images/posts/yearend-tax-monthly-rent-2026/photo-1.jpg": {
+      "slug": "yearend-tax-monthly-rent-2026",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1024,
+      "height": 576,
+      "alt": "임대차계약서와 열쇠가 놓여 있는 미니멀 스튜디오 연출 컷",
+      "caption": "임대차계약서와 열쇠는 월세 세액공제와 부동산 계약을 상징합니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "minimal studio product photograph of a modern house key lying next to a blank white document folder on a plain pastel beige backdrop, soft diffused light, subtle shadow, high detail, centered composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, soft-focus close-up of natural objects, empty plain background, studio lighting, minimal, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, centered on a plain backdrop, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 186868667,
+      "quality": {
+        "ok": true,
+        "entropy": 7.01,
+        "stddev": 35.9,
+        "mean": 168.2,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "월세 세액공제와 관련된 임대차계약서와 열쇠를 감성적인 미니멀 오브젝트 스타일로 잘 표현하여 블로그 본문에 자연스럽게 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:20:57+09:00",
+        "alt": "임대차계약서와 열쇠가 놓여 있는 미니멀 스튜디오 연출 컷",
+        "caption": "임대차계약서와 열쇠는 월세 세액공제와 부동산 계약을 상징합니다."
+      },
+      "sha256": "a99daf04e34bf8684524aa15eb440980fde4db8a0502ce9c1a332acdb1b1a7dc",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-monthly-rent-2026/photo-1.jpg"
+    },
+    "/assets/images/posts/yearend-tax-monthly-rent-2026/photo-2.jpg": {
+      "slug": "yearend-tax-monthly-rent-2026",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "창가에 놓인 나무 집 모형들과 따스한 햇살",
+      "caption": "따뜻한 창가에 놓인 집 모형들이 아늑한 분위기를 자아냅니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a house key and a small ceramic house model on a wooden table, soft daylight, photography, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, loose diagonal composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 507311394,
+      "quality": {
+        "ok": true,
+        "entropy": 7.48,
+        "stddev": 60.0,
+        "mean": 107.5,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "집 모형들이 놓인 아늑한 창가 풍경이 집과 관련된 부동산 및 세제 혜택 주제와 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:21:43+09:00",
+        "alt": "창가에 놓인 나무 집 모형들과 따스한 햇살",
+        "caption": "따뜻한 창가에 놓인 집 모형들이 아늑한 분위기를 자아냅니다."
+      },
+      "sha256": "f587d1d92815da55ca1f9e4a100ff9770603c346a4ff63e7e82060b9a29ef549",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-monthly-rent-2026/photo-2.jpg"
+    },
+    "/assets/images/posts/yearend-tax-pension-irp-2026/cover.jpg": {
+      "slug": "yearend-tax-pension-irp-2026",
+      "section": "subsidy",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1200,
+      "height": 630,
+      "alt": "책상 위에 놓인 분홍색 돼지 저금통과 동전 무더기",
+      "caption": "연금저축과 IRP 세액공제를 위해 저축을 계획해 보세요.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a pink piggy bank and a stack of coins on a wooden table, soft daylight, photography, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, slightly off-center with a long soft shadow, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1978673395,
+      "quality": {
+        "ok": true,
+        "entropy": 6.6,
+        "stddev": 43.7,
+        "mean": 118.6,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "저축과 돈을 상징하는 분홍색 돼지 저금통과 동전이 저축·환급 주제와 자연스럽게 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:22:30+09:00",
+        "alt": "책상 위에 놓인 분홍색 돼지 저금통과 동전 무더기",
+        "caption": "연금저축과 IRP 세액공제를 위해 저축을 계획해 보세요."
+      },
+      "sha256": "b887643c15b0c95198abb3f6cb1ed9c04c727b8c63612d18c1d5207e13c7ddef",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-pension-irp-2026/cover.jpg"
+    },
+    "/assets/images/posts/yearend-tax-pension-irp-2026/diagram-1.svg": {
+      "slug": "yearend-tax-pension-irp-2026",
+      "section": "subsidy",
+      "kind": "diagram",
+      "diagram_type": "cards",
+      "width": 400,
+      "height": 399,
+      "alt": "연금저축·IRP 900만원 세액공제 12월 31일 마감, 환급액 비교 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-pension-irp-2026/diagram-1.svg"
+    },
+    "/assets/images/posts/yearend-tax-pension-irp-2026/photo-1.jpg": {
+      "slug": "yearend-tax-pension-irp-2026",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "유리병에 동전이 가득 담겨 있는 저축 장면",
+      "caption": "연금저축과 IRP 세액공제 준비를 위한 저축의 중요성을 보여줍니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a glass jar full of coins on a wooden desk, close-up, warm daylight, photography, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, soft close-up vignette, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1570501523,
+      "quality": {
+        "ok": true,
+        "entropy": 7.47,
+        "stddev": 60.2,
+        "mean": 129.3,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "저축과 돈 모으기를 상징하는 유리병 속 동전 모습이 연금저축 세액공제 주제와 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:23:16+09:00",
+        "alt": "유리병에 동전이 가득 담겨 있는 저축 장면",
+        "caption": "연금저축과 IRP 세액공제 준비를 위한 저축의 중요성을 보여줍니다."
+      },
+      "sha256": "f2221b4fa7b6161f25d2647fa11835188860948c80267293703fce12655eb40b",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-pension-irp-2026/photo-1.jpg"
+    },
+    "/assets/images/posts/yearend-tax-pension-irp-2026/photo-2.jpg": {
+      "slug": "yearend-tax-pension-irp-2026",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "책상 위의 계산기와 서류, 펜꽂이 3D 일러스트",
+      "caption": "연금저축과 IRP 세액공제 계산에 필요한 소품들입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a calculator beside a stack of coins and a pen on a wooden desk, soft daylight, photography, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, cutaway corner scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 2097223419,
+      "quality": {
+        "ok": true,
+        "entropy": 7.2,
+        "stddev": 52.6,
+        "mean": 138.6,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "연말정산 및 세액공제 글에 어울리는 계산기와 서류, 펜이 배치된 데스크 소품 3D 일러스트입니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-28T10:24:03+09:00",
+        "alt": "책상 위의 계산기와 서류, 펜꽂이 3D 일러스트",
+        "caption": "연금저축과 IRP 세액공제 계산에 필요한 소품들입니다."
+      },
+      "sha256": "5d9a2401b6ce6641d8d8000ef0ced0c595d7fc76976348d0303e872c3e5237c8",
+      "generated_at": "2026-12-28",
+      "url": "/assets/images/posts/yearend-tax-pension-irp-2026/photo-2.jpg"
     }
   },
   "posts": {
@@ -6063,6 +6589,348 @@
           {
             "role": "photo",
             "style": "flat_illustration",
+            "composition": 2
+          }
+        ]
+      }
+    },
+    "yearend-tax-card-ratio-2026": {
+      "section": "subsidy",
+      "cover": "/assets/images/posts/yearend-tax-card-ratio-2026/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "나무 테이블 위에 놓인 갈색 가죽 지갑",
+      "photos": [
+        "/assets/images/posts/yearend-tax-card-ratio-2026/photo-1.jpg"
+      ],
+      "photo_alts": [
+        "결제 단말기를 표현한 3D 아이소메트릭 일러스트"
+      ],
+      "diagram": "/assets/images/posts/yearend-tax-card-ratio-2026/diagram-1.svg",
+      "diagram_type": "cards",
+      "diagram_alt": "신용카드·체크카드 25% 황금비율…소득공제 계산과 2026 한도 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/yearend-tax-card-ratio-2026/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "cards"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a credit card sticking out of a brown leather wallet on a wooden table, close-up, soft daylight, photography",
+          "alt": "지갑 속 신용카드",
+          "caption": "지갑 속 신용카드 장면을 담았습니다.",
+          "stock_query": "credit card wallet table",
+          "style": "editorial_photo",
+          "topic": "card-spending",
+          "scene": 0,
+          "composition": 2
+        },
+        "photos": [
+          {
+            "prompt": "a card payment terminal on a store counter, close-up, soft daylight, photography",
+            "alt": "카드 결제 단말기 장면",
+            "caption": "카드 결제 단말기 장면을 담았습니다.",
+            "stock_query": "card payment terminal counter",
+            "style": "isometric_3d",
+            "topic": "card-spending",
+            "scene": 1,
+            "composition": 0
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-28",
+        "topic": "card-spending",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo",
+            "composition": 2
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d",
+            "composition": 0
+          }
+        ]
+      }
+    },
+    "yearend-tax-dependents-2026": {
+      "section": "subsidy",
+      "cover": "/assets/images/posts/yearend-tax-dependents-2026/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "가을 공원 벤치에 나란히 앉아 있는 노부부의 뒷모습",
+      "photos": [
+        "/assets/images/posts/yearend-tax-dependents-2026/photo-1.jpg",
+        "/assets/images/posts/yearend-tax-dependents-2026/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "책상 위에 놓인 세무 서류와 펜을 든 손",
+        "숲속 길을 손잡고 걷는 네 명의 가족 뒷모습"
+      ],
+      "diagram": "/assets/images/posts/yearend-tax-dependents-2026/diagram-1.svg",
+      "diagram_type": "cards",
+      "diagram_alt": "부모님·배우자 부양가족 공제 150만원 조건과 중복공제 주의 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "studio_object"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/yearend-tax-dependents-2026/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          },
+          {
+            "url": "/assets/images/posts/yearend-tax-dependents-2026/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "cards"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "an elderly couple sitting on a park bench in autumn, seen from behind, warm light, photography",
+          "alt": "공원 벤치의 노부부",
+          "caption": "공원 벤치의 노부부 장면을 담았습니다.",
+          "stock_query": "elderly couple park bench",
+          "style": "studio_object",
+          "topic": "dependents",
+          "scene": 0,
+          "composition": 0
+        },
+        "photos": [
+          {
+            "prompt": "a multigenerational family walking together on a park path, seen from behind, warm afternoon light, photography",
+            "alt": "공원을 걷는 가족 장면",
+            "caption": "공원을 걷는 가족 장면을 담았습니다.",
+            "stock_query": "family walking park path",
+            "style": "flat_illustration",
+            "topic": "dependents",
+            "scene": 1,
+            "composition": 2
+          },
+          {
+            "prompt": "a family of three holding hands walking in a park, seen from behind, warm light, photography",
+            "alt": "손잡고 걷는 세 가족 장면",
+            "caption": "손잡고 걷는 세 가족 장면을 담았습니다.",
+            "stock_query": "family holding hands park",
+            "style": "watercolor",
+            "topic": "dependents",
+            "scene": 2,
+            "composition": 0
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-28",
+        "topic": "dependents",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "studio_object",
+            "composition": 0
+          },
+          {
+            "role": "photo",
+            "style": "flat_illustration",
+            "composition": 2
+          },
+          {
+            "role": "photo",
+            "style": "watercolor",
+            "composition": 0
+          }
+        ]
+      }
+    },
+    "yearend-tax-monthly-rent-2026": {
+      "section": "subsidy",
+      "cover": "/assets/images/posts/yearend-tax-monthly-rent-2026/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "원룸 창가와 침대",
+      "photos": [
+        "/assets/images/posts/yearend-tax-monthly-rent-2026/photo-1.jpg",
+        "/assets/images/posts/yearend-tax-monthly-rent-2026/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "임대차계약서와 열쇠가 놓여 있는 미니멀 스튜디오 연출 컷",
+        "창가에 놓인 나무 집 모형들과 따스한 햇살"
+      ],
+      "diagram": "/assets/images/posts/yearend-tax-monthly-rent-2026/diagram-1.svg",
+      "diagram_type": "cards",
+      "diagram_alt": "월세 세액공제 2026 총급여 8천만 원 이하 조건과 17% 환급 방법 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/yearend-tax-monthly-rent-2026/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/yearend-tax-monthly-rent-2026/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "cards"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a small empty studio apartment room with a bed, a bright window and a wooden desk, interior photography, natural daylight",
+          "alt": "원룸 창가와 침대",
+          "caption": "원룸 창가와 침대 장면을 담았습니다.",
+          "stock_query": "studio apartment window bed",
+          "style": "editorial_photo",
+          "topic": "monthly-rent-credit",
+          "scene": 0,
+          "composition": 0
+        },
+        "photos": [
+          {
+            "prompt": "close-up of a brass house key resting on a blank paper lease contract on a wooden desk, soft daylight, photography",
+            "alt": "열쇠와 임대차계약서 장면",
+            "caption": "열쇠와 임대차계약서 장면을 담았습니다.",
+            "stock_query": "house key lease contract",
+            "style": "studio_object",
+            "topic": "monthly-rent-credit",
+            "scene": 1,
+            "composition": 0
+          },
+          {
+            "prompt": "a house key and a small ceramic house model on a wooden table, soft daylight, photography",
+            "alt": "집 열쇠와 집 모형 장면",
+            "caption": "집 열쇠와 집 모형 장면을 담았습니다.",
+            "stock_query": "house key ceramic house model",
+            "style": "watercolor",
+            "topic": "monthly-rent-credit",
+            "scene": 2,
+            "composition": 1
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-28",
+        "topic": "monthly-rent-credit",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo",
+            "composition": 0
+          },
+          {
+            "role": "photo",
+            "style": "studio_object",
+            "composition": 0
+          },
+          {
+            "role": "photo",
+            "style": "watercolor",
+            "composition": 1
+          }
+        ]
+      }
+    },
+    "yearend-tax-pension-irp-2026": {
+      "section": "subsidy",
+      "cover": "/assets/images/posts/yearend-tax-pension-irp-2026/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "책상 위에 놓인 분홍색 돼지 저금통과 동전 무더기",
+      "photos": [
+        "/assets/images/posts/yearend-tax-pension-irp-2026/photo-1.jpg",
+        "/assets/images/posts/yearend-tax-pension-irp-2026/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "유리병에 동전이 가득 담겨 있는 저축 장면",
+        "책상 위의 계산기와 서류, 펜꽂이 3D 일러스트"
+      ],
+      "diagram": "/assets/images/posts/yearend-tax-pension-irp-2026/diagram-1.svg",
+      "diagram_type": "cards",
+      "diagram_alt": "연금저축·IRP 900만원 세액공제 12월 31일 마감, 환급액 비교 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "studio_object"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/yearend-tax-pension-irp-2026/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          },
+          {
+            "url": "/assets/images/posts/yearend-tax-pension-irp-2026/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "cards"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a pink piggy bank and a stack of coins on a wooden table, soft daylight, photography",
+          "alt": "돼지 저금통과 동전",
+          "caption": "돼지 저금통과 동전 장면을 담았습니다.",
+          "stock_query": "piggy bank coins",
+          "style": "studio_object",
+          "topic": "pension-irp",
+          "scene": 0,
+          "composition": 1
+        },
+        "photos": [
+          {
+            "prompt": "a glass jar full of coins on a wooden desk, close-up, warm daylight, photography",
+            "alt": "유리병에 담긴 동전 장면",
+            "caption": "유리병에 담긴 동전 장면을 담았습니다.",
+            "stock_query": "glass jar coins",
+            "style": "watercolor",
+            "topic": "pension-irp",
+            "scene": 1,
+            "composition": 3
+          },
+          {
+            "prompt": "a calculator beside a stack of coins and a pen on a wooden desk, soft daylight, photography",
+            "alt": "계산기와 동전 장면",
+            "caption": "계산기와 동전 장면을 담았습니다.",
+            "stock_query": "calculator coins desk",
+            "style": "isometric_3d",
+            "topic": "pension-irp",
+            "scene": 2,
+            "composition": 2
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-28",
+        "topic": "pension-irp",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "studio_object",
+            "composition": 1
+          },
+          {
+            "role": "photo",
+            "style": "watercolor",
+            "composition": 3
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d",
             "composition": 2
           }
         ]

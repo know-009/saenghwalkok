@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 399" width="400" height="399" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">연금저축·IRP 900만원 세액공제 12월 31일 마감, 환급액 비교 핵심 요약 도표</title>
+<desc id="diagram-desc">한눈에 보기</desc>
+<rect x="0.5" y="0.5" width="399" height="398" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">지원금·정책</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">한눈에 보기</text>
+<rect x="18.0" y="79.0" width="364.0" height="85.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="79" width="5" height="85" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="101.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">대상</text>
+<text x="34.0" y="132.0" font-size="23" font-weight="800" fill="#111827" text-anchor="start">5,500만 원 기준 16.5%·13.2%</text>
+<rect x="18.0" y="174.0" width="364.0" height="86.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="174" width="5" height="86" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="196.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">핵심</text>
+<text x="34.0" y="228.0" font-size="24" font-weight="800" fill="#111827" text-anchor="start">연금저축 600만+IRP 300만</text>
+<rect x="18.0" y="270.0" width="364.0" height="83.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="270" width="5" height="83" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="292.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">다음</text>
+<text x="34.0" y="321.0" font-size="21" font-weight="800" fill="#111827" text-anchor="start">12월 31일 마감, 중도해지 16.5%</text>
+<line x1="18" y1="371.0" x2="382" y2="371.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="388.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · koktip.com</text>
+</svg>

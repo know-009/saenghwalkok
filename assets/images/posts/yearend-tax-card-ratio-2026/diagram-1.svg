@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 398" width="400" height="398" role="img" aria-labelledby="diagram-title diagram-desc" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title id="diagram-title">신용카드·체크카드 25% 황금비율…소득공제 계산과 2026 한도 핵심 요약 도표</title>
+<desc id="diagram-desc">한눈에 보기</desc>
+<rect x="0.5" y="0.5" width="399" height="397" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="18.0" y="30.0" font-size="12.5" font-weight="800" fill="#1d4ed8" text-anchor="start">지원금·정책</text>
+<text x="18.0" y="61.0" font-size="21.0" font-weight="800" fill="#111827" text-anchor="start">한눈에 보기</text>
+<rect x="18.0" y="79.0" width="364.0" height="86.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="79" width="5" height="86" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="101.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">대상</text>
+<text x="34.0" y="133.0" font-size="24" font-weight="800" fill="#111827" text-anchor="start">총급여 25% 초과 사용분부터</text>
+<rect x="18.0" y="175.0" width="364.0" height="84.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="175" width="5" height="84" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="197.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">핵심</text>
+<text x="34.0" y="227.0" font-size="22" font-weight="800" fill="#111827" text-anchor="start">신용 15%·체크 30%·전통시장 40%</text>
+<rect x="18.0" y="269.0" width="364.0" height="83.0" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="18" y="269" width="5" height="83" rx="2.5" fill="#1d4ed8"/>
+<text x="34.0" y="291.0" font-size="13.5" font-weight="700" fill="#1e40af" text-anchor="start">다음</text>
+<text x="34.0" y="320.0" font-size="21" font-weight="800" fill="#111827" text-anchor="start">25%까지 신용카드, 이후 체크카드</text>
+<line x1="18" y1="370.0" x2="382" y2="370.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="387.0" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="end">생활콕 · koktip.com</text>
+</svg>

@@ -47,6 +47,64 @@ TOPICS: list[dict] = [
         ["tax receipts documents desk", "document folders calculator", "envelope papers wooden table"],
     ),
     _t(
+        "monthly-rent-credit",
+        {"월세 세액공제": 4, "월세액 세액공제": 4, "월세 공제": 4, "월세": 2, "전입신고": 2,
+         "경정청구": 2, "임대차": 2},
+        [
+            ("원룸 창가와 침대",
+             "a small empty studio apartment room with a bed, a bright window and a wooden desk, "
+             "interior photography, natural daylight"),
+            ("열쇠와 임대차계약서",
+             "close-up of a brass house key resting on a blank paper lease contract on a wooden desk, "
+             "soft daylight, photography"),
+            ("집 열쇠와 집 모형",
+             "a house key and a small ceramic house model on a wooden table, soft daylight, photography"),
+        ],
+        ["studio apartment window bed", "house key lease contract", "house key ceramic house model"],
+    ),
+    _t(
+        "pension-irp",
+        {"연금저축": 3, "IRP": 3, "연금계좌": 4, "연금통장": 4, "퇴직연금": 2, "중도해지": 3},
+        [
+            ("돼지 저금통과 동전",
+             "a pink piggy bank and a stack of coins on a wooden table, soft daylight, photography"),
+            ("유리병에 담긴 동전",
+             "a glass jar full of coins on a wooden desk, close-up, warm daylight, photography"),
+            ("계산기와 동전",
+             "a calculator beside a stack of coins and a pen on a wooden desk, soft daylight, photography"),
+        ],
+        ["piggy bank coins", "glass jar coins", "calculator coins desk"],
+    ),
+    _t(
+        "card-spending",
+        {"신용카드": 4, "체크카드": 4, "현금영수증": 4, "카드 소득공제": 4, "황금비율": 3,
+         "전통시장": 2, "대중교통": 2},
+        [
+            ("지갑 속 신용카드",
+             "a credit card sticking out of a brown leather wallet on a wooden table, close-up, "
+             "soft daylight, photography"),
+            ("카드 결제 단말기",
+             "a card payment terminal on a store counter, close-up, soft daylight, photography"),
+            ("신용카드와 선물 상자",
+             "a credit card and a gift box on a wooden table, soft daylight, photography"),
+        ],
+        ["credit card wallet table", "card payment terminal counter", "credit card gift box"],
+    ),
+    _t(
+        "dependents",
+        {"부양가족": 4, "인적공제": 4, "기본공제": 4, "부모님": 4, "형제자매": 2, "맞벌이": 2},
+        [
+            ("공원 벤치의 노부부",
+             "an elderly couple sitting on a park bench in autumn, seen from behind, warm light, photography"),
+            ("공원을 걷는 가족",
+             "a multigenerational family walking together on a park path, seen from behind, "
+             "warm afternoon light, photography"),
+            ("손잡고 걷는 세 가족",
+             "a family of three holding hands walking in a park, seen from behind, warm light, photography"),
+        ],
+        ["elderly couple park bench", "family walking park path", "family holding hands park"],
+    ),
+    _t(
         "tax-generic",
         {"종합소득세": 3, "부가가치세": 3, "부가세": 3, "재산세": 3, "자동차세": 3, "소득세": 2,
          "세금": 2, "국세청": 1, "환급": 1, "연금소득세": 2, "상속세": 3, "증여세": 3},
