@@ -1,0 +1,122 @@
+{
+  "slug": "issue-extra-2026-12-29",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-29/03-issue-extra-2026-12-29.json",
+  "started_at": "2026-12-29T07:00:10+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.64,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-extra-2026-12-29/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 9.0,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1269자로 trend 최소 기준 1800자에 531자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.63,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1286자로 trend 최소 기준 1800자에 514자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 23.78,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "평균 문장 길이가 55.3자로 55자 기준을 넘습니다. 문장을 나눠 주세요."
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.55,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "본문 분량이 1418자로 trend 최소 기준 1800자에 382자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요.",
+    "날짜로 시작하는 문장이 6개입니다(최대 2개) — 날짜·매체는 첫 등장이나 표에서만 밝히고 같은 날짜로 시작하는 문장을 반복하지 마세요.",
+    "'○○ 보도에 따르면' 문장이 5개입니다(최대 2개) — 기사 요약은 한두 문장에 묶고, 나머지는 기준·사실·확인 방법 중심으로 쓰세요."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "연말 정산 기간과 개인 연말 정산 하는 법 주요 내용 확인해요",
+    "description": "오늘 많이 찾는 연말정산 관련 이슈와 기사 내용을 바탕으로 연말 정산 기간, 개인 연말 정산 하는 법, 그리고 간소화 서비스 이용 기준을 정리했어요.",
+    "chars": 2863
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 3435,
+    "paragraphs": 19,
+    "sentences": 69,
+    "avg_sentence_len": 48.3,
+    "long_sentences_over_80": 6,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리",
+    "description": "2026년 연말정산 이슈와 공식 일정을 정리했어요. 연말 정산 기간과 개인 연말 정산 하는 법, 외국인 근로자 혜택 및 건강보험 환급금 제외 주의사항을 확인하세요.",
+    "chars": 3435
+  },
+  "written": "content/trend/issue-extra-2026-12-29.md",
+  "cover_image": "/assets/images/posts/issue-extra-2026-12-29/cover.jpg",
+  "finished_at": "2026-12-29T07:05:21+09:00"
+}

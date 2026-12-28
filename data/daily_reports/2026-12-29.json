@@ -1,0 +1,471 @@
+{
+  "date": "2026-12-29",
+  "started_at": "2026-12-29T06:31:00+09:00",
+  "status": "published",
+  "count_requested": 3,
+  "collect": {
+    "finlife": {
+      "status": "ok",
+      "deposit_status": "ok",
+      "deposit_count": 158,
+      "saving_status": "ok",
+      "saving_count": 182
+    },
+    "gov24": {
+      "status": "ok",
+      "http": 200,
+      "count": 1848,
+      "total_count": 10855,
+      "fetched_count": 10855,
+      "matched_count": 6839
+    },
+    "opendart": {
+      "status": "ok",
+      "http": 200,
+      "major_total": 207,
+      "offering_total": 481,
+      "ipo_matched": 5
+    },
+    "mohw_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "mohw_notice": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "korea_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "korea_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ipo38": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "google_trends": {
+      "status": "ok",
+      "http": 200,
+      "count": 4,
+      "raw_count": 10
+    },
+    "daum_trend": {
+      "status": "ok",
+      "http": 200,
+      "count": 3,
+      "raw_count": 15
+    },
+    "bok_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 99
+    },
+    "bok_monetary": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_econ": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_meeting": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "moel_notice": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "moel_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 9
+    },
+    "moel_lawinfo": {
+      "status": "ok",
+      "http": 200,
+      "count": 9
+    },
+    "mss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 19
+    },
+    "mss_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "mois_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 29
+    },
+    "mofe_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 39
+    },
+    "mfds_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 29
+    },
+    "consumer24_compare": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "consumer24_general": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "consumer24_food": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "molit_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fsc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_alert": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nts_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ftc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "motie_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kca_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "nhis_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nps_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kostat_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ulsan_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "bizinfo_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 15
+    },
+    "kstartup_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "gnews_topics": {
+      "status": "ok",
+      "count": 96,
+      "raw_count": 268,
+      "kept_by_topic": {
+        "business": 35,
+        "technology": 36,
+        "health": 4,
+        "science": 21
+      }
+    },
+    "issue_trends": {
+      "status": "ok",
+      "count": 16,
+      "issue_keywords": [
+        "국민연금",
+        "연말정산"
+      ],
+      "issue_articles": [
+        8,
+        8
+      ],
+      "issue_longtails": [
+        "난방비 절약",
+        "한파 주의보",
+        "난방비 아끼는 법",
+        "한파주의보 기준",
+        "연말 정산 기간"
+      ],
+      "anchor_kept": 41
+    }
+  },
+  "candidates": {
+    "total": 14,
+    "available": 10,
+    "skipped": [
+      {
+        "slug": "subsidy-digest-2026-12-29",
+        "section": "subsidy",
+        "reason": "topic_duplicate",
+        "topic_key": "subsidy:14dfa44d6c44dc2a"
+      },
+      {
+        "slug": "deposit-rates-top-2026-12-29",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "deposit-rates:76564d1ad21b1118"
+      },
+      {
+        "slug": "saving-rates-top-2026-12-29",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "saving-rates:0f8c42611e43624f"
+      },
+      {
+        "slug": "ipo-upcoming-2026-12-29",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "ipo:5a9026628670b81d"
+      }
+    ],
+    "selected": [
+      {
+        "slug": "issue-brief-2026-12-29",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "issue:786d2ea0cf9e984f"
+      },
+      {
+        "slug": "daily-fortune-2026-12-29",
+        "section": "fortune",
+        "bucket": "fortune",
+        "topic_key": "fortune:2026-12-29"
+      },
+      {
+        "slug": "issue-extra-2026-12-29",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "issue:285002272b85e27c"
+      }
+    ],
+    "errors": [],
+    "reserve": [
+      {
+        "slug": "dart-disclosures-2026-12-29",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "dart:c04e48c7120cf408"
+      },
+      {
+        "slug": "policy-digest-2026-12-29",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "policy:de911ec549510c36"
+      },
+      {
+        "slug": "finance-brief-2026-12-29",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "finance-brief:65974b500e0b6ced"
+      },
+      {
+        "slug": "mohw-briefing-2026-12-29",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "mohw:516c7b04423ead84"
+      },
+      {
+        "slug": "work-biz-brief-2026-12-29",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "work-biz-brief:db9522c2b4e65276"
+      },
+      {
+        "slug": "consumer-brief-2026-12-29",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "consumer-brief:1de63dde333a41b0"
+      },
+      {
+        "slug": "housing-welfare-brief-2026-12-29",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "housing-welfare-brief:ce567d814430d39a"
+      }
+    ],
+    "max_attempts": 10
+  },
+  "articles": [
+    {
+      "slug": "issue-brief-2026-12-29",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": true,
+      "status": "published",
+      "title": "국민연금 보험료율 10% 인상 및 납부액 변화와 예상 수령액 조회",
+      "chars": 4931,
+      "cover_image": "/assets/images/posts/issue-brief-2026-12-29/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-brief-2026-12-29/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          },
+          {
+            "url": "/assets/images/posts/issue-brief-2026-12-29/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "issue:786d2ea0cf9e984f"
+    },
+    {
+      "slug": "daily-fortune-2026-12-29",
+      "section": "fortune",
+      "bucket": "fortune",
+      "ok": true,
+      "status": "published",
+      "title": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리",
+      "chars": 2483,
+      "cover_image": "/assets/images/posts/daily-fortune-2026-12-29/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "watercolor"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-29/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-29/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "fortune:2026-12-29"
+    },
+    {
+      "slug": "issue-extra-2026-12-29",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": true,
+      "status": "published",
+      "title": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리",
+      "chars": 3435,
+      "cover_image": "/assets/images/posts/issue-extra-2026-12-29/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "studio_object"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-extra-2026-12-29/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          },
+          {
+            "url": "/assets/images/posts/issue-extra-2026-12-29/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "issue:285002272b85e27c"
+    }
+  ],
+  "checks": {
+    "build": {
+      "rc": 0,
+      "tail": "[build] 완료: 전체 65페이지 · 생성 65 · 증분 스킵 0 · 삭제 0 · 정적파일 갱신 166 → /home/runner/work/saenghwalkok/saenghwalkok/public"
+    },
+    "pytest": {
+      "rc": 0,
+      "tail": "........................................................................ [ 15%]\n........................................................................ [ 30%]\n........................................................................ [ 46%]\n........................................................................ [ 61%]\n............................................ss.s........................ [ 77%]\n............s......s.................................................... [ 92%]\n.................................                                        [100%]\n460 passed, 5 skipped in 87.18s (0:01:27)"
+    },
+    "layout": {
+      "rc": 0,
+      "tail": "{\n \"pages\": 65,\n \"stress_fixture\": true,\n \"viewports\": [\n  \"320x640\",\n  \"375x812\",\n  \"1280x900\"\n ],\n \"zoom200\": false,\n \"checks\": 198,\n \"table_checks\": {\n  \"tables\": 210,\n  \"cells\": 4481,\n  \"card_tables\": 93,\n  \"scroll_tables\": 117,\n  \"images\": 450\n },\n \"tool_checks\": 67,\n \"keyboard_tab_steps\": 8,\n \"keyboard_focus_path\": [\n  \"a.skip-link\",\n  \"a.logo\",\n  \"button.header-search\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\"\n ],\n \"failures\": 0,\n \"details\": []\n}"
+    }
+  },
+  "published_count": 3,
+  "published_slugs": [
+    "issue-brief-2026-12-29",
+    "daily-fortune-2026-12-29",
+    "issue-extra-2026-12-29"
+  ],
+  "has_changes": true,
+  "attempts": 3,
+  "fallback_used": 0,
+  "drafts_rejected": [],
+  "indexnow": {
+    "ok": null,
+    "deferred": true,
+    "status": null,
+    "sent": 0,
+    "urls": [
+      "https://koktip.com/",
+      "https://koktip.com/trend/",
+      "https://koktip.com/trend/issue-brief-2026-12-29/",
+      "https://koktip.com/fortune/",
+      "https://koktip.com/fortune/daily-fortune-2026-12-29/",
+      "https://koktip.com/trend/issue-extra-2026-12-29/"
+    ],
+    "error": ""
+  },
+  "finished_at": "2026-12-29T07:07:30+09:00"
+}

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-28T07:34:56+09:00",
+  "updated_at": "2026-12-29T07:07:30+09:00",
   "published": {
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
@@ -154,6 +154,33 @@
       "date": "2026-12-28",
       "topic_key": "finance-brief:4922597436e190fc",
       "published_at": "2026-12-28T07:34:56+09:00"
+    },
+    "issue-brief-2026-12-29": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "국민연금 보험료율 10% 인상 및 납부액 변화와 예상 수령액 조회",
+      "url": "/trend/issue-brief-2026-12-29/",
+      "date": "2026-12-29",
+      "topic_key": "issue:786d2ea0cf9e984f",
+      "published_at": "2026-12-29T07:07:30+09:00"
+    },
+    "daily-fortune-2026-12-29": {
+      "section": "fortune",
+      "bucket": "fortune",
+      "title": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리",
+      "url": "/fortune/daily-fortune-2026-12-29/",
+      "date": "2026-12-29",
+      "topic_key": "fortune:2026-12-29",
+      "published_at": "2026-12-29T07:07:30+09:00"
+    },
+    "issue-extra-2026-12-29": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리",
+      "url": "/trend/issue-extra-2026-12-29/",
+      "date": "2026-12-29",
+      "topic_key": "issue:285002272b85e27c",
+      "published_at": "2026-12-29T07:07:30+09:00"
     }
   },
   "topic_keys": {
@@ -181,7 +208,10 @@
     "manual:cold-wave-2026-12-27": "manual:2026-12-27:cold-wave-warning-2026-12-27",
     "issue:491be001cef64812": "issue-brief-2026-12-28",
     "fortune:2026-12-28": "daily-fortune-2026-12-28",
-    "finance-brief:4922597436e190fc": "finance-brief-2026-12-28"
+    "finance-brief:4922597436e190fc": "finance-brief-2026-12-28",
+    "issue:786d2ea0cf9e984f": "issue-brief-2026-12-29",
+    "fortune:2026-12-29": "daily-fortune-2026-12-29",
+    "issue:285002272b85e27c": "issue-extra-2026-12-29"
   },
   "failures": {
     "policy-digest-2026-12-26": {

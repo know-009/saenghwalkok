@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m2-4",
   "global_hash": "3e30e9b4f62e02f608a6be36d956813b",
-  "updated_at": "2026-12-28T10:35:41+09:00",
+  "updated_at": "2026-12-29T07:05:23+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -10,7 +10,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "페이지를 찾을 수 없습니다",
-      "fingerprint": "d470f13c19621b23f47078bba9761494"
+      "fingerprint": "1fd272d5a0762d2b3e347fd241c18ce6"
     },
     "about/index.html": {
       "url": "/about/",
@@ -66,7 +66,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027 정미년 띠별 운세 — 12띠 흐름과 삼재 띠 총정리",
-      "fingerprint": "865dcb05acb804c9945a0ade6f975a72"
+      "fingerprint": "1febee282b916b1b8a4c5ea53e09a6b9"
     },
     "fortune/2027-samjae-zodiac-guide/index.html": {
       "url": "/fortune/2027-samjae-zodiac-guide/",
@@ -74,7 +74,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 삼재 띠와 계산법 — 들삼재·울삼재·날삼재 3년 흐름",
-      "fingerprint": "b4a20fe3f93163650993a03b8346c3f1"
+      "fingerprint": "4d3ab4b079d93e1fdb7a714704e0cef3"
     },
     "fortune/daily-fortune-2026-12-25/index.html": {
       "url": "/fortune/daily-fortune-2026-12-25/",
@@ -82,7 +82,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 오늘의 일진·띠별 운세 — 癸酉일",
-      "fingerprint": "da57a3e35736fb2cf36b53e7ef0db558"
+      "fingerprint": "d4d9123446a052d68222cf16251b5f9f"
     },
     "fortune/daily-fortune-2026-12-26/index.html": {
       "url": "/fortune/daily-fortune-2026-12-26/",
@@ -90,7 +90,7 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 오늘의 일진·띠별 운세 — 甲戌일",
-      "fingerprint": "32302f97a6d7d0cc540a404d2e9a12b1"
+      "fingerprint": "c7a430ac29bad43ac7b320f330d172e8"
     },
     "fortune/daily-fortune-2026-12-27/index.html": {
       "url": "/fortune/daily-fortune-2026-12-27/",
@@ -98,7 +98,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 오늘의 일진·띠별 운세 — 乙亥일 행운 요소",
-      "fingerprint": "40f7f379bcab34ee8427d974fff5eca2"
+      "fingerprint": "8db85f125d9793ce1c0a87c238d93e33"
     },
     "fortune/daily-fortune-2026-12-28/index.html": {
       "url": "/fortune/daily-fortune-2026-12-28/",
@@ -106,7 +106,15 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "2026년 12월 28일 丙子일 일진 기운과 12띠별 운세 완벽 가이드",
-      "fingerprint": "bcb9ee0c5774d8d46a4aea98d5e1ed93"
+      "fingerprint": "b3105e2700aa6a2586f13ada29b61417"
+    },
+    "fortune/daily-fortune-2026-12-29/index.html": {
+      "url": "/fortune/daily-fortune-2026-12-29/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-29",
+      "title": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리",
+      "fingerprint": "f160a1ac5a2a54aa24ea633d48fdb387"
     },
     "fortune/daily/index.html": {
       "url": "/fortune/daily/",
@@ -122,7 +130,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "꿈해몽 상징 24종, 돼지·뱀·이·물 꿈의 기본 의미",
-      "fingerprint": "cf7af35c2cb43d470a4041b621bf0258"
+      "fingerprint": "16b5967bdd5b80aee7be236378d1b795"
     },
     "fortune/dream/index.html": {
       "url": "/fortune/dream/",
@@ -138,15 +146,15 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "일진·사주·만세력 보는 법 — 오늘의 운세와 간편 사주 활용 가이드",
-      "fingerprint": "aded183c86ebf8d8ce7cd27ed59b5a38"
+      "fingerprint": "8c6ddf50b7a524e57b6291555d4acba0"
     },
     "fortune/index.html": {
       "url": "/fortune/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2026-12-28",
+      "lastmod": "2026-12-29",
       "title": "운세·꿈해몽",
-      "fingerprint": "2906404da1e42b86df83c9c185ea2e1a"
+      "fingerprint": "7aa308339742822bea22f997d76b64a5"
     },
     "fortune/saju/index.html": {
       "url": "/fortune/saju/",
@@ -160,9 +168,9 @@
       "url": "/",
       "type": "index",
       "indexable": true,
-      "lastmod": "2026-12-28",
+      "lastmod": "2026-12-29",
       "title": "생활콕",
-      "fingerprint": "c0f0cf76f2ba37dac6797d1f5027af3d"
+      "fingerprint": "23982d35175bffa49604a96b8b11ee66"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -418,7 +426,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 연말 정책 변화 5가지: 부탄 부과금 면제부터 잊힐 권리까지",
-      "fingerprint": "287cfe8ec68265bc33696c83b97185ba"
+      "fingerprint": "f775d88c080fdbb5e4277049c32d27b2"
     },
     "trend/cold-wave-warning-2026-12-27/index.html": {
       "url": "/trend/cold-wave-warning-2026-12-27/",
@@ -426,7 +434,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령",
-      "fingerprint": "dc6391bdda532e0ed4279b28a57fb8b5"
+      "fingerprint": "cb7055af39df8317c3cce0e90b8c2e85"
     },
     "trend/dart-weekly-disclosures-2026-12-24/index.html": {
       "url": "/trend/dart-weekly-disclosures-2026-12-24/",
@@ -434,7 +442,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "DART 최근 7일 공시 — 주요사항보고 290건·발행공시 730건 한눈에",
-      "fingerprint": "09636ba734c52b38a35d0046cd861cf9"
+      "fingerprint": "bc3d4f7ffb98c1c6fde63b1871af72c7"
     },
     "trend/finance-brief-2026-12-28/index.html": {
       "url": "/trend/finance-brief-2026-12-28/",
@@ -442,15 +450,15 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "2027년 통화신용정책 운영방향 및 금융 세정 지원 확인",
-      "fingerprint": "553ee5e3891ebbf7ae2632f29018a2c9"
+      "fingerprint": "982464e508873c432b4e7e213318e878"
     },
     "trend/index.html": {
       "url": "/trend/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2026-12-28",
+      "lastmod": "2026-12-29",
       "title": "트렌드 해결법",
-      "fingerprint": "b863630f754e1ccb8b587997b92efaf4"
+      "fingerprint": "e512fa2747166c450bef22f7b3e726f8"
     },
     "trend/issue-brief-2026-12-25/index.html": {
       "url": "/trend/issue-brief-2026-12-25/",
@@ -458,7 +466,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 국민연금 국내주식 투자 비중 축소와 출산 인정 기간 확대 소식이에요",
-      "fingerprint": "5e897b12a68bb1e123c093eab002eb78"
+      "fingerprint": "bbb0c772ce5bbda0825a9211ff2d8519"
     },
     "trend/issue-brief-2026-12-26/index.html": {
       "url": "/trend/issue-brief-2026-12-26/",
@@ -466,7 +474,7 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 생활·경제 이슈 — 금리 핵심 정리",
-      "fingerprint": "2f9161f219a43d87ca2229598d0fbea7"
+      "fingerprint": "5ce0c4e23d65345dc856fef744b39ebf"
     },
     "trend/issue-brief-2026-12-27/index.html": {
       "url": "/trend/issue-brief-2026-12-27/",
@@ -474,7 +482,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 물가 경제 이슈와 국민연금 핵심 정보 정리",
-      "fingerprint": "9e88c864fc5d070042435f2550ac5729"
+      "fingerprint": "ef7a447ec1013f33ec041a1afe1048e1"
     },
     "trend/issue-brief-2026-12-28/index.html": {
       "url": "/trend/issue-brief-2026-12-28/",
@@ -482,7 +490,23 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "배민 상품권 등록 방법과 신세계 현대 백화점 온라인 사용처",
-      "fingerprint": "f9083b30862ca16421ae39791649ca87"
+      "fingerprint": "b553f4659021e58b6b1186a1ad52b818"
+    },
+    "trend/issue-brief-2026-12-29/index.html": {
+      "url": "/trend/issue-brief-2026-12-29/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-29",
+      "title": "국민연금 보험료율 10% 인상 및 납부액 변화와 예상 수령액 조회",
+      "fingerprint": "819853e7e3adde1602f09a20b39fe447"
+    },
+    "trend/issue-extra-2026-12-29/index.html": {
+      "url": "/trend/issue-extra-2026-12-29/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-29",
+      "title": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리",
+      "fingerprint": "c1d818f2f6be72da71b6a1780a75c905"
     },
     "trend/mohw-weekly-briefing-2026-12-24/index.html": {
       "url": "/trend/mohw-weekly-briefing-2026-12-24/",
@@ -490,7 +514,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "보건복지부 12월 넷째 주 소식: 상급종합병원 47개소 지정 및 의료혁신 녹서",
-      "fingerprint": "08a18a63b61ecb71a90b5d9813c5dd25"
+      "fingerprint": "6b11eb39ba34e776939fddf1737929db"
     },
     "trend/policy-digest-2026-12-27/index.html": {
       "url": "/trend/policy-digest-2026-12-27/",
@@ -498,7 +522,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
-      "fingerprint": "8845500faa7bebf31bfff57d717d70a2"
+      "fingerprint": "b7f2af6da99033685d4cbf0744501a7f"
     }
   }
 }

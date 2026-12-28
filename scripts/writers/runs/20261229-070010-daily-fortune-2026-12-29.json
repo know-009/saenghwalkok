@@ -1,0 +1,88 @@
+{
+  "slug": "daily-fortune-2026-12-29",
+  "section": "fortune",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-29/02-daily-fortune-2026-12-29.json",
+  "started_at": "2026-12-29T06:53:20+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.92,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/daily-fortune-2026-12-29/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.69,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "소제목에 날짜가 들어 있습니다('2026년 12월 29일 오늘의 일진 개요') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.16,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "소제목에 날짜가 들어 있습니다('2026년 12월 29일 오늘의 일진 개요') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운",
+    "description": "2026년 12월 29일 화요일 丁丑일의 일진 기운과 12띠별 운세, 행운 요소를 재미와 참고용으로 정리했어요.",
+    "chars": 2484
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 2483,
+    "paragraphs": 15,
+    "sentences": 53,
+    "avg_sentence_len": 45.4,
+    "long_sentences_over_80": 3,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리",
+    "description": "2026년 12월 29일 화요일 丁丑일의 일진 기운과 12띠별 운세, 행운 요소를 재미와 참고용으로 정리했어요.",
+    "chars": 2483
+  },
+  "written": "content/fortune/daily-fortune-2026-12-29.md",
+  "cover_image": "/assets/images/posts/daily-fortune-2026-12-29/cover.jpg",
+  "finished_at": "2026-12-29T07:00:10+09:00"
+}

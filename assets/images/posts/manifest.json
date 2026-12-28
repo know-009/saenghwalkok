@@ -1712,6 +1712,148 @@
       "generated_at": "2026-12-28",
       "url": "/assets/images/posts/daily-fortune-2026-12-28/photo-2.jpg"
     },
+    "/assets/images/posts/daily-fortune-2026-12-29/cover.jpg": {
+      "slug": "daily-fortune-2026-12-29",
+      "section": "fortune",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1200,
+      "height": 630,
+      "alt": "안개가 자욱하게 낀 산과 강이 흐르는 평화로운 풍경",
+      "caption": "안개 낀 강과 산의 고요한 풍경이 평화로운 느낌을 줍니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a serene Korean river valley at sunrise with soft mist and golden light, wide landscape, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, soft close-up vignette, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 2030724784,
+      "quality": {
+        "ok": true,
+        "entropy": 7.57,
+        "stddev": 51.3,
+        "mean": 141.0,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "안개 낀 강과 산의 평화로운 풍경이 운세나 사주 포스팅의 감성적인 분위기와 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-29T06:55:52+09:00",
+        "alt": "안개가 자욱하게 낀 산과 강이 흐르는 평화로운 풍경",
+        "caption": "안개 낀 강과 산의 고요한 풍경이 평화로운 느낌을 줍니다."
+      },
+      "sha256": "8d82a3ac3acc182f4f8ce903e959f2a123fa09962749c0a43808d75e3a510621",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/daily-fortune-2026-12-29/cover.jpg"
+    },
+    "/assets/images/posts/daily-fortune-2026-12-29/diagram-1.svg": {
+      "slug": "daily-fortune-2026-12-29",
+      "section": "fortune",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/daily-fortune-2026-12-29/diagram-1.svg"
+    },
+    "/assets/images/posts/daily-fortune-2026-12-29/photo-1.jpg": {
+      "slug": "daily-fortune-2026-12-29",
+      "section": "fortune",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1024,
+      "height": 576,
+      "alt": "창가에 놓인 꽃병과 붉은 매화 가지",
+      "caption": "창가에 놓인 잔잔한 꽃병의 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "minimal studio product photograph of a single authentic dark brown plum blossom branch with vibrant red flowers emerging from a traditional minimalist ceramic vase, positioned by a sunlit window with soft natural light casting a gentle silhouette on a clean warm-beige surface, symbolizing the winter solstice and traditional zodiac energy, centered composition, high detail, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, soft-focus close-up of natural objects, empty plain background, studio lighting, minimal, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, on a soft pedestal, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 555265427,
+      "quality": {
+        "ok": true,
+        "entropy": 7.54,
+        "stddev": 68.4,
+        "mean": 120.3,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "창가에 놓인 꽃병과 매화 가지의 잔잔한 분위기가 일상적인 운세나 감성적인 글의 분위기와 자연스럽게 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-29T06:59:00+09:00",
+        "alt": "창가에 놓인 꽃병과 붉은 매화 가지",
+        "caption": "창가에 놓인 잔잔한 꽃병의 모습입니다."
+      },
+      "sha256": "b6bc30e6f1ebd80d7383852f998c04da7889a2839d65cff626961edd28aec5b8",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/daily-fortune-2026-12-29/photo-1.jpg"
+    },
+    "/assets/images/posts/daily-fortune-2026-12-29/photo-2.jpg": {
+      "slug": "daily-fortune-2026-12-29",
+      "section": "fortune",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "보름달이 뜬 한옥 기와집 야경",
+      "caption": "밤하늘의 보름달 아래 고즈넉한 한옥의 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a full moon rising over a traditional Korean hanok tiled roof, calm night sky, deep blue tones, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, rounded isometric diorama block, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1363465802,
+      "quality": {
+        "ok": true,
+        "entropy": 6.82,
+        "stddev": 33.5,
+        "mean": 90.8,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "한옥 기와집과 보름달이 조화를 이루는 고즈넉한 밤 풍경으로, 전통적인 운세를 다루는 글의 분위기와 잘 어울린다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-29T06:59:48+09:00",
+        "alt": "보름달이 뜬 한옥 기와집 야경",
+        "caption": "밤하늘의 보름달 아래 고즈넉한 한옥의 모습입니다."
+      },
+      "sha256": "564335dec2383f389c5c757117f47d9aacc65aea4df1827d384e81666de2bbcb",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/daily-fortune-2026-12-29/photo-2.jpg"
+    },
     "/assets/images/posts/dart-weekly-disclosures-2026-12-24/cover.jpg": {
       "slug": "dart-weekly-disclosures-2026-12-24",
       "section": "trend",
@@ -3376,6 +3518,290 @@
       "sha256": "3cc79c2fd8bb9e6637ffb05bd643b66f638f78f11430911bdfae1e093a2435cd",
       "generated_at": "2026-12-28",
       "url": "/assets/images/posts/issue-brief-2026-12-28/photo-2.jpg"
+    },
+    "/assets/images/posts/issue-brief-2026-12-29/cover.jpg": {
+      "slug": "issue-brief-2026-12-29",
+      "section": "trend",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "책상 위에 쌓인 서류와 문서들",
+      "caption": "연금과 보험료 관련 서류를 검토하는 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a close-up shot of a calculator displaying abstract financial charts alongside an official government pension document envelope and a stack of Korean won currency bills on a clean oak wooden table, natural soft daylight streaming from a nearby window, candid editorial lifestyle photograph, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, absolutely no writing or symbols anywhere, plain blank surfaces, avoid books newspapers signs screens, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, indoor scene by a sunlit window, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 62389033,
+      "quality": {
+        "ok": true,
+        "entropy": 7.41,
+        "stddev": 54.7,
+        "mean": 160.5,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "국민 연금과 보험료 납부 및 가입자 명부 조회 주제에 어울리는 서류와 문서들이 쌓여 있는 모습이 잘 표현되어 있습니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-29T06:44:38+09:00",
+        "alt": "책상 위에 쌓인 서류와 문서들",
+        "caption": "연금과 보험료 관련 서류를 검토하는 모습입니다."
+      },
+      "sha256": "ed160eff8db12389335f8747fbfd233e3c0cffd011df5cc21670dad6229125b9",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/issue-brief-2026-12-29/cover.jpg"
+    },
+    "/assets/images/posts/issue-brief-2026-12-29/diagram-1.svg": {
+      "slug": "issue-brief-2026-12-29",
+      "section": "trend",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "국민연금 보험료율 10% 인상 및 납부액 변화와 예상 수령액 조회 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/issue-brief-2026-12-29/diagram-1.svg"
+    },
+    "/assets/images/posts/issue-brief-2026-12-29/photo-1.jpg": {
+      "slug": "issue-brief-2026-12-29",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "flat_illustration",
+      "width": 1024,
+      "height": 576,
+      "alt": "분홍색 저금통과 동전들이 놓여 있는 모습",
+      "caption": "국민연금 보험료 인상과 납부액 변화를 미리 확인해보세요.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "A flat vector illustration of a person sitting at a desk reviewing a financial bar chart showing a rising upward trend, a piggy bank placed next to a calculator, warm muted colors, rounded shapes, subtle grain, minimal editorial style, clean composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, soft-focus close-up of natural objects, empty plain background, studio lighting, minimal, clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style, small grid of related objects, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 639534681,
+      "quality": {
+        "ok": true,
+        "entropy": 6.79,
+        "stddev": 33.2,
+        "mean": 149.8,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "저축과 돈을 상징하는 저금통 이미지는 국민연금 보험료 및 납부액 변화를 다루는 주제와 자연스럽게 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-29T06:53:19+09:00",
+        "alt": "분홍색 저금통과 동전들이 놓여 있는 모습",
+        "caption": "국민연금 보험료 인상과 납부액 변화를 미리 확인해보세요."
+      },
+      "sha256": "138508b517118f6d673250bd2bbce736ea28bbbbd7a8d89074aa0ce085f618b2",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/issue-brief-2026-12-29/photo-1.jpg"
+    },
+    "/assets/images/posts/issue-brief-2026-12-29/photo-2.jpg": {
+      "slug": "issue-brief-2026-12-29",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1024,
+      "height": 576,
+      "alt": "가을 단풍이 든 공원 길을 다정하게 손잡고 걷고 있는 노부부의 뒷모습",
+      "caption": "국민연금 인상과 노후 준비에 대한 정보를 확인해 보세요.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "an elderly Korean couple walking hand in hand on a park path in autumn, seen from behind, warm light, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, with one small prop beside it, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 286361173,
+      "quality": {
+        "ok": true,
+        "entropy": 7.51,
+        "stddev": 59.6,
+        "mean": 72.8,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "국민연금 수령 대상인 노부부가 가을 공원을 걷는 모습은 노후 준비와 연금이라는 주제와 정서적으로 잘 어울립니다.",
+        "model": "gemini-3.1-flash-lite",
+        "checked_at": "2026-12-29T06:48:41+09:00",
+        "alt": "가을 단풍이 든 공원 길을 다정하게 손잡고 걷고 있는 노부부의 뒷모습",
+        "caption": "국민연금 인상과 노후 준비에 대한 정보를 확인해 보세요."
+      },
+      "sha256": "269f0eb4b0bbc0bed80c698ff1c1154cc5138c8e39cb9d4be665b0059fbf9699",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/issue-brief-2026-12-29/photo-2.jpg"
+    },
+    "/assets/images/posts/issue-extra-2026-12-29/cover.jpg": {
+      "slug": "issue-extra-2026-12-29",
+      "section": "trend",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1200,
+      "height": 630,
+      "alt": "책상 위에 놓인 세금 서류와 노트",
+      "caption": "연말정산 관련 서류와 노트가 놓여 있는 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a neat stack of blank white paper receipts, a pen, and a small blank checklist notepad beside a closed silver laptop on a wooden desk, soft daylight, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, centered on a plain backdrop, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1810441827,
+      "quality": {
+        "ok": true,
+        "entropy": 7.45,
+        "stddev": 56.1,
+        "mean": 172.8,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "연말정산 및 세금 서류 느낌을 주는 미니멀한 노트와 종이가 보여 주제에 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-29T07:02:40+09:00",
+        "alt": "책상 위에 놓인 세금 서류와 노트",
+        "caption": "연말정산 관련 서류와 노트가 놓여 있는 모습입니다."
+      },
+      "sha256": "6fa17c1367bdbd0f60a27ab945729bf532c2bfcaa3361fdcd752458480cc3028",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/issue-extra-2026-12-29/cover.jpg"
+    },
+    "/assets/images/posts/issue-extra-2026-12-29/diagram-1.svg": {
+      "slug": "issue-extra-2026-12-29",
+      "section": "trend",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/issue-extra-2026-12-29/diagram-1.svg"
+    },
+    "/assets/images/posts/issue-extra-2026-12-29/photo-1.jpg": {
+      "slug": "issue-extra-2026-12-29",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "책상 위에 펼쳐진 공책들과 필기구, 연말정산 서류 정리 모습",
+      "caption": "연말정산 서류 준비와 개인 연말정산 과정을 정리한 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a row of upright paper document folders in muted colors, a calculator, and a pen on a clean office desk, soft window light, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, soft close-up vignette, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1825782318,
+      "quality": {
+        "ok": true,
+        "entropy": 7.31,
+        "stddev": 51.4,
+        "mean": 178.2,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "연말정산 관련 서류나 필기구 메모를 연상시키는 필기와 공책들이 있어 세금 및 서류 정리와 관련된 글의 분위기와 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-29T07:03:27+09:00",
+        "alt": "책상 위에 펼쳐진 공책들과 필기구, 연말정산 서류 정리 모습",
+        "caption": "연말정산 서류 준비와 개인 연말정산 과정을 정리한 모습입니다."
+      },
+      "sha256": "df52e6ffd2908edfb470e7760e8b606ecee1f08424dc8dfa809b51c20c85e51c",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/issue-extra-2026-12-29/photo-1.jpg"
+    },
+    "/assets/images/posts/issue-extra-2026-12-29/photo-2.jpg": {
+      "slug": "issue-extra-2026-12-29",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "나무 테이블 위에 놓인 봉투와 커피",
+      "caption": "나무 테이블 위에 서류 봉투와 따뜻한 커피가 놓여 있습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "an open plain manila envelope with tidy blank paper slips spilling onto a wooden table, a warm cup of coffee beside it, morning light, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, floating platform scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 238798793,
+      "quality": {
+        "ok": true,
+        "entropy": 7.54,
+        "stddev": 55.9,
+        "mean": 123.2,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "봉투와 서류, 커피가 놓인 정돈된 테이블 장면이 연말정산 및 서류 정리와 관련된 글 분위기에 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-29T07:04:18+09:00",
+        "alt": "나무 테이블 위에 놓인 봉투와 커피",
+        "caption": "나무 테이블 위에 서류 봉투와 따뜻한 커피가 놓여 있습니다."
+      },
+      "sha256": "deed9677905cceae9c8874ebc4d0f96623bd67e975fd675d9b5b4d2bb5e5b8e9",
+      "generated_at": "2026-12-29",
+      "url": "/assets/images/posts/issue-extra-2026-12-29/photo-2.jpg"
     },
     "/assets/images/posts/january-2027-calendar-minimum-wage/cover.jpg": {
       "slug": "january-2027-calendar-minimum-wage",
@@ -5408,6 +5834,97 @@
         ]
       }
     },
+    "daily-fortune-2026-12-29": {
+      "section": "fortune",
+      "cover": "/assets/images/posts/daily-fortune-2026-12-29/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "안개가 자욱하게 낀 산과 강이 흐르는 평화로운 풍경",
+      "photos": [
+        "/assets/images/posts/daily-fortune-2026-12-29/photo-1.jpg",
+        "/assets/images/posts/daily-fortune-2026-12-29/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "창가에 놓인 꽃병과 붉은 매화 가지",
+        "보름달이 뜬 한옥 기와집 야경"
+      ],
+      "diagram": "/assets/images/posts/daily-fortune-2026-12-29/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "watercolor"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-29/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/daily-fortune-2026-12-29/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a serene Korean river valley at sunrise with soft mist and golden light, wide landscape",
+          "alt": "안개 낀 강마을 해돋이",
+          "caption": "안개 낀 강마을 해돋이 장면을 담았습니다.",
+          "stock_query": "sunrise mist river korea",
+          "style": "watercolor",
+          "topic": "fortune",
+          "scene": 1,
+          "composition": 3
+        },
+        "photos": [
+          {
+            "prompt": "a blooming plum branch in a small ceramic vase on a wooden table by a sunlit window, gentle morning light",
+            "alt": "창가의 매화 가지 장면",
+            "caption": "창가의 매화 가지 장면을 담았습니다.",
+            "stock_query": "plum blossom vase",
+            "style": "studio_object",
+            "topic": "fortune",
+            "scene": 2,
+            "composition": 2
+          },
+          {
+            "prompt": "a full moon rising over a traditional Korean hanok tiled roof, calm night sky, deep blue tones",
+            "alt": "한옥 기와 위의 보름달 장면",
+            "caption": "한옥 기와 위의 보름달 장면을 담았습니다.",
+            "stock_query": "full moon hanok roof",
+            "style": "isometric_3d",
+            "topic": "fortune",
+            "scene": 0,
+            "composition": 0
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-29",
+        "topic": "fortune",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "watercolor",
+            "composition": 3
+          },
+          {
+            "role": "photo",
+            "style": "studio_object",
+            "composition": 2
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d",
+            "composition": 0
+          }
+        ]
+      }
+    },
     "dart-weekly-disclosures-2026-12-24": {
       "section": "trend",
       "cover": "/assets/images/posts/dart-weekly-disclosures-2026-12-24/cover.jpg",
@@ -6221,6 +6738,188 @@
             "role": "photo",
             "style": "watercolor",
             "composition": 0
+          }
+        ]
+      }
+    },
+    "issue-brief-2026-12-29": {
+      "section": "trend",
+      "cover": "/assets/images/posts/issue-brief-2026-12-29/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "책상 위에 쌓인 서류와 문서들",
+      "photos": [
+        "/assets/images/posts/issue-brief-2026-12-29/photo-1.jpg",
+        "/assets/images/posts/issue-brief-2026-12-29/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "분홍색 저금통과 동전들이 놓여 있는 모습",
+        "가을 단풍이 든 공원 길을 다정하게 손잡고 걷고 있는 노부부의 뒷모습"
+      ],
+      "diagram": "/assets/images/posts/issue-brief-2026-12-29/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "국민연금 보험료율 10% 인상 및 납부액 변화와 예상 수령액 조회 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-brief-2026-12-29/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          },
+          {
+            "url": "/assets/images/posts/issue-brief-2026-12-29/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          }
+        ],
+        "diagram": "list"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a stethoscope resting on a plain paper folder on a clean wooden desk, soft daylight",
+          "alt": "청진기와 서류철",
+          "caption": "청진기와 서류철 장면을 담았습니다.",
+          "stock_query": "stethoscope documents desk",
+          "style": "editorial_photo",
+          "topic": "insurance-pension",
+          "scene": 0,
+          "composition": 2
+        },
+        "photos": [
+          {
+            "prompt": "a bright clinic waiting area with wooden chairs and a potted plant, no signs, natural daylight",
+            "alt": "병원 대기실 장면",
+            "caption": "병원 대기실 장면을 담았습니다.",
+            "stock_query": "clinic waiting room chairs",
+            "style": "flat_illustration",
+            "topic": "insurance-pension",
+            "scene": 1,
+            "composition": 1
+          },
+          {
+            "prompt": "an elderly Korean couple walking hand in hand on a park path in autumn, seen from behind, warm light",
+            "alt": "공원을 걷는 노부부 장면",
+            "caption": "공원을 걷는 노부부 장면을 담았습니다.",
+            "stock_query": "senior couple park autumn",
+            "style": "studio_object",
+            "topic": "insurance-pension",
+            "scene": 2,
+            "composition": 3
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-29",
+        "topic": "insurance-pension",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo",
+            "composition": 2
+          },
+          {
+            "role": "photo",
+            "style": "flat_illustration",
+            "composition": 1
+          },
+          {
+            "role": "photo",
+            "style": "studio_object",
+            "composition": 3
+          }
+        ]
+      }
+    },
+    "issue-extra-2026-12-29": {
+      "section": "trend",
+      "cover": "/assets/images/posts/issue-extra-2026-12-29/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "책상 위에 놓인 세금 서류와 노트",
+      "photos": [
+        "/assets/images/posts/issue-extra-2026-12-29/photo-1.jpg",
+        "/assets/images/posts/issue-extra-2026-12-29/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "책상 위에 펼쳐진 공책들과 필기구, 연말정산 서류 정리 모습",
+        "나무 테이블 위에 놓인 봉투와 커피"
+      ],
+      "diagram": "/assets/images/posts/issue-extra-2026-12-29/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "studio_object"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-extra-2026-12-29/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          },
+          {
+            "url": "/assets/images/posts/issue-extra-2026-12-29/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a neat stack of blank white paper receipts, a pen, and a small blank checklist notepad beside a closed silver laptop on a wooden desk, soft daylight",
+          "alt": "영수증 더미와 세금 체크리스트",
+          "caption": "영수증 더미와 세금 체크리스트 장면을 담았습니다.",
+          "stock_query": "tax receipts documents desk",
+          "style": "studio_object",
+          "topic": "yearend-tax",
+          "scene": 0,
+          "composition": 0
+        },
+        "photos": [
+          {
+            "prompt": "a row of upright paper document folders in muted colors, a calculator, and a pen on a clean office desk, soft window light",
+            "alt": "세금 서류철과 계산기 장면",
+            "caption": "세금 서류철과 계산기 장면을 담았습니다.",
+            "stock_query": "document folders calculator",
+            "style": "watercolor",
+            "topic": "yearend-tax",
+            "scene": 1,
+            "composition": 3
+          },
+          {
+            "prompt": "an open plain manila envelope with tidy blank paper slips spilling onto a wooden table, a warm cup of coffee beside it, morning light",
+            "alt": "봉투에 담긴 영수증과 커피 장면",
+            "caption": "봉투에 담긴 영수증과 커피 장면을 담았습니다.",
+            "stock_query": "envelope papers wooden table",
+            "style": "isometric_3d",
+            "topic": "yearend-tax",
+            "scene": 2,
+            "composition": 1
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-29",
+        "topic": "yearend-tax",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "studio_object",
+            "composition": 0
+          },
+          {
+            "role": "photo",
+            "style": "watercolor",
+            "composition": 3
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d",
+            "composition": 1
           }
         ]
       }
@@ -7094,14 +7793,24 @@
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:FEMA_-_38272_-_DHS_Secretary_Michael_Chertoff_at_the_FEMA_Press_Briefing_Room.jpg": "비전 검수 탈락(score=2): 글의 주제인 세금 납부기한 연장이나 정부 정책과 무관한 기자회견장의 외국인들 모습입니다.",
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Joint_press_briefing_with_William_Cohen,_Eduard_Shevardnadze_and_David_Tevzadze_(Krtsanisi,_August_1,_1999).jpg": "비전 검수 탈락(score=2): 서귀포 우박 피해 및 국세 정책과 무관한 해외 정치인 기자회견 장면입니다.",
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:FEMA_-_39463_-_Microphones_at_the_podium.jpg": "비전 검수 탈락(score=2): 통화신용정책 및 세정 지원과 무관한 강연대 위의 마이크를 촬영한 이미지입니다.",
-    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Ford_A0860_NLGRF_photo_contact_sheet_(1974-09-18)(Gerald_Ford_Library).jpg": "비전 검수 탈락(score=1): 정부청사 건물이나 경제 정책 관련 이미지가 아닌 항공기 안의 인물들이 찍힌 필름 네거티브 롤 사진입니다."
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Ford_A0860_NLGRF_photo_contact_sheet_(1974-09-18)(Gerald_Ford_Library).jpg": "비전 검수 탈락(score=1): 정부청사 건물이나 경제 정책 관련 이미지가 아닌 항공기 안의 인물들이 찍힌 필름 네거티브 롤 사진입니다.",
+    "Openverse:https://stocksnap.io/photo/hospital-waiting-SSDEQHS17S": "해상도 부족(600x400)",
+    "Openverse:https://www.rawpixel.com/image/5946843/free-public-domain-cc0-photo": "해상도 부족(600x397)",
+    "Openverse:https://stocksnap.io/photo/couple-dancing-B8DI48VBAK": "해상도 부족(600x400)",
+    "Openverse:https://stocksnap.io/photo/couple-dancing-FBVEHKJGXJ": "해상도 부족(600x400)",
+    "Openverse:https://stocksnap.io/photo/couple-dancing-J9QJQQCLGX": "해상도 부족(600x400)",
+    "Openverse:https://stocksnap.io/photo/couple-dancing-8ND9IZ88ME": "해상도 부족(600x400)",
+    "Openverse:https://www.rawpixel.com/image/6027522/photo-image-background-flower-public-domain": "해상도 부족(600x449)",
+    "Openverse:https://www.rawpixel.com/image/3283812/free-photo-image-vase-table-cherry-blossom": "해상도 부족(600x400)",
+    "Openverse:https://commons.wikimedia.org/w/index.php?curid=77623639": "다운로드 실패(HTTPError)",
+    "Openverse:https://commons.wikimedia.org/w/index.php?curid=42550067": "다운로드 실패(HTTPError)"
   },
   "stock_stats": {
-    "queries": 55,
+    "queries": 62,
     "reviewed": 97,
     "passed": 5,
     "rejected": 110,
-    "download_failed": 26,
+    "download_failed": 28,
     "vision_unavailable": 0
   }
 }
