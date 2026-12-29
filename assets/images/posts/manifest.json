@@ -2847,6 +2847,148 @@
       "generated_at": "2026-12-28",
       "url": "/assets/images/posts/finance-brief-2026-12-28/photo-2.jpg"
     },
+    "/assets/images/posts/health-insurance-after-retirement-2027/cover.jpg": {
+      "slug": "health-insurance-after-retirement-2027",
+      "section": "subsidy",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "나무 탁자 위에 놓인 흰색 봉투와 검은색 계산기, 펜",
+      "caption": "퇴직 후 건강보험료 계산을 위한 봉투와 계산기입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "a plain paper bill envelope, a calculator and a pen on a wooden desk, soft daylight, no text legible, photography, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, top-down flat lay composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1335030482,
+      "quality": {
+        "ok": true,
+        "entropy": 7.58,
+        "stddev": 63.2,
+        "mean": 161.7,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "퇴직 후 건강보험료를 계산하고 서류를 검토하는 주제에 계산기와 봉투 이미지가 직접적으로 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-30T08:34:40+09:00",
+        "alt": "나무 탁자 위에 놓인 흰색 봉투와 검은색 계산기, 펜",
+        "caption": "퇴직 후 건강보험료 계산을 위한 봉투와 계산기입니다."
+      },
+      "sha256": "f598f2120251e02c0b8d86bf670fc769f7d3f57aea9d0f60f1515dae9d27917c",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/health-insurance-after-retirement-2027/cover.jpg"
+    },
+    "/assets/images/posts/health-insurance-after-retirement-2027/diagram-1.svg": {
+      "slug": "health-insurance-after-retirement-2027",
+      "section": "subsidy",
+      "kind": "diagram",
+      "diagram_type": "cards",
+      "width": 400,
+      "height": 386,
+      "alt": "퇴직 후 건강보험 임의계속가입 vs 피부양자, 2027년 보험료 비교 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/health-insurance-after-retirement-2027/diagram-1.svg"
+    },
+    "/assets/images/posts/health-insurance-after-retirement-2027/photo-1.jpg": {
+      "slug": "health-insurance-after-retirement-2027",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "의료 기호와 동전이 저울의 양쪽에 놓여 있는 3D 일러스트",
+      "caption": "건강과 비용을 저울질하는 모습을 표현한 일러스트입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "clean 3D isometric render of a financial decision concept, a stylized balance scale on a wooden desk, one side holding a health insurance card icon and the other side holding a stack of coins representing insurance premiums, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, absolutely no writing or symbols anywhere, plain blank surfaces, avoid books newspapers signs screens, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, floating platform scene, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1421582261,
+      "quality": {
+        "ok": true,
+        "entropy": 5.29,
+        "stddev": 29.9,
+        "mean": 217.3,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "건강(의료 십자가 기호)과 비용(동전)을 저울질하는 모습으로 퇴직 후 건강보험료 비교라는 주제를 시각적으로 잘 나타냅니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-30T08:34:52+09:00",
+        "alt": "의료 기호와 동전이 저울의 양쪽에 놓여 있는 3D 일러스트",
+        "caption": "건강과 비용을 저울질하는 모습을 표현한 일러스트입니다."
+      },
+      "sha256": "964f92dd139c246d1b9deeed96893a98bb734b94269e322063086714660a1683",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/health-insurance-after-retirement-2027/photo-1.jpg"
+    },
+    "/assets/images/posts/health-insurance-after-retirement-2027/photo-2.jpg": {
+      "slug": "health-insurance-after-retirement-2027",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "flat_illustration",
+      "width": 1024,
+      "height": 576,
+      "alt": "가을 공원을 다정하게 손잡고 걷는 은퇴한 노부부 일러스트",
+      "caption": "퇴직 후 노부부가 공원을 산책하는 따뜻한 일러스트입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "an elderly Korean couple walking hand in hand on a park path in autumn, seen from behind, warm light, photography, clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style, small grid of related objects, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1907984396,
+      "quality": {
+        "ok": true,
+        "entropy": 7.07,
+        "stddev": 46.0,
+        "mean": 142.6,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "퇴직 후 노년기 라이프스타일을 연상시키는 공원을 걷는 노부부 일러스트로, 은퇴 이후 주제를 다루는 글의 감성적 배경 이미지로 자연스럽고 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-30T08:34:55+09:00",
+        "alt": "가을 공원을 다정하게 손잡고 걷는 은퇴한 노부부 일러스트",
+        "caption": "퇴직 후 노부부가 공원을 산책하는 따뜻한 일러스트입니다."
+      },
+      "sha256": "f95376aec701cb77d6fd5d9d99bc783923dc20e93a4943ac6c00ee0da1bad842",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/health-insurance-after-retirement-2027/photo-2.jpg"
+    },
     "/assets/images/posts/hometown-love-donation-2026-guide/cover.jpg": {
       "slug": "hometown-love-donation-2026-guide",
       "section": "subsidy",
@@ -4560,6 +4702,206 @@
       "sha256": "141244ade2ea0e474fe09affbe075459e6704f1dc61045fc8fdc6921815e24f5",
       "generated_at": "2026-12-27",
       "url": "/assets/images/posts/policy-digest-2026-12-27/photo-2.jpg"
+    },
+    "/assets/images/posts/retirement-pay-irp-tax-2026/cover.jpg": {
+      "slug": "retirement-pay-irp-tax-2026",
+      "section": "subsidy",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1200,
+      "height": 630,
+      "alt": "책상 위에 놓인 계산기와 메모지, 안경",
+      "caption": "퇴직금 계산과 연금 수령 비교를 위한 소품들이 책상 위에 놓여 있습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "a calculator, a pen and a neat stack of blank white paper documents beside reading glasses on a wooden desk, soft afternoon light, photography, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, centered on a plain backdrop, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 2114999765,
+      "quality": {
+        "ok": true,
+        "entropy": 7.35,
+        "stddev": 45.7,
+        "mean": 150.7,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "퇴직금 계산과 세금 비교라는 주제에 어울리는 계산기, 메모지, 안경이 깔끔하게 연출되어 있습니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-30T08:36:13+09:00",
+        "alt": "책상 위에 놓인 계산기와 메모지, 안경",
+        "caption": "퇴직금 계산과 연금 수령 비교를 위한 소품들이 책상 위에 놓여 있습니다."
+      },
+      "sha256": "a667827698f8c73da224cc0bef86943998b60ce3447706583f4e9698b9262849",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/retirement-pay-irp-tax-2026/cover.jpg"
+    },
+    "/assets/images/posts/retirement-pay-irp-tax-2026/diagram-1.svg": {
+      "slug": "retirement-pay-irp-tax-2026",
+      "section": "subsidy",
+      "kind": "diagram",
+      "diagram_type": "cards",
+      "width": 400,
+      "height": 386,
+      "alt": "퇴직금 IRP 일시금 vs 연금 수령, 퇴직소득세 30~50% 감면 비교 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/retirement-pay-irp-tax-2026/diagram-1.svg"
+    },
+    "/assets/images/posts/retirement-pay-irp-tax-2026/photo-1.jpg": {
+      "slug": "retirement-pay-irp-tax-2026",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "책상 위에 놓인 빈 탁상 달력과 작은 화분, 연필",
+      "caption": "연금 수령 계획을 세우기 좋은 탁상 달력과 화분 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "a blank monthly desk calendar, a pencil and a small potted plant on a wooden desk by a sunlit window, calm retirement planning scene, photography, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, centered vignette composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 321293323,
+      "quality": {
+        "ok": true,
+        "entropy": 6.72,
+        "stddev": 38.7,
+        "mean": 211.8,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "연금 계획이나 자산 관리를 연상시키는 깔끔한 탁상 달력과 화분 일러스트로 블로그 주제에 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-30T08:36:22+09:00",
+        "alt": "책상 위에 놓인 빈 탁상 달력과 작은 화분, 연필",
+        "caption": "연금 수령 계획을 세우기 좋은 탁상 달력과 화분 모습입니다."
+      },
+      "sha256": "6bc954895538fa4820052cce957d6c77c57e0285a74b949cb7944582e0fd96a4",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/retirement-pay-irp-tax-2026/photo-1.jpg"
+    },
+    "/assets/images/posts/retirement-unemployment-benefit-2026/cover.jpg": {
+      "slug": "retirement-unemployment-benefit-2026",
+      "section": "subsidy",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "editorial_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "고용센터 안내 데스크와 컴퓨터 모니터",
+      "caption": "고용센터 창구에서 실업급여를 신청하는 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "a bright public employment service office counter with wooden desks and a computer, softly blurred people in the background, no signs, natural daylight, photography, candid editorial lifestyle photograph, natural soft daylight, realistic textures, 35mm film look, shallow depth of field, muted warm palette, high detail, indoor scene by a sunlit window, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 420209729,
+      "quality": {
+        "ok": true,
+        "entropy": 7.77,
+        "stddev": 77.1,
+        "mean": 155.0,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "고용센터 민원 창구와 컴퓨터가 잘 표현되어 실업급여 신청 절차 글에 자연스럽게 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-30T08:37:54+09:00",
+        "alt": "고용센터 안내 데스크와 컴퓨터 모니터",
+        "caption": "고용센터 창구에서 실업급여를 신청하는 모습입니다."
+      },
+      "sha256": "7812f1133ef4757478d2fe3d6d2e55009db1d50bc7a794a8fe0b722ba02957bd",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/retirement-unemployment-benefit-2026/cover.jpg"
+    },
+    "/assets/images/posts/retirement-unemployment-benefit-2026/diagram-1.svg": {
+      "slug": "retirement-unemployment-benefit-2026",
+      "section": "subsidy",
+      "kind": "diagram",
+      "diagram_type": "steps",
+      "width": 400,
+      "height": 379,
+      "alt": "정년퇴직 후 실업급여 조건·수령액과 신청 절차, 2027년 변경점 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/retirement-unemployment-benefit-2026/diagram-1.svg"
+    },
+    "/assets/images/posts/retirement-unemployment-benefit-2026/photo-1.jpg": {
+      "slug": "retirement-unemployment-benefit-2026",
+      "section": "subsidy",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "flat_illustration",
+      "width": 1024,
+      "height": 576,
+      "alt": "책상에서 서류를 작성하는 손과 노트북, 커피잔이 놓인 일러스트",
+      "caption": "정년퇴직 후 실업급여 신청을 위해 서류를 작성하는 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "cloudflare-workers-ai",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "prompt": "close-up of hands holding a pen filling out a blank paper form on a wooden desk beside an open laptop and a cup of coffee, soft morning light, photography, clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style, wide horizontal layout, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 2035305860,
+      "quality": {
+        "ok": true,
+        "entropy": 7.17,
+        "stddev": 52.9,
+        "mean": 178.9,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "정년퇴직 후 실업급여 신청 및 서류 작성 상황을 자연스러운 일러스트 책상 풍경으로 잘 표현하고 있습니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2026-12-30T08:38:02+09:00",
+        "alt": "책상에서 서류를 작성하는 손과 노트북, 커피잔이 놓인 일러스트",
+        "caption": "정년퇴직 후 실업급여 신청을 위해 서류를 작성하는 모습입니다."
+      },
+      "sha256": "e5c1d70f95253e026b8afca11ad146eb04ca268524a11d4096dc899f7728c1b1",
+      "generated_at": "2026-12-30",
+      "url": "/assets/images/posts/retirement-unemployment-benefit-2026/photo-1.jpg"
     },
     "/assets/images/posts/saving-rates-top-2026-12-25/cover.jpg": {
       "slug": "saving-rates-top-2026-12-25",
@@ -6818,6 +7160,97 @@
         ]
       }
     },
+    "health-insurance-after-retirement-2027": {
+      "section": "subsidy",
+      "cover": "/assets/images/posts/health-insurance-after-retirement-2027/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "나무 탁자 위에 놓인 흰색 봉투와 검은색 계산기, 펜",
+      "photos": [
+        "/assets/images/posts/health-insurance-after-retirement-2027/photo-1.jpg",
+        "/assets/images/posts/health-insurance-after-retirement-2027/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "의료 기호와 동전이 저울의 양쪽에 놓여 있는 3D 일러스트",
+        "가을 공원을 다정하게 손잡고 걷는 은퇴한 노부부 일러스트"
+      ],
+      "diagram": "/assets/images/posts/health-insurance-after-retirement-2027/diagram-1.svg",
+      "diagram_type": "cards",
+      "diagram_alt": "퇴직 후 건강보험 임의계속가입 vs 피부양자, 2027년 보험료 비교 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/health-insurance-after-retirement-2027/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          },
+          {
+            "url": "/assets/images/posts/health-insurance-after-retirement-2027/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          }
+        ],
+        "diagram": "cards"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a plain paper bill envelope, a calculator and a pen on a wooden desk, soft daylight, no text legible, photography",
+          "alt": "보험료 고지서와 계산기",
+          "caption": "보험료 고지서와 계산기 장면을 담았습니다.",
+          "stock_query": "bill envelope calculator desk",
+          "style": "editorial_photo",
+          "topic": "health-insurance-retirement",
+          "scene": 0,
+          "composition": 1
+        },
+        "photos": [
+          {
+            "prompt": "a bright clinic waiting area with wooden chairs and a potted plant, no signs, natural daylight",
+            "alt": "병원 대기실 의자와 화분 장면",
+            "caption": "병원 대기실 의자와 화분 장면을 담았습니다.",
+            "stock_query": "clinic waiting room chairs",
+            "style": "isometric_3d",
+            "topic": "health-insurance-retirement",
+            "scene": 1,
+            "composition": 1
+          },
+          {
+            "prompt": "an elderly Korean couple walking hand in hand on a park path in autumn, seen from behind, warm light, photography",
+            "alt": "공원을 걷는 노부부 장면",
+            "caption": "공원을 걷는 노부부 장면을 담았습니다.",
+            "stock_query": "senior couple park autumn",
+            "style": "flat_illustration",
+            "topic": "health-insurance-retirement",
+            "scene": 2,
+            "composition": 1
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-30",
+        "topic": "health-insurance-retirement",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo",
+            "composition": 1
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d",
+            "composition": 1
+          },
+          {
+            "role": "photo",
+            "style": "flat_illustration",
+            "composition": 1
+          }
+        ]
+      }
+    },
     "hometown-love-donation-2026-guide": {
       "section": "subsidy",
       "cover": "/assets/images/posts/hometown-love-donation-2026-guide/cover.jpg",
@@ -7762,6 +8195,144 @@
         ]
       }
     },
+    "retirement-pay-irp-tax-2026": {
+      "section": "subsidy",
+      "cover": "/assets/images/posts/retirement-pay-irp-tax-2026/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "책상 위에 놓인 계산기와 메모지, 안경",
+      "photos": [
+        "/assets/images/posts/retirement-pay-irp-tax-2026/photo-1.jpg"
+      ],
+      "photo_alts": [
+        "책상 위에 놓인 빈 탁상 달력과 작은 화분, 연필"
+      ],
+      "diagram": "/assets/images/posts/retirement-pay-irp-tax-2026/diagram-1.svg",
+      "diagram_type": "cards",
+      "diagram_alt": "퇴직금 IRP 일시금 vs 연금 수령, 퇴직소득세 30~50% 감면 비교 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "studio_object"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/retirement-pay-irp-tax-2026/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "cards"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a calculator, a pen and a neat stack of blank white paper documents beside reading glasses on a wooden desk, soft afternoon light, photography",
+          "alt": "퇴직금 계산서와 안경",
+          "caption": "퇴직금 계산서와 안경 장면을 담았습니다.",
+          "stock_query": "calculator documents reading glasses",
+          "style": "studio_object",
+          "topic": "retirement-pay-tax",
+          "scene": 0,
+          "composition": 0
+        },
+        "photos": [
+          {
+            "prompt": "a blank monthly desk calendar, a pencil and a small potted plant on a wooden desk by a sunlit window, calm retirement planning scene, photography",
+            "alt": "연금 계획 달력과 화분 장면",
+            "caption": "연금 계획 달력과 화분 장면을 담았습니다.",
+            "stock_query": "desk calendar pencil plant",
+            "style": "watercolor",
+            "topic": "retirement-pay-tax",
+            "scene": 1,
+            "composition": 0
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-30",
+        "topic": "retirement-pay-tax",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "studio_object",
+            "composition": 0
+          },
+          {
+            "role": "photo",
+            "style": "watercolor",
+            "composition": 0
+          }
+        ]
+      }
+    },
+    "retirement-unemployment-benefit-2026": {
+      "section": "subsidy",
+      "cover": "/assets/images/posts/retirement-unemployment-benefit-2026/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "고용센터 안내 데스크와 컴퓨터 모니터",
+      "photos": [
+        "/assets/images/posts/retirement-unemployment-benefit-2026/photo-1.jpg"
+      ],
+      "photo_alts": [
+        "책상에서 서류를 작성하는 손과 노트북, 커피잔이 놓인 일러스트"
+      ],
+      "diagram": "/assets/images/posts/retirement-unemployment-benefit-2026/diagram-1.svg",
+      "diagram_type": "steps",
+      "diagram_alt": "정년퇴직 후 실업급여 조건·수령액과 신청 절차, 2027년 변경점 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/retirement-unemployment-benefit-2026/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          }
+        ],
+        "diagram": "steps"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a bright public employment service office counter with wooden desks and a computer, softly blurred people in the background, no signs, natural daylight, photography",
+          "alt": "고용센터 창구와 서류",
+          "caption": "고용센터 창구와 서류 장면을 담았습니다.",
+          "stock_query": "employment office counter",
+          "style": "editorial_photo",
+          "topic": "unemployment-benefit",
+          "scene": 0,
+          "composition": 2
+        },
+        "photos": [
+          {
+            "prompt": "close-up of hands holding a pen filling out a blank paper form on a wooden desk beside an open laptop and a cup of coffee, soft morning light, photography",
+            "alt": "구직신청서를 작성하는 책상 장면",
+            "caption": "구직신청서를 작성하는 책상 장면을 담았습니다.",
+            "stock_query": "application form pen desk",
+            "style": "flat_illustration",
+            "topic": "unemployment-benefit",
+            "scene": 1,
+            "composition": 2
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2026-12-30",
+        "topic": "unemployment-benefit",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo",
+            "composition": 2
+          },
+          {
+            "role": "photo",
+            "style": "flat_illustration",
+            "composition": 2
+          }
+        ]
+      }
+    },
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
       "cover": "/assets/images/posts/saving-rates-top-2026-12-25/cover.jpg",
@@ -8512,13 +9083,25 @@
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Woodland,_California._Household_goods_belonging_to_evacuees_of_Japanese_ancestry,_stacked_for_stora_._._._-_NARA_-_537802.jpg": "비전 검수 탈락(score=2): 군 적금이나 신용카드 발급, 금융 관련 주제와 무관한 창고 내부 적재함 풍경입니다.",
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Millville,_New_Jersey_-_Glass_bottles._T._C._Wheaton_gaffer_finishing_necks_of_wide_mouthed_jars._He_rotates_the..._-_NARA_-_518639.jpg": "비전 검수 탈락(score=2): 군 적금이나 신용카드 발급과 관련이 없는 과거 공장 근로자들의 작업 현장 사진이다.",
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Millville,_New_Jersey_-_Glass_bottles._Paint_sprayer,_T._C._Wheaton_Co._art_room._This_man_is_spraying_white_glass..._-_NARA_-_518632.jpg": "비전 검수 탈락(score=2): 군 적금이나 신용카드 발급과 무관한 공장에서 마스크를 쓰고 작업하는 과거의 작업자 사진입니다.",
-    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:M%C3%BCnchen_-_Stadtsparkasse_-_Hauptstelle_-_Innenansicht.JPG": "비전 검수 탈락(score=2): 군 적금이나 신용카드, 은행 창구와 무관한 실내 건축물 사진입니다."
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:M%C3%BCnchen_-_Stadtsparkasse_-_Hauptstelle_-_Innenansicht.JPG": "비전 검수 탈락(score=2): 군 적금이나 신용카드, 은행 창구와 무관한 실내 건축물 사진입니다.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:19th_century_money_box.jpg": "다른 글에서 사용 중(2026-12-30)",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:0203Poblacion_Baliuag,_Bulacan_02.jpg": "비전 검수 탈락(score=2): 퇴직금 및 세금 감면 주제와 전혀 무관한 장난감(토끼 모양 플라스틱 용기) 사진입니다.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:8042Photos_taken_2020_coronavirus_pandemic_Baliuag,_Bulacan_36.jpg": "비전 검수 탈락(score=2): 퇴직금 IRP 및 저축 관련 글인데 돼지 저금통이 아닌 쥐 모양의 저금통 완구가 있고, 상단에 깨진 글자(간",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Deepfreeze_I_638a.jpg": "비전 검수 탈락(score=2): 돼지 저금통과 동전이라는 이미지 용도와 달리 과거의 사무실 계산기와 캐비닛이 찍힌 흑백 사진이므로 글 주제와",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Ge%C3%ABmailleerde_spaarpot_in_de_vorm_van_een_kachel_van_het_merk_Fobrux_-_INDUS_V28894.JPG": "비전 검수 탈락(score=2): 이미지 하단에 'FOBRUX'라는 브랜드 글자가 선명하게 박혀 있어 블로그 이미지 검수 기준에 어긋납니다.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Ge%C3%ABmailleerde_spaarpot_in_de_vorm_van_een_kachel_van_het_merk_Fobrux_-_INDUS_V28893.JPG": "비전 검수 탈락(score=2): 이미지 하단에 'Fahrux'라는 브랜드명/알 수 없는 글자가 선명하게 박혀 있어 본문용 이미지로 부적절합니",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Ge%C3%ABmailleerde_spaarpot_in_de_vorm_van_een_kachel_van_het_merk_Ciney_-_INDUS_V28895.JPG": "비전 검수 탈락(score=1): 퇴직금 IRP 및 퇴직소득세 주제와 전혀 관련 없는 녹색 저금통 형태의 도자기입니다.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Swear_jar.jpg": "비전 검수 탈락(score=2): 유리병에 붙은 라벨의 글자가 잘 보이지 않고 깨져 있으며, 퇴직금 IRP 및 세금 비교라는 본문 주제와 직접",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:CashCode_validator.jpg": "비전 검수 탈락(score=1): 퇴직금 IRP 및 퇴직소득세 주제와 전혀 관련 없는 ATM 또는 키오스크 기기 하단부 모습입니다.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Millville,_New_Jersey_-_Glass_bottles._Two_girls_stamping_glass_jars_in_the_art_room_at_T._C._Wheaton_Company._This..._-_NARA_-_518633.jpg": "비전 검수 탈락(score=2): 퇴직금 IRP 및 퇴직소득세 감면 비교를 다루는 글인데, 이미지 용도는 유리병에 담긴 동전 장면이며 실제 사",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Swear_jar_2.jpg": "비전 검수 탈락(score=1): 이미지 중앙에 'Swear Jar'라는 영어 문구가 명시되어 있고 퇴직금이나 IRP 연금 주제와 관련이 없습",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Tornados_JaboG32_Eielson_AFB_Jun2008.jpg": "비전 검수 탈락(score=1): 정년퇴직과 실업급여를 다루는 글의 용도(고용센터 창구와 서류)와 전혀 무관한 전투기 나열 사진입니다."
   },
   "stock_stats": {
-    "queries": 68,
-    "reviewed": 102,
+    "queries": 80,
+    "reviewed": 113,
     "passed": 5,
-    "rejected": 116,
+    "rejected": 127,
     "download_failed": 28,
     "vision_unavailable": 0
   }

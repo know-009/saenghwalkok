@@ -310,6 +310,55 @@ TOPICS: list[dict] = [
         ["desk calendar pen plant", "korean hanok gate", "korean traditional food table"],
     ),
     _t(
+        "unemployment-benefit",
+        {"실업급여": 4, "구직급여": 4, "정년퇴직": 3, "고용센터": 3, "소정급여일수": 3,
+         "이직확인서": 3, "고용보험": 2},
+        [
+            ("고용센터 창구와 서류",
+             "a bright public employment service office counter with wooden desks and a computer, "
+             "softly blurred people in the background, no signs, natural daylight, photography"),
+            ("구직신청서를 작성하는 책상",
+             "close-up of hands holding a pen filling out a blank paper form on a wooden desk "
+             "beside an open laptop and a cup of coffee, soft morning light, photography"),
+            ("노트북으로 구직 활동을 하는 중년",
+             "a middle-aged person sitting at a kitchen table using a laptop beside a blank notebook, "
+             "seen from the side, warm window daylight, no text, photography"),
+        ],
+        ["employment office counter", "application form pen desk", "laptop notebook home table"],
+    ),
+    _t(
+        "retirement-pay-tax",
+        {"퇴직소득세": 4, "퇴직연금": 4, "일시금": 4, "퇴직금": 4, "근속연수": 4,
+         "연금 수령": 3, "연금수령": 3},
+        [
+            ("퇴직금 계산서와 안경",
+             "a calculator, a pen and a neat stack of blank white paper documents beside reading glasses "
+             "on a wooden desk, soft afternoon light, photography"),
+            ("연금 계획 달력과 화분",
+             "a blank monthly desk calendar, a pencil and a small potted plant on a wooden desk "
+             "by a sunlit window, calm retirement planning scene, photography"),
+            ("가계부와 동전 항아리",
+             "a clean glass jar with coins next to a blank notebook and a cup of tea "
+             "on a wooden kitchen table, warm daylight, photography"),
+        ],
+        ["calculator documents reading glasses", "desk calendar pencil plant", "glass jar coins notebook"],
+    ),
+    _t(
+        "health-insurance-retirement",
+        {"피부양자": 4, "임의계속가입": 4, "지역가입자": 4, "건강보험": 4, "건보료": 3, "장기요양": 2},
+        [
+            ("보험료 고지서와 계산기",
+             "a plain paper bill envelope, a calculator and a pen on a wooden desk, "
+             "soft daylight, no text legible, photography"),
+            ("병원 대기실 의자와 화분",
+             "a bright clinic waiting area with wooden chairs and a potted plant, no signs, natural daylight"),
+            ("공원을 걷는 노부부",
+             "an elderly Korean couple walking hand in hand on a park path in autumn, seen from behind, "
+             "warm light, photography"),
+        ],
+        ["bill envelope calculator desk", "clinic waiting room chairs", "senior couple park autumn"],
+    ),
+    _t(
         "insurance-pension",
         {"건강보험": 3, "실손보험": 3, "실손": 3, "국민연금": 3, "보험료": 2, "연금": 2,
          "퇴직금": 2, "실업급여": 3, "산재": 3, "상급종합병원": 1},

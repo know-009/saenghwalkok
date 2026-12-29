@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m2-4",
   "global_hash": "3e30e9b4f62e02f608a6be36d956813b",
-  "updated_at": "2026-12-30T06:53:51+09:00",
+  "updated_at": "2026-12-30T08:39:03+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -10,7 +10,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "페이지를 찾을 수 없습니다",
-      "fingerprint": "91d35068484ee11915d0e449aaf8e31c"
+      "fingerprint": "c25ef70f2cef00ccd507ec189b08e2b5"
     },
     "about/index.html": {
       "url": "/about/",
@@ -178,7 +178,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "생활콕",
-      "fingerprint": "fc0d3ec4fb0c68bcc8fe8996399a66d1"
+      "fingerprint": "a3b33020b3c7f9b246171ce55412639e"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -266,7 +266,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "출산·육아 지원 2종 — 임신·출산 진료비 100만원과 산모·신생아 건강관리",
-      "fingerprint": "ccea7fea06531e8bdd4950d2de3bd1cb"
+      "fingerprint": "8dd51341bc3b1c8801bb6bb041ec6d70"
     },
     "subsidy/bojogeum24-2026-benefits/index.html": {
       "url": "/subsidy/bojogeum24-2026-benefits/",
@@ -274,7 +274,15 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "보조금24 공공서비스 10,856건 — 2026년 지원금 찾는 법",
-      "fingerprint": "fea1f6460f0caa847f019ebc8ce0f765"
+      "fingerprint": "6560ef46f78c9fcda8d6450e9239cb43"
+    },
+    "subsidy/health-insurance-after-retirement-2027/index.html": {
+      "url": "/subsidy/health-insurance-after-retirement-2027/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-30",
+      "title": "퇴직 후 건강보험 임의계속가입 vs 피부양자, 2027년 보험료 비교",
+      "fingerprint": "e4542afbb5b3b92f9bcbb619d36d7c9b"
     },
     "subsidy/hometown-love-donation-2026-guide/index.html": {
       "url": "/subsidy/hometown-love-donation-2026-guide/",
@@ -282,15 +290,31 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "고향사랑기부제 10만원 내고 13만원 환급…12월 31일 전 신청 방법",
-      "fingerprint": "6c51f6f5fc2d97e3a1c9b127e53a79d8"
+      "fingerprint": "20579ad29cfddd5ddb8db9180dd451bd"
     },
     "subsidy/index.html": {
       "url": "/subsidy/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2026-12-28",
+      "lastmod": "2026-12-30",
       "title": "지원금·정책",
-      "fingerprint": "e0e9dadf34038b15f6f8c17ba12426bc"
+      "fingerprint": "e220d77714405f849dbd8d761f3219f5"
+    },
+    "subsidy/retirement-pay-irp-tax-2026/index.html": {
+      "url": "/subsidy/retirement-pay-irp-tax-2026/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-30",
+      "title": "퇴직금 IRP 일시금 vs 연금 수령, 퇴직소득세 30~50% 감면 비교",
+      "fingerprint": "101c4c5ef1ad01583a68c65e7c5760e6"
+    },
+    "subsidy/retirement-unemployment-benefit-2026/index.html": {
+      "url": "/subsidy/retirement-unemployment-benefit-2026/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2026-12-30",
+      "title": "정년퇴직 후 실업급여 조건·수령액과 신청 절차, 2027년 변경점",
+      "fingerprint": "8d3b544589c4f712bfbf427e9fad31e9"
     },
     "subsidy/winter-energy-support-2026/index.html": {
       "url": "/subsidy/winter-energy-support-2026/",
@@ -298,7 +322,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "겨울철 에너지 지원 4종 — 에너지바우처·도시가스 요금 경감·난방지원 한눈에",
-      "fingerprint": "f0b28b6d31395f5881d517f4d023a4dc"
+      "fingerprint": "22a89a10513564bcb7c9b82d01dfc4cf"
     },
     "subsidy/yearend-tax-2026-december-checklist/index.html": {
       "url": "/subsidy/yearend-tax-2026-december-checklist/",
@@ -306,7 +330,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "연말정산 12월 31일 전 챙길 절세 꿀팁 — 연금저축·IRP 900만원",
-      "fingerprint": "099c0974923aaf07af77580378b66121"
+      "fingerprint": "f50fa4dfb5871e3825c094d47f62dbc6"
     },
     "subsidy/yearend-tax-card-ratio-2026/index.html": {
       "url": "/subsidy/yearend-tax-card-ratio-2026/",
@@ -314,7 +338,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "신용카드·체크카드 25% 황금비율…소득공제 계산과 2026 한도",
-      "fingerprint": "89c2129724ad05e09d7449f7d1fb0111"
+      "fingerprint": "9b444de7bfb2652ab931713fbace679e"
     },
     "subsidy/yearend-tax-dependents-2026/index.html": {
       "url": "/subsidy/yearend-tax-dependents-2026/",
@@ -322,7 +346,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "부모님·배우자 부양가족 공제 150만원 조건과 중복공제 주의",
-      "fingerprint": "88f2e0b002b694a24e7b1e1558d5e075"
+      "fingerprint": "77a451fca0a245392750be0078df0584"
     },
     "subsidy/yearend-tax-monthly-rent-2026/index.html": {
       "url": "/subsidy/yearend-tax-monthly-rent-2026/",
@@ -330,7 +354,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "월세 세액공제 2026 총급여 8천만 원 이하 조건과 17% 환급 방법",
-      "fingerprint": "eb768babe06849ed4db0a890e3ad9bf2"
+      "fingerprint": "77795f019ce639cc7b2146e07f007e4d"
     },
     "subsidy/yearend-tax-pension-irp-2026/index.html": {
       "url": "/subsidy/yearend-tax-pension-irp-2026/",
@@ -338,7 +362,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "연금저축·IRP 900만원 세액공제 12월 31일 마감, 환급액 비교",
-      "fingerprint": "83954d321c3732ccd260dcab32ba560a"
+      "fingerprint": "002f0d1a8785d9fbee45c6c5b978c840"
     },
     "terms/index.html": {
       "url": "/terms/",
