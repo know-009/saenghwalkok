@@ -757,3 +757,20 @@ def test_loop_dispatch_transport_sends_bundle_and_retries(tmp_path, monkeypatch)
     st2 = store.load_state(sd)
     assert st2["pending_push"] is False and not (sd / "pending_sync.json").exists()
     assert len(sent) == 2 and sent[-1]["payload"] == sent[0]["payload"]
+
+
+def test_dispatch_event_payload_cli(tmp_path, monkeypatch):
+    from autoimprove import dispatch_sync
+    files = {"golden_templates/shorts.json": '{"s":1}'}
+    b64 = dispatch_sync.encode_bundle(files, "이벤트 메시지")
+    ev = tmp_path / "event.json"
+    ev.write_text(json.dumps({"inputs": {"payload": b64}}), encoding="utf-8")
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(ev))
+    assert dispatch_sync._event_payload() == b64
+    out = tmp_path / "repo"
+    out.mkdir()
+    assert dispatch_sync.main(["apply-event", "--repo", str(out)]) == 0
+    assert (out / "golden_templates/shorts.json").read_text(encoding="utf-8") == '{"s":1}'
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(tmp_path / "missing.json"))
+    with pytest.raises(SystemExit):
+        dispatch_sync._event_payload()

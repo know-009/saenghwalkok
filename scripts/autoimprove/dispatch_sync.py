@@ -100,6 +100,19 @@ def dispatch_bundle(payload_b64: str, token: str, repo: str = DEFAULT_REPO,
 
 
 # ---------------------------------------------------------------- GitHub Actions 러너에서 실행
+def _event_payload() -> str:
+    """GITHUB_EVENT_PATH JSON에서 workflow_dispatch 입력 payload를 꺼낸다(워크플로 표현식 불필요)."""
+    path = os.environ.get("GITHUB_EVENT_PATH") or ""
+    if not path or not Path(path).is_file():
+        raise SystemExit("GITHUB_EVENT_PATH 없음")
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    inputs = data.get("inputs") if isinstance(data, dict) else None
+    payload = (inputs or {}).get("payload") if isinstance(inputs, dict) else None
+    if not payload:
+        raise SystemExit("workflow_dispatch input 'payload' 가 비어 있습니다")
+    return str(payload)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="auto-improve sync bundle 적용")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -110,7 +123,17 @@ def main(argv=None) -> int:
     m = sub.add_parser("message")
     m.add_argument("--b64-env", default="SYNC_PAYLOAD")
     m.add_argument("--b64", default="")
+    ae = sub.add_parser("apply-event")
+    ae.add_argument("--repo", default=".")
+    me = sub.add_parser("message-event")
     args = ap.parse_args(argv)
+    if args.cmd == "apply-event":
+        written = apply_bundle(_event_payload(), args.repo)
+        print("APPLIED " + json.dumps(written, ensure_ascii=False))
+        return 0
+    if args.cmd == "message-event":
+        print(bundle_message(_event_payload()))
+        return 0
     b64 = args.b64 or os.environ.get(args.b64_env, "")
     if args.cmd == "apply":
         written = apply_bundle(b64, args.repo)
