@@ -1,0 +1,79 @@
+{
+ "youtube_title": "2027년 통화신용정책 운영방향 및 금융 세정 지원 확인",
+ "description_lines": [
+  "2027년 경제 정책과 금융·세정 소식이 궁금한 분들을 대상으로 해요",
+  "한국은행 통화신용정책 운영방향과 특별재난지역 세정지원을 다뤄요"
+ ],
+ "hashtags": [],
+ "top_pill": "생활콕 · 핵심 3분 정리",
+ "banner": "2027년 경제 정책과 금융·세정 소식이 궁금한",
+ "topic": "",
+ "comment_options": [],
+ "hook_check": null,
+ "cuts": [
+  {
+   "id": "s1_hook",
+   "role": "hook",
+   "tts_text": "2027년 경제 정책과 금융·세정 소식이 궁금한 분들을 대상으로 해요",
+   "tts_hint": "2027년 경제 정책과 금융·세정 소식이 궁금한 분들을 대상으로 해요",
+   "steps": [
+    {
+     "lines": [
+      "2027년 경제 정책과 금융·"
+     ],
+     "cue": "2027",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "cover",
+   "highlight_rows": []
+  },
+  {
+   "id": "s2",
+   "role": "body",
+   "tts_text": "한국은행 통화신용정책 운영방향과 특별재난지역 세정지원을 다뤄요",
+   "tts_hint": "한국은행 통화신용정책 운영방향과 특별재난지역 세정지원을 다뤄요",
+   "steps": [
+    {
+     "lines": [
+      "한국은행 통화신용정책 운영방향"
+     ],
+     "cue": "한국은행",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  },
+  {
+   "id": "s3",
+   "role": "body",
+   "tts_text": "각 기관 공식 누리집과 공고문을 통해 상세한 세부 조건을 확인해요",
+   "tts_hint": "각 기관 공식 누리집과 공고문을 통해 상세한 세부 조건을 확인해요",
+   "steps": [
+    {
+     "lines": [
+      "각 기관 공식 누리집과 공고문"
+     ],
+     "cue": "각 기관",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  }
+ ],
+ "_meta": {
+  "provider": "autoimprover",
+  "model": "golden-template-v1",
+  "autoimprove_score": 27.0,
+  "autoimprove_turns": 6,
+  "graduated_at": "2026-12-29T15:53:25+09:00"
+ }
+}

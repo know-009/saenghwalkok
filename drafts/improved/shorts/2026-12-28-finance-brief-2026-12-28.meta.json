@@ -1,0 +1,16 @@
+{
+ "sector": "shorts",
+ "id": "2026-12-28-finance-brief-2026-12-28",
+ "slug": "finance-brief-2026-12-28",
+ "date": "2026-12-28",
+ "youtube_title": "2027년 통화신용정책 운영방향 및 금융 세정 지원 확인",
+ "banner": "2027년 경제 정책과 금융·세정 소식이 궁금한",
+ "hook_score": null,
+ "baseline_score": 27.0,
+ "best_score": 27.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-29T15:53:25+09:00",
+ "template": "golden_templates/shorts.json",
+ "note": "자가 개선 루프가 다듬은 쇼츠 대본 — shorts/pipeline.py가 대본 생성 전에 자동 재사용"
+}
