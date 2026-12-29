@@ -1,0 +1,12 @@
+{
+ "sector": "shorts_story",
+ "id": "ssul-family-card-2026",
+ "title": "명절마다 받던 가족 카드, 명세서를 보고 알게 된 충격적인 사실",
+ "baseline_score": 57.5,
+ "best_score": 71.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-29T16:51:43+09:00",
+ "template": "golden_templates/shorts_story.json",
+ "note": "자가 개선 루프가 다듬은 쇼츠 스토리 구상 — scripts/writers/story.py가 새 스토리 작성 시 황금 포맷 참조"
+}

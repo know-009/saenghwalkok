@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-29T16:13:16+09:00",
+ "updated_at": "2026-12-29T16:51:43+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
@@ -21,6 +21,17 @@
    "source_item": "2026-12-27-cold-wave-warning-2026-12-27",
    "baseline_score": 45.0,
    "best_score": 45.0,
+   "turns": 6,
+   "target_met": false
+  },
+  "shorts_story": {
+   "template": "golden_templates/shorts_story.json",
+   "markdown": "golden_templates/shorts_story.md",
+   "version": 1,
+   "graduated_at": "2026-12-29T16:51:43+09:00",
+   "source_item": "ssul-family-card-2026",
+   "baseline_score": 57.5,
+   "best_score": 71.0,
    "turns": 6,
    "target_met": false
   }
