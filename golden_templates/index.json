@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "updated_at": "2026-12-29T15:45:43+09:00",
+ "sectors": {
+  "blog_post": {
+   "template": "golden_templates/blog_post.json",
+   "markdown": "golden_templates/blog_post.md",
+   "version": 1,
+   "graduated_at": "2026-12-29T15:45:43+09:00",
+   "source_item": "consumer-brief-2026-12-27",
+   "baseline_score": 73.0,
+   "best_score": 73.0,
+   "turns": 6,
+   "target_met": false
+  }
+ }
+}

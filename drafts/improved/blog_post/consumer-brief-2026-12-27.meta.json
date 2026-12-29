@@ -1,0 +1,13 @@
+{
+ "sector": "blog_post",
+ "id": "consumer-brief-2026-12-27",
+ "source_path": "drafts/rejected/2026-12-27/consumer-brief-2026-12-27.md",
+ "title": "2026년 12월 27일 소비자·생활 소식 — (식품)[주식회사 목원무역] 위생랩-9",
+ "baseline_score": 73.0,
+ "best_score": 73.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-29T15:45:43+09:00",
+ "template": "golden_templates/blog_post.json",
+ "note": "자가 개선 루프가 다듬은 추가·대기 초안 — 발행 전 validate_post 재검증 필요"
+}
