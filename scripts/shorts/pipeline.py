@@ -106,6 +106,30 @@ def _load_resumed_script(work: Path) -> dict | None:
         return None
 
 
+def _load_improved_script(root: Path, date: str, slug: str, post: dict, comment_style_index: int = 0) -> dict | None:
+    """자가 개선 루프가 승격한 대본(drafts/improved/shorts/<date>-<slug>.json)이 있으면 검증 후 재사용한다."""
+    p = Path(root) / "drafts" / "improved" / "shorts" / f"{date}-{slug}.json"
+    if not p.is_file():
+        return None
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(raw, dict):
+        return None
+    try:
+        script, errors = script_gen.validate_script(raw, post, comment_style_index=comment_style_index)
+    except Exception:  # noqa: BLE001
+        return None
+    if script is None or errors:
+        return None
+    meta = raw.get("_meta") if isinstance(raw.get("_meta"), dict) else {}
+    meta = dict(meta)
+    meta["improved"] = True
+    script["_meta"] = meta
+    return script
+
+
 def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: bool = False,
                  skip_upload: bool = False, work_root: str | Path | None = None,
                  comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP,
@@ -137,7 +161,13 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
                 script["comment_style"] = c["style"]
             log(f"[pipeline] {slug}: 기존 대본 재사용 ({len(script['cuts'])}컷)")
         else:
-            script, smeta = script_gen.generate_script(post, comment_style_index=comment_style_index, log=log)
+            improved = _load_improved_script(root, date, slug, post, comment_style_index)
+            if improved is not None:
+                script, smeta = improved, dict(improved.get("_meta") or {})
+                script.setdefault("_meta", smeta)
+                log(f"[pipeline] {slug}: 자가 개선 황금 대본 재사용 ({len(script['cuts'])}컷)")
+            else:
+                script, smeta = script_gen.generate_script(post, comment_style_index=comment_style_index, log=log)
     except Exception as e:  # noqa: BLE001
         result.update(error=f"script: {type(e).__name__}: {e}"[:400])
         shorts_state.record_failure(state, date, slug, "script_failed", {"at": now_iso(), "error": result["error"]})

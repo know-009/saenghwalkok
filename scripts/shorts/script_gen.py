@@ -615,13 +615,19 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     err_block = ""
     if prev_errors:
         err_block = "\n[이전 응답의 오류 — 반드시 고쳐 다시 출력]\n" + "\n".join(f"- {e}" for e in prev_errors[:12]) + "\n"
+    try:  # 자가 개선 루프가 졸업시킨 쇼츠 황금 포맷 자동 참조(없으면 빈 문자열)
+        from autoimprove.golden import prompt_block as _golden_prompt_block
+        _gb = _golden_prompt_block("shorts")
+    except Exception:  # noqa: BLE001
+        _gb = ""
+    golden_block = f"\n{_gb}\n" if _gb else ""
     return f"""당신은 생활밀착 정보 블로그 '생활콕(koktip.com)'의 유튜브 쇼츠 채널 '생콕(@saengkok)' 대본 작가입니다.
 아래 블로그 글 하나를 세로 쇼츠(총 6~7컷, 약 25~40초) 대본으로 압축하세요.
 출력은 반드시 아래 키만 가진 JSON 객체 하나만, 코드 펜스·설명 없이.
 
 {schema}
 
-{rules}
+{rules}{golden_block}
 [글 정보]
 제목: {post.get('title', '')}
 설명: {post.get('description', '')}

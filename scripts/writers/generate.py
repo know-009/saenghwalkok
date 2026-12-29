@@ -245,12 +245,25 @@ def article_schema_errors(art: dict) -> list[str]:
     return [_format_schema_error(e) for e in errs]
 
 
+def writing_guide(root=None) -> str:
+    """표준 글쓰기 요약 + 자가 개선 루프가 졸업시킨 황금 포맷(golden_templates/blog_post.json) 블록.
+
+    golden_templates/blog_post.json 이 있으면 새 글 초안·마감 프롬프트가 자동으로 참조한다(없으면 기존과 동일).
+    """
+    try:
+        from autoimprove.golden import prompt_block as _golden_prompt_block
+        block = _golden_prompt_block("blog_post", root)
+    except Exception:  # noqa: BLE001
+        block = ""
+    return GUIDE_SUMMARY + ("\n\n" + block if block else "")
+
+
 def draft_prompt(plan: dict) -> str:
     target = target_chars_label(plan.get("section", ""), plan)
     return f"""너는 대한민국 생활·금융·정책 정보를 10년 넘게 취재해 온 전문 기자다.
 아래 팩트 카드만 근거로 생활콕 블로그 글의 1차 초안을 한국어로 작성하라.
 
-{GUIDE_SUMMARY}
+{writing_guide()}
 
 {fact_card(plan)}
 
@@ -285,7 +298,7 @@ def review_prompt(plan: dict, draft: dict, errors: list[str] | None = None) -> s
         err_block = "\n[검증기에서 잡힌 오류 — 반드시 모두 고쳐라]\n" + "\n".join(f"- {e}" for e in errors) + "\n"
     return f"""너는 생활콕의 최종 편집자다. 아래 1차 초안을 모바일 가독성과 문장 품질 기준으로 최종 마감하라.
 
-{GUIDE_SUMMARY}
+{writing_guide()}
 
 {fact_card(plan)}
 

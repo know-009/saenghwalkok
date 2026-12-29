@@ -1,0 +1,75 @@
+# [SECTOR: autoimprove/config] 공통 설정 — 경로·목표 점수·회전 수·채점표·프로바이더 순서.
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parents[1]      # work/saenghwalkok/scripts
+ROOT = SCRIPTS_DIR.parent                               # work/saenghwalkok
+
+# ---------------------------------------------------------------- 저장 위치 (저장소 기준 상대경로)
+GOLDEN_DIR = "golden_templates"
+IMPROVED_DIR = "drafts/improved"
+SEEDS_DIR = "data/autoimprove/seeds"
+STORY_SEEDS_SUBDIR = "story"
+REJECTED_DIR = "drafts/rejected"
+
+# ---------------------------------------------------------------- 개선 루프 기준
+TARGET_SCORE = float(os.environ.get("AUTOIMPROVE_TARGET", "92"))
+MAX_TURNS = int(os.environ.get("AUTOIMPROVE_MAX_TURNS", "6"))
+BASELINE_TURNS = 0          # 0회전 = 원본(또는 기본) 기준선 채점
+
+# 채점 5축 — 각 0~20점, 합계 100점
+RUBRIC_AXES = (
+    ("tone", "사람 말투"),
+    ("naturalness", "자연스러움"),
+    ("readability", "가독성"),
+    ("interest", "흥미도"),
+    ("click", "클릭 유도"),
+)
+AXIS_MAX = 20.0
+
+# 작성 AI ≠ 비평 AI 교차 순서 (앞쪽일수록 우선). 모두 무료 API만 쓴다.
+PROVIDER_ORDER = ("exaone", "gemini", "openrouter")
+PROVIDER_LABELS = {
+    "exaone": "과장 LG EXAONE 2.5",
+    "gemini": "차장 Gemini",
+    "openrouter": "사원 OpenRouter",
+}
+
+# 종류별 표시 이름
+SECTOR_LABELS = {
+    "blog_post": "생활콕 게시글",
+    "shorts": "생콕 쇼츠",
+    "shorts_story": "쇼츠 스토리 구상",
+}
+SECTORS = ("blog_post", "shorts", "shorts_story")
+
+# ---------------------------------------------------------------- 타임아웃 (가벼운 상한)
+WRITER_MAX_TOKENS = int(os.environ.get("AUTOIMPROVE_WRITER_TOKENS", "8000"))
+CRITIC_MAX_TOKENS = int(os.environ.get("AUTOIMPROVE_CRITIC_TOKENS", "1500"))
+LLM_TIMEOUT = float(os.environ.get("AUTOIMPROVE_LLM_TIMEOUT", "150"))
+
+# 시스템 시각 표기
+KST_OFFSET_HOURS = 9
+
+
+def repo_root() -> Path:
+    """대상 저장소 루트. 환경변수 AUTOIMPROVER_REPO가 있으면 그쪽을 쓴다."""
+    env = (os.environ.get("AUTOIMPROVER_REPO") or "").strip()
+    return Path(env).resolve() if env else ROOT
+
+
+def state_dir() -> Path:
+    """루프 상태 폴더(저장소 밖 — 오라클 2호기는 /home/opc/auto-improver/state)."""
+    env = (os.environ.get("AUTOIMPROVER_STATE_DIR") or "").strip()
+    return Path(env).resolve() if env else (ROOT / ".autoimprove_state")
+
+
+def golden_root(root: Path | None = None) -> Path:
+    return (root or repo_root()) / GOLDEN_DIR
+
+
+def push_enabled() -> bool:
+    """기본은 푸시 시도. AUTOIMPROVER_NO_PUSH=1 이면 커밋·푸시를 건너뛴다(로컬 시험용)."""
+    return (os.environ.get("AUTOIMPROVER_NO_PUSH") or "").strip().lower() not in ("1", "true", "yes", "on")
