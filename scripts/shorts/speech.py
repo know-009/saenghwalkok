@@ -241,17 +241,36 @@ _UNIT_WORDS = tuple(sorted({spoken for _u, spoken, _k, _sp in _UNIT_DEFS if spok
                            key=len, reverse=True))
 _HANGUL_RUN = re.compile(r"[가-힣]+")
 _BIG_ENDINGS = ("만", "억", "조")
+# 수사+단위 뒤에 붙어 쓰는 꼬리말("3년간", "3개월간", "2주째" …) — '삼 년간'과 '삼년간'이
+# '3년간' 하나로 같은 문자열이 되게 한다.
+_UNIT_TAILS = ("간", "동안", "정도", "이상", "이하", "이내", "마다", "만큼", "째", "씩", "가량", "쯤")
+# 수사 글자로만 이뤄졌지만 숫자가 아닌 낱말 — 정규화가 건드리면 "이번"→"2번" 같은 오변환이 난다
+_NON_NUMERAL_WORDS = frozenset(("이번", "일주일", "만세", "조건", "만일"))
+_SINO_RUN_CHARS = "영일이삼사오육칠팔구십백천만억조"
+_SINO_RUN_RE = re.compile(rf"[{_SINO_RUN_CHARS}]+")
 
 
 def _sino_value(tok: str) -> int | None:
-    """한자어 수사 토큰 전체의 값 — "십육"→16, "백사십팔만오천"→1485000. 숫자가 숫자 바로 뒤에 오면 무효."""
+    """한자어 수사 토큰 전체의 값 — "십육"→16, "백사십팔만오천"→1485000. 숫자가 숫자 바로 뒤에 오면 무효.
+
+    "이십이십칠"(2027을 잘못 적은 오타 → 이전에는 47로 읽힘)처럼 같은 자리 단위(십·백·천)가
+    다시 오면 잘못된 수사로 보고 해석하지 않는다(None).
+    """
     if not tok or any(ch not in _SINO_NUM_CHARS for ch in tok):
         return None
     prev_digit = False
+    last_small: int | None = None
     for ch in tok:
         is_dig = ch in _SINO_DIGIT
         if is_dig and prev_digit:
             return None
+        if ch in _SINO_SMALL:
+            unit = _SINO_SMALL[ch]
+            if last_small is not None and unit >= last_small:
+                return None
+            last_small = unit
+        elif ch in _SINO_BIG:
+            last_small = None
         prev_digit = is_dig
     total = section = num = 0
     for ch in tok:
@@ -292,39 +311,68 @@ def _native_value(tok: str) -> int | None:
 
 
 def _suffix_ok(rest: str) -> bool:
-    """수사 뒤에 붙은 부분이 단위(+조사)이거나 조사인지."""
+    """수사 뒤에 붙은 부분이 단위(+조사·꼬리말)이거나 조사인지."""
     if rest in _PARTICLES:
         return True
     for uw in _UNIT_WORDS:
         if rest.startswith(uw):
             tail = rest[len(uw):]
-            return tail == "" or tail in _PARTICLES
+            if tail == "" or tail in _PARTICLES:
+                return True
+            for ut in _UNIT_TAILS:
+                if tail.startswith(ut):
+                    rem = tail[len(ut):]
+                    if rem == "" or rem in _PARTICLES:
+                        return True
     return False
 
 
-def _canon_hangul_run(run: str) -> str:
+def _canon_hangul_run(run: str, conservative: bool = False) -> str:
+    """한글 낱말 하나를 숫자로 바꾼다.
+
+    conservative=True  — LLM 이 쓴 원문을 숫자로 되돌릴 때(hangul_to_digits): 한 글자 한자어 숫자가
+                         단위·조사에 붙은 낱말("사회"·"사랑"·"사번"·"이번")을 건드리지 않는다.
+    conservative=False — Whisper 검수 정규화(canonical_numbers): speech_text 가 만들어 낸 표기
+                         ("삼 개월간"·"삼년간")를 숫자로 되돌려 양쪽을 같게 맞춘다.
+    """
+    if run in _NON_NUMERAL_WORDS:
+        return run
     for fn in (_sino_value, _native_value):
         v = fn(run)
         if v is not None:
+            # "구조"(structure)·"조사"(survey)·"사조" 같은 낱말을 9조·1조4로 읽지 않는다 —
+            # 한 글자 숫자+조이거나 '조'로 시작하는 낱말은 수사로 보지 않음
+            if run.startswith("조") or (run.endswith("조") and len(run) == 2 and run[0] in _SINO_DIGIT):
+                break
             return str(v)
     for cut in range(len(run) - 1, 0, -1):
         prefix, rest = run[:cut], run[cut:]
         v = _sino_value(prefix)
+        kind = "sino"
         if v is None:
             v = _native_value(prefix)
-        if v is not None and _suffix_ok(rest):
-            return str(v) + rest
+            kind = "native"
+        if v is None or not _suffix_ok(rest):
+            continue
+        # 한 글자 한자어 숫자 + 붙여 쓴 단위·조사는 낱말일 가능성이 크다
+        # ("이번"=this time·"사회"=society·"사랑"·"사번").
+        # LLM 원문 변환에서는 붙여 쓴 수사를 두 글자 이상("십육자리"·"백십구 개월")만 인정하고,
+        # 검수 정규화에서는 허용해 "삼 개월간"(speech_text 출력)과 "3개월간"을 같게 맞춘다.
+        if conservative and kind == "sino" and len(prefix) == 1 and prefix in _SINO_DIGIT:
+            continue
+        # 한 글자 배수(만·억·조)는 단위가 붙을 때만 수사로 본다 — "만나"(meet)·"조건" 같은 낱말 보호
+        if len(prefix) == 1 and prefix in ("만", "억", "조"):
+            unit = next((uw for uw in _UNIT_WORDS if rest.startswith(uw)), "")
+            if not unit:
+                continue
+            if prefix == "조" and not rest.startswith("원"):
+                continue
+        return str(v) + rest
     return run
 
 
-def canonical_numbers(text: str) -> str:
-    """검수 비교용 정규화 — 숫자를 TTS 표기로 바꾼 뒤 한글 수사(한자어·고유어)를 아라비아 숫자로 통일.
-
-    "16자리" → "열여섯 자리" → "16자리", "십육자리" → "16자리", "열여섯자리" → "16자리".
-    수사가 아닌 낱말은 건드리지 않는다("네이버"·"한국"·"세금" 그대로) — 단위·조사가 붙은 수사만 바꾼다.
-    "백사십팔만 오천"처럼 만/억/조 뒤에 이어지는 수사는 더해 하나로 묶는다(1485000 = "1,485,000").
-    """
-    s = speech_text(text)
+def _canon_hangul_runs(s: str, conservative: bool = False) -> str:
+    """문자열 안의 한글 낱말(수사)만 아라비아 숫자로 통일한다 — 숫자·기호·영문은 건드리지 않는다."""
     if not s or not re.search(r"[가-힣]", s):
         return s
     matches = list(_HANGUL_RUN.finditer(s))
@@ -337,7 +385,7 @@ def canonical_numbers(text: str) -> str:
         m = matches[i]
         out.append(s[pos:m.start()])
         run = m.group(0)
-        conv = _canon_hangul_run(run)
+        conv = _canon_hangul_run(run, conservative)
         if conv.isdigit() and run.endswith(_BIG_ENDINGS):
             total = int(conv)
             j = i + 1
@@ -349,7 +397,7 @@ def canonical_numbers(text: str) -> str:
                 if not between or between.strip() != "":
                     break
                 nrun = nm.group(0)
-                nconv = _canon_hangul_run(nrun)
+                nconv = _canon_hangul_run(nrun, conservative)
                 if not nconv.isdigit():
                     break
                 total += int(nconv)
@@ -366,4 +414,106 @@ def canonical_numbers(text: str) -> str:
         i += 1
     out.append(s[pos:])
     return "".join(out)
+
+
+def hangul_to_digits(text: str) -> str:
+    """LLM 이 숫자 대신 쓴 한글 수사("삼 년간", "일월 십오일", "이천이십칠년")를 아라비아 숫자로 되돌린다.
+
+    값이 유효한 수사만 바꾸고(멱등), "이번"·"조건" 같은 낱말은 그대로 둔다.
+    이미 아라비아 숫자에 붙은 단위·배수("2만 원"의 '만', "2027년"의 '년')는 건드리지 않는다.
+    엉터리 수사("이십이십칠년")는 hangul_numeral_issues 가 게이트에서 잡는다.
+    """
+    s = str(text or "")
+    if not s or not re.search(r"[가-힣]", s):
+        return s
+    matches = list(_HANGUL_RUN.finditer(s))
+    if not matches:
+        return s
+    out: list[str] = []
+    pos = 0
+    i = 0
+    while i < len(matches):
+        m = matches[i]
+        out.append(s[pos:m.start()])
+        run = m.group(0)
+        before = s[:m.start()].rstrip()
+        conv = run if (before and before[-1].isdigit()) else _canon_hangul_run(run, conservative=True)
+        if conv == run or not (conv.isdigit() and run.endswith(_BIG_ENDINGS)):
+            out.append(conv)
+            pos = m.end()
+            i += 1
+            continue
+        total = int(conv)
+        j = i + 1
+        prev_end = m.end()
+        ends_big = True
+        while ends_big and j < len(matches):
+            nm = matches[j]
+            between = s[prev_end:nm.start()]
+            nrun = nm.group(0)
+            nbefore = s[:nm.start()].rstrip()
+            if not between or between.strip() != "" or (nbefore and nbefore[-1].isdigit()):
+                break
+            nconv = _canon_hangul_run(nrun, conservative=True)
+            if not nconv.isdigit():
+                break
+            total += int(nconv)
+            ends_big = nrun.endswith(_BIG_ENDINGS)
+            prev_end = nm.end()
+            j += 1
+        if j > i + 1:
+            out.append(str(total))
+            pos = prev_end
+            i = j
+            continue
+        out.append(conv)
+        pos = m.end()
+        i += 1
+    out.append(s[pos:])
+    return "".join(out)
+
+
+def canonical_numbers(text: str) -> str:
+    """검수 비교용 정규화 — 숫자를 TTS 표기로 바꾼 뒤 한글 수사(한자어·고유어)를 아라비아 숫자로 통일.
+
+    "16자리" → "열여섯 자리" → "16자리", "십육자리" → "16자리", "열여섯자리" → "16자리".
+    "삼 년간"·"삼년간"·"3 년간"·"3년간" → 모두 "3년간".
+    수사가 아닌 낱말은 건드리지 않는다("네이버"·"한국"·"세금" 그대로) — 단위·조사가 붙은 수사만 바꾼다.
+    "백사십팔만 오천"처럼 만/억/조 뒤에 이어지는 수사는 더해 하나로 묶는다(1485000 = "1,485,000").
+    """
+    return _canon_hangul_runs(speech_text(text))
+
+
+def hangul_numeral_issues(text: str) -> list[str]:
+    """LLM 이 숫자 대신 쓴 한글 수사 중 코드가 숫자로 안전하게 못 바꾸는 '엉터리 수사'를 찾는다.
+
+    예: "이십이십칠년"(2027년을 잘못 적음 — 그대로 두면 47년으로 읽혀 Whisper 검수와 어긋난다).
+    유효한 한글 수사("삼 년간", "일월 십오일")는 hangul_to_digits 가 숫자로 되돌리므로 문제 삼지 않는다.
+    """
+    s = str(text or "")
+    issues: list[str] = []
+    if not s or not re.search(r"[가-힣]", s):
+        return issues
+    for m in _HANGUL_RUN.finditer(s):
+        run = m.group(0)
+        if run in _NON_NUMERAL_WORDS or _canon_hangul_run(run) != run:
+            continue
+        sm = _SINO_RUN_RE.match(run)
+        if not sm:
+            continue
+        prefix, rest = sm.group(0), run[len(sm.group(0)):]
+        if len(prefix) < 2:
+            continue
+        # 단위가 붙은 수사("이십이십칠년")이거나 낱말 전체가 수사 글자인데 해석 불가("이십이십칠")일 때만 잡는다.
+        # "일일부터"·"일일이"처럼 조사가 붙은 것은 양쪽 정규화가 같아지므로 건드리지 않는다.
+        if rest:
+            if not any(rest.startswith(uw) for uw in _UNIT_WORDS):
+                continue
+        elif len(run) < 3:
+            continue
+        issues.append(
+            f"한글 수사 '{run}' — 숫자는 아라비아 숫자 그대로 쓰세요(예: 2027년 1월 1일, 10%, 3년간). "
+            "잘못된 한글 수사는 TTS·Whisper 검수에서 다른 숫자로 읽혀 불일치가 납니다"
+        )
+    return issues
 

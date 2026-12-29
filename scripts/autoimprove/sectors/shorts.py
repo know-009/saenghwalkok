@@ -20,6 +20,7 @@ if _SCRIPTS_DIR not in sys.path:
 from shorts import config as shorts_config  # noqa: E402
 from shorts import posts as shorts_posts  # noqa: E402
 from shorts import script_gen  # noqa: E402
+from shorts import speech as shorts_speech  # noqa: E402
 
 
 # ---------------------------------------------------------------- 저장소 입력
@@ -179,6 +180,16 @@ def gate(cand: dict, item: dict) -> list:
             errs = ["대본 검증 실패"]
         return errs[:12]
     v = list(cand.get("_gate_errors") or [])
+    # 2026-12-29 근본 대책 동기화 — parse_candidate 가 script_gen.validate_script 를 그대로 타지만,
+    # 황금 포맷 루프에서도 같은 게이트를 한 번 더 못 박는다:
+    # ① 대본 전체 발화 길이 300자 상한(아웃트로 포함) ② LLM 이 쓴 엉터리 한글 수사("이십이십칠년") 반려.
+    cuts = [c for c in (cand.get("cuts") or []) if isinstance(c, dict)]
+    v.extend(script_gen.script_length_issues(
+        cuts, outro_included=any(c.get("role") == "outro" for c in cuts)))
+    raw = cand.get("raw_candidate") if isinstance(cand.get("raw_candidate"), dict) else {}
+    for i, c in enumerate(raw.get("cuts") or []):
+        if isinstance(c, dict):
+            v.extend(f"cuts[{i}] {e}" for e in shorts_speech.hangul_numeral_issues(c.get("tts_text") or ""))
     hc = cand.get("hook_check") or {}
     if not hc:
         v.append("훅 점수 없음 — cuts[0] 첫 문장이 필요")

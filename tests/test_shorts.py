@@ -345,14 +345,86 @@ def test_validate_script_tts_text_spells_numbers_but_screen_keeps_digits():
 
 
 def test_validate_script_tts_hint_digits_when_llm_writes_korean_numerals():
-    # LLM 이 숫자를 한글로 써도 Whisper 힌트(tts_hint)는 숫자로 건네 고유어 전사(열여섯)를 줄인다
+    # 2026-12-29 대책: LLM 이 한글 수사로 써도 코드가 숫자로 되돌린 뒤(tts_hint) 일관된 TTS 발음으로 다시 읽는다
     raw = _raw_script(5)
     raw["cuts"][1]["tts_text"] = "마이배민에서 십육 자리 번호를 넣으면 됩니다."
     raw["cuts"][1]["steps"] = [{"lines": ["16자리 번호 입력"], "cue": "마이배민에서", "hl": []}]
     script, errors = script_gen.validate_script(raw, _fake_post())
     assert errors == []
-    assert script["cuts"][1]["tts_text"] == "마이배민에서 십육 자리 번호를 넣으면 됩니다."   # TTS 입력은 한글 수사 그대로
-    assert script["cuts"][1]["tts_hint"] == "마이배민에서 16 자리 번호를 넣으면 됩니다."    # Whisper 힌트는 숫자
+    assert script["cuts"][1]["tts_hint"] == "마이배민에서 16 자리 번호를 넣으면 됩니다."        # Whisper 힌트는 숫자
+    assert script["cuts"][1]["tts_text"] == "마이배민에서 열여섯 자리 번호를 넣으면 됩니다."   # 코드가 만든 일관된 TTS 발음
+
+
+def test_speech_normalizes_year_and_three_years_consistently():
+    # 2026-12-29 실사고: "이십이십칠년"→47년으로 읽혀 98.7% 일치였는데 탈락, "삼 년간" vs "3년간" 정규화 차이
+    assert speech.hangul_to_digits("이천이십칠년 1월 1일부터") == "2027년 1월 1일부터"
+    assert speech.hangul_to_digits("삼 년간 보험료를") == "3 년간 보험료를"
+    assert (verify.norm_text("삼 년간") == verify.norm_text("삼년간")
+            == verify.norm_text("3 년간") == verify.norm_text("3년간") == "3년간")
+    assert verify.norm_text("삼개월간") == verify.norm_text("3개월간") == "3개월간"
+    assert verify.norm_text("이천이십칠년") == verify.norm_text("2027년") == "2027년"
+    # 낱말을 숫자로 잘못 바꾸지 않는다("이번"→2번, "조건"→1조건, "구조"→9조, "조사"→1조4, "사회"→4회)
+    assert speech.canonical_numbers("이번") == "이번" and speech.canonical_numbers("조건") == "조건"
+    assert speech.canonical_numbers("구조") == "구조" and speech.canonical_numbers("조사") == "조사"
+    assert speech.hangul_to_digits("사랑과 사회 구조 조사 이번 조건") == "사랑과 사회 구조 조사 이번 조건"
+    # 엉터리 한글 수사는 47년으로 읽지 않고 게이트에서 잡는다
+    assert speech.canonical_numbers("이십이십칠년") == "이십이십칠년"
+    bad = speech.hangul_numeral_issues("이십이십칠년 일월 일일부터")
+    assert len(bad) == 1 and "이십이십칠년" in bad[0] and "아라비아 숫자" in bad[0]
+    assert speech.hangul_numeral_issues("2027년 1월 1일부터 10% 오릅니다") == []
+    # 2026-12-29 issue-brief 대본(98.7% 일치로 탈락했음)이 이제 컷 단위까지 100% 일치한다
+    texts = ["이천이십칠년 일월 일일부터 국민연금 보험료율이 십 퍼센트로 오르는 거 아셨나요?",
+             "삼 년간 보험료를 미납하면 복리 효과가 사라져 장기적으로 손실을 보게 됩니다.",
+             "이천이십칠년 국민연금 납부 및 가입 상태 확인 체크리스트를 확인해 보세요."]
+    aligned = [speech.speech_text(speech.hangul_to_digits(t)) for t in texts]
+    whisper = ("2027년 1월 1일부터 국민연금 보험료율이 10 퍼센트로 오르는 거 아셨나요? "
+               "3 년간 보험료를 미납하면 복리 효과가 사라져 장기적으로 손실을 보게 됩니다. "
+               "2027년 국민연금 납부 및 가입 상태 확인 체크리스트를 확인해 보세요.")
+    ok = verify.alignment_check(aligned, whisper)
+    assert ok["pass"] is True and ok["similarity"] == 1.0 and ok["omitted_chars"] == 0
+    assert all(c["found_in_transcript"] for c in ok["cuts"])
+
+
+def test_validate_script_rejects_malformed_hangul_numeral():
+    raw = _raw_script(5)
+    raw["cuts"][1]["tts_text"] = "이십이십칠년 일월 일일부터 국민연금 보험료가 오릅니다."
+    raw["cuts"][1]["steps"] = [{"lines": ["2027년 1월부터 인상"], "cue": "이십이십칠년", "hl": []}]
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert script is None
+    assert any("한글 수사" in e and "이십이십칠년" in e for e in errors)
+
+
+def test_validate_script_converts_llm_hangul_numerals_to_digits():
+    raw = _raw_script(5)
+    raw["cuts"][1]["tts_text"] = "삼 년간 보험료를 미납하면 손실이 생깁니다."
+    raw["cuts"][1]["steps"] = [{"lines": ["3년간 미납하면 손실"], "cue": "삼 년간", "hl": []}]
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert errors == []
+    assert script["cuts"][1]["tts_hint"] == "3 년간 보험료를 미납하면 손실이 생깁니다."
+    assert script["cuts"][1]["tts_text"] == "삼년간 보험료를 미납하면 손실이 생깁니다."
+
+
+def test_validate_script_enforces_total_tts_length_limit():
+    # 2026-12-29 실사고: 376~388자 대본에서 Gemini TTS 가 중간 문단 120~140자를 빼먹음 → 전체 300자 상한 고정
+    assert config.MAX_SCRIPT_TTS_CHARS == 300
+    raw = _raw_script(5)
+    # 레퍼런스 대본 총 길이 220자(본문 163 + 아웃트로 57) → 300자까지 80자를 본문 4컷에 20자씩 채운다
+    for i in range(1, 5):
+        raw["cuts"][i]["tts_text"] = raw["cuts"][i]["tts_text"] + " " + "가" * 19
+    script, errors = script_gen.validate_script(raw, _fake_post())
+    assert errors == [] and sum(len(c["tts_text"]) for c in script["cuts"]) == 300
+    # 한 글자만 더 넘어도 반려된다
+    raw["cuts"][4]["tts_text"] = raw["cuts"][4]["tts_text"] + "나"
+    script2, errors2 = script_gen.validate_script(raw, _fake_post())
+    assert script2 is None
+    assert any("길이가 너무 김" in e and "300" in e for e in errors2)
+
+
+def test_build_prompt_requires_digits_only_and_300_limit():
+    prompt = script_gen.build_prompt(_fake_post())
+    assert "아라비아 숫자" in prompt and "3년간" in prompt and "10%" in prompt
+    assert "한글로 숫자를 풀어 쓰지 마세요" in prompt and "이십이십칠년" in prompt
+    assert "300" in prompt and "300자" in prompt and "전체 분량 상한" in prompt
 
 
 def test_title_issues_mobile_cutoff():

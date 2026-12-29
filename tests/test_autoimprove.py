@@ -549,6 +549,43 @@ def test_short_gate_rejects_invented_number(tmp_path):
     assert shorts_sector.gate(ok, item) == []
 
 
+def test_short_gate_enforces_300_limit_and_hangul_numeral_rules(tmp_path):
+    # 2026-12-29 생콕 쇼츠 근본 대책 동기화: auto-improve 황금 포맷 루프도 script_gen 과 같은 게이트를 따른다
+    from shorts import config as shorts_config
+    repo = _make_repo(tmp_path)
+    ref = next(r for r in shorts_sector.list_items(repo) if r["slug"] == SHORT_SLUG)
+    item = shorts_sector.load_item(repo, ref)
+
+    # ① 300자 상한 — 기준 대본 255자에 두 컷을 이어 붙여 301자로 만들면 validate_script·gate 가 반려
+    raw = _short_raw_script()
+    pad = " 추가로 더 확인해야 할 내용이 있습니다."
+    raw["cuts"][1]["tts_text"] += pad
+    raw["cuts"][2]["tts_text"] += pad
+    over = shorts_sector.parse_candidate(json.dumps(raw, ensure_ascii=False), item)
+    assert over["_valid"] is False
+    v = shorts_sector.gate(over, item)
+    assert any(str(shorts_config.MAX_SCRIPT_TTS_CHARS) in x and "길이가 너무 김" in x for x in v)
+
+    # ② 게이트 함수 자체도 300자 넘는 검증된 대본을 한 번 더 막는다(outro 포함 합계)
+    ok = shorts_sector.parse_candidate(json.dumps(_short_raw_script(), ensure_ascii=False), item)
+    assert shorts_sector.gate(ok, item) == []
+    tampered = dict(ok)
+    tampered["cuts"] = list(ok["cuts"][:-1]) + [dict(ok["cuts"][-1], tts_text=ok["cuts"][-1]["tts_text"] + "가" * 50)]
+    assert any("길이가 너무 김" in x for x in shorts_sector.gate(tampered, item))
+
+    # ③ 엉터리 한글 수사("이십이십칠년")는 대본 게이트에서 반려
+    bad = _short_raw_script()
+    bad["cuts"][2]["tts_text"] = "이십이십칠년 일월 일일부터 국민연금 보험료가 오릅니다."
+    bad["cuts"][2]["steps"] = [{"lines": ["2027년 1월부터 인상"], "cue": "이십이십칠년", "hl": []}]
+    rej = shorts_sector.parse_candidate(json.dumps(bad, ensure_ascii=False), item)
+    assert rej["_valid"] is False
+    assert any("한글 수사" in x and "이십이십칠년" in x for x in shorts_sector.gate(rej, item))
+
+    # ④ 작성 프롬프트에도 같은 규칙(숫자 그대로·300자 상한)이 들어간다
+    prompt = shorts_sector.writer_prompt(item, ok, [], "", 1)
+    assert "아라비아 숫자" in prompt and "300" in prompt and "한글로 숫자를 풀어 쓰지 마세요" in prompt
+
+
 # ================================================================ 루프: 쇼츠 스토리 구상
 def test_story_sector_loop_and_golden(tmp_path):
     repo = _make_repo(tmp_path)

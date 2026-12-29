@@ -34,10 +34,11 @@ ALIGN_PRECISION_MIN = 0.80
 
 
 def norm_text(s: str) -> str:
-    """비교용 정규화 — 숫자는 TTS 발음 표기로 맞춘 뒤 한글 수사도 아라비아 숫자로 통일하고 영숫자만 남긴다.
+    """비교용 정규화 — 숫자를 TTS 발음 표기로 맞춘 뒤 한글 수사도 아라비아 숫자로 통일하고 영숫자만 남긴다.
 
     대본의 tts_text("구백만 원", "십육 자리")와 Whisper 전사("900만 원", "열여섯 자리")처럼
     숫자 표기가 달라도 speech.canonical_numbers 를 양쪽에 똑같이 적용해 같은 문자열로 비교한다.
+    "삼 년간"·"삼년간"·"3 년간"·"3년간" 은 모두 "3년간" 하나로 통일된다.
     """
     return "".join(ch.lower() for ch in speech.canonical_numbers(s) if ch.isalnum())
 

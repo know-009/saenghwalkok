@@ -135,6 +135,10 @@ MAX_LINE_NOSPACE = 18                   # 자막 한 줄(공백 제외 글자 �
 MAX_LINES_PER_STEP = 2
 MAX_STEPS_PER_CUT = 3
 MAX_TTS_TEXT_CHARS = 80
+# 2026-12-29 생콕 쇼츠 대본 전체 발화 길이 상한 — 모든 cuts 의 tts_text 합계(아웃트로 포함) 300자 이내.
+# 1.2배속 약 35~40초 분량이다. 이보다 길면 Gemini TTS 가 중간 문단을 빼먹은 실사고(12-29: 376~388자 대본에서
+# 120~140자 누락)가 있어, 게이트에서 300자를 넘으면 반려하고 LLM 이 다시 쓰도록 한다(최대 LLM_ATTEMPTS 회).
+MAX_SCRIPT_TTS_CHARS = 300
 MAX_BANNER_CHARS = 26
 MAX_PILL_CHARS = 26
 MAX_CHIP_CHARS = 14

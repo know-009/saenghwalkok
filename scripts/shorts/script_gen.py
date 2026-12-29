@@ -325,6 +325,27 @@ def _normalize_steps(raw_steps, tts_text: str) -> tuple[list[dict], list[str]]:
     return steps, errors
 
 
+def script_length_issues(cuts: list, *, outro_included: bool = False) -> list[str]:
+    """대본 전체 발화 길이 상한(MAX_SCRIPT_TTS_CHARS) 검사 — 아웃트로 포함 모든 cuts tts_text 합계.
+
+    300자(1.2배속 약 35~40초)를 넘으면 게이트에서 반려해 LLM 이 더 짧게 다시 쓰게 한다.
+    긴 대본(376~388자)에서 Gemini TTS 가 중간 문단 120~140자를 빼먹은 2026-12-29 실사고 재발 방지.
+    """
+    total = sum(len(str(c.get("tts_text") or "")) for c in (cuts or []) if isinstance(c, dict))
+    if not outro_included:
+        total += len(config.OUTRO_TTS_TEXT)
+    if total > config.MAX_SCRIPT_TTS_CHARS:
+        outro = 0 if outro_included else len(config.OUTRO_TTS_TEXT)
+        body = total - outro
+        budget = config.MAX_SCRIPT_TTS_CHARS - len(config.OUTRO_TTS_TEXT)
+        return [
+            f"대본 전체 발화 길이가 너무 김({total}자 > {config.MAX_SCRIPT_TTS_CHARS}자, 본문 {body}자 + 아웃트로 {outro}자) "
+            f"— 1.2배속 약 35~40초 안에 끝나야 Gemini TTS 가 문장을 빼먹지 않습니다. "
+            f"본문 cuts 의 tts_text 합계를 {budget}자 이내(컷당 30~45자)로 짧게 다시 쓰세요"
+        ]
+    return []
+
+
 def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tuple[dict | None, list[str]]:
     """LLM 원본 JSON 을 검증·보정한다. 치명 오류가 있으면 (None, errors)."""
     if not isinstance(raw, dict):
@@ -403,8 +424,12 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
             continue
         if len(raw_tts_text) > config.MAX_TTS_TEXT_CHARS:
             errors.append(f"cuts[{ci}] tts_text 가 너무 김({len(raw_tts_text)}자>{config.MAX_TTS_TEXT_CHARS})")
-        # TTS 대본만 숫자를 한국어 수사 띄어 읽기로 바꾼다(화면 steps.lines·제목·배너·chip 은 아라비아 숫자 그대로)
-        tts_text = speech.speech_text(raw_tts_text)
+        # LLM 이 숫자 대신 쓴 엉터리 한글 수사("이십이십칠년" → 47년으로 읽히던 문제)는 게이트에서 반려·재작성
+        errors.extend(f"cuts[{ci}] {e}" for e in speech.hangul_numeral_issues(raw_tts_text))
+        # 숫자 표기는 코드가 100% 통일한다 — LLM 이 한글 수사로 써도(유효한 값이면) 아라비아 숫자로 되돌리고,
+        # TTS 발음용 한글 띄어 읽기는 speech.speech_text 가 일관되게 만든다.
+        digit_text = speech.hangul_to_digits(raw_tts_text)
+        tts_text = speech.speech_text(digit_text)
         steps, serr = _normalize_steps(rc.get("steps"), tts_text)
         errors.extend(f"cuts[{ci}] {e}" for e in serr)
         if not steps:
@@ -439,13 +464,17 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
         cid = "s1_hook" if ci == 0 else f"s{ci + 1}"
         cuts.append({
             "id": cid, "role": role, "tts_text": tts_text,
-            # Whisper 힌트는 아라비아 숫자 원문 — LLM 이 수사로 쓴 경우에도 숫자로 바꿔 준다(숫자로 전사 유도)
-            "tts_hint": raw_tts_text if re.search(r"\d", raw_tts_text) else speech.canonical_numbers(raw_tts_text),
+            # Whisper 힌트는 아라비아 숫자 원문 — LLM 이 수사로 쓴 경우에도 숫자로 되돌려 준다(숫자로 전사 유도)
+            "tts_hint": digit_text,
             "steps": steps,
             "chip": chip, "chip_color": chip_color if chip else None, "image": img,
             "highlight_rows": hl_rows,
         })
         raw_cut_texts.append(raw_tts_text)
+
+    # 전체 발화 길이 상한(300자, 아웃트로 포함) — 넘으면 반려·재작성
+    if cuts:
+        errors.extend(script_length_issues(cuts))
 
     # 훅 검사 — cuts[0] 의 첫 문장(0~3초 훅)이 밋밋·건조하면 점수 미달로 반려(재생성)
     # 훅 점수는 숫자("12월 31일", "1만 원")가 보이는 원문 기준으로 채점한다(한글 수사 변환 전).
@@ -559,7 +588,7 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
         ' "banner": "노란 배너(0.5초 훅): 시선을 끄는 숫자·기한·이득 한 줄(공백 제외 8~20자, 최대 26자, '
         '예: 12/31 마감! 놓치면 손해 / 안 챙기면 손해! 연말정산 3가지)",\n'
         ' "cuts": [\n'
-        '   {"tts_text": "이 컷에서 읽을 말(10~60자, 1~2문장, 존댓말)",\n'
+        '   {"tts_text": "이 컷에서 읽을 말(10~60자, 1~2문장, 존댓말, 숫자·날짜·금액·%는 아라비아 숫자 그대로: 2027년, 10%, 3년간)",\n'
         '    "steps": [{"lines": ["자막 1줄", "자막 2줄"], "cue": "tts_text 에 그대로 있는 첫 구절", "hl": ["강조어"]}],\n'
         '    "chip": "프레임 위 짧은 배지(12자 이내) 또는 null", "chip_color": "red|blue|amber|green|pink|purple|teal|orange|slate",\n'
         '    "image": "cover|photo-1|photo-2|diagram", "highlight_rows": [0]}\n'
@@ -580,8 +609,11 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     )
     h_lo, h_hi = config.HOOK_BREVITY_CHARS
     mobile = config.TITLE_MOBILE_CHARS
+    max_chars = config.MAX_SCRIPT_TTS_CHARS
+    body_budget = max_chars - len(config.OUTRO_TTS_TEXT)
     rules = f"""규칙:
 1) "cuts" 는 정확히 5~6개. 아웃트로(구독·좋아요 멘트)는 시스템이 자동으로 덧붙이므로 넣지 마세요.
+1-0) 전체 분량 상한(필수): 모든 cuts 의 tts_text 를 합친 길이(아웃트로 {len(config.OUTRO_TTS_TEXT)}자 포함, 공백·기호 포함)가 {max_chars}자 이내여야 합니다(1.2배속 약 35~40초). 본문 5~6컷 합계 {body_budget}자 이내, 컷당 30~45자로 짧고 굵게 쓰세요. {max_chars}자를 넘으면 반려·재작성됩니다(Gemini TTS 가 긴 대본에서 문장을 빼먹기 때문).
 1-1) youtube_title 작성 규칙(시청자는 영상 전에 제목만 보고 누릅니다):
    · 초등학생도 바로 이해하는 일상어로, '누가·얼마·언제까지·무엇이 달라지는지(또는 무엇을 받는지)'가 제목만 봐도 보이게 씁니다. 공백 포함 {tlo}~{thi}자(#Shorts 제외, {config.TITLE_MIN_CHARS}~{config.TITLE_MAX_CHARS}자 범위 밖이면 반려), 모바일 피드 잘림선인 앞 {mobile}자 안에 핵심 숫자·대상이 다 보이게(숫자·기한이 앞 {mobile}자 밖에만 있으면 반려), 궁금증이나 이득이 느껴지는 클릭형(질문·느낌표 허용).
    · 행정 용어를 그대로 쓰거나 줄여 쓰지 마세요. 금지 용어: {banned}. 쉬운 말로 바꿔 쓰세요(예: '부탄가스 판매부과금 면제' → '부탄가스 값 부담 덜어', '국세 납부기한 연장' → '세금 내는 기한 늘려', '장애인 고용부담금' → '회사가 내는 장애인 고용 부담금').
@@ -603,7 +635,7 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
    · 제목에 이미 나온 숫자·단어를 배너에 되풀이하지 마세요(공유 단어 3개 이상 또는 숫자 2개 이상 겹치면 반려, 핵심 숫자 1개가 겹치는 것은 허용).
 1-5) description_lines 는 딱 2줄(각 40자 이내). 첫 두 줄이 유튜브 검색 스니펫·미리보기에 그대로 보입니다. 시청자가 검색창에 칠 핵심 검색어(제도 이름·대상·숫자·기한)를 넣어 '이 영상이 무엇을 주는지'를 두 줄 안에 보여 주세요.
 3) cuts[1:] 은 핵심 포인트를 한 컷에 하나씩. 글에 있는 숫자·기한·대상만 정확히 쓰고, 글에 없는 사실은 절대 만들지 마세요.
-4) tts_text: 구어체 존댓말 1~2문장, 10~60자. TTS 가 읽을 '발음 표기'로 쓰세요: % 기호 대신 "퍼센트"(예: "백 퍼센트"), → · ~ 같은 기호와 영문 표기는 말로 풀어 쓰세요(예: "고향사랑e음" → "고향사랑 이음", "10만~20만 원" → "10만 원에서 20만 원"). 숫자는 아라비아 숫자로 쓰세요("14퍼센트", "900만 원", "12월 31일") — 시스템이 TTS 발음용 한글 띄어 읽기("십사 퍼센트", "구백만 원", "십이월 삼십일일")로 자동 변환합니다. 화면 자막 steps.lines 는 아라비아 숫자 그대로 쓰세요.
+4) tts_text: 구어체 존댓말 1~2문장, 10~60자. 숫자·날짜·금액·비율·개수는 반드시 아라비아 숫자와 기호 그대로 쓰세요 — 예: "2027년", "10%", "3년간", "12월 31일", "900만 원", "1,485,000원", "119개월". 한글로 숫자를 풀어 쓰지 마세요("이십이십칠년", "이천이십육년", "삼 년간", "십 퍼센트", "열여섯 자리", "백십구 개월" 모두 금지 — 잘못 쓰면 TTS·검수에서 다른 숫자로 읽힙니다). %·℃ 기호도 그대로 두고 "퍼센트"·"도"로 바꾸지 마세요. → · ~ 같은 기호와 영문 표기만 말로 풀어 쓰세요(예: "고향사랑e음" → "고향사랑 이음", "10만~20만 원" → "10만 원에서 20만 원"). TTS 발음용 한글 띄어 읽기는 시스템이 코드로 자동 변환합니다. 화면 자막 steps.lines 도 아라비아 숫자 그대로 쓰세요.
 5) 각 컷 steps 는 1~3개. step 하나가 자막 화면 한 장입니다. lines 는 1~2줄, 각 줄은 공백 제외 16자 이내로 짧고 굵게.
 6) cue 는 그 step 이 말해질 때 tts_text 에 그대로 들어 있는 첫 구절(2~10자, tts_text 와 똑같은 표기). hl 은 lines 안에 글자 그대로 있는 핵심 단어 1~2개(노란색 강조).
 7) chip 은 프레임 위 컬러 배지(예: "12/31 마감", "세액공제 100%", "3분 신청"), 없으면 null. chip_color 는 제시한 색 이름 중 하나.
@@ -622,7 +654,7 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
         _gb = ""
     golden_block = f"\n{_gb}\n" if _gb else ""
     return f"""당신은 생활밀착 정보 블로그 '생활콕(koktip.com)'의 유튜브 쇼츠 채널 '생콕(@saengkok)' 대본 작가입니다.
-아래 블로그 글 하나를 세로 쇼츠(총 6~7컷, 약 25~40초) 대본으로 압축하세요.
+아래 블로그 글 하나를 세로 쇼츠(총 6~7컷, 약 30~40초, 전체 발화 {config.MAX_SCRIPT_TTS_CHARS}자 이내) 대본으로 압축하세요.
 출력은 반드시 아래 키만 가진 JSON 객체 하나만, 코드 펜스·설명 없이.
 
 {schema}
@@ -740,7 +772,7 @@ def generate_script(post: dict, llm_call=None, attempts: int | None = None,
             cut_secs = sum(len(c["tts_text"]) for c in script["cuts"])
             hc = script.get("hook_check") or {}
             log(f"[script] ok via {res.get('provider')}/{res.get('model')} attempt {attempt}: "
-                f"cuts={len(script['cuts'])} chars={cut_secs} title={script['youtube_title']!r} "
+                f"cuts={len(script['cuts'])} chars={cut_secs}/{config.MAX_SCRIPT_TTS_CHARS} title={script['youtube_title']!r} "
                 f"hook={hooks.format_score(hc) if hc else 'n/a'} comment_style={script.get('comment_style')}")
             return script, trace
         prev_errors = errors
