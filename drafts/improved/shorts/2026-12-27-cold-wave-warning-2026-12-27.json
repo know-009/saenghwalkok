@@ -72,8 +72,8 @@
  "_meta": {
   "provider": "autoimprover",
   "model": "golden-template-v1",
-  "autoimprove_score": 28.0,
+  "autoimprove_score": 45.0,
   "autoimprove_turns": 6,
-  "graduated_at": "2026-12-29T16:02:15+09:00"
+  "graduated_at": "2026-12-29T16:13:16+09:00"
  }
 }
