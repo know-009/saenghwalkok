@@ -139,7 +139,7 @@ def role_assignment(turn: int, available: list) -> tuple:
     - 처음 두 곳은 config.ROLE_ROTATION(기본 gemini·exaone)이고, OpenRouter는 폴백 전용이다.
     """
     have = set(available)
-    rot = [p for p in config.ROLE_ROTATION if p in have]
+    rot = [p for p in config.role_rotation() if p in have]
     if len(rot) < 2:
         rot = [p for p in config.PROVIDER_ORDER if p in have]
         rot += [p for p in available if p not in rot]

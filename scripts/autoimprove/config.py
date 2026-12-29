@@ -37,6 +37,16 @@ PROVIDER_ORDER = ("gemini", "exaone", "openrouter")
 ROLE_ROTATION = ("gemini", "exaone")
 
 
+def role_rotation() -> tuple:
+    """작성/비평 교대 쌍 — AUTOIMPROVE_ROLE_ROTATION=gemini,openrouter 처럼 일시 변경 가능(장애 대응)."""
+    raw = (os.environ.get("AUTOIMPROVE_ROLE_ROTATION") or "").strip()
+    if raw:
+        items = tuple(x.strip() for x in raw.split(",") if x.strip())
+        if len(items) >= 2:
+            return items
+    return ROLE_ROTATION
+
+
 def role_fixed() -> bool:
     return (os.environ.get("AUTOIMPROVE_ROLE_FIXED", "1") or "1").strip().lower() not in ("0", "false", "no", "off")
 PROVIDER_LABELS = {

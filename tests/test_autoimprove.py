@@ -799,3 +799,9 @@ def test_fact_sign_hint_for_negative_temperature():
     joined = " ".join(v)
     assert "12도" in joined and "영하 12도" in joined
     assert facts.sign_hints("영하 12도", [("deg", 12)]) == ["12도 → 원본은 영하 12도(-12도), 부호·조건어를 빼지 말고 그대로"]
+
+
+def test_role_rotation_env_override(monkeypatch):
+    monkeypatch.setenv("AUTOIMPROVE_ROLE_ROTATION", "gemini,openrouter")
+    assert ai.role_assignment(1, ["gemini", "exaone", "openrouter"]) == ("gemini", "openrouter")
+    assert config.role_rotation() == ("gemini", "openrouter")
