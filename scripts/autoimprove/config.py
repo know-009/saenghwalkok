@@ -29,11 +29,16 @@ RUBRIC_AXES = (
 )
 AXIS_MAX = 20.0
 
-# 작성 AI ≠ 비평 AI 교차 순서 (앞쪽일수록 우선). 모두 무료 API만 쓴다.
-# 회전(작성/비평 역할 교대)은 안정적인 두 곳(ROLE_ROTATION)만 돌고, OpenRouter는 폴백 전용이다
-# (2026-12-29 실측: openrouter/free가 빈 응답·429가 잦아 주 역할을 맡기면 턴이 자주 막혔다).
+# 작성 AI ≠ 비평 AI 교차 (기본: 고정 교차 — 작성=차장 Gemini, 비평=과장 LG EXAONE).
+# 두 AI가 한 쌍으로 교차 채점하므로 회전 간 점수 잣대가 일관된다(같은 비평 AI와 같은 채점표).
+# OpenRouter는 폴백 전용(2026-12-29 실측: 빈 응답·429가 잦음).
+# AUTOIMPROVE_ROLE_FIXED=0 이면 아래 ROLE_ROTATION 두 곳을 회전으로 번갈아 쓴다.
 PROVIDER_ORDER = ("gemini", "exaone", "openrouter")
 ROLE_ROTATION = ("gemini", "exaone")
+
+
+def role_fixed() -> bool:
+    return (os.environ.get("AUTOIMPROVE_ROLE_FIXED", "1") or "1").strip().lower() not in ("0", "false", "no", "off")
 PROVIDER_LABELS = {
     "exaone": "과장 LG EXAONE 2.5",
     "gemini": "차장 Gemini",

@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import signal
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -80,6 +82,23 @@ def _call_openrouter(prompt: str, max_tokens: int, timeout: float) -> dict:
     return {"provider": "openrouter", "model": model, "text": txt, "sec": round(time.time() - t0, 2)}
 
 
+def _with_deadline(seconds: float, fn):
+    """프로바이더 호출에 하드 마감(SIGALRM)을 건다 — 느린 응답이 타이머 틱을 막지 않게."""
+    if not hasattr(signal, "SIGALRM") or threading.current_thread() is not threading.main_thread():
+        return fn()
+
+    def _on_alarm(signum, frame):  # noqa: ARG001
+        raise AIError(f"timeout after {seconds:.0f}s (hard deadline)")
+
+    old = signal.signal(signal.SIGALRM, _on_alarm)
+    signal.setitimer(signal.ITIMER_REAL, max(5.0, float(seconds)))
+    try:
+        return fn()
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
 def call_provider(provider: str, prompt: str, max_tokens: int | None = None) -> dict:
     """프로바이더 하나를 호출한다. 실패 시 AIError."""
     import sys
@@ -87,32 +106,37 @@ def call_provider(provider: str, prompt: str, max_tokens: int | None = None) -> 
     scripts_dir = str(Path(__file__).resolve().parents[1])
     if scripts_dir not in sys.path:
         sys.path.insert(0, scripts_dir)
-    from writers import llm as writers_llm
+    from writers import llm as writers_llm  # noqa: E402
 
     mt = int(max_tokens or config.WRITER_MAX_TOKENS)
     timeout = float(config.PROVIDER_TIMEOUTS.get(provider, config.LLM_TIMEOUT))
-    try:
+
+    def _invoke():
         if provider == "exaone":
             return writers_llm.call_exaone(prompt, max_tokens=mt, timeout=timeout)
         if provider == "gemini":
             return writers_llm.call_gemini(prompt, max_tokens=mt, timeout=timeout)
         if provider == "openrouter":
             return _call_openrouter(prompt, mt, timeout)
+        raise AIError(f"알 수 없는 프로바이더: {provider}")
+
+    try:
+        return _with_deadline(timeout + 15.0, _invoke)
     except writers_llm.LLMError as e:
         raise AIError(str(e)[:300]) from None
     except AIError:
         raise
     except Exception as e:  # noqa: BLE001
         raise AIError(f"{type(e).__name__}: {str(e)[:200]}") from None
-    raise AIError(f"알 수 없는 프로바이더: {provider}")
 
 
 def role_assignment(turn: int, available: list) -> tuple:
     """턴별 (작성 AI, 비평 AI) 배정 — 항상 서로 다른 프로바이더가 된다.
 
-    - 회전은 config.ROLE_ROTATION(기본 gemini·exaone) 두 곳을 번갈아 쓴다(openrouter는 폴백 전용).
-    - turn 1: writer=rot[0], critic=rot[1] / turn 2: writer=rot[1], critic=rot[0] ...
-    - 회전 후보가 2곳 미만이면 키가 있는 전체 프로바이더로 교대한다.
+    - 기본(고정 교차): 작성=rot[0](차장 Gemini), 비평=rot[1](과장 LG EXAONE)로 턴과 무관하게 고정.
+      같은 비평 AI·같은 채점표로 비교하니 점수 갱신 판단이 일관된다.
+    - AUTOIMPROVE_ROLE_FIXED=0 이면 두 곳을 턴마다 번갈아 쓴다.
+    - 처음 두 곳은 config.ROLE_ROTATION(기본 gemini·exaone)이고, OpenRouter는 폴백 전용이다.
     """
     have = set(available)
     rot = [p for p in config.ROLE_ROTATION if p in have]
@@ -121,6 +145,8 @@ def role_assignment(turn: int, available: list) -> tuple:
         rot += [p for p in available if p not in rot]
     if len(rot) < 2:
         raise TransientError("작성 AI ≠ 비평 AI 교차에 무료 프로바이더가 2곳 이상 필요합니다")
+    if config.role_fixed():
+        return rot[0], rot[1]
     n = len(rot)
     t = max(1, int(turn))
     writer = rot[(t - 1) % n]

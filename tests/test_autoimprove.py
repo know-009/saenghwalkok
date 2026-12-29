@@ -304,16 +304,20 @@ def test_rubric_parse_computes_total_and_clamps():
         rubric.parse_critique("점수 없음")
 
 
-def test_role_assignment_always_crosses_and_rotates():
+def test_role_assignment_cross_pair_and_rotation(monkeypatch):
+    # 기본: 고정 교차 — 작성 gemini / 비평 exaone (같은 잣대로 점수 비교)
+    for t in range(1, 8):
+        assert ai.role_assignment(t, ["exaone", "gemini", "openrouter"]) == ("gemini", "exaone")
+        w, c = ai.role_assignment(t, ["gemini", "exaone"])
+        assert w != c
+    # 회전 모드(AUTOIMPROVE_ROLE_FIXED=0): 두 곳을 번갈아 쓰되 OpenRouter는 폴백 전용
+    monkeypatch.setenv("AUTOIMPROVE_ROLE_FIXED", "0")
     assert ai.role_assignment(1, ["exaone", "gemini", "openrouter"]) == ("gemini", "exaone")
     assert ai.role_assignment(2, ["exaone", "gemini", "openrouter"]) == ("exaone", "gemini")
     assert ai.role_assignment(3, ["exaone", "gemini", "openrouter"]) == ("gemini", "exaone")
     for t in range(1, 12):
         w, c = ai.role_assignment(t, ["exaone", "gemini", "openrouter"])
-        assert w != c and "openrouter" not in (w, c)   # OpenRouter는 폴백 전용
-    for t in range(1, 12):
-        w, c = ai.role_assignment(t, ["gemini", "exaone"])
-        assert w != c
+        assert w != c and "openrouter" not in (w, c)
     w2, c2 = ai.role_assignment(1, ["exaone", "openrouter"])
     assert {w2, c2} == {"exaone", "openrouter"}
     with pytest.raises(Exception):

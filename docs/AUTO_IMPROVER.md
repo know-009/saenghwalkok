@@ -32,9 +32,9 @@
 6. **졸업** — `best_score ≥ 92` 또는 회전 수 `6` 도달 시 졸업 → 최고점 버전을 저장소에 쓰고 `golden_templates/<sector>.json`·`.md`·`index.json`에 황금 포맷을 승격한다(템플릿 버전은 졸업마다 +1).
 
 ### 무료 AI 팀 배정 (작성 AI ≠ 비평 AI)
-- 회전: `gemini`(차장 Gemini) ↔ `exaone`(과장 LG EXAONE 2.5) 두 곳을 번갈아 쓴다 — 1회전 작성 gemini / 비평 exaone → 2회전 작성 exaone / 비평 gemini → … 모두 무료 API·유료 API 호출 없음.
-- `openrouter`(사원 OpenRouter 무료)은 폴백 전용이다(2026-12-29 실측: `openrouter/free`가 빈 응답·429가 잦아 주 역할을 맡기면 턴이 막혔다).
-- 호출 실패(429·타임아웃) 시 반대 역할 AI를 제외한 다른 프로바이더로 폴백하므로 작성·비평은 항상 다른 AI다. 교대할 프로바이더가 2곳 미만이면 실행하지 않는다.
+- 기본은 **고정 교차**: 작성 = `gemini`(차장 Gemini) / 비평 = `exaone`(과장 LG EXAONE 2.5). 같은 비평 AI·같은 채점표로 비교하니 회전 간 점수 갱신 판단이 일관된다(모두 무료 API·유료 API 호출 없음).
+- `AUTOIMPROVE_ROLE_FIXED=0` 으로 두 곳을 턴마다 번갈아 회전할 수 있다. `openrouter`(사원 OpenRouter 무료)은 폴백 전용이다(2026-12-29 실측: 빈 응답·429가 잦음).
+- 호출 실패(429·503·타임아웃) 시 반대 역할 AI를 제외한 다른 프로바이더로 폴백하므로 작성·비평은 항상 다른 AI다. 교대할 프로바이더가 2곳 미만이면 실행하지 않는다. 각 호출에는 하드 마감(SIGALRM)을 걸어 느린 응답이 틱을 막지 않는다.
 
 ## 3. 모듈 구조 (`scripts/autoimprove/`, `[SECTOR: ...]` 표지판)
 
