@@ -27,19 +27,28 @@
    "reason": "audio_verify_failed"
   },
   "2026-12-29:daily-fortune-2026-12-29": {
-   "at": "2026-12-29T18:15:39+09:00",
-   "error": "script: ScriptGenerationError: 대본 생성 실패(1회 시도 후 중단): 훅 점수 미달(41점 < 45점, 약점 curiosity) [구체성 100·지목 26·손익 36·궁금 24·짧음 76] — 첫 문장 '2026년 12월 29일 화요일, 오늘 유독 기운이 풀리는 띠가 있습니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요",
-   "reason": "script_failed"
+   "at": "2026-12-29T18:38:18+09:00",
+   "attempts": [
+    "alignment",
+    "alignment"
+   ],
+   "reason": "audio_verify_failed"
   },
   "2026-12-29:issue-brief-2026-12-29": {
-   "at": "2026-12-29T18:13:21+09:00",
-   "error": "script: ScriptGenerationError: 대본 생성 실패(1회 시도 후 중단): youtube_title 과 banner 가 같은 말을 반복함('연금', '10', '인상') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요; 훅 점수 미달(41점 < 45점, 약점 curiosity) [구체성 100·지목 26·손익 36·궁금 24·짧음 76] — 첫 문장 '2027년 1월 1일부터 내 월급의 10퍼센트가 국민연금으로 나갑니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요",
-   "reason": "script_failed"
+   "at": "2026-12-29T18:34:50+09:00",
+   "attempts": [
+    "alignment",
+    "alignment"
+   ],
+   "reason": "audio_verify_failed"
   },
   "2026-12-29:issue-extra-2026-12-29": {
-   "at": "2026-12-29T18:13:30+09:00",
-   "error": "script: ScriptGenerationError: 대본 생성 실패(1회 시도 후 중단): youtube_title 과 banner 가 같은 말을 반복함('1월', '중순', '건강보험', '환급금') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요",
-   "reason": "script_failed"
+   "at": "2026-12-29T18:36:06+09:00",
+   "attempts": [
+    "alignment",
+    "alignment"
+   ],
+   "reason": "audio_verify_failed"
   }
  },
  "tts_calls": {
@@ -49,6 +58,9 @@
   },
   "2026-12-28": {
    "gemini-3.8-flash-tts": 10
+  },
+  "2026-12-29": {
+   "gemini-3.8-flash-tts": 6
   }
  },
  "tts_exhausted": {

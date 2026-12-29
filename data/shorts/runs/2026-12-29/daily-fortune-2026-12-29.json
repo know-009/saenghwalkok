@@ -3,8 +3,112 @@
  "slug": "daily-fortune-2026-12-29",
  "section": "fortune",
  "status": "failed",
- "started_at": "2026-12-29T18:13:30+09:00",
+ "started_at": "2026-12-29T18:36:06+09:00",
  "title": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리",
  "post_url": "https://koktip.com/fortune/daily-fortune-2026-12-29/",
- "error": "script: ScriptGenerationError: 대본 생성 실패(1회 시도 후 중단): 훅 점수 미달(41점 < 45점, 약점 curiosity) [구체성 100·지목 26·손익 36·궁금 24·짧음 76] — 첫 문장 '2026년 12월 29일 화요일, 오늘 유독 기운이 풀리는 띠가 있습니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
+ "script": {
+  "cuts": 7,
+  "title": "2026년 12월 29일 쥐·뱀·닭띠 운세 대박! 조심할 띠는?",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3-flash-preview",
+   "attempts": 3,
+   "errors_seen": [
+    "youtube_title 과 banner 가 같은 말을 반복함('12월29일', '운세', '행운') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요; 훅 점수 미달(39점 < 45점, 약점 stakes) [구체성 34·지목 76·손익 22·궁금 24·짧음 94] — 첫 문장 '이십이년십이월이십구일 정축일, 내 운세는 어떨지 확인해 보세요.' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지나면 사라지는'처럼 안 ",
+    "훅 점수 미달(41점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 74·궁금 24·짧음 100] — 첫 문장 '이거 안 챙기면 오늘 하루 꼬일 수도 있습니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
+   ]
+  },
+  "hook": {
+   "text": "12월 29일, 아직도 오늘 내 운세 확인 안 하셨나요?",
+   "properties": {
+    "specificity": 78,
+    "address": 96,
+    "stakes": 62,
+    "curiosity": 59,
+    "brevity": 100
+   },
+   "verdict": 71,
+   "band": "STRONG",
+   "weakest": "curiosity",
+   "formula": "질문",
+   "formula_hits": 2
+  }
+ },
+ "comment": {
+  "style": "choice",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n행운의 빨간색 vs 상큼한 주황색, 여러분의 선택은? 댓글로 알려 주세요!"
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 16.2,
+   "wav_duration": 61.73,
+   "trim": {
+    "applied": true,
+    "before_sec": 61.73,
+    "after_sec": 54.8,
+    "removed_sec": 6.93,
+    "reason": "ok"
+   },
+   "whisper_model": "whisper-large-v3",
+   "alignment": {
+    "similarity": 0.7156,
+    "similarity_min": 0.97,
+    "coverage": 0.5572,
+    "precision": 1.0,
+    "omitted_count": 1,
+    "omitted_chars": 120,
+    "omitted_rate": 0.4428,
+    "substituted_expected_chars": 0,
+    "extra_count": 0,
+    "substituted_count": 0,
+    "pass_omission_zero": false,
+    "pass_similarity": false,
+    "pass": false,
+    "expected_chars": 271,
+    "got_chars": 151,
+    "whisper_raw": "12월29일아직도오늘내운세확인안하셨나요모르면손해인띠별정보알려드려요오늘기운이팍팍열리는행운의띠는쥐띠뱀띠닭띠입니다미뤄둔1을시작하기딱좋아요반대로용띠말띠양띠개띠는주의가필요해요중요한결정이나계약은하루만미뤄보세요오늘은아이디어를밖으로꺼내기좋은날이에요요자세한내용은설명란의생활콕에서확인하세요",
+    "cuts_found": 3,
+    "cuts_total": 7
+   },
+   "failure": "alignment"
+  },
+  {
+   "attempt": 2,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 16.4,
+   "wav_duration": 58.38,
+   "trim": {
+    "applied": true,
+    "before_sec": 58.38,
+    "after_sec": 53.8,
+    "removed_sec": 4.58,
+    "reason": "ok"
+   },
+   "whisper_model": "whisper-large-v3",
+   "alignment": {
+    "similarity": 0.6517,
+    "similarity_min": 0.97,
+    "coverage": 0.4834,
+    "precision": 1.0,
+    "omitted_count": 1,
+    "omitted_chars": 140,
+    "omitted_rate": 0.5166,
+    "substituted_expected_chars": 0,
+    "extra_count": 0,
+    "substituted_count": 0,
+    "pass_omission_zero": false,
+    "pass_similarity": false,
+    "pass": false,
+    "expected_chars": 271,
+    "got_chars": 131,
+    "whisper_raw": "12월29일아직도오늘내운세확인안하셨나요모르면손해인띠별정보알려드려요오늘기운이팍팍열리는행운의띠는쥐띠뱀띠닭띠입니다미뤄둔1을시작하기딱좋아요반대로용띠말띠양띠개띠는주의가필요해요중요한결정이나계약은하루만미뤄보세요요자세한내용은설명란의생활콕에서확인하세요",
+    "cuts_found": 3,
+    "cuts_total": 7
+   },
+   "failure": "alignment"
+  }
+ ],
+ "error": "audio_verify_failed"
 }

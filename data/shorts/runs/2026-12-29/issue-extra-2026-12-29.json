@@ -3,8 +3,113 @@
  "slug": "issue-extra-2026-12-29",
  "section": "trend",
  "status": "failed",
- "started_at": "2026-12-29T18:13:21+09:00",
+ "started_at": "2026-12-29T18:34:50+09:00",
  "title": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리",
  "post_url": "https://koktip.com/trend/issue-extra-2026-12-29/",
- "error": "script: ScriptGenerationError: 대본 생성 실패(1회 시도 후 중단): youtube_title 과 banner 가 같은 말을 반복함('1월', '중순', '건강보험', '환급금') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
+ "script": {
+  "cuts": 7,
+  "title": "2026 연말정산 1월 15일 시작! 서류 한 장에 환급금 액수 달라집니다",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3-flash-preview",
+   "attempts": 4,
+   "errors_seen": [
+    "youtube_title 과 banner 가 같은 말을 반복함('1월', '중순', '연말정산') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요",
+    "youtube_title 과 banner 가 같은 말을 반복함('1월', '중순', '홈택스') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요; 훅 점수 미달(37점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 48·궁금 24·짧음 100] — 첫 문장 '연말정산 간소화 서비스 열리기 전에 이거 꼭 확인하셔야 합니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈",
+    "youtube_title 과 banner 가 같은 말을 반복함('1월', '중순', '오픈') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
+   ]
+  },
+  "hook": {
+   "text": "1월 15일 지나면 못 받는 돈이 있습니다.",
+   "properties": {
+    "specificity": 78,
+    "address": 26,
+    "stakes": 100,
+    "curiosity": 24,
+    "brevity": 100
+   },
+   "verdict": 49,
+   "band": "WORKABLE",
+   "weakest": "curiosity",
+   "formula": "기한·마감",
+   "formula_hits": 2
+  }
+ },
+ "comment": {
+  "style": "check",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n연말정산, 오늘 처음 알았다면 댓글에 '확인' 한 번만 남겨 주세요!"
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 16.1,
+   "wav_duration": 62.17,
+   "trim": {
+    "applied": true,
+    "before_sec": 62.17,
+    "after_sec": 54.233,
+    "removed_sec": 7.937,
+    "reason": "ok"
+   },
+   "whisper_model": "whisper-large-v3",
+   "alignment": {
+    "similarity": 0.9313,
+    "similarity_min": 0.97,
+    "coverage": 0.9249,
+    "precision": 0.9377,
+    "omitted_count": 0,
+    "omitted_chars": 0,
+    "omitted_rate": 0.0,
+    "substituted_expected_chars": 22,
+    "extra_count": 0,
+    "substituted_count": 3,
+    "pass_omission_zero": false,
+    "pass_similarity": false,
+    "pass": false,
+    "expected_chars": 293,
+    "got_chars": 289,
+    "whisper_raw": "1월15일지나면못받는돈이있습니다2026년연말정산지금안챙기면수십만원날아갑니다1월중순국세청간소화서비스가열립니다안경값이나교복비는직접챙겨야하니미리준비하세요의료비공제할때건강보험환급금은꼭빼야합니다실수로넣으면가산세를물수도있어요국내에서일하는외국인700000명도대상입니다자세한내용은설명란의생활콕에서확인하세요월급보다세금이2배넘게올랐습니다체크카드와전통시장사용비중을높여서환급액을지키세요부양가족소득이1000000원이하인지무주택요건은맞는지마지막까지꼼꼼하게확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+    "cuts_found": 6,
+    "cuts_total": 7
+   },
+   "failure": "alignment"
+  },
+  {
+   "attempt": 2,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 14.9,
+   "wav_duration": 60.72,
+   "trim": {
+    "applied": true,
+    "before_sec": 60.72,
+    "after_sec": 55.533,
+    "removed_sec": 5.187,
+    "reason": "ok"
+   },
+   "whisper_model": "whisper-large-v3",
+   "alignment": {
+    "similarity": 0.7149,
+    "similarity_min": 0.97,
+    "coverage": 0.5563,
+    "precision": 1.0,
+    "omitted_count": 1,
+    "omitted_chars": 130,
+    "omitted_rate": 0.4437,
+    "substituted_expected_chars": 0,
+    "extra_count": 0,
+    "substituted_count": 0,
+    "pass_omission_zero": false,
+    "pass_similarity": false,
+    "pass": false,
+    "expected_chars": 293,
+    "got_chars": 163,
+    "whisper_raw": "1월15일지나면못받는돈이있습니다2026년연말정산지금안챙기면수십만원날아갑니다1월중순국세청간소화서비스가열립니다안경값이나교복비는직접챙겨야하니미리준비하세요의료비공제할때건강보험환급금은꼭빼야합니다실수로넣으면가산세를물수도있어요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+    "cuts_found": 4,
+    "cuts_total": 7
+   },
+   "failure": "alignment"
+  }
+ ],
+ "error": "audio_verify_failed"
 }
