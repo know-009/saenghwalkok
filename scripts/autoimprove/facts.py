@@ -15,16 +15,19 @@ _FULL_ISO = r"(?P<y2>\d{4})[-./](?P<m2>\d{1,2})[-./](?P<d2>\d{1,2})"
 _MONTH_DAY = r"(?P<mdm>\d{1,2})\s?월\s?(?P<mdd>\d{1,2})\s?일"
 _YEAR_MONTH = r"(?P<ymy>\d{4})\s?년\s?(?P<ymm>\d{1,2})\s?월"
 _YEAR = r"(?P<year>\d{4})\s?년"
-_PCT = r"(?P<pctv>-?\d+(?:\.\d+)?)\s?(?:%|퍼센트)"
+_PCT = r"(?P<pctv>(?:(?<![\w./-])-)?\d+(?:\.\d+)?)\s?(?:%|퍼센트)"
 _MONEY = r"(?P<ms>(?:\d[\d,]*(?:\.\d+)?\s?(?:(?:억|만|천)\s?)*)+)원"
-_DEG = r"(?P<degv>-?\d+(?:\.\d+)?)\s?(?:℃|도씨|도)"
-_PLAIN = r"(?P<num>-?\d[\d,]*(?:\.\d+)?)"
+_DEG = r"(?P<degv>(?:(?<![\w./-])-)?\d+(?:\.\d+)?)\s?(?:℃|도씨|도)"
+# 음수 부호는 앞이 글자·경로 구분자가 아닐 때만(위생랩-9·brief-2026 같은 경로 하이픈을 음수로 오인하지 않게)
+_PLAIN = r"(?P<num>(?:(?<![\w./-])-)?\d[\d,]*(?:\.\d+)?)"
 
 _MASTER = re.compile("|".join([
     _FULL_KO, _FULL_ISO, _MONTH_DAY, _YEAR_MONTH, _YEAR, _PCT, _MONEY, _DEG, _PLAIN,
 ]))
 _URL_RE = re.compile(r"https?://[^\s\)\]\"'<>]+")
 _URL_TRIM = ".,;:!?…'\"’”)」』>"
+_IMG_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_LINK_TXT_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 
 
 def _num(s: str) -> float:
@@ -50,10 +53,21 @@ def _money_value(chunk: str) -> float:
     return total
 
 
+def strip_links_and_images(text: str) -> str:
+    """팩트 토큰 추출 전 이미지·링크 URL·번호표(목록/Q1)의 숫자를 걷어낸다(링크 글자는 남김)."""
+    t = _IMG_RE.sub(" ", text or "")
+    t = _LINK_TXT_RE.sub(r"\1", t)
+    t = _URL_RE.sub(" ", t)
+    t = re.sub(r"(?m)^\s*#{1,4}\s*", " ", t)
+    t = re.sub(r"(?m)^\s*Q\s*\d+\s*[.)]\s*", " ", t)
+    t = re.sub(r"(?m)^\s*\d+[.)]\s+", " ", t)
+    return t
+
+
 def extract_fact_tokens(text: str) -> set:
     """텍스트에서 팩트 토큰 집합을 뽑는다. 토큰 = (종류, 값...) 튜플."""
     out: set = set()
-    for m in _MASTER.finditer(text or ""):
+    for m in _MASTER.finditer(strip_links_and_images(text or "")):
         g = m.groupdict()
         if g.get("y"):
             out.add(("date", int(g["y"]), int(g["m"]), int(g["d"])))
