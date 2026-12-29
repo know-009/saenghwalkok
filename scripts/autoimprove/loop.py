@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import ai, config, git_sync, golden, rubric, store
+from . import ai, config, dispatch_sync, git_sync, golden, rubric, store
 from .models import CandidateError, ScoreParseError, TransientError
 from .sectors import all_sectors, get_sector
 
@@ -12,13 +12,15 @@ class Deps:
     """루프 실행 의존성 묶음(테스트에서는 ai_call·available·push를 바꿔 끼운다)."""
 
     def __init__(self, repo_root=None, state_dir=None, ai_call=None, available=None,
-                 push=None, pull=None, log=None):
+                 push=None, pull=None, log=None, transport=None, gh_pat=None):
         self.repo_root = Path(repo_root or config.repo_root())
         self.state_dir = Path(state_dir or config.state_dir())
         self.ai_call = ai_call or ai.call_provider
         self.available = list(available) if available is not None else ai.configured_providers()
         self.push = config.push_enabled() if push is None else bool(push)
         self.pull = self.push if pull is None else bool(pull)
+        self.transport = (transport or config.transport()).strip().lower()
+        self.gh_pat = config.gh_pat() if gh_pat is None else str(gh_pat or "")
         self.log = log or (lambda msg: None)
 
     def write_log(self, msg: str) -> None:
@@ -331,6 +333,55 @@ def _turn_result(key: str, entry: dict, record: dict, graduated: bool) -> dict:
     }
 
 
+# ================================================================ 동기화(dispatch 번들) — 오라클 2호기
+def _pending_path(deps: Deps) -> Path:
+    return deps.state_dir / "pending_sync.json"
+
+
+def _collect_sync_files(repo_root, paths: list) -> dict:
+    out = {}
+    for rel in paths or []:
+        rel = str(rel).replace("\\", "/")
+        if not rel.startswith(dispatch_sync.ALLOWED_PREFIXES):
+            continue
+        p = Path(repo_root) / rel
+        if p.is_file():
+            out[rel] = p.read_text(encoding="utf-8")
+    return out
+
+
+def _save_pending_bundle(deps: Deps, files: dict, message: str) -> dict:
+    """실패한 번들은 기존 pending과 합쳐 둔다(다음 틱에 이어서 재시도)."""
+    old = store.read_json(_pending_path(deps), None)
+    merged = dict((old or {}).get("files") or {}) if isinstance(old, dict) else {}
+    merged.update(files or {})
+    store.write_json(_pending_path(deps), {"files": merged, "message": message})
+    return merged
+
+
+def _try_dispatch(deps: Deps, files: dict, message: str) -> dict:
+    payload = dispatch_sync.encode_bundle(files, message)
+    res = dispatch_sync.dispatch_bundle(payload, token=deps.gh_pat)
+    res.setdefault("chars", len(payload))
+    return res
+
+
+def _retry_pending_dispatch(deps: Deps, state: dict) -> dict:
+    pend = store.read_json(_pending_path(deps), None)
+    if not isinstance(pend, dict) or not pend.get("files"):
+        state["pending_push"] = False
+        return {"ok": True, "note": "pending 없음"}
+    res = _try_dispatch(deps, pend["files"], str(pend.get("message") or "auto-improve sync (retry)"))
+    if res.get("ok"):
+        try:
+            _pending_path(deps).unlink()
+        except FileNotFoundError:
+            pass
+        git_sync.reset_paths(deps.repo_root)
+        state["pending_push"] = False
+    return res
+
+
 # ================================================================ 졸업 · 황금 포맷 승격
 def graduate(deps: Deps, state: dict, key: str, item: dict, entry: dict) -> dict:
     sector, item_id = entry["sector"], entry["id"]
@@ -362,14 +413,31 @@ def graduate(deps: Deps, state: dict, key: str, item: dict, entry: dict) -> dict
     if deps.push:
         msg = (f"auto-improve({sector}): '{item_id}' 졸업 — {entry.get('baseline_score')}→"
                f"{entry.get('best_score')}점, {entry.get('turn')}회전, 황금 포맷 승격")
-        push_info = git_sync.commit_and_push(deps.repo_root, msg, paths)
-        if push_info.get("ok"):
-            state["pending_push"] = False
-            entry["push_error"] = None
+        if deps.transport == "dispatch":
+            files = _collect_sync_files(deps.repo_root, paths)
+            merged = _save_pending_bundle(deps, files, msg)
+            push_info = _try_dispatch(deps, merged, msg)
+            if push_info.get("ok"):
+                try:
+                    _pending_path(deps).unlink()
+                except FileNotFoundError:
+                    pass
+                git_sync.reset_paths(deps.repo_root)
+                state["pending_push"] = False
+                entry["push_error"] = None
+            else:
+                state["pending_push"] = True
+                entry["push_error"] = str(push_info.get("error") or "dispatch failed")[:300]
+                deps.write_log(f"DISPATCH FAIL {key}: {entry['push_error']}")
         else:
-            state["pending_push"] = True
-            entry["push_error"] = str(push_info.get("error") or "push failed")[:300]
-            deps.write_log(f"PUSH FAIL {key}: {entry['push_error']}")
+            push_info = git_sync.commit_and_push(deps.repo_root, msg, paths)
+            if push_info.get("ok"):
+                state["pending_push"] = False
+                entry["push_error"] = None
+            else:
+                state["pending_push"] = True
+                entry["push_error"] = str(push_info.get("error") or "push failed")[:300]
+                deps.write_log(f"PUSH FAIL {key}: {entry['push_error']}")
     deps.write_log(f"GRADUATE {key} score={entry.get('best_score')} turns={entry.get('turn')} "
                    f"target_met={meta['target_met']} template={entry['template_path']} push={push_info}")
     return {"template_path": entry["template_path"], "push": push_info}
@@ -382,12 +450,16 @@ def run_once(deps: Deps, sector: str | None = None, item_id: str | None = None, 
         pr = git_sync.repo_pull(deps.repo_root)
         deps.write_log(f"PULL {pr}")
     if state.get("pending_push") and deps.push:
-        pr = git_sync.push_pending(deps.repo_root)
-        if pr.get("ok"):
-            state["pending_push"] = False
-            deps.write_log(f"PENDING_PUSH ok {pr}")
+        if deps.transport == "dispatch":
+            pr = _retry_pending_dispatch(deps, state)
+            deps.write_log(f"PENDING_DISPATCH {'ok' if pr.get('ok') else 'fail'} {pr}")
         else:
-            deps.write_log(f"PENDING_PUSH fail {pr}")
+            pr = git_sync.push_pending(deps.repo_root)
+            if pr.get("ok"):
+                state["pending_push"] = False
+                deps.write_log(f"PENDING_PUSH ok {pr}")
+            else:
+                deps.write_log(f"PENDING_PUSH fail {pr}")
 
     order = build_queue(deps.repo_root, state)
     key = pick_next(state, order, sector=sector, item_id=item_id)

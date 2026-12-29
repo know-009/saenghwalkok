@@ -695,3 +695,65 @@ def test_git_commit_and_push_to_local_bare_remote(tmp_path):
                            capture_output=True, text=True, check=True).stdout
     assert "golden_templates/shorts.json" in files and "golden_templates/blog_post.json" in files
     assert git_sync.repo_pull(clone)["ok"] is True
+
+
+# ================================================================ dispatch 동기화(오라클 2호기)
+def test_dispatch_bundle_roundtrip_and_path_guard(tmp_path):
+    from autoimprove import dispatch_sync
+    files = {"golden_templates/blog_post.json": '{"a":1}', "drafts/improved/blog_post/x.md": "# x"}
+    b64 = dispatch_sync.encode_bundle(files, "메시지 테스트")
+    assert len(b64) < 60000
+    written = dispatch_sync.apply_bundle(b64, tmp_path)
+    assert set(written) == set(files)
+    assert (tmp_path / "golden_templates/blog_post.json").read_text(encoding="utf-8") == '{"a":1}'
+    assert dispatch_sync.bundle_message(b64) == "메시지 테스트"
+    with pytest.raises(ValueError):
+        dispatch_sync.apply_bundle(dispatch_sync.encode_bundle({"scripts/evil.py": "x"}, "m"), tmp_path)
+    with pytest.raises(ValueError):
+        dispatch_sync.apply_bundle(dispatch_sync.encode_bundle({"golden_templates/../x": "x"}, "m"), tmp_path)
+
+
+def test_loop_dispatch_transport_sends_bundle_and_retries(tmp_path, monkeypatch):
+    from autoimprove import dispatch_sync
+    repo = _make_repo(tmp_path)
+    sd = tmp_path / "state"
+    sent = []
+    ok_flag = {"ok": False}
+
+    def fake_dispatch(payload, token, **kw):
+        sent.append({"payload": payload, "token": token})
+        return {"ok": ok_flag["ok"], "status": 204 if ok_flag["ok"] else 500}
+
+    monkeypatch.setattr(dispatch_sync, "dispatch_bundle", fake_dispatch)
+
+    def writer(provider, prompt):
+        return json.dumps(_blog_candidate(extra="문장을 부드럽게 다듬었어요."), ensure_ascii=False)
+
+    scores = iter([62, 93])
+    fake = FakeAI(writer, lambda provider, prompt: _scores_text(next(scores)))
+    deps = Deps(repo_root=repo, state_dir=sd, ai_call=fake, available=["exaone", "gemini", "openrouter"],
+                push=True, pull=False, transport="dispatch", gh_pat="fake-pat")
+    res = run_item_to_graduation(deps, "blog_post", BLOG_SLUG)
+    assert res["status"] == "graduated"
+    # dispatch 실패 → 졸업 상태 유지 + pending_push + pending_sync.json 보관
+    st = store.load_state(sd)
+    assert st["pending_push"] is True
+    assert (sd / "pending_sync.json").is_file()
+    assert sent and sent[-1]["token"] == "fake-pat"
+    bundle = dispatch_sync.decode_bundle(sent[-1]["payload"])
+    assert "golden_templates/blog_post.json" in bundle["files"]
+    assert f"drafts/improved/blog_post/{BLOG_SLUG}.md" in bundle["files"]
+    assert "졸업" in bundle["message"]
+
+    # 다음 틱 시작 시 pending 번들을 재전송 → 성공하면 해제·파일 삭제
+    ok_flag["ok"] = True
+    state = store.load_state(sd)
+    for k, e in state["items"].items():
+        if k != f"blog_post:{BLOG_SLUG}":
+            e["status"] = "graduated"
+    store.save_state(state, sd)
+    r = run_once(deps)
+    assert r["action"] == "idle"
+    st2 = store.load_state(sd)
+    assert st2["pending_push"] is False and not (sd / "pending_sync.json").exists()
+    assert len(sent) == 2 and sent[-1]["payload"] == sent[0]["payload"]

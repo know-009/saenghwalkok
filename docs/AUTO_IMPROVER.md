@@ -48,7 +48,8 @@
 | `ai.py` | 무료 프로바이더 호출·역할 교대(`role_assignment`) |
 | `golden.py` | 황금 포맷 저장·색인·`prompt_block()` 로더 |
 | `store.py` | 상태·작업 파일·로그(원자적 쓰기) |
-| `git_sync.py` | ff-only pull, 커밋·rebase·push(재시도) |
+| `git_sync.py` | ff-only pull, 커밋·rebase·push(재시도), 경로 되돌리기 |
+| `dispatch_sync.py` | 졸업 번들 인코딩/디코딩·경로 검증·`workflow_dispatch` 호출(+러너에서 적용) |
 | `loop.py` | 기준선→작성→게이트→비평→채택/원복→졸업 |
 | `sectors/blog_post.py` | ① 생활콕 게시글 |
 | `sectors/shorts.py` | ② 생콕 쇼츠 |
@@ -77,9 +78,10 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 코드 | `/home/opc/saenghwalkok` (공개 clone, push는 deploy key `~/.ssh/auto_improver_deploy`) |
+| 코드 | `/home/opc/saenghwalkok` (공개 clone, pull은 https — 쓰기 토큰 없음) |
 | 실행 스크립트 | `/opt/auto-improver/run.sh` (opc, 700) |
-| 환경변수 | `/opt/auto-improver/.env` (`GEMINI_API_KEY`, `LG_EXAONE_API_KEY`, `OPENROUTER_API_KEY`, opc 600) |
+| 환경변수 | `/opt/auto-improver/.env` (`GEMINI_API_KEY`, `LG_EXAONE_API_KEY`, `OPENROUTER_API_KEY`, opc 600) + `/opt/koktip-trigger/.env`의 `KOKTIP_GH_PAT`를 `AUTOIMPROVER_GH_PAT`로 전달 |
+| 동기화 | `AUTOIMPROVER_TRANSPORT=dispatch` — 졸업 산출물을 gzip+base64url 번들로 만들어 기존 `KOKTIP_GH_PAT`(Actions R/W)으로 `auto-improve-sync.yml`을 `workflow_dispatch` → GitHub 러너가 `golden_templates/`·`drafts/improved/`를 커밋·푸시(오라클 2호기 램 0). 실패 시 `pending_sync.json`에 보관했다가 다음 틱에 재전송. |
 | 서비스 | `auto-improver.service` (oneshot, `flock -n` 1건 직렬, `TimeoutStartSec=300`, `MemoryHigh=128M`, `MemoryMax=192M`, `MemorySwapMax=0`, `CPUQuota=35%`, `Nice=19`) |
 | 타이머 | `auto-improver.timer` (`OnBootSec=120s`, `OnUnitActiveSec=15min`, `RandomizedDelaySec=45s`) |
 | 회피 가드 | `MemAvailable < 180MB`면 이번 틱 건너뜀 · 06:20~06:50 KST 발행 시간대 건너뜀 |

@@ -73,3 +73,13 @@ def golden_root(root: Path | None = None) -> Path:
 def push_enabled() -> bool:
     """기본은 푸시 시도. AUTOIMPROVER_NO_PUSH=1 이면 커밋·푸시를 건너뛴다(로컬 시험용)."""
     return (os.environ.get("AUTOIMPROVER_NO_PUSH") or "").strip().lower() not in ("1", "true", "yes", "on")
+
+
+def transport() -> str:
+    """동기화 방식 — 'git'(로컬 직접 커밋·푸시) 또는 'dispatch'(오라클 2호기: workflow_dispatch 번들)."""
+    return (os.environ.get("AUTOIMPROVER_TRANSPORT") or "git").strip().lower()
+
+
+def gh_pat() -> str:
+    """dispatch 방식에서만 쓰는 GitHub 토큰(오라클 2호기의 KOKTIP_GH_PAT, Actions R/W)."""
+    return (os.environ.get("AUTOIMPROVER_GH_PAT") or "").strip()

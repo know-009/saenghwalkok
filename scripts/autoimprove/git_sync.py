@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+from pathlib import Path
 
 BRANCH = "main"
 GIT_USER_NAME = "auto-improver (oracle2)"
@@ -63,6 +64,15 @@ def push_pending(repo, retries: int = 3) -> dict:
     if ahead is None:
         _git(repo, ["fetch", "--quiet", "origin", BRANCH], timeout=90)
     return _fetch_rebase_push(repo, retries=retries)
+
+
+def reset_paths(repo, prefixes=("golden_templates", "drafts/improved")) -> dict:
+    """dispatch 방식에서 임시로 쓴 저장소 파일을 원래대로 되돌린다(다음 pull이 깨끗하게 맞도록)."""
+    if not (Path(repo) / ".git").exists():
+        return {"ok": False, "note": "not a git repo"}
+    _git(repo, ["checkout", "--"] + list(prefixes))
+    _git(repo, ["clean", "-fdq", "--"] + list(prefixes))
+    return {"ok": True}
 
 
 def commit_and_push(repo, message: str, paths=None, retries: int = 3, timeout: int = 90) -> dict:
