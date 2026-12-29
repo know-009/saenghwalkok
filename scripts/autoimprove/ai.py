@@ -90,7 +90,7 @@ def call_provider(provider: str, prompt: str, max_tokens: int | None = None) -> 
     from writers import llm as writers_llm
 
     mt = int(max_tokens or config.WRITER_MAX_TOKENS)
-    timeout = float(config.LLM_TIMEOUT)
+    timeout = float(config.PROVIDER_TIMEOUTS.get(provider, config.LLM_TIMEOUT))
     try:
         if provider == "exaone":
             return writers_llm.call_exaone(prompt, max_tokens=mt, timeout=timeout)

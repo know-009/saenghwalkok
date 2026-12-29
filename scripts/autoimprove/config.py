@@ -48,7 +48,13 @@ SECTORS = ("blog_post", "shorts", "shorts_story")
 # ---------------------------------------------------------------- 타임아웃 (가벼운 상한)
 WRITER_MAX_TOKENS = int(os.environ.get("AUTOIMPROVE_WRITER_TOKENS", "8000"))
 CRITIC_MAX_TOKENS = int(os.environ.get("AUTOIMPROVE_CRITIC_TOKENS", "1500"))
-LLM_TIMEOUT = float(os.environ.get("AUTOIMPROVE_LLM_TIMEOUT", "150"))
+# 프로바이더별 타임아웃(초) — EXAONE은 긴 한국어 초안을 200초 안팎에 쓴다(2026-12-29 실측 47.5s/871자)
+LLM_TIMEOUT = float(os.environ.get("AUTOIMPROVE_LLM_TIMEOUT", "260"))
+PROVIDER_TIMEOUTS = {
+    "exaone": float(os.environ.get("AUTOIMPROVE_EXAONE_TIMEOUT", "260")),
+    "gemini": float(os.environ.get("AUTOIMPROVE_GEMINI_TIMEOUT", "150")),
+    "openrouter": float(os.environ.get("AUTOIMPROVE_OPENROUTER_TIMEOUT", "90")),
+}
 
 # 시스템 시각 표기
 KST_OFFSET_HOURS = 9

@@ -82,7 +82,7 @@
 | 실행 스크립트 | `/opt/auto-improver/run.sh` (opc, 700) |
 | 환경변수 | `/opt/auto-improver/.env` (`GEMINI_API_KEY`, `LG_EXAONE_API_KEY`, `OPENROUTER_API_KEY`, opc 600) + `/opt/koktip-trigger/.env`의 `KOKTIP_GH_PAT`를 `AUTOIMPROVER_GH_PAT`로 전달 |
 | 동기화 | `AUTOIMPROVER_TRANSPORT=dispatch` — 졸업 산출물을 gzip+base64url 번들로 만들어 기존 `KOKTIP_GH_PAT`(Actions R/W)으로 `auto-improve-sync.yml`을 `workflow_dispatch` → GitHub 러너가 `golden_templates/`·`drafts/improved/`를 커밋·푸시(오라클 2호기 램 0). 실패 시 `pending_sync.json`에 보관했다가 다음 틱에 재전송. |
-| 서비스 | `auto-improver.service` (oneshot, `flock -n` 1건 직렬, `TimeoutStartSec=300`, `MemoryHigh=128M`, `MemoryMax=192M`, `MemorySwapMax=0`, `CPUQuota=35%`, `Nice=19`) |
+| 서비스 | `auto-improver.service` (oneshot, `flock -n` 1건 직렬, `TimeoutStartSec=640`, `MemoryHigh=128M`, `MemoryMax=192M`, `MemorySwapMax=0`, `CPUQuota=35%`, `Nice=19`) |
 | 타이머 | `auto-improver.timer` (`OnBootSec=120s`, `OnUnitActiveSec=15min`, `RandomizedDelaySec=45s`) |
 | 회피 가드 | `MemAvailable < 180MB`면 이번 틱 건너뜀 · 06:20~06:50 KST 발행 시간대 건너뜀 |
 | 기존 유지 | `oci-grab.timer`(60초, 24GB 자동 생성) · 매일 06:30 KST `Daily Publish` 크론 — **손대지 않음**. 1호기(`129.203.134.252`) 주식 봇과 무관. |
