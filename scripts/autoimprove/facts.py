@@ -129,6 +129,18 @@ def compare_facts(original_text: str, candidate_text: str, *,
     return {"lost": lost, "added": added, "lost_urls": lost_urls, "added_urls": added_urls}
 
 
+def sign_hints(original_text: str, added: list) -> list:
+    """부호가 바뀐 숫자(예: 원본 '영하 12도' → 후보 '12도')에 붙일 안내 문장."""
+    orig = extract_fact_tokens(original_text)
+    hints = []
+    for tok in added or []:
+        if tok[0] == "deg" and ("deg", -tok[1]) in orig:
+            hints.append(f"{tok[1]}도 → 원본은 영하 {-tok[1]}도(-{-tok[1]}도), 부호·조건어를 빼지 말고 그대로")
+        elif tok[0] == "pct" and ("pct", -tok[1]) in orig:
+            hints.append(f"{tok[1]}% → 원본은 -{tok[1]}%, 부호를 빼지 말 것")
+    return hints
+
+
 def fact_violations(original_text: str, candidate_text: str, *,
                     must_keep=(), require_all_original: bool = True,
                     forbid_new: bool = True, limit: int = 6) -> list:
@@ -141,7 +153,11 @@ def fact_violations(original_text: str, candidate_text: str, *,
         out.append(f"팩트 훼손(원본 숫자·날짜 유실/변경): {sample}")
     if diff["added"]:
         sample = ", ".join(format_token(t) for t in diff["added"][:limit])
-        out.append(f"팩트 훼손(원본에 없는 숫자·날짜 추가): {sample}")
+        msg = f"팩트 훼손(원본에 없는 숫자·날짜 추가): {sample}"
+        hints = sign_hints(original_text, diff["added"])
+        if hints:
+            msg += " — " + "; ".join(hints[:3])
+        out.append(msg)
     if diff["lost_urls"]:
         out.append(f"팩트 훼손(원본 출처 URL 누락): {', '.join(diff['lost_urls'][:3])}")
     if diff["added_urls"]:

@@ -786,3 +786,10 @@ def test_dispatch_event_payload_cli(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(tmp_path / "missing.json"))
     with pytest.raises(SystemExit):
         dispatch_sync._event_payload()
+
+
+def test_fact_sign_hint_for_negative_temperature():
+    v = facts.fact_violations("아침 최저기온 영하 12도 이하", "아침 최저기온 12도 이하")
+    joined = " ".join(v)
+    assert "12도" in joined and "영하 12도" in joined
+    assert facts.sign_hints("영하 12도", [("deg", 12)]) == ["12도 → 원본은 영하 12도(-12도), 부호·조건어를 빼지 말고 그대로"]

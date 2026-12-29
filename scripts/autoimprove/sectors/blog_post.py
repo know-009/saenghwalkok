@@ -183,7 +183,11 @@ def gate(cand: dict, item: dict) -> list:
     if diff["lost"]:
         v.append("팩트 훼손(원본 숫자·날짜 유실/변경): " + ", ".join(facts.format_token(t) for t in diff["lost"][:6]))
     if diff["added"]:
-        v.append("팩트 훼손(원본에 없는 숫자·날짜 추가): " + ", ".join(facts.format_token(t) for t in diff["added"][:6]))
+        msg = "팩트 훼손(원본에 없는 숫자·날짜 추가): " + ", ".join(facts.format_token(t) for t in diff["added"][:6])
+        hints = facts.sign_hints(item_text(item), diff["added"])
+        if hints:
+            msg += " — " + "; ".join(hints[:3])
+        v.append(msg)
     if diff["added_urls"]:
         v.append("팩트 훼손(원본에 없는 URL 추가): " + ", ".join(diff["added_urls"][:3]))
     missing_keep = [k for k in (item.get("must_keep") or ()) if k and k not in cand_text]
@@ -209,6 +213,7 @@ def writer_prompt(item: dict, best: dict, feedback: list, golden_block: str, tur
 {gb}
 [절대 지킬 것 — 팩트 가드]
 - 현재 원고에 있는 모든 숫자·날짜·금액·비율·기온·기관명·공식 URL·법률/세금 조건은 하나도 바꾸지도, 지우지도, 새로 지어내지도 않는다.
+- '영하 12도'·'이상'·'이하'처럼 조건어·부호가 붙은 숫자는 조건어·부호까지 그대로 옮긴다('영하 12도'를 '12도'로 쓰면 반려).
 - 원고에 없는 숫자·날짜·금액·비율은 절대 추가하지 않는다. 새 숫자가 필요하면 쓰지 말고 문장으로 풀어 쓴다.
 - 공식 출처 링크([기관명](https://...))는 그대로 유지한다. 이미지 줄(![...])·<img>·<figure>는 쓰지 않는다.
 {src_block}
