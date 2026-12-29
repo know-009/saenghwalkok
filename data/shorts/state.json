@@ -35,7 +35,7 @@
    "reason": "audio_verify_failed"
   },
   "2026-12-29:issue-brief-2026-12-29": {
-   "at": "2026-12-29T18:34:50+09:00",
+   "at": "2026-12-29T19:02:32+09:00",
    "attempts": [
     "alignment",
     "alignment"
@@ -43,12 +43,9 @@
    "reason": "audio_verify_failed"
   },
   "2026-12-29:issue-extra-2026-12-29": {
-   "at": "2026-12-29T18:36:06+09:00",
-   "attempts": [
-    "alignment",
-    "alignment"
-   ],
-   "reason": "audio_verify_failed"
+   "at": "2026-12-29T19:11:26+09:00",
+   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): youtube_title 과 banner 가 같은 말을 반복함('1월', '중순', '간소화', '개통') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요",
+   "reason": "script_failed"
   }
  },
  "tts_calls": {
@@ -60,7 +57,7 @@
    "gemini-3.8-flash-tts": 10
   },
   "2026-12-29": {
-   "gemini-3.8-flash-tts": 6
+   "gemini-3.8-flash-tts": 8
   }
  },
  "tts_exhausted": {
