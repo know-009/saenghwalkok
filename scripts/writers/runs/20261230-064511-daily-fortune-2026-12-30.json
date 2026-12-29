@@ -1,0 +1,72 @@
+{
+  "slug": "daily-fortune-2026-12-30",
+  "section": "fortune",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-30/02-daily-fortune-2026-12-30.json",
+  "started_at": "2026-12-30T06:39:34+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 40.08,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/daily-fortune-2026-12-30/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 13.33,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "소제목에 날짜가 들어 있습니다('2026년 12월 30일 무인일 일진과 오늘의 기운') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "2026년 12월 30일 무인일 띠별 운세와 행운을 부르는 숫자 색깔",
+    "description": "2026년 12월 30일 수요일 무인(戊寅)일의 일진과 띠별 운세를 안내해요. 큰 산과 새벽 호랑이의 기운이 만나는 날의 행운 요소와 행동 요령을 확인해 보세요.",
+    "chars": 4395
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 4383,
+    "paragraphs": 11,
+    "sentences": 83,
+    "avg_sentence_len": 51.5,
+    "long_sentences_over_80": 5,
+    "paragraphs_over_4_sentences": 1
+  },
+  "final": {
+    "title": "2026년 12월 30일 무인일 띠별 운세와 오늘의 일진 해설",
+    "description": "2026년 12월 30일 수요일 무인일의 천간과 지지 기운을 살펴보고, 12띠별 운세와 추천 행동 및 행운 요소를 정리했어요.",
+    "chars": 4383
+  },
+  "written": "content/fortune/daily-fortune-2026-12-30.md",
+  "cover_image": "/assets/images/posts/daily-fortune-2026-12-30/cover.jpg",
+  "finished_at": "2026-12-30T06:45:11+09:00"
+}

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-29T07:07:30+09:00",
+  "updated_at": "2026-12-30T06:55:39+09:00",
   "published": {
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
@@ -181,6 +181,33 @@
       "date": "2026-12-29",
       "topic_key": "issue:285002272b85e27c",
       "published_at": "2026-12-29T07:07:30+09:00"
+    },
+    "issue-brief-2026-12-30": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "군 적금 신용 카드 발급 혜택, 신용점수 자동 가점 추진 소식",
+      "url": "/trend/issue-brief-2026-12-30/",
+      "date": "2026-12-30",
+      "topic_key": "issue:aaf36d5b6d34ff93",
+      "published_at": "2026-12-30T06:55:39+09:00"
+    },
+    "daily-fortune-2026-12-30": {
+      "section": "fortune",
+      "bucket": "fortune",
+      "title": "2026년 12월 30일 무인일 띠별 운세와 오늘의 일진 해설",
+      "url": "/fortune/daily-fortune-2026-12-30/",
+      "date": "2026-12-30",
+      "topic_key": "fortune:2026-12-30",
+      "published_at": "2026-12-30T06:55:39+09:00"
+    },
+    "issue-extra-2026-12-30": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "국민 연금 인상률 기준과 미납 걱정 없는 납부 확인법",
+      "url": "/trend/issue-extra-2026-12-30/",
+      "date": "2026-12-30",
+      "topic_key": "issue:e3f11a5d508833e0",
+      "published_at": "2026-12-30T06:55:39+09:00"
     }
   },
   "topic_keys": {
@@ -211,7 +238,10 @@
     "finance-brief:4922597436e190fc": "finance-brief-2026-12-28",
     "issue:786d2ea0cf9e984f": "issue-brief-2026-12-29",
     "fortune:2026-12-29": "daily-fortune-2026-12-29",
-    "issue:285002272b85e27c": "issue-extra-2026-12-29"
+    "issue:285002272b85e27c": "issue-extra-2026-12-29",
+    "issue:aaf36d5b6d34ff93": "issue-brief-2026-12-30",
+    "fortune:2026-12-30": "daily-fortune-2026-12-30",
+    "issue:e3f11a5d508833e0": "issue-extra-2026-12-30"
   },
   "failures": {
     "policy-digest-2026-12-26": {

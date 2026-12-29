@@ -1,0 +1,146 @@
+{
+  "slug": "issue-brief-2026-12-30",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-30/01-issue-brief-2026-12-30.json",
+  "started_at": "2026-12-30T06:35:33+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.29,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-brief-2026-12-30/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.74,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "평균 문장 길이가 59.2자로 55자 기준을 넘습니다. 문장을 나눠 주세요.",
+        "소제목에 언론사명(헤럴드경제)이 들어 있습니다('헤럴드경제 보도로 본 별도 신청 없는 가점 자동 반영 방식') — 소제목은 매체명 나열 없이 내용·질문 중심으로 쓰세요.",
+        "소제목에 언론사명(뉴스핌)이 들어 있습니다('뉴스핌 보도를 통해 확인하는 금융 당국 추진 일정') — 소제목은 매체명 나열 없이 내용·질문 중심으로 쓰세요.",
+        "'○○ 보도에 따르면' 문장이 7개입니다(최대 2개) — 기사 요약은 한두 문장에 묶고, 나머지는 기준·사실·확인 방법 중심으로 쓰세요."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.8,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "평균 문장 길이가 59.2자로 55자 기준을 넘습니다. 문장을 나눠 주세요.",
+        "소제목에 언론사명(헤럴드경제)이 들어 있습니다('헤럴드경제 보도로 본 별도 신청 없는 가점 자동 반영 방식') — 소제목은 매체명 나열 없이 내용·질문 중심으로 쓰세요.",
+        "소제목에 언론사명(뉴스핌)이 들어 있습니다('뉴스핌 보도를 통해 확인하는 금융 당국 추진 일정') — 소제목은 매체명 나열 없이 내용·질문 중심으로 쓰세요.",
+        "'○○ 보도에 따르면' 문장이 7개입니다(최대 2개) — 기사 요약은 한두 문장에 묶고, 나머지는 기준·사실·확인 방법 중심으로 쓰세요."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.48,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1745자로 trend 최소 기준 1800자에 55자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 22.04,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": false,
+      "errors": [
+        "평균 문장 길이가 55.2자로 55자 기준을 넘습니다. 문장을 나눠 주세요."
+      ]
+    },
+    {
+      "step": "review_5",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.39,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_5",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "평균 문장 길이가 60.4자로 55자 기준을 넘습니다. 문장을 나눠 주세요.",
+    "어미 톤 혼용: trend 글은 해요체 기준인데 다른 존댓말이 19/28건(68%)입니다.",
+    "소제목에 언론사명(헤럴드경제)이 들어 있습니다('헤럴드경제 보도로 본 별도 신청 없는 가점 자동 반영 방식') — 소제목은 매체명 나열 없이 내용·질문 중심으로 쓰세요.",
+    "소제목에 언론사명(뉴스핌)이 들어 있습니다('뉴스핌 보도를 통해 확인하는 금융 당국 추진 일정과 세부 내용') — 소제목은 매체명 나열 없이 내용·질문 중심으로 쓰세요.",
+    "'○○ 보도에 따르면' 문장이 7개입니다(최대 2개) — 기사 요약은 한두 문장에 묶고, 나머지는 기준·사실·확인 방법 중심으로 쓰세요."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "군 적금 신용 카드 발급 — 장병내일준비적금 신용점수 가점 자동 반영과 확인",
+    "description": "군 적금 신용 카드 발급과 장병내일준비적금 성실 납입 시 신용점수 자동 가점 추진 소식 및 금융위 발표 내용을 정리했어요.",
+    "chars": 3716
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 3460,
+    "paragraphs": 10,
+    "sentences": 38,
+    "avg_sentence_len": 89.4,
+    "long_sentences_over_80": 14,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "군 적금 신용 카드 발급 혜택, 신용점수 자동 가점 추진 소식",
+    "description": "군 장병이 장병내일준비적금을 성실하게 납입하면 신용점수가 자동으로 오르는 제도가 추진돼요. 군 적금 신용 카드 발급 시 유리한 신용 가점 소식을 정리했어요.",
+    "chars": 3460
+  },
+  "written": "content/trend/issue-brief-2026-12-30.md",
+  "cover_image": "/assets/images/posts/issue-brief-2026-12-30/cover.jpg",
+  "finished_at": "2026-12-30T06:39:34+09:00"
+}

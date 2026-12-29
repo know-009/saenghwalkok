@@ -1,0 +1,168 @@
+{
+  "slug": "issue-extra-2026-12-30",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-30/03-issue-extra-2026-12-30.json",
+  "started_at": "2026-12-30T06:45:11+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 8.99,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-extra-2026-12-30/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.09,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1252자로 trend 최소 기준 1800자에 548자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 4.97,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1251자로 trend 최소 기준 1800자에 549자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_3",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.03,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_3",
+      "ok": false,
+      "errors": [
+        "본문 분량이 1755자로 trend 최소 기준 1800자에 45자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+      ]
+    },
+    {
+      "step": "review_4",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 28.45,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_4",
+      "ok": false,
+      "errors": [
+        "H2 소제목이 11개입니다. 5~10개(FAQ 소제목 포함)로 맞춰 주세요."
+      ]
+    },
+    {
+      "step": "review_5",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 10.34,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_5",
+      "ok": false,
+      "errors": [
+        "H2 소제목이 11개입니다. 5~10개(FAQ 소제목 포함)로 맞춰 주세요."
+      ]
+    },
+    {
+      "step": "review_6",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 9.06,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_6",
+      "ok": false,
+      "errors": [
+        "H2 소제목이 11개입니다. 5~10개(FAQ 소제목 포함)로 맞춰 주세요."
+      ]
+    },
+    {
+      "step": "review_7",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.42,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_7",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "본문 분량이 1187자로 trend 최소 기준 1800자에 613자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "국민 연금 인상률과 납부 현황, 지금 확인하는 방법",
+    "description": "국민연금 관련 최신 검색 이슈와 외환 스와프, 태양광발전소 건립 지원 소식 등 핵심 내용을 정리했어요.",
+    "chars": 2568
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 4224,
+    "paragraphs": 19,
+    "sentences": 61,
+    "avg_sentence_len": 67.7,
+    "long_sentences_over_80": 8,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "국민 연금 인상률 기준과 미납 걱정 없는 납부 확인법",
+    "description": "국민연금 인상률 결정 방식과 650억 달러 외환 스와프 연장, 전주 햇빛발전소 건립 등 2026년 말 최신 운영 소식을 정리해 드려요.",
+    "chars": 4224
+  },
+  "written": "content/trend/issue-extra-2026-12-30.md",
+  "cover_image": "/assets/images/posts/issue-extra-2026-12-30/cover.jpg",
+  "finished_at": "2026-12-30T06:53:49+09:00"
+}
