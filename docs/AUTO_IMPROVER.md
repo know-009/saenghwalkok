@@ -84,7 +84,7 @@
 | 동기화 | `AUTOIMPROVER_TRANSPORT=dispatch` — 졸업 산출물을 gzip+base64url 번들로 만들어 기존 `KOKTIP_GH_PAT`(Actions R/W)으로 `auto-improve-sync.yml`을 `workflow_dispatch` → GitHub 러너가 `golden_templates/`·`drafts/improved/`를 커밋·푸시(오라클 2호기 램 0). 실패 시 `pending_sync.json`에 보관했다가 다음 틱에 재전송. |
 | 서비스 | `auto-improver.service` (oneshot, `flock -n` 1건 직렬, `TimeoutStartSec=640`, `MemoryHigh=128M`, `MemoryMax=192M`, `MemorySwapMax=0`, `CPUQuota=35%`, `Nice=19`) |
 | 타이머 | `auto-improver.timer` (`OnBootSec=120s`, `OnUnitActiveSec=15min`, `RandomizedDelaySec=45s`) |
-| 회피 가드 | `MemAvailable < 180MB`면 이번 틱 건너뜀 · 06:20~06:50 KST 발행 시간대 건너뜀 |
+| 회피 가드 | `MemAvailable < 180MB`면 이번 틱 건너뜀 · 06:20~06:50 KST 발행 시간대 건너뜀 · **17:20~17:55 KST 쇼츠 실행 시간대 건너뜀**(Gemini 무료 한도를 쇼츠에 내주기 위해) · 429는 같은 모델 재시도 없이 다음 틱으로 넘김 |
 | 기존 유지 | `oci-grab.timer`(60초, 24GB 자동 생성) · 매일 06:30 KST `Daily Publish` 크론 — **손대지 않음**. 1호기(`129.203.134.252`) 주식 봇과 무관. |
 
 ```bash

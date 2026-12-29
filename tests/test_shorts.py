@@ -1154,13 +1154,69 @@ def test_youtube_quota_error_detection():
     assert not pipeline._is_youtube_quota_error("토큰 갱신 실패 HTTP 400: invalid_grant")
 
 
-def test_shorts_workflow_has_1715_retry_schedule_and_fast_skip():
+def test_shorts_workflow_has_no_cron_and_fast_skip():
+    # 2026-12-29: GitHub cron(17:15) 제거 — 17:30 KST 오라클 2호기 트리거가 대체한다.
     wf = ROOT / ".github" / "workflows" / "shorts-publish.yml"
     text = wf.read_text(encoding="utf-8")
-    assert "schedule:" in text and 'cron: "15 8 * * *"' in text       # 매일 17:15 KST 재시도
-    assert "--pending-days 7 --retry --count 6" in text                 # 17:15 스케줄 실행 인자
+    assert "schedule:" not in text and "15 8 * * *" not in text      # 중복 크론 제거
+    assert "--pending-days 7 --retry --count 6" not in text            # 자동 재시도 인자 제거
     assert "scripts/shorts/pending.py" in text and "has_pending" in text  # 0건이면 API 호출 없이 정상 종료
     assert "workflow_dispatch:" in text and "workflow_run:" in text
+    assert "default: \"2\"" in text                                  # 기본은 오늘+어제 미처리(quota 이어받기)
+    assert "default: false" in text                                   # retry 기본 꺼짐(자동 재작성 금지)
+
+
+def test_llm_attempts_is_one_no_consecutive_rewrite():
+    # 근 님 지시(12-29): 연속 재작업 금지 — 대본 AI 작성은 한 글당 딱 1회, 게이트 실패는 즉시 중단
+    assert config.LLM_ATTEMPTS == 1
+    calls = []
+
+    def fake_llm(prompt):
+        calls.append(prompt)
+        return {"ok": True, "provider": "fake", "model": "fake", "text": "{\"cuts\": []}"}
+
+    with pytest.raises(script_gen.ScriptGenerationError) as ei:
+        script_gen.generate_script(_fake_post(), llm_call=fake_llm, attempts=4, log=lambda *a, **k: None)
+    assert len(calls) == 1                                           # attempts=4 를 넘겨도 1회만
+    assert "1회 시도 후 중단" in str(ei.value)
+
+
+def test_select_posts_quota_failure_retried_without_retry_flag(tmp_path):
+    # 무료 한도(quota) 소진은 품질 실패가 아니므로 --retry 없이도 새 한도 창에서 다시 고른다.
+    # 그 밖의 실패(품질·검수)는 --retry 없이는 절대 다시 고르지 않는다.
+    _make_site(tmp_path)
+    st = shorts_state.default_state()
+    shorts_state.record_upload(st, "2026-12-27", "a", {"video_id": "v"})
+    shorts_state.record_failure(st, "2026-12-27", "b", "tts_quota", {"error": "HTTP 429"})
+    assert shorts_state.is_quota_failure(st, "2026-12-27", "b")
+    assert [p["slug"] for p in posts.select_posts(tmp_path, "2026-12-27", 1, st)] == ["b"]
+    shorts_state.record_failure(st, "2026-12-27", "b", "audio_verify_failed")
+    assert not shorts_state.is_quota_failure(st, "2026-12-27", "b")
+    assert posts.select_posts(tmp_path, "2026-12-27", 1, st) == []
+    assert [p["slug"] for p in posts.select_posts(tmp_path, "2026-12-27", 1, st, retry=True)] == ["b"]
+
+
+def test_pipeline_script_gate_failure_stops_after_one_call_and_writes_reason(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    calls = []
+
+    def fake_llm(prompt):
+        calls.append(prompt)
+        return {"ok": True, "provider": "fake", "model": "fake", "text": "{\"cuts\": []}"}
+
+    monkeypatch.setattr(pipeline.script_gen, "default_llm_call", fake_llm)
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, work_root=tmp_path / "work",
+                          log=lambda *a, **k: None)
+    assert len(calls) == 1                                           # 한 글당 LLM 1회
+    assert report["status"] == "failed"
+    summary = json.loads((tmp_path / "data" / "shorts" / "runs" / "2026-12-27" / "summary.json")
+                         .read_text(encoding="utf-8"))
+    res = summary["results"][0]
+    assert res["status"] == "failed" and "1회 시도 후 중단" in res["error"]
+    st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
+    assert shorts_state.failure_reason(st, "2026-12-27", "a") == "script_failed"
+    # 실패 확정 글은 다음 실행(새 창)에서도 --retry 없이는 다시 고르지 않는다
+    assert "a" not in [p["slug"] for p in posts.select_posts(tmp_path, "2026-12-27", 2, st)]
 
 
 # ---------------------------------------------------------------- 자막 줄바꿈(kiwipiepy 품사) · TTS 무음 컷(auto-editor)

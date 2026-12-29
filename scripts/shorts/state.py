@@ -56,6 +56,21 @@ def is_failed(state: dict, date: str, slug: str) -> bool:
     return upload_key(date, slug) in (state.get("failures") or {})
 
 
+def failure_reason(state: dict, date: str, slug: str) -> str:
+    entry = (state.get("failures") or {}).get(upload_key(date, slug)) or {}
+    return str(entry.get("reason") or "")
+
+
+def is_quota_failure(state: dict, date: str, slug: str) -> bool:
+    """무료 한도(일일 TTS·YouTube 쿼터) 소진으로 멈춘 기록인지 — 품질/검수 실패와 구분한다.
+
+    quota 는 글이 잘못된 것이 아니라 그 한도 창을 다 쓴 것뿐이므로 17:00 KST 리셋 뒤 새 창에서
+    자동으로 한 번 더 시도한다. 그 밖의 실패(script_failed·audio_verify_failed·render_failed·
+    upload_failed·post_load_failed)는 사용자 피드백 없이 자동 재시도하지 않는다.
+    """
+    return failure_reason(state, date, slug) in getattr(config, "QUOTA_FAILURE_REASONS", ("tts_quota", "youtube_quota"))
+
+
 def record_upload(state: dict, date: str, slug: str, info: dict) -> None:
     entry = dict(info)
     entry["date"] = date

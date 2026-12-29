@@ -154,8 +154,12 @@ def call_gemini(prompt: str, max_tokens: int = 8000, timeout: float | None = Non
                     if budget > 8192 and _budget_too_large(last):
                         budget = 8192
                         continue
-                    # 무인 실행에서 일시적 503·429(과부하)는 짧게 쉬었다가 같은 모델을 다시 시도한다.
-                    if transient < 2 and ("HTTP 503" in last or "HTTP 429" in last or "HTTP 500" in last):
+                    # 2026-12-29: 429(무료 한도·과부하)는 같은 모델을 다시 부르지 않고 즉시 멈춘다(무료 한도 보호·연속 재시도 금지).
+                    # 503·500 일시적 서버 오류만 1회 짧게 쉬었다가 같은 모델을 다시 시도한다.
+                    if "HTTP 429" in last:
+                        data = None
+                        break
+                    if transient < 1 and ("HTTP 503" in last or "HTTP 500" in last):
                         transient += 1
                         time.sleep(2.0 * transient)
                         continue

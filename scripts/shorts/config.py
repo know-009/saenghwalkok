@@ -80,7 +80,7 @@ TTS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:
 TTS_TIMEOUT = 280
 # 무료 한도 창(quota day): Gemini TTS·YouTube Data API 무료 한도는 태평양 자정 = 약 17:00 KST(겨울 PST)에 리셋된다.
 # 12-27 실측: 17:00~20:07 사이 한도 소진 → 다음 날 07:36 실행도 같은 창이라 429.
-# 그래서 TTS 호출 수·소진 표시는 달력 날짜가 아니라 17:00 KST 에 시작하는 '한도 창' 라벨로 센다. (17:15 KST 재시도가 새 창을 쓴다)
+# 그래서 TTS 호출 수·소진 표시는 달력 날짜가 아니라 17:00 KST 에 시작하는 '한도 창' 라벨로 센다. (오라클 2호기 17:30 KST 재실행 트리거가 새 창을 쓴다)
 TTS_QUOTA_RESET_HOUR_KST = 17
 
 # ---------------------------------------------------------------- 오디오 후처리
@@ -123,7 +123,10 @@ AUDIO_ATTEMPTS = 2        # 검수 실패 시 TTS 재생성 포함 최대 시도
 # ---------------------------------------------------------------- LLM 대본
 LLM_CHAIN = "review"      # writers.llm.call("review", ...) → gemini → exaone → local
 LLM_MAX_TOKENS = 6000
-LLM_ATTEMPTS = 4        # 2026-12-28: 훅·배너·제목↔배너 규칙이 빡세서 시도당 통과율이 낮다 → 오류 피드백 재요청을 4회까지
+LLM_ATTEMPTS = 1        # 2026-12-29 근 님 지시: 연속 재작업 금지 — 한 글당 대본 AI 작성은 딱 1회.
+#                         게이트(훅·제목↔배너·금지어 등)에 걸리면 다시 쓰지 않고 즉시 실패로 멈춰
+#                         구체적 사유를 summary.json 에 남긴다(사용자 설명·피드백 뒤 수동 재제작).
+QUOTA_FAILURE_REASONS = ("tts_quota", "youtube_quota")   # 품질 실패가 아닌 무료 한도 소진 — 다음 한도 창에서만 자동 재시도
 MIN_BODY_CUTS, MAX_BODY_CUTS = 5, 6     # 아웃트로 컷은 코드가 항상 덧붙임 → 총 6~7컷
 MAX_LINE_NOSPACE = 18                   # 자막 한 줄(공백 제외 글자 수) — 56px 최소 폰트에서도 안 넘침
 MAX_LINES_PER_STEP = 2
@@ -239,9 +242,10 @@ SECTION_PRIORITY = {"trend": 0, "subsidy": 1, "calendar": 2, "schedule": 3, "too
 
 # 쇼츠를 처음 올린 날 — 밀린 글 일괄 재시도(--pending-days)는 이 날짜보다 앞선 글은 만들지 않는다(채널 개설 전 글).
 SHORTS_BACKLOG_SINCE = "2026-12-27"
-# 17:15 KST 자동 재시도가 훑는 기간(오늘 포함 최근 N일)과 하루에 시도할 최대 편수
-SHORTS_RETRY_PENDING_DAYS = 7
-SHORTS_RETRY_MAX_COUNT = 6
+# 오라클 2호기 17:30 KST 재실행 트리거가 훑는 기간(오늘 포함 최근 N일)과 하루에 시도할 최대 편수
+# (아침 실행이 quota 로 멈췄거나 시도 없이 미처리일 때만 1회 — 실패 확정 글은 재시도하지 않는다)
+SHORTS_RETRY_PENDING_DAYS = 2
+SHORTS_RETRY_MAX_COUNT = 3
 
 KST_TZ_OFFSET_HOURS = 9
 

@@ -39,7 +39,7 @@ def quota_day_kst(now: datetime | None = None) -> str:
 
     Gemini TTS·YouTube Data API 무료 한도는 태평양 자정(= 17:00 KST, 겨울 PST)에 리셋된다.
     17:00 이전에 잡은 429·소진 표시는 다음 날 17:00 까지 같은 창이므로, 호출 수를 달력 날짜가 아니라
-    이 '한도 창' 라벨로 세야 17:15 KST 재시도가 새 한도를 제대로 쓴다.
+    이 '한도 창' 라벨로 세야 17:30 KST 오라클 재시도가 새 한도를 제대로 쓴다.
     """
     n = (now or datetime.now(KST)).astimezone(KST)
     return (n - timedelta(hours=config.TTS_QUOTA_RESET_HOUR_KST)).strftime("%Y-%m-%d")
@@ -129,7 +129,10 @@ def select_posts(root: Path, date: str, count: int, state: dict, *, force: bool 
         if not force:
             if shorts_state.is_uploaded(state, date, sl):
                 continue
-            if not retry and shorts_state.is_failed(state, date, sl):
+            # 실패 기록은 원칙상 자동 재시도하지 않는다(연속 재작업 금지 — 사용자 피드백 뒤 수동 --retry).
+            # 예외는 무료 한도(quota) 소진뿐 — 그 한도 창을 다 쓴 것일 뿐이라 17:00 KST 리셋 뒤 새 창에서 한 번 더 시도한다.
+            if (not retry and shorts_state.is_failed(state, date, sl)
+                    and not shorts_state.is_quota_failure(state, date, sl)):
                 continue
         md = root / "content" / sec / f"{sl}.md"
         if not md.is_file():

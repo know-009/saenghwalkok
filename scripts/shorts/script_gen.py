@@ -663,7 +663,15 @@ def default_llm_call(prompt: str) -> dict:
 
 def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMPTS,
                     comment_style_index: int = 0, log=print) -> tuple[dict, dict]:
+    """대본 1편 생성 — 2026-12-29 근 님 지시로 **연속 재작업 금지: 딱 1회만 시도**한다.
+    
+    검증(훅 점수·제목↔배너 중복·금지어·형식)에 걸리면 다시 쓰지 않고 바로 ScriptGenerationError 로
+    멈춘다. 사유는 예외 메시지(그리고 summary.json 의 error)에 그대로 남아 사용자가 보고 피드백을 줄 수 있다.
+    이전에 여러 번 재요청하던 루프(LLM_ATTEMPTS=4)는 무료 한도 낭비·연속 재작업 금지 위반이라 1회로 
+    못박았다(attempts 인자는 테스트·호환용이며 1을 넘겨도 1회만 쓴다).
+    """
     call = llm_call or default_llm_call
+    attempts = 1
     prev_errors: list[str] = []
     tried: list[dict] = []
     for attempt in range(1, attempts + 1):
@@ -696,4 +704,5 @@ def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMP
         prev_errors = errors
         tried.append({"attempt": attempt, "ok": False, "error": "; ".join(errors)[:300]})
         log(f"[script] attempt {attempt} 검증 실패: {errors[:5]}")
-    raise ScriptGenerationError("대본 생성 실패: " + "; ".join(prev_errors)[:500])
+    detail = "; ".join(str(e) for e in prev_errors)[:800]
+    raise ScriptGenerationError(f"대본 생성 실패({attempts}회 시도 후 중단): {detail}")

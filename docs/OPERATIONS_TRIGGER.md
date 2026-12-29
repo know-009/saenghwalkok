@@ -41,3 +41,17 @@ tail -n 20 /home/opc/koktip-trigger/trigger.log
 
 `trigger.log`에 `OK workflow_dispatch accepted (HTTP 204)`이 찍히면 정상 접수되고,
 GitHub Actions의 Daily Publish 실행 목록에 새 run이 나타난다.
+
+## 매일 17:30 KST 쇼츠 재실행 트리거 (오라클 2호기)
+
+2026-12-29부터 GitHub cron(17:15)은 제거하고, 오라클 2호기 crontab이 매일 **17:30 KST 정각**
+`/opt/koktip-trigger/shorts-retry.sh`를 실행해 `shorts-publish.yml`을 필요할 때만 딱 1번 `workflow_dispatch`한다(같은 토큰 `KOKTIP_GH_PAT`).
+
+- 동작: `main`의 `data/shorts/state.json`·`data/shorts/runs/<오늘>/summary.json`을 읽어(부작용 없는 GET)
+  1. 오늘 쇼츠가 모두 `uploaded`(summary `ok`)면 종료
+  2. 품질·규칙·검수 실패(`failed`·`script_failed`·`audio_verify_failed` 등)가 있으면 종료 — 자동 재작업 금지
+  3. 아침 실행이 `quota`(무료 한도 소진)로 멈췄거나 시도 없이 미처리면 1회 dispatch(`count=3`, `pending_days=2`, `retry=false`)
+  4. 같은 날 이미 트리거한 이력(`/home/opc/koktip-trigger/shorts-retry.state`)이 있으면 중복 dispatch 금지
+- 크론 (opc 사용자): `CRON_TZ=Asia/Seoul` · `30 17 * * * /opt/koktip-trigger/shorts-retry.sh >> /home/opc/koktip-trigger/shorts-retry.log 2>&1`
+- 쇼츠 실행 시간대(17:20~17:55 KST)에는 오라클 자가 개선 루프(`/opt/auto-improver/run.sh`)가 건너뛰어 Gemini 무료 한도를 뺏지 않는다.
+

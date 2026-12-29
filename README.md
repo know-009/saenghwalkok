@@ -123,7 +123,9 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 
 매일 06:30 KST `Daily Publish` 가 성공하면 바로 이어서 `.github/workflows/shorts-publish.yml`(`Shorts Publish`)이 돌아,
 당일 발행 글 중 최대 3편으로 1080×1920 세로 쇼츠를 만들어 유튜브 **생콕(@saengkok)** 채널에 업로드한다(피클 크레딧 0원).
-아침 실행이 무료 한도 등으로 못 올린 날은 **매일 17:15 KST 자동 재시도**(`schedule`, `--pending-days 7 --retry --count 6` — 최근 7일 미처리·실패 글을 최신 날짜부터 이어서)가 처리하고, 미처리 글이 0편이면 API 호출 없이 0건 처리로 정상 종료한다.
+아침 실행이 무료 한도(`quota`)로 멈췄거나 아예 시도되지 않은 미처리로 남은 날은 **매일 17:30 KST 오라클 2호기 정각 트리거**(`/opt/koktip-trigger/shorts-retry.sh` → `workflow_dispatch`, GitHub cron 없음)가
+`--count 3 --pending-days 2 --retry 없음` 딱 1회로 이어서 처리하고, 이미 다 올라갔거나 품질·검수 실패(`failed`)로 멈춘 날은 돌리지 않는다.
+**연속 재작업 금지(2026-12-29 지시)**: 한 글의 대본 AI 작성은 딱 1회(`LLM_ATTEMPTS=1`)만 — 게이트에 걸리면 다시 쓰지 않고 즉시 실패로 멈춰 구체적 사유를 `summary.json`에 남깁니다(사용자 설명·피드백 뒤 수동 재생성). 미처리 글이 0편이면 API 호출 없이 0건 처리로 정상 종료한다.
 
 - 오케스트레이터: `python3 scripts/shorts/pipeline.py --count 3` (상세: [`docs/SHORTS_PIPELINE.md`](docs/SHORTS_PIPELINE.md))
 - 흐름: 당일 글 선택 → 무료 LLM 대본(아웃트로 `구독과 좋아요` 문구는 코드가 고정으로 덧붙임 · 긴 자막 줄은 `kiwipiepy` 품사 기반 줄바꿈 보정) → 무료 Gemini TTS(Zephyr, 1.0배속 통짜 1회, 429면 flash-lite 폴백) → 문장 사이 긴 무음 컷(`auto-editor`, margin 0.12초·-38dB, 미설치 시 원본 유지 — Whisper 검수 전) → Groq Whisper 생략 0%·끝음절 잘림 0% 검사(실패 시 재시도, 그래도 실패하면 업로드 중단) → 1.2배속·-14 LUFS 조립 → 검은 배경 템플릿 렌더 → YouTube 업로드 → 첫 고정 댓글 문구(5가지 스타일 순환, 설명란에도 반영; 댓글 게시는 `youtube.force-ssl` 스코프 추가 시 자동).

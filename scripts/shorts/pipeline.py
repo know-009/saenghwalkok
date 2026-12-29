@@ -14,7 +14,7 @@
 사용:
   python scripts/shorts/pipeline.py --count 3
   python scripts/shorts/pipeline.py --date 2026-12-27 --dry-run --slug hometown-love-donation-2026-guide
-  python scripts/shorts/pipeline.py --pending-days 7 --retry --count 6   # 17:15 KST 재시도: 최근 7일 미처리·실패분 이어서
+  python scripts/shorts/pipeline.py --pending-days 7 --retry --count 6   # 수동 일괄 재생성(사용자 피드백 뒤에만)
 """
 from __future__ import annotations
 
@@ -169,7 +169,8 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
             else:
                 script, smeta = script_gen.generate_script(post, comment_style_index=comment_style_index, log=log)
     except Exception as e:  # noqa: BLE001
-        result.update(error=f"script: {type(e).__name__}: {e}"[:400])
+        # 연속 재작업 금지(2026-12-29) — 대본은 1회만 시도하고, 실패 사유는 summary.json 에 구체적으로 남긴다
+        result.update(error=f"script: {type(e).__name__}: {e}"[:1000])
         shorts_state.record_failure(state, date, slug, "script_failed", {"at": now_iso(), "error": result["error"]})
         return result
     _write_json(work / "script.json", script)
@@ -319,7 +320,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
         if _is_youtube_quota_error(str(e)):
             result.update(status="quota", error=f"youtube: {str(e)[:400]}")
             shorts_state.record_failure(state, date, slug, "youtube_quota", {"at": now_iso(), "error": result["error"]})
-            log(f"[pipeline] {slug}: YouTube 무료 쿼터 소진 — 남은 글은 다음 17:15 재시도로 넘깁니다.")
+            log(f"[pipeline] {slug}: YouTube 무료 쿼터 소진 — 남은 글은 다음 17:30 오라클 재시도로 넘깁니다.")
             return result
         result.update(error=f"youtube: {str(e)[:400]}")
         shorts_state.record_failure(state, date, slug, "upload_failed", {"at": now_iso(), "error": result["error"]})
@@ -409,7 +410,7 @@ def run(root: str | Path | None = None, *, date: str | None = None, count: int =
         shorts_state.save_state(state, state_path)
         _write_json(root / "data" / "shorts" / "runs" / plan["date"] / f"{plan['slug']}.json", res)
         if res["status"] == "quota":
-            log("[pipeline] 무료 한도(TTS·YouTube) 소진 — 남은 글은 다음 17:15 재시도에서 이어서 처리합니다.")
+            log("[pipeline] 무료 한도(TTS·YouTube) 소진 — 남은 글은 다음 17:30 오라클 재시도에서 이어서 처리합니다.")
             break
 
     statuses = [r["status"] for r in report["results"]]
@@ -435,7 +436,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--dry-run", action="store_true", help="대본·영상·검수까지만(업로드 안 함)")
     ap.add_argument("--skip-upload", action="store_true", help="업로드 단계 생략")
     ap.add_argument("--force", action="store_true", help="이미 업로드한 글이어도 다시 처리")
-    ap.add_argument("--retry", action="store_true", help="당일 실패 기록이 있어도 다시 시도")
+    ap.add_argument("--retry", action="store_true", help="이전에 실패한 글도 다시 시도(수동 전용 — 자동 트리거는 쓰지 않는다; 한도 소진 quota 실패는 이 플래그 없이도 다음 창에서 재시도)")
     ap.add_argument("--work-root", default="", help="작업물 출력 폴더(기본 shorts_work)")
     ap.add_argument("--max-tts", type=int, default=config.TTS_DAILY_SOFT_CAP,
                     help=f"오늘 TTS 호출 총 상한(기본 {config.TTS_DAILY_SOFT_CAP}, 무료 한도 보호)")
@@ -468,8 +469,8 @@ def main(argv: list[str] | None = None) -> int:
                     for r in report["results"]],
     }
     print("SHORTS_RESULT " + json.dumps(summary, ensure_ascii=False))
-    # 무료 한도 소진(quota)은 17:15 KST 재시도가 이어서 처리하므로 정상 종료로 본다.
-    # 검수·업로드 등 한도가 아닌 실패가 하나라도 남으면 exit 1 로 드러낸다.
+    # 무료 한도 소진(quota)은 17:30 KST 오라클 재실행 트리거가 이어서 처리하므로 정상 종료로 본다.
+    # 검수·업로드·대본 게이트 등 한도가 아닌 실패는 자동 재시도하지 않고 exit 1 로 드러낸다.
     blocking = [r for r in report["results"] if r.get("status") not in ("uploaded", "rendered", "quota")]
     if report["status"] in ("ok", "no_posts") or not blocking:
         return 0
