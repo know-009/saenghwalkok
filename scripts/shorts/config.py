@@ -80,10 +80,12 @@ CHIP_COLORS = {
 #   앞 컷이 빠지고 마지막 컷을 반복하는 등 오히려 깨졌다(flash-lite-tts 1회 실험) → part 1개 + 공식 인라인 쉼 태그.
 TTS_MODELS = ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
 TTS_VOICE = "Zephyr"
-TTS_STYLE = ""                     # 빈 값이면 speechMetadata 를 아예 보내지 않는다(공식 권장 평범한 낭독)
+TTS_STYLE = ""                     # 빈 값이면 speechMetadata 를 아예 보내지 않는다(공식 권장 평범한 낭독) — 2026-12-29 최종 합의: style 없음
 TTS_PART_PAUSE = "<long pause>"    # 컷 사이에 넣는 공식 인라인 쉼 태그 — 컷 경계 무음 확보
+TTS_PAUSE_MODE = "long_pause"       # 캐시 키(sha256(speech_text+speech_ver+model+voice+pause_mode))에 들어가는 모드
 TTS_DAILY_LIMIT = 10
 TTS_DAILY_SOFT_CAP = 8
+TTS_DAILY_EMERGENCY = 2             # 소프트 상한 8회 중 수동 비상용으로 남겨 두는 횟수(문서·리포트용)
 TTS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 TTS_TIMEOUT = 280
 # 무료 한도 창(quota day): Gemini TTS·YouTube Data API 무료 한도는 태평양 자정 = 약 17:00 KST(겨울 PST)에 리셋된다.
@@ -95,9 +97,9 @@ TTS_QUOTA_RESET_HOUR_KST = 17
 # TTS 1.0x 원본의 문장 사이 긴 무음만 자동 컷(auto-editor, scripts/shorts/silence.py) —
 # 반드시 Whisper 타이밍 추출·컷 분할 전에 적용한다(둘 다 다듬어진 wav 기준 → 자막 싱크 유지).
 # margin 0.12초 여유 → 문장 사이 무음이 최소 0.24초 남아 find_cut_boundaries 요구(0.08초) 충족.
-SILENCE_TRIM = True
-SILENCE_TRIM_MARGIN = "0.12sec"
-SILENCE_TRIM_EDIT = "audio:threshold=-38dB"
+SILENCE_TRIM = False              # 2026-12-29 최종 합의: auto-editor 선행 무음컷을 핵심 경로에서 끈다(발화 머리·꼬리 절단 위험)
+SILENCE_TRIM_MARGIN = "0.15sec"    # 옵션으로만 켤 때의 기본값(Design 1-6)
+SILENCE_TRIM_EDIT = "audio:threshold=-45dB"
 SILENCE_TRIM_TIMEOUT = 120
 SILENCE_TRIM_MIN_RATIO = 0.4     # 결과가 원본의 40% 미만이면 말이 잘렸을 수 있어 원본 유지
 
@@ -112,7 +114,18 @@ THR_SPEECH_DB = -50.0
 ANCHOR_DB = -42.0
 CUT_CHECK_SEC = 0.15
 CUT_CHECK_DB = -40.0     # 컷 앞·뒤 0.15초 평균 RMS 가 이 값 이하여야 통과
-DECAY_CHECK_DB = -30.0   # 발화 끝 30ms 평균 레벨이 이 값 이하여야 자연 감쇠(끝음절 잘림 없음)로 간주
+DECAY_CHECK_DB = -30.0   # 발화 끝 30ms 평균 레벨이 이 값 이하이면 PASS
+DECAY_WARN_DB = -26.0    # -30 < decay <= -26 이면 끝 40ms 피크·감쇠 슬로프 재검사 → 통과 시 15ms 페이드아웃 + WARN
+DECAY_END20_DB = -28.0   # 끝 20ms RMS 가 이 값보다 높으면 FAIL
+BOUNDARY_SEARCH_SEC = 0.6   # Whisper 예상 경계 ±0.6초 창에서만 무음 경계 탐색(컷 내부 쉼 오분할 방지)
+MIN_GAP_SEC = 0.08
+TAIL_EXTEND_MAX_SEC = 0.18  # tail_clip FAIL 시 컷 끝점을 뒤쪽으로만 0~+0.18초 연장 재검사
+TAIL_NEXT_CLAMP_SEC = 0.03  # 연장 하한: 다음 컷 첫 단어 시작 -0.03초(다음 컷 침범 방지)
+FADE_WARN_MS = 15        # -30~-26dB 경계 WARN 통과 시 15ms 페이드아웃
+SPLICE_XFADE_MS = (18, 28)   # 하이브리드 단일 컷 재합성 스플라이스 코사인 크로스페이드 15~30ms
+SPLICE_RMS_TOL_DB = 1.5      # 스플라이스 RMS 매칭 허용 오차 ±1.5dB
+END_PAD_SEC = 0.2        # MP4 끝 무음 패딩 0.2초 — 영상·오디오를 함께 연장
+AV_MAX_DIFF_SEC = 0.05   # 렌더 A/V 길이차 상한(패딩 전 측정)
 FS = 24000
 LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"
 MIX_SR = 44100
@@ -120,13 +133,19 @@ MIX_LEVEL_DB = -15.9
 
 # ---------------------------------------------------------------- Groq Whisper (무료)
 GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
-WHISPER_MODELS = ("whisper-large-v3", "whisper-large-v3-turbo")
+WHISPER_MODELS = ("whisper-large-v3-turbo", "whisper-large-v3")   # 2026-12-29: turbo 우선 → 게이트 탈락 시에만 v3(무힌트) 1회
 WHISPER_TIMEOUT = 180
-# Groq Whisper prompt 제한: "896 characters or fewer" 라고 하지만 실제로는 UTF-8 바이트로 센다
-# (실사고 2026-12-27: 한글 456자 = 1054바이트 → HTTP 400 invalid_prompt). 넉넉한 여유 840바이트로 자른다.
-WHISPER_PROMPT_MAX = 840
+# Whisper prompt 는 보내지 않는다(키 삭제, 빈 문자열도 안 보냄) — 12-28~29 실패 대부분의 최대 원인
 ALIGN_SIMILARITY_MIN = 0.97
-AUDIO_ATTEMPTS = 2        # 검수 실패 시 TTS 재생성 포함 최대 시도 횟수
+ALIGN_COVERAGE_MIN = 0.97
+ALIGN_PRECISION_MIN = 0.85
+ALIGN_CUT_SIM_MIN = 0.90
+ALIGN_CUT_SIM_WARN = 0.93
+ALIGN_OMITTED_RATE_MAX = 0.01
+SPEECH_RATE_MIN = 0.13     # 초 / 정규화 글자 (atempo 전 1.0x WAV 기준)
+SPEECH_RATE_MAX = 0.30
+WHISPER_COMPARE_DELTA = 0.05   # 두 모델 전사 유사도 차가 이보다 크거나 핵심 토큰 불일치면 자동 합격 대신 WARN
+AUDIO_ATTEMPTS = 2        # 편당 최대 TTS 호출 2회(기본 1회 + 원인 확정 시 1회: 단일 컷 재합성 또는 전체 재생성)
 
 # ---------------------------------------------------------------- LLM 대본
 LLM_CHAIN = "review"      # writers.llm.call("review", ...) → gemini → exaone → local
@@ -138,11 +157,15 @@ LLM_ATTEMPTS = 5        # 2026-12-29 근 님 지시("대본검사는 계속해�
 #                         기존 그대로 — 이 상수는 대본 생성에만 적용된다.
 LLM_QUOTA_STREAK_LIMIT = 2   # 429·한도 소진 오류가 연속 2회 나오면 무한 루프 없이 즉시 중단(무료 한도 보호)
 QUOTA_FAILURE_REASONS = ("tts_quota", "youtube_quota")   # 품질 실패가 아닌 무료 한도 소진 — 다음 한도 창에서만 자동 재시도
-MIN_BODY_CUTS, MAX_BODY_CUTS = 5, 6     # 아웃트로 컷은 코드가 항상 덧붙임 → 총 6~7컷
+MIN_BODY_CUTS, MAX_BODY_CUTS = 5, 6     # 아웃트로 컷은 코드가 항상 덧붙임 → 총 6~7컷(권장 본문 6컷)
 MAX_LINE_NOSPACE = 18                   # 자막 한 줄(공백 제외 글자 수) — 56px 최소 폰트에서도 안 넘침
 MAX_LINES_PER_STEP = 2
 MAX_STEPS_PER_CUT = 3
-MAX_TTS_TEXT_CHARS = 80
+MAX_TTS_TEXT_CHARS = 50                 # 2026-12-29 최종 합의: 컷당 25~45자(하드 50자)
+MIN_TTS_TEXT_CHARS = 25
+TTS_TARGET_CHARS = (25, 45)
+MAX_NUMBER_TOKENS_PER_CUT = 3           # 컷당 숫자 토큰 2개 이하 권장, 3개 초과 금지
+MAX_COMMAS_PER_CUT = 1                  # 쉼표는 컷당 1개 이하
 # 2026-12-29 생콕 쇼츠 대본 전체 발화 길이 상한 — 모든 cuts 의 tts_text 합계(아웃트로 포함) 300자 이내.
 # 1.2배속 약 35~40초 분량이다. 이보다 길면 Gemini TTS 가 중간 문단을 빼먹은 실사고(12-29: 376~388자 대본에서
 # 120~140자 누락)가 있어, 게이트에서 300자를 넘으면 반려하고 LLM 이 다시 쓰도록 한다(최대 LLM_ATTEMPTS 회).
@@ -238,6 +261,7 @@ PAIR_STOPWORDS = (
 OUTRO_CTA_TEXT = "생활정보를 빠르게 받고 싶다면 구독과 좋아요 부탁드려요!"
 OUTRO_TAIL_TEXT = "자세한 내용은 설명란의 생활콕에서 확인하세요."
 OUTRO_TTS_TEXT = OUTRO_CTA_TEXT + " " + OUTRO_TAIL_TEXT
+MAX_BODY_TTS_CHARS = MAX_SCRIPT_TTS_CHARS - len(OUTRO_TTS_TEXT)   # 본문 상한 243자(아웃트로 57자 포함 300자)
 OUTRO_STEPS = [
     {"lines": ["생활정보 빠르게 받고 싶다면", "구독과 좋아요 부탁드려요!"],
      "cue": "생활정보를 빠르게", "hl": ["구독과 좋아요"]},

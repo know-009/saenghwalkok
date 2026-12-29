@@ -37,13 +37,16 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
          인사·예고·채널 소개로 시작하면 반려·재생성. 훅 공식 10가지(숫자·금액, 기한·마감, 손실 회피, 통념 뒤집기,
          시청자 호명, 질문, 경고, 숨은 혜택, 숫자 리스트, 공개·방법)를 프롬프트에 넣고, 통과한 점수는 script.json `hook_check` 에 남긴다
        → 위반 시 오류 메시지(훅 점수는 구체성·지목·손익·궁금·짧음 5요소 점수까지 포함)를 붙여 최대 5회까지 다시 쓰고, 그래도 실패하면 summary.json 에 사유를 남기고 중단(429 한도는 즉시 중단)
+       → TTS 대본 필수 규칙(2026-12-29 최종 합의): 본문 5~6컷(권장 6컷) · 1컷 1문장 · 컷당 25~45자(하드 50자) ·
+         아웃트로 57자 포함 총 ≤300자(본문 ≤243자) · 금액·날짜·비율·측정·법적 수치만 아라비아 숫자+`%`·`℃`
+         (한글 수사 금지, 관용 수량사 한/두/첫/한두 허용) · 컷당 숫자 토큰 ≤3 · 쉼표 ≤1 · 문장 끝 `.`/`?`/`!` ·
+         영문자·괄호·따옴표·`~·→/`·이모지·마크다운·`<태그>` 금지(영문 약어는 한글 발음 IRP→아이알피).
+         위 [TTS 대본 필수 규칙] 블록을 프롬프트에 그대로 넣고, 황금 포맷 예시가 컷 수·길이에서 겹치면 위 규칙이 우선한다.
        → 숫자·길이 근본 대책(2026-12-29): LLM 은 숫자·날짜·금액·%를 아라비아 숫자 그대로만 쓰고("2027년", "10%", "3년간"),
-         TTS 발음용 한글 띄어 읽기는 speech.speech_text 가 코드로 일관 변환한다. LLM 이 쓴 유효한 한글 수사("삼 년간"·"일월 십오일")는
-         speech.hangul_to_digits 가 숫자로 되돌리고, 엉터리 수사("이십이십칠년" → 이전엔 47년으로 읽힘)는 게이트에서 반려한다.
-         Whisper 검수 정규화(verify.norm_text → speech.canonical_numbers)는 "삼 년간"/"삼년간"/"3 년간"/"3년간" 을 모두 "3년간" 으로,
-         "삼개월간"/"3개월간" 을 "3개월간" 으로 통일한다.
-         대본 전체 발화 길이(아웃트로 포함 모든 cuts tts_text 합계) 상한 MAX_SCRIPT_TTS_CHARS=300자(1.2배속 약 35~40초) — 넘으면
-         게이트 반려·재작성(Gemini TTS 가 376~388자에서 중간 문단 120~140자를 빼먹은 12-29 실사고 차단). autoimprove/sectors/shorts.py 도 같은 게이트를 쓴다.
+         TTS 발음용 한글 띄어 읽기는 speech.speech_text 가 코드로 일관 변환한다(6월→유월, 10월→시월,
+         2026.12.29→이천이십육년 십이월 이십구일, 12/31→십이월 삼십일일, 5~10%→오 퍼센트에서 십 퍼센트).
+         한글 수사("삼 년간"·"십 퍼센트"·"열여섯 자리"·"이십이십칠년")는 게이트에서 반려한다.
+         Whisper 검수 정규화(verify.norm_text → speech.canonical_numbers)는 양쪽 표기를 같은 문자열로 통일한다.
        → 아웃트로 컷은 코드가 항상 덧붙임:
           "생활정보를 빠르게 받고 싶다면 구독과 좋아요 부탁드려요! 자세한 내용은 설명란의 생활콕에서 확인하세요."
        → 첫 고정 댓글 문구 `comment_text` 를 5가지 스타일로 돌아가며 자동 생성(2줄):
@@ -52,40 +55,39 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
                        → choice(선택형 A vs B, 대본의 comment_options 사용) → hidden_tip(숨은 꿀팁 제보)
           같은 문구를 설명란에도 넣고, script.json·youtube_meta.json·state.json 에 저장한다.
   3. 무료 TTS  scripts/shorts/tts.py
+       TTS 직전 하드 린트(0원, `<long pause>` 결합 전): 발화형에 영문자·금지 기호·숫자 잔존 0, 컷 길이·총 길이·숫자 토큰 수 검사.
        gemini-3.8-flash-tts (Zephyr) 우선 → 429/한도면 gemini-3.8-flash-lite-tts (Zephyr) 폴백
-       API 호출은 편당 1회 — 컷을 공식 인라인 태그 `<long pause>` 로 이은 발화문 1개(part 1개) · 1.0배속 정속 · 스타일 빈 값
-       (Gemini 3.8 TTS 공식 스펙 2026-12-23: text=verbatim·speechMetadata.style 는 짧게/빈 값·systemInstruction 미지원 —
-        예전 `\n...\n` 점줄·긴 성별/페르소나 style 이 앞부분 누락·문장 창작을 일으킨 12-29 실사고 근본 수정.
-        컷을 여러 part 로 나눠 보내는 방식도 flash-lite 로 실측해 보니 앞 컷 누락·마지막 컷 반복으로 오히려 깨져 part 1개로 보냄)
+       API 호출은 편당 1회 — 컷을 공식 인라인 태그 `<long pause>` 로 이은 발화문 1개(part 1개) · 1.0배속 정속 · style 없음
+       편 내 모델 혼용 금지 · 캐시 키 sha256(speech_text + speech_ver + model + voice + pause_mode) · `--resume` 재사용
        모델별 하루 한도 10회, 파이프라인 총 호출은 하루 8회 소프트 상한(data/shorts/state.json)
        ※ 무료 한도는 태평양 자정 = 17:00 KST(겨울)에 리셋 → 호출 수·소진 표시를 달력 날짜가 아니라
           17:00 KST 에 시작하는 '한도 창(quota day)' 라벨(`posts.quota_day_kst`)로 센다.
           그래서 17:30 KST 오라클 재시도가 새 창의 한도를 그대로 쓴다(아침 07:36 의 429 가 저녁까지 막지 않는다)
   3-1. 문장 사이 무음 컷  scripts/shorts/silence.py (auto-editor, Unlicense·무료)
-       TTS 1.0x 원본에서 문장 사이의 긴 무음만 정밀하게 다듬는다 — **Whisper 타이밍 추출·컷 분할 이전**에 적용해
-       Whisper 전사와 컷 경계·자막 싱크가 모두 다듬어진 wav 기준으로 맞는다.
-       · `--margin 0.12sec --edit audio:threshold=-38dB` — 말 앞뒤 0.12초 여유를 남겨 말머리를 자르지 않고,
-         문장 사이 무음은 최소 0.24초를 유지해 `verify.find_cut_boundaries`(컷 사이 무음 간격 ≥ 0.08초)를 그대로 만족
-       · 실측(2026-12-28 4호 TTS 42.99s): 38.00s(-4.99s). 긴 쉼 6곳(0.86~1.31s → 0.29~0.36s)만 줄고
-         말 소리(>-38dB) 총량은 28.98s → 29.00s 그대로 · 컷 경계 무음 0.29~0.32s · 잘림 검수 all_pass
-       · 결과는 `shorts_work/<날짜>/<슬러그>/trimmed/full_1.0x_tryN.wav`(원본 보존 · --resume 재사용 대상 아님)
-       · auto-editor 미설치·실행 실패·결과 검증 실패·줄일 무음 없음 → 경고만 남기고 원본 오디오 유지(파이프라인 비중단)
+       2026-12-29 최종 합의: auto-editor 선행 무음컷은 핵심 경로에서 끈다(`config.SILENCE_TRIM=False`).
+       Gemini TTS 자연 쉼이 충분하고 `split_cuts`가 중간 쉼을 이미 버리므로 발화 머리·꼬리 절단 위험만 있다.
+       옵션으로만 켠다: `--margin 0.15sec --edit audio:threshold=-45dB`(결과가 원본 40% 미만이거나 미설치·실패 시 원본 유지).
   4. 자동 검수 게이트  scripts/shorts/whisper.py · verify.py
-       a) Groq whisper-large-v3 (1.0배속 원본) 전사 → 문자 단위 정렬:
-          생략 글자 0개 · 컷 문장 전부 존재 · 대본 덮은 비율(coverage) ≥ 0.97 · precision ≥ 0.80
-          (Whisper 가 문장을 중복·환각으로 덧붙여도 대본이 전부 전사됐으면 탈락시키지 않음)
-          ※ Groq prompt 제한은 글자 수가 아니라 UTF-8 바이트(896B) — 840B 로 자르고, 400 이면 prompt 없이 재시도
-          ※ 정렬이 어칷나면 차순위 Whisper 모델(같은 힌트) → 힌트 없이 순서로 다시 전사한다(힌트에 이끌린 환각 대비 —
-             2026-12-29 실측: whisper-large-v3+힌트가 "생활정보 확인하고 전화 주세요"로 환각, turbo+힌트는 100% 일치)
-       b) 컷 경계: Whisper 단어 시각으로 컷 순서·구간을 잡고, 실제 분할은 오디오의 가장 긴 무음 구간(≤ -42 dBFS) 중앙
-          (Whisper 단어 시각이 0.1~0.5초 틀어져도 실패하지 않게)
+       a) Groq Whisper **prompt 없이**(키 삭제, 빈 문자열도 안 보냄) · language=ko · temperature=0 · word 타임스탬프.
+          `whisper-large-v3-turbo` 우선 → 게이트 탈락 시에만 `whisper-large-v3`(무힌트) 1회 추가,
+          두 모델은 `(pass, min_cut_sim, coverage, precision)` 사전식 선택. |sim 차|>0.05 또는 핵심 토큰 불일치면 WARN.
+          새 정렬 게이트(모두 만족): coverage ≥ 0.97 · precision ≥ 0.85 · 컷별 best-window 유사도 ≥ 0.90(단조 커서) ·
+          숫자 토큰 순서·값 exact · 극성어(안·못·없·않·불가·제외·이상·이하·초과·미만·인상·인하·상승·하락) 어절 경계 exact ·
+          locked_tokens(고유명사·약어, pron_map 역매핑 허용) exact · omitted_rate ≤ 0.01 ·
+          말속도 0.13~0.30초/정규화글자(atempo 전 1.0x WAV) · `<long pause>` 태그 낭독 흔적 없음.
+          (폐기: omitted_chars==0 단독 탈락 · 모든 컷 exact substring 단독 조건. 컷 0.90~0.93 비핵심 1자 치환은 WARN·통과)
+       b) 컷 경계: Whisper 단어 시각으로 컷 순서·구간을 잡고, 실제 분할은 ±0.6초 창에서 가장 긴 무음 구간(≤ -42 dBFS, ≥0.08초) 중앙
        c) 컷별 앞 0.20초 · 뒤 0.30초 무음 여유(1.0x) → FFmpeg atempo=1.20 → 잘림 검수
-          · 컷 앞·뒤 0.15초 평균 RMS ≤ -40 dBFS (1.2배속에서도 0.15초 무음 여유가 남는지)
-          · 발화 끝 30ms 평균 레벨 ≤ -30 dBFS (끝음절이 높은 소리 그대로 잘리지 않고 자연 감쇠로 끝나는지)
-          · 컷 뒤 자연 감쇠 꼬리는 -48dB 아래로 떨어질 때까지 최대 0.15초까지 유지
-       실패하면 Whisper 재전사 1회 → TTS 재생성(최대 2회 시도) → 그래도 실패하면 업로드 중단(상태 기록)
+          · 컷 앞·뒤 0.15초 평균 RMS ≤ -40 dBFS
+          · 끝 30ms decay 이중 판정: ≤ -30dB PASS / -30~-26dB 는 끝 40ms 피크·감쇠 슬로프 재검사 후 통과 시 15ms 페이드아웃+WARN /
+            > -26dB 또는 끝 20ms RMS > -28 dBFS 는 FAIL
+          · tail_clip FAIL 이면 컷 끝점을 뒤쪽으로만 0~+0.18초 연장(다음 컷 첫 단어 시작 -0.03초 클램프) 후 재검사
+       실패 분기: 탈락 원인이 결함 컷 1개로 확정(그 컷 best-window <0.90) + TTS 여지 → 그 컷만 같은 모델·보이스로 단독 재합성
+       (15~30ms 코사인 크로스페이드·RMS ±1.5dB 스플라이스) → 재전사. 결함 컷 2개 이상이면 편 전체 1회 재생성. 편당 TTS 최대 2회.
+       그래도 실패하면 업로드 중단(상태 기록). Whisper 재전사는 TTS 0회.
   5. 렌더  scripts/shorts/render.py · svg_raster.py
        1080×1920 · 30fps · H.264 + AAC(-14 LUFS loudnorm) + faststart
+       자막 시각은 ffprobe 실측 duration 누적 · A/V 길이차 ≤0.05초(패딩 전 측정) · MP4 끝 0.2초 무음 패딩은 영상·오디오를 함께 연장
        검은 배경 #000000 + 상단 흰 pill + 노랑 배너 + 세로 정중앙 표/이미지(도표는 SVG→PNG, 표 행 강조) + 컬러 배지 + 자막 카드 + 노랑 진행바 + 푸터(생활콕 · koktip.com)
   6. 업로드  scripts/shorts/youtube.py
        YT_SAENGBAEK_* OAuth(refresh token) → videos.insert Resumable Upload, public, category 27(Education),
@@ -108,10 +110,10 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
 | `scripts/shorts/hooks.py` | 한국어 0~3초 훅 품질 검사(yt-script·hookscore 번안 — 공식 10가지 + 5요소 채점) |
 | `scripts/shorts/comments.py` | 첫 고정 댓글 문구(5가지 스타일 순환 + 주제 맞춤 질문, 2줄) |
 | `scripts/shorts/tts.py` | Gemini 무료 TTS 1회 호출 + 429 폴백 |
-| `scripts/shorts/silence.py` | TTS 1.0x 문장 사이 긴 무음 컷(auto-editor 래퍼, Whisper·컷 분할 전) |
+| `scripts/shorts/silence.py` | TTS 문장 사이 긴 무음 컷(auto-editor 래퍼 — 2026-12-29 부터 기본 꺼짐, 옵션) |
 | `scripts/shorts/caption_lines.py` | 자막 줄바꿈 품사 기반 분할(kiwipiepy, 오프라인 0토큰, 폴백 내장) |
-| `scripts/shorts/whisper.py` | Groq Whisper 전사(단어 타임스탬프) |
-| `scripts/shorts/verify.py` | 생략 0%·유사도 검증, 무음 경계 분할, atempo=1.20, 잘림 검사 |
+| `scripts/shorts/whisper.py` | Groq Whisper 전사(prompt 없음 · turbo→v3 · (pass,min_cut_sim,coverage,precision) 사전식) |
+| `scripts/shorts/verify.py` | 새 정렬 게이트 + 무음 경계 분할(±0.6s) + decay 이중판정·뒤쪽 연장 + 단일 컷 스플라이스 + atempo=1.20 |
 | `scripts/shorts/svg_raster.py` | 본문 도표 SVG → 4배 PNG(Pillow) |
 | `scripts/shorts/render.py` | 자막·배지·프레임·오디오 믹스·mp4 조립 |
 | `scripts/shorts/youtube.py` | OAuth 토큰·Resumable Upload·상태 확인·첫 댓글(commentThreads.insert)·설명 수정 (CLI 겸용) |

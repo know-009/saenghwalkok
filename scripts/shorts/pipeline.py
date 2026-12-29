@@ -4,10 +4,12 @@
 흐름(글 1편당):
   1) 당일 발행 리포트에서 글 선택(이미 업로드·당일 실패분 제외, 최대 1~2편)
   2) 대본 생성 — 무료 LLM 체인(writers/llm.py) → JSON 검증 → 아웃트로(구독·좋아요) 컷은 코드가 항상 덧붙임
-  3) 무료 Gemini TTS(Zephyr, 1.0배속, 통짜 1회) — 429 면 flash-lite 폴백
-  3-1) auto-editor 로 문장 사이 긴 무음만 컷(margin 0.12s·-38dB, 미설치·실패 시 원본 유지) — Whisper·컷 분할 전
-  4) 무료 Groq Whisper 전사 → 생략 0%·유사도 검증 → 컷 분할 + 끝 0.15초 무음(≤ -40dBFS) 체크 + atempo=1.20
-     (실패 시 Whisper 재전사 1회 → TTS 재생성 최대 2회 시도, 그래도 실패하면 업로드 중단)
+  3) 무료 Gemini TTS(Zephyr, 1.0배속, 단일 part 1회, ` <long pause> `) — 429 면 flash-lite 폴백
+     (편 내 모델 혼용 금지. TTS 결함 확정 컷 1개만 단독 재합성·스플라이스, 2컷 이상이면 편 전체 1회 재생성)
+     auto-editor 선행 무음컷은 기본 꺼짐(SILENCE_TRIM=False)
+  4) 무료 Groq Whisper 전사(prompt 없음, turbo→v3) → 새 정렬 게이트(coverage·precision·컷별 유사도·
+     숫자/극성어/locked exact·말속도·태그) → 컷 분할(±0.6s·decay 이중판정·뒤쪽 연장) + atempo=1.20
+     (실패 시 게이트 단계마다 원인별 분기 — Whisper 재전사는 TTS 0회)
   5) 1080×1920 검은 배경 템플릿으로 조립 → mp4
   6) YouTube 생콕 채널에 업로드(성공 ID 는 data/shorts/state.json 에 기록 → 중복 방지)
 
@@ -33,13 +35,14 @@ if str(_THIS.parent) not in sys.path:
     sys.path.insert(0, str(_THIS.parent))
 
 try:
-    from . import config, posts, render, script_gen, silence, state as shorts_state, tts, verify, whisper, youtube
+    from . import config, posts, render, script_gen, silence, speech, state as shorts_state, tts, verify, whisper, youtube
 except ImportError:  # 스크립트로 직접 실행할 때
     import config  # type: ignore[no-redef]
     import posts  # type: ignore[no-redef]
     import render  # type: ignore[no-redef]
     import script_gen  # type: ignore[no-redef]
     import silence  # type: ignore[no-redef]
+    import speech  # type: ignore[no-redef]
     import state as shorts_state  # type: ignore[no-redef]
     import tts  # type: ignore[no-redef]
     import verify  # type: ignore[no-redef]
@@ -56,20 +59,44 @@ def now_iso() -> str:
 def _align_brief(align: dict) -> dict:
     keys = ("similarity", "similarity_min", "coverage", "precision", "omitted_count", "omitted_chars",
             "omitted_rate", "substituted_expected_chars", "extra_count", "substituted_count",
-            "pass_omission_zero", "pass_similarity", "pass", "expected_chars", "got_chars", "whisper_raw")
+            "pass_omission_zero", "pass_similarity", "pass", "expected_chars", "got_chars", "whisper_raw",
+            "min_cut_sim", "cut_sims", "nums_ok", "polarity_ok", "locked_ok", "locked_missing",
+            "sec_per_char", "dur_ok", "tag_leak", "warnings", "fail_reasons", "expected_numbers",
+            "got_numbers", "expected_polarity", "got_polarity")
     brief = {k: align.get(k) for k in keys}
     brief["cuts_found"] = sum(1 for c in align.get("cuts", []) if c.get("found_in_transcript"))
     brief["cuts_total"] = len(align.get("cuts", []))
     return brief
 
 
-def _whisper_alt_options(hint: str) -> list[tuple[tuple[str, ...], str]]:
-    """첫 전사 정렬이 어긋났을 때 다시 볼 전사 조건 — 차순위 모델(같은 힌트), 힌트 없이(전체 모델)."""
-    opts: list[tuple[tuple[str, ...], str]] = []
-    if len(config.WHISPER_MODELS) > 1:
-        opts.append((tuple(config.WHISPER_MODELS[1:]), hint))
-    opts.append((tuple(config.WHISPER_MODELS), ""))
-    return opts
+def _reusable_wavs(work: Path, tts_full_text: str) -> tuple[list[Path], str, dict]:
+    """--resume 시 재사용할 TTS wav 목록·이유·소스 메타를 돌려준다.
+
+    캐시 키 = sha256(speech_text + speech_ver + model + voice + pause_mode).
+    tts_source.json 에 적힌 캐시 키와 지금 대본의 키가 다르면(대본·모델·버전이 바뀐 경우) 재사용하지 않는다.
+    (실사고 2026-12-27: 재실행이 script.json 만 덮어써 기존 wav 와 짝이 맞지 않았음)
+    """
+    wavs = sorted(work.glob("full_1.0x_try*.wav"))[: config.AUDIO_ATTEMPTS]
+    src: dict = {}
+    if not wavs:
+        return [], "none", src
+    src_file = work / "tts_source.json"
+    if src_file.is_file():
+        try:
+            src = json.loads(src_file.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            src = {}
+        if not isinstance(src, dict):
+            src = {}
+        if src.get("tts_key") and src.get("model"):
+            expected = tts.cache_key(tts_full_text, str(src["model"]))
+            if src["tts_key"] != expected:
+                return [], "hash_mismatch", src
+        elif src.get("tts_hash"):
+            legacy = hashlib.sha256(tts_full_text.encode("utf-8")).hexdigest()[:16]
+            if src["tts_hash"] != legacy:
+                return [], "hash_mismatch", src
+    return wavs, "ok", src
 
 
 def _is_youtube_quota_error(msg: str) -> bool:
@@ -84,26 +111,6 @@ def _write_json(path: Path, data) -> None:
 
 
 # ---------------------------------------------------------------- 글 1편 처리
-def _reusable_wavs(work: Path, tts_sha: str) -> tuple[list[Path], str]:
-    """--resume 시 재사용할 TTS wav 목록과 이유를 돌려준다.
-
-    tts_source.json 에 적힌 대본 해시와 지금 대본이 다르면(대본이 새로 생성돼 덮어쓴 경우) 재사용하지 않는다.
-    (실사고 2026-12-27: 재실행이 script.json 만 덮어써 기존 wav 와 짝이 맞지 않았음)
-    """
-    wavs = sorted(work.glob("full_1.0x_try*.wav"))[: config.AUDIO_ATTEMPTS]
-    if not wavs:
-        return [], "none"
-    src_file = work / "tts_source.json"
-    if src_file.is_file():
-        try:
-            src = json.loads(src_file.read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001
-            src = {}
-        if src.get("tts_hash") and src["tts_hash"] != tts_sha:
-            return [], "hash_mismatch"
-    return wavs, "ok"
-
-
 def _load_resumed_script(work: Path) -> dict | None:
     p = work / "script.json"
     if not p.is_file():
@@ -192,30 +199,78 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
     # TTS 에는 컷을 공식 인라인 쉼 태그 `<long pause>` 로 이은 발화문 1개를 보낸다
     # (예전 `\n...\n` 점줄·긴 페르소나 style 이 앞부분 누락·문장 창작을 일으켰다).
     tts_full_text = tts.build_tts_text(tts_texts)
-    # Whisper 힌트는 아라비아 숫자 원문(tts_hint)으로 준다 — 힌트까지 한글 수사로 주면 Whisper 가
-    # "16자리"를 "열여섯자리"처럼 고유어 수사로 바꿔 전사해 대본과 어긋날 수 있다.
-    hint = " ".join(str(c.get("tts_hint") or c["tts_text"]) for c in script["cuts"])
+    # TTS 직전 하드 린트(0원, `<long pause>` 결합 전) — 영문자·금지 기호·숫자 잔존·길이·숫자 토큰
+    lint_errors = tts.preflight_lint(script["cuts"])
+    if lint_errors:
+        result.update(error="tts_lint: " + "; ".join(lint_errors)[:600])
+        shorts_state.record_failure(state, date, slug, "tts_text_lint",
+                                    {"at": now_iso(), "error": result["error"]})
+        log(f"[pipeline] {slug}: TTS 직전 린트 실패 — TTS 호출 0회: {lint_errors[:3]}")
+        return result
     audio_dir = work / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
 
-    # 2) TTS → Whisper 검수 → 컷 분할·잘림 검수 (최대 AUDIO_ATTEMPTS 회)
-    #    --resume 이고 작업 폴더에 이미 만든 TTS wav 가 있으면 TTS 를 다시 호출하지 않고 그 오디오로 검수한다.
-    tts_sha = hashlib.sha256(tts_full_text.encode("utf-8")).hexdigest()[:16]
+    # 2) TTS → 무힌트 Whisper(turbo→v3) → 새 정렬 게이트 → 컷 분할·잘림 검수
+    #    편당 TTS 최대 2회(기본 1회 + 원인 확정 시 1회: 결함 컷 1개 단독 재합성 또는 전체 1회 재생성).
+    #    --resume 이면 캐시 키가 맞는 기존 wav 를 재사용한다(TTS 0회).
     reused_wavs: list[Path] = []
+    src_meta: dict = {}
     if resume:
-        reused_wavs, reuse_reason = _reusable_wavs(work, tts_sha)
+        reused_wavs, reuse_reason, src_meta = _reusable_wavs(work, tts_full_text)
         if reuse_reason == "hash_mismatch":
-            log(f"[pipeline] {slug}: 기존 TTS 오디오는 다른 대본용(해시 불일치) → 재사용 안 함")
+            log(f"[pipeline] {slug}: 기존 TTS 오디오는 다른 대본·모델용(캐시 키 불일치) → 재사용 안 함")
         elif reused_wavs:
             log(f"[pipeline] {slug}: 기존 TTS 오디오 {len(reused_wavs)}개 재사용 (새 TTS 호출 0회)")
     attempts: list[dict] = []
     chosen: dict | None = None
+    tts_calls = 0
+    episode_model: str | None = (src_meta.get("model") if reused_wavs else None)
+    locked_tokens = script.get("locked_tokens") or []
+    pron_map = script.get("pron_map") or {}
+    speech_ver_ok = bool(reused_wavs) and (not src_meta or src_meta.get("speech_ver") in (None, speech.SPEECH_VER))
+
+    def _run_whisper(wav_path: Path, dur: float | None):
+        res = whisper.transcribe_best(wav_path, tts_texts, duration=dur, locked_tokens=locked_tokens,
+                                      pron_map=pron_map, log=log)
+        al = res.get("align")
+        if al is None:   # 테스트용 가짜 어댑터 호환
+            al = verify.alignment_check(tts_texts, res.get("text", ""), duration=dur,
+                                        locked_tokens=locked_tokens, pron_map=pron_map)
+            res["align"] = al
+        return res, al
+
+    def _hybrid_cut(cut_idx: int, wav_src: Path, wres_src: dict, tag: str) -> dict:
+        """결함 확정 컷 1개만 같은 모델·보이스로 단독 재합성 → 코사인 크로스페이드·RMS 매칭 스플라이스."""
+        cut_text = speech.speech_text(str(script["cuts"][cut_idx]["tts_text"]))
+        cut_wav = work / f"cut_resynth_{cut_idx}_{tag}.wav"
+        cinfo = tts.synthesize(cut_text, work_dir=work / "tts_raw_cut", out_wav=cut_wav, state=state,
+                               date=tts_day, models=(episode_model,), soft_cap=max_tts, log=log)
+        spans = verify.cut_spans(tts_texts, wres_src.get("words") or [], log=log)
+        spliced = work / f"full_1.0x_try{attempt}_{tag}_spliced.wav"
+        sinfo = verify.splice_cut(wav_src, cut_wav, cut_idx, spans, spliced, log=log)
+        dur2 = verify.probe_duration(spliced)
+        wres2, align2 = _run_whisper(spliced, dur2)
+        return {"cut_index": cut_idx, "cut_model": cinfo.get("model"), "splice": sinfo,
+                "wav": spliced, "wres": wres2, "align": align2, "dur": dur2}
+
+    def _cut_brief(cut_report: dict) -> list[dict]:
+        return [{"id": c["id"], "dur": c["dur_1.2x"], "tail_db": c["tail_0.15s_rms_dbfs"],
+                 "head_db": c["head_0.15s_rms_dbfs"], "decay_db": c.get("last_30ms_speech_dbfs"),
+                 "decay_grade": c.get("decay_grade"), "tail_extended_sec": c.get("tail_extended_sec"),
+                 "pass": c.get("pass", c["tail_pass"] and c["head_pass"])}
+                for c in cut_report["cut_checks"]]
+
     for attempt in range(1, config.AUDIO_ATTEMPTS + 1):
         reused = reused_wavs[attempt - 1] if attempt <= len(reused_wavs) else None
+        if reused is not None and not speech_ver_ok:
+            reused = None                        # 발화 규칙 버전이 다르면 캐시 재사용 안 함
         if reused is not None:
             wav = reused
-            tinfo = {"model": "reused", "elapsed": 0, "duration": tts.probe_duration(wav)}
+            tinfo = {"model": episode_model or "reused", "elapsed": 0, "duration": tts.probe_duration(wav)}
+            episode_model = tinfo["model"]
         else:
+            if tts_calls >= config.AUDIO_ATTEMPTS:
+                break
             wav = work / f"full_1.0x_try{attempt}.wav"
             try:
                 tinfo = tts.synthesize(tts_full_text, work_dir=work / "tts_raw", out_wav=wav, state=state, date=tts_day,
@@ -224,50 +279,89 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
                 result.update(status="quota", error=str(e)[:300])
                 shorts_state.record_failure(state, date, slug, "tts_quota", {"at": now_iso(), "error": result["error"]})
                 return result
-            _write_json(work / "tts_source.json", {"tts_hash": tts_sha, "wav": wav.name, "model": tinfo.get("model")})
+            tts_calls += 1
+            episode_model = tinfo.get("model") or config.TTS_MODELS[0]
+            _write_json(work / "tts_source.json", {
+                "tts_hash": hashlib.sha256(tts_full_text.encode("utf-8")).hexdigest()[:16],
+                "tts_key": tts.cache_key(tts_full_text, episode_model),
+                "speech_ver": speech.SPEECH_VER, "model": episode_model, "voice": config.TTS_VOICE,
+                "pause_mode": config.TTS_PAUSE_MODE, "wav": wav.name})
         att: dict = {"attempt": attempt, "tts_model": tinfo["model"], "tts_elapsed": tinfo.get("elapsed"),
                      "wav_duration": tinfo.get("duration")}
-        # TTS 1.0x 문장 사이 긴 무음만 정밀 제거(auto-editor) — Whisper 타이밍 추출·split_cuts 전에
-        # 적용해야 전사 시각·자막 싱크가 모두 다듬어진 오디오 기준으로 맞는다.
-        # 미설치·실패 시 원본 wav 그대로 사용(경고만 남김).
         wav_sync = wav
         if config.SILENCE_TRIM:
             trim = silence.trim_silence(wav, work / "trimmed" / f"full_1.0x_try{attempt}.wav", log=log)
             att["trim"] = {k: trim.get(k) for k in ("applied", "before_sec", "after_sec", "removed_sec", "reason")}
             if trim.get("applied") and trim.get("output"):
                 wav_sync = Path(trim["output"])
+        wav_dur = tinfo.get("duration") or verify.probe_duration(wav_sync)
         try:
-            wres = whisper.transcribe_best(wav_sync, prompt=hint, log=log)
-            align = verify.alignment_check(tts_texts, wres["text"])
-            if not align["pass"]:
-                # Whisper 전사 흔들림(힌트에 이끌린 환각·오전사)일 수 있으니 다른 조건으로 다시 전사해 본다:
-                # ① 차순위 모델(같은 힌트) → ② 힌트 없이. 정렬 검사 자체는 그대로 엄격하게 본다.
-                # (실측 2026-12-29: whisper-large-v3+힌트가 "생활정보 확인하고 전화 주세요"로 환각 → turbo+힌트는 100% 일치)
-                for alt_models, alt_prompt in _whisper_alt_options(hint):
-                    try:
-                        wres2 = whisper.transcribe_best(wav_sync, prompt=alt_prompt, models=alt_models, log=log)
-                    except whisper.WhisperError as e2:
-                        log(f"[pipeline] 보조 전사 실패: {str(e2)[:160]}")
-                        continue
-                    align2 = verify.alignment_check(tts_texts, wres2["text"])
-                    if align2["pass"] or align2["similarity"] > align["similarity"]:
-                        wres, align = wres2, align2
-                    if align["pass"]:
-                        break
+            wres, align = _run_whisper(wav_sync, wav_dur)
         except whisper.WhisperError as e:
             att["failure"] = "whisper: " + str(e)[:200]
             attempts.append(att)
             log(f"[pipeline] attempt {attempt} whisper 실패: {str(e)[:200]}")
             continue
         _write_json(work / f"whisper_try{attempt}.json", wres)
-        att["whisper_model"] = wres["model"]
+        att["whisper_model"] = wres.get("model")
+        if wres.get("compare"):
+            att["whisper_compare"] = wres["compare"]
         att["alignment"] = _align_brief(align)
+
         if not align["pass"]:
-            att["failure"] = "alignment"
-            attempts.append(att)
-            log(f"[pipeline] attempt {attempt} 생략 검수 실패: sim={align['similarity']} "
-                f"omitted={align['omitted_chars']} cuts={att['alignment']['cuts_found']}/{att['alignment']['cuts_total']}")
-            continue
+            # 결함 컷이 딱 1개로 확정 + TTS 여지(최대 2회) → 그 컷만 같은 모델로 단독 재합성·스플라이스
+            defective = verify.defective_cuts(align)
+            hybrid_ok = False
+            if len(defective) == 1 and tts_calls < config.AUDIO_ATTEMPTS and wres.get("words"):
+                try:
+                    hy = _hybrid_cut(defective[0], wav_sync, wres, f"a{attempt}")
+                    tts_calls += 1
+                    att["hybrid"] = {"cut_index": defective[0], "cut_model": hy["cut_model"],
+                                     "splice": hy["splice"], "pass": bool(hy["align"]["pass"])}
+                    if hy["align"]["pass"]:
+                        wres, align, wav_sync, wav_dur = hy["wres"], hy["align"], hy["wav"], hy["dur"]
+                        att["whisper_model"] = wres.get("model")
+                        att["alignment"] = _align_brief(align)
+                        _write_json(work / f"whisper_try{attempt}_spliced.json", wres)
+                        hybrid_ok = True
+                    else:
+                        att["hybrid"]["fail_reasons"] = hy["align"].get("fail_reasons")
+                except tts.TTSQuotaError as e:
+                    # 재합성 429 → 편 전체를 다른 모델(lite)로 전환해 1회 재생성하거나 보류
+                    log(f"[pipeline] {slug}: 결함 컷 재합성 429/한도 — 편 전체 모델 전환 시도: {str(e)[:120]}")
+                    alt_models = tuple(m for m in config.TTS_MODELS if m != episode_model)
+                    if tts_calls < config.AUDIO_ATTEMPTS and alt_models:
+                        try:
+                            wav = work / f"full_1.0x_try{attempt}_altmodel.wav"
+                            tinfo = tts.synthesize(tts_full_text, work_dir=work / "tts_raw", out_wav=wav,
+                                                   state=state, date=tts_day, models=alt_models, soft_cap=max_tts, log=log)
+                            tts_calls += 1
+                            episode_model = tinfo.get("model") or alt_models[0]
+                            wav_sync = wav
+                            wav_dur = tinfo.get("duration") or verify.probe_duration(wav_sync)
+                            wres, align = _run_whisper(wav_sync, wav_dur)
+                            att["tts_model_alt"] = episode_model
+                            att["whisper_model"] = wres.get("model")
+                            att["alignment"] = _align_brief(align)
+                            _write_json(work / f"whisper_try{attempt}_altmodel.json", wres)
+                        except tts.TTSQuotaError as e2:
+                            result.update(status="quota", error=str(e2)[:300])
+                            shorts_state.record_failure(state, date, slug, "tts_quota",
+                                                        {"at": now_iso(), "error": result["error"]})
+                            return result
+                except Exception as e:  # noqa: BLE001
+                    att["hybrid_error"] = f"{type(e).__name__}: {str(e)[:160]}"
+                    log(f"[pipeline] 하이브리드 복구 실패: {att['hybrid_error']}")
+            if not align["pass"] and not hybrid_ok:
+                att["failure"] = "alignment"
+                attempts.append(att)
+                log(f"[pipeline] attempt {attempt} 정렬 게이트 실패: cov={align.get('coverage')} "
+                    f"prec={align.get('precision')} min_cut={align.get('min_cut_sim')} "
+                    f"nums={align.get('nums_ok')} pol={align.get('polarity_ok')} locked={align.get('locked_ok')} "
+                    f"rate={align.get('sec_per_char')} reasons={align.get('fail_reasons')}")
+                continue
+
+        # 게이트 통과(또는 하이브리드 복구) → 컷 분할·잘림 검수
         try:
             meta, cut_report = verify.split_cuts(wav_sync, wres, script["cuts"], audio_dir, log=log)
         except verify.VerifyError as e:
@@ -276,18 +370,43 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
             log(f"[pipeline] attempt {attempt} 컷 분할 실패: {str(e)[:200]}")
             continue
         _write_json(work / f"cut_verify_try{attempt}.json", cut_report)
-        att["cuts"] = [{"id": c["id"], "dur": c["dur_1.2x"], "tail_db": c["tail_0.15s_rms_dbfs"],
-                        "head_db": c["head_0.15s_rms_dbfs"], "decay_db": c.get("last_30ms_speech_dbfs"),
-                        "pass": c.get("pass", c["tail_pass"] and c["head_pass"])}
-                       for c in cut_report["cut_checks"]]
+        att["cuts"] = _cut_brief(cut_report)
         if not cut_report["all_pass"]:
-            att["failure"] = "tail_clip"
-            attempts.append(att)
-            log(f"[pipeline] attempt {attempt} 끝음절 잘림 검수 실패")
-            continue
+            failed_idx = [i for i, c in enumerate(cut_report["cut_checks"]) if not c.get("pass", False)]
+            if len(failed_idx) == 1 and tts_calls < config.AUDIO_ATTEMPTS and wres.get("words"):
+                try:
+                    hy = _hybrid_cut(failed_idx[0], wav_sync, wres, f"b{attempt}")
+                    tts_calls += 1
+                    att["hybrid"] = {"cut_index": failed_idx[0], "cut_model": hy["cut_model"],
+                                     "splice": hy["splice"], "pass": bool(hy["align"]["pass"]), "after": "tail_clip"}
+                    if hy["align"]["pass"]:
+                        try:
+                            meta2, cut_report2 = verify.split_cuts(hy["wav"], hy["wres"], script["cuts"], audio_dir, log=log)
+                            if cut_report2["all_pass"]:
+                                wres, align, wav_sync = hy["wres"], hy["align"], hy["wav"]
+                                meta, cut_report = meta2, cut_report2
+                                att["alignment"] = _align_brief(align)
+                                att["whisper_model"] = wres.get("model")
+                                _write_json(work / f"cut_verify_try{attempt}_spliced.json", cut_report)
+                                att["cuts"] = _cut_brief(cut_report)
+                        except verify.VerifyError:
+                            pass
+                except tts.TTSQuotaError as e:
+                    log(f"[pipeline] {slug}: tail_clip 컷 재합성 429: {str(e)[:120]}")
+                except Exception as e:  # noqa: BLE001
+                    att["hybrid_error"] = f"{type(e).__name__}: {str(e)[:160]}"
+                    log(f"[pipeline] tail_clip 하이브리드 실패: {att['hybrid_error']}")
+            if not cut_report["all_pass"]:
+                att["failure"] = "tail_clip"
+                attempts.append(att)
+                log(f"[pipeline] attempt {attempt} 끝음절 잘림 검수 실패")
+                continue
         attempts.append(att)
-        chosen = {"meta": meta, "cut_report": cut_report, "tts_model": tinfo["model"],
-                  "whisper_model": wres["model"], "alignment": _align_brief(align), "trim": att.get("trim")}
+        chosen = {"meta": meta, "cut_report": cut_report,
+                  "tts_model": att.get("tts_model_alt") or tinfo["model"],
+                  "whisper_model": wres.get("model"), "alignment": _align_brief(align),
+                  "trim": att.get("trim"), "warnings": align.get("warnings") or [],
+                  "whisper_compare": wres.get("compare")}
         break
 
     result["attempts"] = attempts
@@ -301,7 +420,8 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
     _write_json(work / "tts_meta.json", chosen["meta"])
     _write_json(work / "verify_report.json", {"alignment": chosen["alignment"], "audio": chosen["cut_report"]})
     result["verify"] = {"alignment": chosen["alignment"], "audio_models": {
-        "tts": chosen["tts_model"], "whisper": chosen["whisper_model"]}, "silence_trim": chosen.get("trim")}
+        "tts": chosen["tts_model"], "whisper": chosen["whisper_model"]}, "silence_trim": chosen.get("trim"),
+        "warnings": chosen.get("warnings") or [], "whisper_compare": chosen.get("whisper_compare")}
 
     # 3) 영상 조립
     out_mp4 = work / f"{slug}_shorts.mp4"

@@ -21,8 +21,9 @@ REPO_DIAGRAM = ROOT / "assets" / "images" / "posts" / "hometown-love-donation-20
 
 def _raw_script(n_cuts: int = 5) -> dict:
     # cuts[0] 은 0~3초 훅(첫 문장 점수 통과) · 배너는 제목과 같은 숫자를 반복하지 않는 보완 훅
+    # 2026-12-29 TTS 대본 규칙: 1컷 1문장 · 컷당 25~50자 · 아라비아 숫자+%·℃만 · 금지문자 0
     cuts = [{
-        "tts_text": "12월 31일 지나면 1만 원 못 받습니다. 아직도 안 챙기셨나요?",
+        "tts_text": "12월 31일 지나면 1만 원도 못 받으니 꼭 확인하세요.",
         "steps": [{"lines": ["12월 31일 마감", "1만 원 못 받으면 손해"],
                    "cue": "12월 31일", "hl": ["1만 원", "없는단어"]}],
         "chip": "배지 1", "chip_color": "red", "image": "cover",
@@ -30,7 +31,7 @@ def _raw_script(n_cuts: int = 5) -> dict:
     for i in range(1, n_cuts):
         k = i + 1
         cuts.append({
-            "tts_text": f"테스트 {k}번째 문장입니다. 숫자 {k}만 원을 확인하세요.",
+            "tts_text": f"테스트 {k}번째 문장에서는 숫자 {k}만 원을 꼭 확인하세요.",
             "steps": [{"lines": [f"테스트 {k}번째 문장", f"숫자 {k}만 원"],
                        "cue": f"테스트 {k}번째", "hl": [f"{k}만 원", "없는단어"]}],
             "chip": f"배지 {k}", "chip_color": "red" if i % 2 == 0 else "unknown",
@@ -253,7 +254,7 @@ def test_validate_script_retries_on_flat_hook_and_records_hook_check():
     assert errors == []
     hc = script["hook_check"]
     assert hc["verdict"] >= config.HOOK_MIN_VERDICT and hc["formula"] == "기한·마감"
-    assert hc["text"] == "12월 31일 지나면 1만 원 못 받습니다."
+    assert hc["text"] == "12월 31일 지나면 1만 원도 못 받으니 꼭 확인하세요."
 
 
 # ---------------------------------------------------------------- 제목 ↔ 노란 배너 한 쌍 (yt-package 번안)
@@ -325,7 +326,7 @@ def test_validate_script_tts_text_spells_numbers_but_screen_keeps_digits():
     assert errors == []
     hook = script["cuts"][0]
     # TTS 대본(tts_text)만 한글 수사 띄어 읽기 — cue 는 tts_text 안에 그대로 있는 구절
-    assert hook["tts_text"] == "십이월 삼십일일 지나면 일만 원 못 받습니다. 아직도 안 챙기셨나요?"
+    assert hook["tts_text"] == "십이월 삼십일일 지나면 일만 원도 못 받으니 꼭 확인하세요."
     assert hook["steps"][0]["cue"] == "십이월 삼십일일"
     assert hook["steps"][0]["cue"] in hook["tts_text"]
     # 화면에 보이는 제목·배너·자막·chip 은 아라비아 숫자 그대로
@@ -333,25 +334,45 @@ def test_validate_script_tts_text_spells_numbers_but_screen_keeps_digits():
     assert script["banner"] == "12/31 마감! 놓치면 손해"
     assert hook["steps"][0]["lines"] == ["12월 31일 마감", "1만 원 못 받으면 손해"]
     assert hook["chip"] == "배지 1"
-    assert script["cuts"][1]["tts_text"] == "테스트 두 번째 문장입니다. 숫자 이만 원을 확인하세요."
-    assert script["cuts"][1]["tts_hint"] == "테스트 2번째 문장입니다. 숫자 2만 원을 확인하세요."   # Whisper 힌트는 숫자 원문
-    assert hook["tts_hint"] == "12월 31일 지나면 1만 원 못 받습니다. 아직도 안 챙기셨나요?"
+    assert script["cuts"][1]["tts_text"] == "테스트 두 번째 문장에서는 숫자 이만 원을 꼭 확인하세요."
+    assert script["cuts"][1]["tts_hint"] == "테스트 2번째 문장에서는 숫자 2만 원을 꼭 확인하세요."   # Whisper 힌트는 숫자 원문
+    assert hook["tts_hint"] == "12월 31일 지나면 1만 원도 못 받으니 꼭 확인하세요."
     assert script["cuts"][1]["steps"][0]["cue"] == "테스트 두 번째"
     assert script["cuts"][1]["steps"][0]["lines"] == ["테스트 2번째 문장", "숫자 2만 원"]
     # 훅 점수는 숫자가 보이는 원문("12월 31일") 기준 그대로
-    assert script["hook_check"]["text"] == "12월 31일 지나면 1만 원 못 받습니다."
+    assert script["hook_check"]["text"] == "12월 31일 지나면 1만 원도 못 받으니 꼭 확인하세요."
     assert script["hook_check"]["verdict"] >= config.HOOK_MIN_VERDICT
 
 
 def test_validate_script_tts_hint_digits_when_llm_writes_korean_numerals():
-    # 2026-12-29 대책: LLM 이 한글 수사로 써도 코드가 숫자로 되돌린 뒤(tts_hint) 일관된 TTS 발음으로 다시 읽는다
+    # 2026-12-29 최종 합의: 한글 수사는 게이트에서 반려(아라비아 숫자만). 숫자로 쓰면 코드가 발화형을 일관되게 만든다
     raw = _raw_script(5)
     raw["cuts"][1]["tts_text"] = "마이배민에서 십육 자리 번호를 넣으면 됩니다."
     raw["cuts"][1]["steps"] = [{"lines": ["16자리 번호 입력"], "cue": "마이배민에서", "hl": []}]
     script, errors = script_gen.validate_script(raw, _fake_post())
+    assert script is None
+    assert any("한글 수사" in e and "십육" in e for e in errors)
+    raw["cuts"][1]["tts_text"] = "마이배민에서 16자리 번호를 넣어 확인하면 됩니다."
+    script, errors = script_gen.validate_script(raw, _fake_post())
     assert errors == []
-    assert script["cuts"][1]["tts_hint"] == "마이배민에서 16 자리 번호를 넣으면 됩니다."        # Whisper 힌트는 숫자
-    assert script["cuts"][1]["tts_text"] == "마이배민에서 열여섯 자리 번호를 넣으면 됩니다."   # 코드가 만든 일관된 TTS 발음
+    assert script["cuts"][1]["tts_hint"] == "마이배민에서 16자리 번호를 넣어 확인하면 됩니다."
+    assert script["cuts"][1]["tts_text"] == "마이배민에서 열여섯 자리 번호를 넣어 확인하면 됩니다."
+
+
+def test_speech_text_golden_rules_for_dates_months_and_ranges():
+    # 2026-12-29 실측 누락 규칙 보강 — 골든 규칙 고정
+    assert speech.speech_text("6월 15일") == "유월 십오일"
+    assert speech.speech_text("10월 31일") == "시월 삼십일일"
+    assert speech.speech_text("2026.12.29") == "이천이십육년 십이월 이십구일"
+    assert speech.speech_text("12/31") == "십이월 삼십일일"
+    assert speech.speech_text("5~10%") == "오 퍼센트에서 십 퍼센트"
+    assert speech.speech_text("12/31") != "십이월 31일"
+    # 방어 정규화: 기호·괄호·따옴표·단위·NFC·비가시 문자
+    out = speech.speech_text("(월세)·5~10% '2027년' 3km 5kg 100p\u200b")
+    assert "~" not in out and "/" not in out and "(" not in out and "·" not in out and "'" not in out
+    assert "킬로미터" in out and "킬로그램" in out and "포인트" in out
+    assert speech.speech_text(out) == out          # 멱등
+    assert speech.speech_lint_issues(out) == []
 
 
 def test_speech_normalizes_year_and_three_years_consistently():
@@ -394,26 +415,55 @@ def test_validate_script_rejects_malformed_hangul_numeral():
 
 
 def test_validate_script_converts_llm_hangul_numerals_to_digits():
+    # 2026-12-29 최종 합의: "삼 년간" 같은 한글 수사는 반려하고, 아라비아 숫자("3년간")면 통과
     raw = _raw_script(5)
-    raw["cuts"][1]["tts_text"] = "삼 년간 보험료를 미납하면 손실이 생깁니다."
+    raw["cuts"][1]["tts_text"] = "삼 년간 보험료를 미납하면 나중에 손해가 생길 수 있습니다."
     raw["cuts"][1]["steps"] = [{"lines": ["3년간 미납하면 손실"], "cue": "삼 년간", "hl": []}]
     script, errors = script_gen.validate_script(raw, _fake_post())
+    assert script is None
+    assert any("한글 수사" in e and "삼" in e for e in errors)
+    raw["cuts"][1]["tts_text"] = "3년간 보험료를 미납하면 나중에 손해가 생길 수 있습니다."
+    raw["cuts"][1]["steps"] = [{"lines": ["3년간 미납하면 손실"], "cue": "3년간", "hl": []}]
+    script, errors = script_gen.validate_script(raw, _fake_post())
     assert errors == []
-    assert script["cuts"][1]["tts_hint"] == "3 년간 보험료를 미납하면 손실이 생깁니다."
-    assert script["cuts"][1]["tts_text"] == "삼년간 보험료를 미납하면 손실이 생깁니다."
+    assert script["cuts"][1]["tts_hint"] == "3년간 보험료를 미납하면 나중에 손해가 생길 수 있습니다."
+    assert script["cuts"][1]["tts_text"] == "삼년간 보험료를 미납하면 나중에 손해가 생길 수 있습니다."
+
+
+def test_validate_script_tts_text_hard_rules():
+    # 1컷 1문장 · 25~50자 · 금지 문자 · 숫자 토큰 ≤3 · 쉼표 ≤1 · 문장 끝 .?!
+    def issues_of(text):
+        raw = _raw_script(5)
+        raw["cuts"][1]["tts_text"] = text
+        _, errs = script_gen.validate_script(raw, _fake_post())
+        return [e for e in errs if e.startswith("cuts[1]")]
+    assert any("1컷 1문장" in e for e in issues_of("첫 문장입니다. 둘째 문장입니다."))
+    assert any("너무 짧음" in e for e in issues_of("짧은 문장입니다."))
+    assert any("너무 김" in e for e in issues_of("가" * 51 + "."))
+    assert any("영문자" in e for e in issues_of("IRP 계좌로 100만 원을 넣으면 세액공제가 됩니다."))
+    assert any("금지 문자" in e for e in issues_of("10만 원~20만 원 사이에서 고르면 유리합니다."))
+    assert any("금지 문자" in e for e in issues_of("'생활콕'에서 확인하면 정말 편리합니다."))
+    assert any("1컷 1문장" in e for e in issues_of("정말 좋습니다! 꼭 챙기세요!"))
+    assert any("숫자 토큰" in e for e in issues_of("2027년 1월 1일부터 10% 오르는 제도입니다."))
+    assert any("쉼표" in e for e in issues_of("서울, 부산, 대구, 인천에서 신청할 수 있습니다."))
+    assert not issues_of("2027년 1월 1일부터 보험료가 오르는 제도입니다.")
 
 
 def test_validate_script_enforces_total_tts_length_limit():
-    # 2026-12-29 실사고: 376~388자 대본에서 Gemini TTS 가 중간 문단 120~140자를 빼먹음 → 전체 300자 상한 고정
+    # 2026-12-29 최종 합의: 아웃트로 57자 포함 총 300자(본문 243자) 상한 — 원문(tts_hint) 기준
     assert config.MAX_SCRIPT_TTS_CHARS == 300
-    raw = _raw_script(5)
-    # 레퍼런스 대본 총 길이 220자(본문 163 + 아웃트로 57) → 300자까지 80자를 본문 4컷에 20자씩 채운다
-    for i in range(1, 5):
-        raw["cuts"][i]["tts_text"] = raw["cuts"][i]["tts_text"] + " " + "가" * 19
+    assert config.MAX_BODY_TTS_CHARS == 243 == config.MAX_SCRIPT_TTS_CHARS - len(config.OUTRO_TTS_TEXT)
+    raw = _raw_script(6)
+    base = sum(len(c["tts_text"]) for c in raw["cuts"]) + len(config.OUTRO_TTS_TEXT)
+    assert base == 244
+    # 56자를 본문 5컷에 나눠 넣어 정확히 300자(컷당 50자 이내·1문장 유지)
+    for i, p in enumerate([11, 11, 11, 11, 12], start=1):
+        raw["cuts"][i]["tts_text"] = raw["cuts"][i]["tts_text"][:-1] + "가" * p + "."
     script, errors = script_gen.validate_script(raw, _fake_post())
-    assert errors == [] and sum(len(c["tts_text"]) for c in script["cuts"]) == 300
+    assert errors == [], errors
+    assert sum(len(c["tts_hint"]) for c in script["cuts"]) == 300
     # 한 글자만 더 넘어도 반려된다
-    raw["cuts"][4]["tts_text"] = raw["cuts"][4]["tts_text"] + "나"
+    raw["cuts"][5]["tts_text"] = raw["cuts"][5]["tts_text"][:-1] + "나."
     script2, errors2 = script_gen.validate_script(raw, _fake_post())
     assert script2 is None
     assert any("길이가 너무 김" in e and "300" in e for e in errors2)
@@ -966,6 +1016,24 @@ def test_youtube_requires_env(monkeypatch):
         youtube.get_access_token()
 
 
+def _pass_align(texts, got="ok"):
+    return {"pass": True, "similarity": 1.0, "coverage": 1.0, "precision": 1.0, "min_cut_sim": 1.0,
+            "cut_sims": [1.0] * len(texts), "nums_ok": True, "polarity_ok": True, "locked_ok": True,
+            "omitted_count": 0, "omitted_chars": 0, "omitted_rate": 0.0, "extra_count": 0,
+            "substituted_count": 0, "expected_chars": 10, "got_chars": 10,
+            "cuts": [{"found_in_transcript": True, "best_sim": 1.0} for _ in texts],
+            "pass_omission_zero": True, "pass_similarity": True, "warnings": [], "fail_reasons": [],
+            "sec_per_char": 0.2, "dur_ok": True, "tag_leak": False, "whisper_raw": got}
+
+
+def _fake_transcribe_best(align_fn=None):
+    def _tb(wav, texts, *, duration=None, locked_tokens=None, pron_map=None, log=print, **kw):
+        assert "prompt" not in kw                     # Whisper prompt 는 절대 보내지 않는다
+        al = align_fn(texts) if align_fn else _pass_align(texts)
+        return {"model": config.WHISPER_MODELS[0], "text": "ok", "words": [], "align": al}
+    return _tb
+
+
 # ---------------------------------------------------------------- 파이프라인(가짜 어댑터)
 def test_pipeline_dry_run_with_fakes(tmp_path, monkeypatch):
     _make_site(tmp_path)
@@ -981,15 +1049,7 @@ def test_pipeline_dry_run_with_fakes(tmp_path, monkeypatch):
         return {"model": config.TTS_MODELS[0], "duration": 12.0, "elapsed": 1.0}
 
     monkeypatch.setattr(pipeline.tts, "synthesize", fake_synth)
-    monkeypatch.setattr(pipeline.whisper, "transcribe_best",
-                        lambda wav, prompt="", log=print, **kw: {"model": "fake", "text": "ok", "words": []})
-    monkeypatch.setattr(pipeline.verify, "alignment_check",
-                        lambda texts, got, **kw: {"pass": True, "similarity": 1.0, "omitted_count": 0,
-                                                  "omitted_chars": 0, "omitted_rate": 0.0, "extra_count": 0,
-                                                  "substituted_count": 0, "expected_chars": 10, "got_chars": 10,
-                                                  "cuts": [{"found_in_transcript": True}] * len(texts),
-                                                  "pass_omission_zero": True, "pass_similarity": True,
-                                                  "whisper_raw": got})
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best", _fake_transcribe_best())
 
     def fake_split(wav, wres, cuts, out_dir, log=print, **kw):
         scenes = [{"id": c["id"], "tts_text": c["tts_text"], "duration": 1.0, "wav": str(Path(out_dir) / f"{c['id']}.wav"),
@@ -1019,53 +1079,62 @@ def test_pipeline_dry_run_with_fakes(tmp_path, monkeypatch):
     assert (tmp_path / "data" / "shorts" / "runs" / "2026-12-27" / "summary.json").is_file()
 
 
-def test_pipeline_retries_whisper_with_next_model_when_hint_transcript_hallucinates(tmp_path, monkeypatch):
-    # Whisper 프롬프트 힌트에 이끌린 환각(2026-12-29 실측: large-v3+힌트 → "생활정보 확인하고 전화 주세요")이면
-    # 차순위 모델(같은 힌트)로 다시 전사해 검수를 살린다. 정렬 검사 자체는 그대로 엄격하다.
-    _make_site(tmp_path)
-    script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
-    script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
-    monkeypatch.setattr(pipeline.script_gen, "generate_script",
-                        lambda post, comment_style_index=0, log=print: (script, script["_meta"]))
+def test_whisper_transcribe_best_turbo_then_v3_without_prompt(tmp_path, monkeypatch):
+    # 2026-12-29 최종 합의: prompt 없이 turbo 우선 → 게이트 탈락 시에만 v3 1회(무힌트).
+    # 두 모델은 (pass, min_cut_sim, coverage, precision) 사전식으로 고른다.
+    orig_transcribe = whisper.transcribe
+    texts = ["십이월 삼십일일 지나면 일만 원도 못 받으니 꼭 확인하세요."]
+    good = "12월 31일 지나면 1만 원도 못 받으니 꼭 확인하세요."
+    calls = []
 
-    def fake_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
-        shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
-        Path(out_wav).write_bytes(b"RIFF")
-        return {"model": config.TTS_MODELS[0], "duration": 12.0, "elapsed": 1.0}
+    def fake_transcribe(wav, *, model=config.WHISPER_MODELS[0], **kw):
+        calls.append(model)
+        assert "prompt" not in kw
+        if model == "whisper-large-v3-turbo":
+            return {"model": model, "text": "생활정보 확인하고 전화 주세요.", "words": [{"word": "x", "start": 0.0, "end": 1.0}]}
+        return {"model": model, "text": good, "words": [{"word": "x", "start": 0.0, "end": 1.0}]}
 
-    monkeypatch.setattr(pipeline.tts, "synthesize", fake_synth)
-    good = " ".join(c["tts_text"] for c in script["cuts"])
-    seen = []
+    monkeypatch.setattr(whisper, "transcribe", fake_transcribe)
+    res = whisper.transcribe_best("x.wav", texts, duration=5.0, log=lambda *a, **k: None)
+    assert calls == ["whisper-large-v3-turbo", "whisper-large-v3"]
+    assert res["model"] == "whisper-large-v3" and res["align"]["pass"] is True
+    assert res["compare"]["models"] == calls and len(res["attempts"]) == 2
 
-    def fake_whisper(wav, prompt="", models=config.WHISPER_MODELS, log=print, **kw):
-        seen.append((tuple(models), prompt))
-        if len(seen) == 1:
-            return {"model": models[0], "text": "생활정보 확인하고 전화 주세요. 감사합니다.", "words": []}
-        return {"model": models[0], "text": good, "words": []}
+    # turbo 가 처음부터 통과하면 v3 는 부르지 않는다(Whisper 호출 절약)
+    calls.clear()
 
-    monkeypatch.setattr(pipeline.whisper, "transcribe_best", fake_whisper)
+    def fake_ok(wav, *, model=config.WHISPER_MODELS[0], **kw):
+        calls.append(model)
+        return {"model": model, "text": good, "words": []}
 
-    def fake_split(wav, wres, cuts, out_dir, log=print, **kw):
-        scenes = [{"id": c["id"], "tts_text": c["tts_text"], "duration": 1.0, "wav": str(Path(out_dir) / f"{c['id']}.wav"),
-                   "steps": [{"lines": st["lines"], "cue": st["cue"], "hl": st["hl"], "start": 0.0, "end": 1.0}
-                             for st in c["steps"]]} for c in cuts]
-        rep = {"cut_checks": [{"id": c["id"], "dur_1.2x": 1.0, "tail_0.15s_rms_dbfs": -70.0,
-                               "head_0.15s_rms_dbfs": -70.0, "tail_pass": True, "head_pass": True} for c in cuts],
-               "all_pass": True, "all_tail_pass": True, "all_head_pass": True}
-        return {"atempo": 1.2, "scenes": scenes}, rep
+    monkeypatch.setattr(whisper, "transcribe", fake_ok)
+    res2 = whisper.transcribe_best("x.wav", texts, duration=5.0, log=lambda *a, **k: None)
+    assert calls == ["whisper-large-v3-turbo"] and res2["model"] == "whisper-large-v3-turbo"
 
-    monkeypatch.setattr(pipeline.verify, "split_cuts", fake_split)
-    monkeypatch.setattr(pipeline.render, "render_video",
-                        lambda script, meta, post, out_mp4, work_dir, log=print: {
-                            "mp4": str(out_mp4), "duration": 8.0, "bytes": 100, "width": 1080, "height": 1920,
-                            "frames": {}})
-    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
-                          work_root=tmp_path / "work", log=lambda *a, **k: None)
-    res = report["results"][0]
-    assert res["status"] == "rendered"
-    assert len(seen) == 2
-    assert seen[0][0] == config.WHISPER_MODELS and seen[1][0] == config.WHISPER_MODELS[1:] and seen[1][1]
-    assert res["verify"]["audio_models"]["whisper"] == config.WHISPER_MODELS[1]
+    # transcribe 요청은 prompt 필드를 절대 보내지 않는다(빈 문자열도). language=ko · temperature=0 · word 타임스탬프
+    seen = {}
+
+    class _R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"text":"ok","duration":1.0,"words":[],"segments":[]}'
+
+    def fake_urlopen(req, timeout=0):
+        seen["body"] = req.data
+        return _R()
+
+    monkeypatch.setattr(whisper, "_urlopen", fake_urlopen)
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    wpath = tmp_path / "w.wav"
+    wpath.write_bytes(b"RIFF....WAVE")
+    whisper.transcribe = orig_transcribe  # type: ignore[assignment]
+    whisper.transcribe(wpath, model="whisper-large-v3-turbo", log=lambda *a, **k: None)
+    body = seen["body"]
+    assert b'name="prompt"' not in body
+    assert b'name="language"\r\n\r\nko' in body
+    assert b'name="temperature"\r\n\r\n0' in body
+    assert b'timestamp_granularities[]' in body
+    assert config.WHISPER_MODELS == ("whisper-large-v3-turbo", "whisper-large-v3")
 
 
 def test_pipeline_no_posts(tmp_path):
@@ -1076,13 +1145,22 @@ def test_pipeline_no_posts(tmp_path):
 def test_reusable_wavs_checks_script_hash(tmp_path):
     work = tmp_path / "w"
     work.mkdir()
-    assert pipeline._reusable_wavs(work, "abc") == ([], "none")
+    txt = "문장 하나. <long pause> 문장 둘."
+    assert pipeline._reusable_wavs(work, txt) == ([], "none", {})
     (work / "full_1.0x_try1.wav").write_bytes(b"RIFF")
-    wavs, reason = pipeline._reusable_wavs(work, "abc")      # 옛 작업 폴더(해시 기록 없음) → 재사용
-    assert reason == "ok" and len(wavs) == 1
-    (work / "tts_source.json").write_text(json.dumps({"tts_hash": "abc"}), encoding="utf-8")
-    assert pipeline._reusable_wavs(work, "abc")[1] == "ok"
-    assert pipeline._reusable_wavs(work, "def") == ([], "hash_mismatch")   # 다른 대본용 오디오는 재사용 안 함
+    wavs, reason, src = pipeline._reusable_wavs(work, txt)   # 옛 작업 폴더(기록 없음) → 재사용
+    assert reason == "ok" and len(wavs) == 1 and src == {}
+    key = tts.cache_key(txt, config.TTS_MODELS[0])
+    (work / "tts_source.json").write_text(json.dumps({
+        "tts_key": key, "speech_ver": speech.SPEECH_VER, "model": config.TTS_MODELS[0],
+        "voice": config.TTS_VOICE, "pause_mode": config.TTS_PAUSE_MODE}), encoding="utf-8")
+    assert pipeline._reusable_wavs(work, txt)[1] == "ok"
+    assert pipeline._reusable_wavs(work, txt + " 바뀜.")[0] == []          # 다른 대본이면 재사용 안 함
+    # 캐시 키 = sha256(speech_text + speech_ver + model + voice + pause_mode)
+    assert tts.cache_key(txt, config.TTS_MODELS[0]) != tts.cache_key(txt, config.TTS_MODELS[1])
+    assert tts.cache_key(txt, config.TTS_MODELS[0], voice="Kore") != key
+    assert tts.cache_key(txt, config.TTS_MODELS[0]) == key
+    assert len(key) == 64
 
 
 def test_pipeline_resume_reuses_script_and_audio(tmp_path, monkeypatch):
@@ -1102,15 +1180,7 @@ def test_pipeline_resume_reuses_script_and_audio(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline.script_gen, "generate_script", boom)
     monkeypatch.setattr(pipeline.tts, "synthesize", boom)
     monkeypatch.setattr(pipeline.tts, "probe_duration", lambda p: 12.0)
-    monkeypatch.setattr(pipeline.whisper, "transcribe_best",
-                        lambda wav, prompt="", log=print, **kw: {"model": "fake", "text": "ok", "words": []})
-    monkeypatch.setattr(pipeline.verify, "alignment_check",
-                        lambda texts, got, **kw: {"pass": True, "similarity": 1.0, "coverage": 1.0, "precision": 1.0,
-                                                  "omitted_count": 0, "omitted_chars": 0, "omitted_rate": 0.0,
-                                                  "extra_count": 0, "substituted_count": 0, "expected_chars": 10,
-                                                  "got_chars": 10, "cuts": [{"found_in_transcript": True}] * len(texts),
-                                                  "pass_omission_zero": True, "pass_similarity": True,
-                                                  "whisper_raw": got})
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best", _fake_transcribe_best())
 
     def fake_split(wav, wres, cuts, out_dir, log=print, **kw):
         scenes = [{"id": c["id"], "tts_text": c["tts_text"], "duration": 1.0, "wav": str(Path(out_dir) / f"{c['id']}.wav"),
@@ -1172,8 +1242,7 @@ def test_build_tts_text_spells_numbers_for_tts():
 
 
 def test_call_tts_payload_is_single_verbatim_part_without_long_style(monkeypatch):
-    # 공식 스펙(2026-12-23): text=verbatim, 말투는 part 별 speechMetadata.style 로 짧게(기본 빈 값),
-    # systemInstruction 은 TTS 미지원 → 보내지 않는다.
+    # 2026-12-29 최종 합의: 단일 part 1회 호출 · style(speechMetadata) 없음 · systemInstruction 없음
     assert config.TTS_STYLE == ""
     text = tts.build_tts_text(["첫 문장입니다.", "둘째 문장입니다."])
     payload = tts.build_tts_payload(text)
@@ -1183,10 +1252,9 @@ def test_call_tts_payload_is_single_verbatim_part_without_long_style(monkeypatch
     assert "systemInstruction" not in payload
     assert payload["generationConfig"]["responseModalities"] == ["AUDIO"]
     assert payload["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == config.TTS_VOICE
-    # list 를 주면 part 여러 개로도 보낼 수 있다(공식 지원 형식)
-    assert len(tts.build_tts_payload(["첫 문장입니다.", "둘째 문장입니다."])["contents"][0]["parts"]) == 2
-    styled = tts.build_tts_payload("한 문장.", style="calm")
-    assert styled["contents"][0]["parts"][0]["speechMetadata"] == {"style": "calm"}
+    # 멀티 part·style 은 받지 않는다(편 내 단일 part 1회 호출 고정)
+    with pytest.raises(tts.TTSError):
+        tts.build_tts_payload(["첫 문장입니다.", "둘째 문장입니다."])  # type: ignore[arg-type]
     # call_tts 가 실제로 이 본문을 보내는지 요청 객체로 확인
     seen = {}
 
@@ -1208,12 +1276,10 @@ def test_call_tts_payload_is_single_verbatim_part_without_long_style(monkeypatch
 
 
 def test_whisper_trim_prompt_counts_utf8_bytes():
-    # Groq Whisper prompt 제한은 글자 수가 아니라 UTF-8 바이트 기준(한글 456자=1054바이트 → 400).
-    long = "가나다라마바사아자차카타" * 40
-    out = whisper.trim_prompt(long, 840)
-    assert 0 < len(out) and len(out.encode("utf-8")) <= 840
-    assert long.startswith(out)
-    assert whisper.trim_prompt("짧은 문장입니다", 840) == "짧은 문장입니다"
+    # 2026-12-29 최종 합의: Whisper prompt(대본 힌트) 완전 삭제 — trim_prompt 자체가 없다
+    assert not hasattr(whisper, "trim_prompt")
+    assert "prompt" not in whisper.transcribe.__code__.co_varnames
+    assert config.WHISPER_MODELS == ("whisper-large-v3-turbo", "whisper-large-v3")
 
 
 # ---------------------------------------------------------------- 17:15 KST 재시도 · 한도 창(quota day) · 밀린 글 이어하기
@@ -1491,8 +1557,10 @@ def test_requirements_and_workflow_install_caption_and_trim_tools():
     assert "kiwipiepy==" in req and "auto-editor==" in req
     wf = (ROOT / ".github" / "workflows" / "shorts-publish.yml").read_text(encoding="utf-8")
     assert "pip install -r requirements.txt" in wf            # Actions 러너도 두 도구를 함께 설치한다
-    assert config.SILENCE_TRIM is True and config.SILENCE_TRIM_MARGIN == "0.12sec"
-    assert "-38dB" in config.SILENCE_TRIM_EDIT
+    # 2026-12-29 최종 합의: auto-editor 선행 무음컷은 핵심 경로에서 끈다(SILENCE_TRIM=False)
+    # 옵션으로 켤 때만 -45dB/0.15sec
+    assert config.SILENCE_TRIM is False
+    assert config.SILENCE_TRIM_MARGIN == "0.15sec" and "-45dB" in config.SILENCE_TRIM_EDIT
 
 
 def test_silence_trim_missing_binary_keeps_original(tmp_path, monkeypatch):
@@ -1583,69 +1651,274 @@ def test_silence_trim_real_wav_removes_only_long_gaps(tmp_path):
     assert gaps[1] <= 0.3                                # 짧은 쉼(0.15s)은 그대로
 
 
-def test_pipeline_trims_silence_before_whisper_and_split(tmp_path, monkeypatch):
-    # 무음 컷은 Whisper 타이밍 추출 전에 적용돼 Whisper·split_cuts 모두 다듬어진 wav 를 받는다
-    _make_site(tmp_path)
-    script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
-    script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
-    monkeypatch.setattr(pipeline.script_gen, "generate_script",
-                        lambda post, comment_style_index=0, log=print: (script, script["_meta"]))
+def test_pipeline_silence_trim_off_by_default_and_optional(tmp_path, monkeypatch):
+    # 2026-12-29 최종 합의: auto-editor 선행 무음컷은 기본 꺼짐(SILENCE_TRIM=False) —
+    # 원본 TTS wav 를 그대로 Whisper·split_cuts 에 넘긴다. 옵션으로 켤 때만 트림이 적용된다.
+    assert config.SILENCE_TRIM is False
 
-    def fake_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
-        shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
-        Path(out_wav).write_bytes(b"RIFF" + b"\x00" * 64)
-        return {"model": config.TTS_MODELS[0], "duration": 12.0, "elapsed": 1.0}
+    def run_case(on: bool):
+        root = tmp_path / ("on" if on else "off")
+        _make_site(root)
+        script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
+        script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
+        monkeypatch.setattr(pipeline.script_gen, "generate_script",
+                            lambda post, comment_style_index=0, log=print: (script, script["_meta"]))
 
-    monkeypatch.setattr(pipeline.tts, "synthesize", fake_synth)
+        def fake_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+            shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
+            Path(out_wav).write_bytes(b"RIFF" + b"\x00" * 64)
+            return {"model": config.TTS_MODELS[0], "duration": 12.0, "elapsed": 1.0}
 
-    def fake_trim(wav, out_path, log=print, **kw):
-        Path(out_path).parent.mkdir(parents=True, exist_ok=True)
-        Path(out_path).write_bytes(b"TRIMMED")
-        return {"applied": True, "input": str(wav), "output": str(out_path), "before_sec": 12.0,
-                "after_sec": 9.5, "removed_sec": 2.5, "reason": "ok"}
+        monkeypatch.setattr(pipeline.tts, "synthesize", fake_synth)
+        seen: dict = {"trim": 0}
 
-    monkeypatch.setattr(pipeline.silence, "trim_silence", fake_trim)
-    seen: dict = {}
+        def fake_trim(wav, out_path, log=print, **kw):
+            seen["trim"] += 1
+            Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+            Path(out_path).write_bytes(b"TRIMMED")
+            return {"applied": True, "input": str(wav), "output": str(out_path), "before_sec": 12.0,
+                    "after_sec": 9.5, "removed_sec": 2.5, "reason": "ok"}
 
-    def fake_whisper(wav, prompt="", log=print, **kw):
-        seen.setdefault("whisper", []).append(str(wav))
-        return {"model": "fake", "text": "ok", "words": []}
+        monkeypatch.setattr(pipeline.silence, "trim_silence", fake_trim)
 
-    monkeypatch.setattr(pipeline.whisper, "transcribe_best", fake_whisper)
-    monkeypatch.setattr(pipeline.verify, "alignment_check",
-                        lambda texts, got, **kw: {"pass": True, "similarity": 1.0, "coverage": 1.0, "precision": 1.0,
-                                                  "omitted_count": 0, "omitted_chars": 0, "omitted_rate": 0.0,
-                                                  "extra_count": 0, "substituted_count": 0, "expected_chars": 10,
-                                                  "got_chars": 10, "cuts": [{"found_in_transcript": True}] * len(texts),
-                                                  "pass_omission_zero": True, "pass_similarity": True, "whisper_raw": got})
+        def fake_whisper(wav, texts, **kw):
+            seen.setdefault("whisper", []).append(str(wav))
+            return {"model": config.WHISPER_MODELS[0], "text": "ok", "words": [],
+                    "align": _pass_align(texts)}
 
-    def fake_split(wav, wres, cuts, out_dir, log=print, **kw):
-        seen["split"] = str(wav)
-        scenes = [{"id": c["id"], "tts_text": c["tts_text"], "duration": 1.0,
-                   "wav": str(Path(out_dir) / f"{c['id']}.wav"),
-                   "steps": [{"lines": st["lines"], "cue": st["cue"], "hl": st["hl"], "start": 0.0, "end": 1.0}
-                             for st in c["steps"]]} for c in cuts]
-        rep = {"cut_checks": [{"id": c["id"], "dur_1.2x": 1.0, "tail_0.15s_rms_dbfs": -70.0, "head_0.15s_rms_dbfs": -70.0,
-                               "last_30ms_speech_dbfs": -60.0, "tail_pass": True, "head_pass": True, "decay_pass": True,
-                               "pass": True} for c in cuts],
-               "all_pass": True, "all_tail_pass": True, "all_head_pass": True, "all_decay_pass": True}
-        return {"atempo": 1.2, "scenes": scenes}, rep
+        monkeypatch.setattr(pipeline.whisper, "transcribe_best", fake_whisper)
 
-    monkeypatch.setattr(pipeline.verify, "split_cuts", fake_split)
-    monkeypatch.setattr(pipeline.render, "render_video",
-                        lambda script, meta, post, out_mp4, work_dir, log=print: {
-                            "mp4": str(out_mp4), "duration": 8.0, "bytes": 100, "width": 1080, "height": 1920, "frames": {}})
+        def fake_split(wav, wres, cuts, out_dir, log=print, **kw):
+            seen["split"] = str(wav)
+            scenes = [{"id": c["id"], "tts_text": c["tts_text"], "duration": 1.0,
+                       "wav": str(Path(out_dir) / f"{c['id']}.wav"),
+                       "steps": [{"lines": st["lines"], "cue": st["cue"], "hl": st["hl"], "start": 0.0, "end": 1.0}
+                                 for st in c["steps"]]} for c in cuts]
+            rep = {"cut_checks": [{"id": c["id"], "dur_1.2x": 1.0, "tail_0.15s_rms_dbfs": -70.0, "head_0.15s_rms_dbfs": -70.0,
+                                   "last_30ms_speech_dbfs": -60.0, "tail_pass": True, "head_pass": True, "decay_pass": True,
+                                   "pass": True} for c in cuts],
+                   "all_pass": True, "all_tail_pass": True, "all_head_pass": True, "all_decay_pass": True}
+            return {"atempo": 1.2, "scenes": scenes}, rep
 
-    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
-                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+        monkeypatch.setattr(pipeline.verify, "split_cuts", fake_split)
+        monkeypatch.setattr(pipeline.render, "render_video",
+                            lambda script, meta, post, out_mp4, work_dir, log=print: {
+                                "mp4": str(out_mp4), "duration": 8.0, "bytes": 100, "width": 1080, "height": 1920, "frames": {}})
+        monkeypatch.setattr(config, "SILENCE_TRIM", on)
+        report = pipeline.run(root=root, date="2026-12-27", count=1, dry_run=True,
+                              work_root=root / "work", log=lambda *a, **k: None)
+        monkeypatch.setattr(config, "SILENCE_TRIM", False)
+        return report, seen, root
+
+    report, seen, root = run_case(False)
     assert report["status"] == "ok"
     res = report["results"][0]
-    trim = res["attempts"][0]["trim"]
-    assert trim["applied"] is True and trim["removed_sec"] == 2.5
-    trimmed_path = str(tmp_path / "work" / "2026-12-27" / "a" / "trimmed" / "full_1.0x_try1.wav")
-    assert seen["whisper"] == [trimmed_path] and seen["split"] == trimmed_path
-    assert res["verify"]["silence_trim"]["applied"] is True
-    # 트림 결과는 재사용 대조 glob(full_1.0x_try*.wav)에 걸리지 않는다
-    src = json.loads((tmp_path / "work" / "2026-12-27" / "a" / "tts_source.json").read_text(encoding="utf-8"))
-    assert pipeline._reusable_wavs(tmp_path / "work" / "2026-12-27" / "a", src["tts_hash"])[0] == [
-        tmp_path / "work" / "2026-12-27" / "a" / "full_1.0x_try1.wav"]
+    orig = str(root / "work" / "2026-12-27" / "a" / "full_1.0x_try1.wav")
+    assert seen["trim"] == 0 and seen["whisper"] == [orig] and seen["split"] == orig
+    assert res["attempts"][0].get("trim") is None and res["verify"]["silence_trim"] is None
+    src = json.loads((root / "work" / "2026-12-27" / "a" / "tts_source.json").read_text(encoding="utf-8"))
+    assert src["speech_ver"] == speech.SPEECH_VER and src["model"] == config.TTS_MODELS[0]
+    full_text = tts.build_tts_text([c["tts_text"] for c in script_gen.validate_script(_raw_script(5), _fake_post())[0]["cuts"]])
+    assert pipeline._reusable_wavs(root / "work" / "2026-12-27" / "a", full_text)[0] == [
+        root / "work" / "2026-12-27" / "a" / "full_1.0x_try1.wav"]
+
+    # 옵션으로 켜면(True) 예전처럼 Whisper·split_cuts 전에 트림된다 — 경로만 검증하는 배선 테스트
+    report_on, seen_on, root_on = run_case(True)
+    assert report_on["status"] == "ok" and seen_on["trim"] == 1
+    trimmed_path = str(root_on / "work" / "2026-12-27" / "a" / "trimmed" / "full_1.0x_try1.wav")
+    assert seen_on["whisper"] == [trimmed_path] and seen_on["split"] == trimmed_path
+    assert report_on["results"][0]["verify"]["silence_trim"]["applied"] is True
+
+
+# ---------------------------------------------------------------- 2026-12-29 TTS·검수 95%+ 최종 합의 회귀 테스트
+def test_stored_nohint_transcripts_11_of_11_pass():
+    # 저장된 무힌트 전사 11건(2026-12-29 whisper_diag.json)을 새 verify.alignment_check 로 재실행 → 11/11 PASS 유지
+    fx_path = Path(__file__).resolve().parent / "fixtures" / "tts_redesign_stored_transcripts.json"
+    data = json.loads(fx_path.read_text(encoding="utf-8"))
+    assert len(data) == 11
+    passed = 0
+    for key, item in data.items():
+        r = verify.alignment_check(item["tts_texts"], item["text"], duration=item["duration"])
+        assert r["pass"] is True, (key, r["fail_reasons"], r["coverage"], r["precision"], r["min_cut_sim"])
+        assert r["min_cut_sim"] >= 0.90 and r["coverage"] >= 0.97 and r["precision"] >= 0.85
+        assert r["omitted_rate"] <= 0.01 and r["sec_per_char"] is not None and 0.13 <= r["sec_per_char"] <= 0.30
+        passed += 1
+    assert passed == 11
+    # v3 강제 폴백(같은 라벨의 v3 전사)도 판정 일관 — v3 표본 모두 PASS
+    v3 = [v for k, v in data.items() if "|whisper-large-v3|" in k]
+    assert len(v3) >= 4
+    for item in v3:
+        assert verify.alignment_check(item["tts_texts"], item["text"], duration=item["duration"])["pass"] is True
+    # 같은 라벨의 turbo↔v3 판정이 서로 일치한다
+    by_label: dict = {}
+    for k, v in data.items():
+        by_label.setdefault(v["label"], {})[v["model"]] = v
+    for label, m in by_label.items():
+        if len(m) == 2:
+            a = verify.alignment_check(m["whisper-large-v3-turbo"]["tts_texts"], m["whisper-large-v3-turbo"]["text"],
+                                       duration=m["whisper-large-v3-turbo"]["duration"])
+            b = verify.alignment_check(m["whisper-large-v3"]["tts_texts"], m["whisper-large-v3"]["text"],
+                                       duration=m["whisper-large-v3"]["duration"])
+            assert a["pass"] is True and b["pass"] is True, label
+
+
+def test_gate_synthetic_fixtures_no_false_positive_and_fail_cases():
+    # ① 오탐 0 — 숫자·날짜·달·'안내/안전'은 극성어 '안'으로 잡지 않는다
+    raw = ["1,485,000원을 넣으면 2.5% 세액공제를 받습니다.", "2026.12.29부터 6월 15일과 10월 31일 안내가 있습니다."]
+    spoken = [speech.speech_text(t) for t in raw]
+    chk = verify.alignment_check(spoken, " ".join(speech.speech_text(t) for t in raw), duration=len(" ".join(spoken)) * 0.2)
+    assert chk["polarity_ok"] is True and chk["expected_polarity"] == [] and chk["pass"] is True
+    # 어절 경계 극성어 — '안내·안전'은 없다고 보고, '안'·'못'·'이상'은 잡는다
+    assert verify.polarity_tokens("안내와 안전을 확인하고 안 챙기면 손해입니다") == ["안"]
+    assert verify.polarity_tokens("3년 이상 밀리면 못 받고 없어집니다") == ["이상", "못", "없"]
+    assert verify.polarity_tokens("정말 이상한 일입니다") == []
+    # ② 극성어 1자 변조(이상→이하)는 유사도와 무관하게 즉시 FAIL
+    a = ["3년 이상 밀리면 나중에 받는 연금액이 깎입니다."]
+    flip = verify.alignment_check(a, "3년 이하 밀리면 나중에 받는 연금액이 깎입니다.", duration=5.0)
+    assert flip["polarity_ok"] is False and flip["pass"] is False and "polarity" in flip["fail_reasons"]
+    # ③ 숫자 변조(119→191) 즉시 FAIL
+    b = ["밀린 보험료는 최대 119개월까지 추가 납부 가능합니다."]
+    num = verify.alignment_check(b, "밀린 보험료는 최대 191개월까지 추가 납부 가능합니다.", duration=5.0)
+    assert num["nums_ok"] is False and num["pass"] is False and "numbers" in num["fail_reasons"]
+    # ④ <long pause> 태그 낭독 흔적('롱포즈'/'long pause') 즉시 FAIL
+    for leak in ("밀린 보험료는 최대 백십구 개월까지 롱포즈 추가 납부 가능합니다.",
+                 "밀린 보험료는 최대 백십구 개월까지 long pause 추가 납부 가능합니다."):
+        t = verify.alignment_check(b, leak, duration=5.0)
+        assert t["tag_leak"] is True and t["pass"] is False and "tag_leak" in t["fail_reasons"]
+    # ⑤ 고유명사·약어 locked_tokens exact(pron_map 역매핑 허용)
+    c = ["통영시 지원금은 아이알피 계좌로 받습니다."]
+    ok = verify.alignment_check(c, "통영시 지원금은 아이알피 계좌로 받습니다.", duration=4.0,
+                                locked_tokens=["통영시", "IRP"], pron_map={"IRP": "아이알피"})
+    assert ok["locked_ok"] is True and ok["pass"] is True
+    bad = verify.alignment_check(c, "통양시 지원금은 아이알피 계좌로 받습니다.", duration=4.0,
+                                 locked_tokens=["통영시", "IRP"], pron_map={"IRP": "아이알피"})
+    assert bad["locked_ok"] is False and bad["pass"] is False and "locked" in bad["fail_reasons"]
+    # ⑥ 말속도 0.13~0.30초/정규화글자(1.0x WAV duration) 벗어나면 FAIL
+    fast = verify.alignment_check(c, "통영시 지원금은 아이알피 계좌로 받습니다.", duration=0.5)
+    slow = verify.alignment_check(c, "통영시 지원금은 아이알피 계좌로 받습니다.", duration=20.0)
+    assert fast["dur_ok"] is False and fast["pass"] is False and slow["dur_ok"] is False
+    # ⑦ 1글자 비핵심 치환은 컷 0.90~0.93 이면 통과·WARN (컷별 best-window)
+    base1 = "환급 신청은 홈택스에서 하루면 끝나니 미리 준비하시면 좋습니다."
+    base2 = "기간이 지나면 추가 접수가 어려우니 서둘러 신청하시기 바랍니다."
+    d = ["전기요금을 아끼는 세 가지 방법", base1, base2]
+    near = verify.alignment_check(d, " ".join(["전기요금을 아끼가 세 가지 방법", base1, base2]), duration=15.0)
+    assert 0.90 <= near["min_cut_sim"] < 0.93 and near["pass"] is True and near["warnings"]
+
+
+def test_tts_preflight_lint_hard_checks():
+    script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
+    assert tts.preflight_lint(script["cuts"]) == []
+    # 발화형에 영문자·숫자·금지 기호가 남으면 0원 린트에서 반려
+    cuts = [dict(c) for c in script["cuts"]]
+    cuts[0]["tts_text"] = cuts[0]["tts_text"].replace("십이월", "12월")
+    assert any("숫자 잔존" in e for e in tts.preflight_lint(cuts))
+    cuts2 = [dict(c) for c in script["cuts"]]
+    cuts2[0]["tts_text"] = "IRP 계좌로 십만 원을 넣으면 세액공제가 됩니다."
+    assert any("영문자" in e for e in tts.preflight_lint(cuts2))
+    cuts3 = [dict(c) for c in script["cuts"]]
+    cuts3[0]["tts_hint"] = "짧음."
+    assert any("길이" in e for e in tts.preflight_lint(cuts3))
+    cuts4 = [dict(c) for c in script["cuts"]]
+    cuts4[1]["tts_hint"] = "1 2 3 4 숫자가 네 개나 들어간 문장입니다."
+    assert any("숫자 토큰" in e for e in tts.preflight_lint(cuts4))
+    # 총 길이 상한(300자)
+    cuts5 = [dict(c) for c in script["cuts"]]
+    cuts5[-1] = dict(cuts5[-1], tts_hint=cuts5[-1]["tts_hint"] + "가" * 100)
+    assert any("전체 발화 길이" in e for e in tts.preflight_lint(cuts5))
+    # <long pause> 결합 전 실행 — build_tts_text 결과에는 태그가 들어가지만 린트는 컷별 발화문만 본다
+    assert "<long pause>" in tts.build_tts_text([c["tts_text"] for c in script["cuts"]])
+
+
+def test_script_prompt_contains_required_tts_rules():
+    prompt = script_gen.build_prompt(_fake_post())
+    assert "[TTS 대본 필수 규칙]" in prompt
+    for line in (
+        "1) 본문 5~6컷, 각 컷은 1문장만. 컷당 25~45자(최대 50자). 아웃트로(57자) 포함 전체 300자 이내.",
+        "2) 금액·날짜·비율·측정·법적 수치만 아라비아 숫자로 쓰고 %·℃ 기호는 그대로 둔다.",
+        "3) 컷당 숫자 토큰은 2개 이하(3개 초과 금지), 쉼표는 1개 이하.",
+        "4) 금지 문자: 영문자, 괄호()[]{} , 모든 따옴표, ~ · → / ! (문장 끝 제외), 이모지, 마크다운, <태그>.",
+        "5) 문장은 반드시 마침표(.)로 끝낸다.",
+    ):
+        assert line in prompt
+    assert "IRP→아이알피" in prompt
+    assert config.MIN_TTS_TEXT_CHARS == 25 and config.MAX_TTS_TEXT_CHARS == 50
+    assert config.MAX_NUMBER_TOKENS_PER_CUT == 3 and config.MAX_COMMAS_PER_CUT == 1
+
+
+def _write_tone_wav_freq(path: Path, segments: list[tuple[float, float, float, float]], total: float, sr: int = 24000):
+    x = np.zeros(int(total * sr), dtype=np.float32)
+    for start, end, amp, freq in segments:
+        n = int((end - start) * sr)
+        t = np.arange(n) / sr
+        x[int(start * sr):int(start * sr) + n] = amp * np.sin(2 * np.pi * freq * t)
+    pcm = np.clip(np.round(x * 32767), -32767, 32767).astype(np.int16)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg 없음")
+def test_split_cuts_extends_last_cut_tail_backwards_only(tmp_path):
+    # 2026-12-29: tail_clip FAIL 이면 끝점을 뒤쪽으로만 0~+0.18초 연장해 재검사 → 통과해야 한다
+    wav = tmp_path / "full.wav"
+    _write_tone_wav(wav, [(0.0, 0.30, 0.3), (0.80, 1.60, 0.3)], total=1.90)
+    whisper = {"model": "fake", "text": "가나다라 마바사아", "words": [
+        {"word": "가나다라", "start": 0.02, "end": 0.28},
+        {"word": "마바사아", "start": 0.82, "end": 1.08}]}
+    _meta, report = verify.split_cuts(wav, whisper, _two_cuts(), tmp_path / "audio", log=lambda *a, **k: None)
+    c0, c1 = report["cut_checks"]
+    assert c0["pass"] is True
+    assert c1["pass"] is True and c1["decay_pass"] is True and c1["decay_grade"] in ("pass", "warn")
+    assert 0.0 < c1["tail_extended_sec"] <= config.TAIL_EXTEND_MAX_SEC + 1e-6
+    assert c1["offset_1.0x"] + c1["tail_kept_1.0x"] <= 1.90
+    assert report["all_pass"] is True
+    # 다음 컷 첫 단어 시작 -0.03초 클램프 상수와 ±0.6초 경계 탐색 기본값
+    assert config.TAIL_NEXT_CLAMP_SEC == 0.03 and config.BOUNDARY_SEARCH_SEC == 0.6
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg 없음")
+def test_splice_cut_rms_match_and_crossfade(tmp_path):
+    # 단일 컷 재합성 스플라이스: RMS ±1.5dB 매칭 · 15~30ms 코사인 크로스페이드
+    full = tmp_path / "full.wav"
+    _write_tone_wav_freq(full, [(0.0, 0.30, 0.3, 440.0), (0.80, 1.10, 0.2, 330.0)], total=1.80)
+    cut_wav = tmp_path / "cut.wav"
+    _write_tone_wav_freq(cut_wav, [(0.10, 0.40, 0.02, 330.0)], total=0.60)   # 훨씬 작은 레벨로 재합성됨
+    spans = [{"index": 0, "start": 0.02, "end": 0.28}, {"index": 1, "start": 0.82, "end": 1.08}]
+    out = tmp_path / "spliced.wav"
+    info = verify.splice_cut(full, cut_wav, 1, spans, out, log=lambda *a, **k: None)
+    assert out.is_file() and info["rms_ok"] is True and abs(info["rms_diff_db"]) <= config.SPLICE_RMS_TOL_DB
+    assert 15 <= info["crossfade_ms"] <= 30
+    assert abs(info["rms_after_db"] - info["rms_orig_db"]) <= 1.5
+    # 교체 후 슬롯 안 발화 RMS 가 원본 수준으로 맞춰졌는지 실제 파형으로 확인
+    x = verify.decode_mono(out, config.FS)
+    orig = verify.decode_mono(full, config.FS)
+    assert len(x) > int(0.55 * config.FS)
+    seg_db = verify._active_rms_db(x[int(0.55 * config.FS):int(1.05 * config.FS)], config.FS)
+    orig_db = verify._active_rms_db(orig[int(0.80 * config.FS):int(1.10 * config.FS)], config.FS)
+    assert abs(seg_db - orig_db) <= 1.5
+    # 크로스페이드 구간에 큰 클릭(샘플 점프)이 없다
+    joint = int(info["slot"][0] * config.FS)
+    diffs = np.abs(np.diff(x[max(0, joint - 2000): joint + 2000]))
+    assert float(diffs.max()) < 0.1
+
+
+def test_render_timeline_plan_pads_video_and_audio_together():
+    # 패딩 전 A/V≤0.05s · MP4 끝 0.2초 무음 패딩은 영상(nframes/FPS)·오디오(total)를 함께 연장
+    assert config.END_PAD_SEC == 0.2 and config.AV_MAX_DIFF_SEC == 0.05
+    meta = {"scenes": [
+        {"id": "s1_hook", "tts_text": "a", "duration": 2.13, "steps": [{"start": 0.0, "end": 2.13, "lines": ["a"], "cue": "", "hl": []}]},
+        {"id": "s2", "tts_text": "b", "duration": 3.47, "steps": [{"start": 0.0, "end": 3.47, "lines": ["b"], "cue": "", "hl": []}]},
+    ]}
+    plan = render.timeline_plan(meta)
+    tl, pre, total = plan["timeline"], plan["duration_prepad"], plan["total"]
+    assert total == round(pre + 0.2, 3)
+    assert plan["av_diff_pre"] <= 0.05 and plan["av_diff_post"] <= 0.05
+    # 영상 길이(nframes/FPS)와 오디오 길이(total) 차이(패딩 후) ≤0.05s
+    assert abs(plan["nframes"] / config.FPS - total) <= 0.05
+    # 자막 시각은 ffprobe 실측 duration 누적
+    assert tl[0]["start"] == config.LEAD
+    assert abs(tl[1]["start"] - (config.LEAD + 2.13 + config.GAP)) < 1e-6
+    assert pre == round(config.LEAD + 2.13 + config.GAP + 3.47 + config.TAIL, 3)
+    assert tl[1]["end"] + config.TAIL + config.END_PAD_SEC == total

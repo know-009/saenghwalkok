@@ -19,7 +19,11 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from decimal import Decimal
+
+# 2026-12-29 최종 합의 버전 — TTS 캐시 키에 포함한다.
+SPEECH_VER = "2026-12-29.2"
 
 _SINO_DIGITS = ("영", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구")
 _BIG_UNITS = ("", "만", "억", "조")
@@ -202,15 +206,122 @@ def _replace_number(match: re.Match) -> str:
     spoken, kind, spaced = _UNIT_LOOKUP[unit]
     if kind == "native" and not mult and not frac:
         word = native_korean(int(int_s.replace(",", "")))
+    # 2026-12-29 실측: 6월→유월, 10월→시월 (그 밖의 달은 한자어 수사 그대로)
+    if unit == "월" and not mult and not frac:
+        n = int(int_s.replace(",", ""))
+        if n == 6:
+            word = "유"
+        elif n == 10:
+            word = "시"
     return word + (" " if spaced else "") + spoken
 
 
+# ---------------------------------------------------------------- 방어 정규화(발화형 변환 전처리)
+# 2026-12-29 최종 합의: `~`→에서, `·`→공백, `/`→ 또는·당, 괄호·따옴표·<태그> 제거, 단위 확장,
+# 날짜(2026.12.29·12/31)·범위(5~10%)·NFC·비가시 문자 제거·중복 공백 정리.
+_INVISIBLE_RE = re.compile(r"[\u200b\u200c\u200d\u200e\u200f\ufeff\u00ad]")
+_TAG_RE = re.compile(r"<[^>]*>")
+_QUOTE_RE = re.compile(r"['\"\u2018\u2019\u201c\u201d\u300c\u300d\u300e\u300f]")
+_BRACKET_RE = re.compile(r"[\(\)\[\]\{\}]", re.UNICODE)
+_ISO_DATE_RE = re.compile(r"(?<!\d)(\d{4})\s*[./]\s*(\d{1,2})\s*[./]\s*(\d{1,2})(?!\d)")
+_YMD_SLASH_RE = re.compile(r"(?<![\d/])(\d{4})/(\d{1,2})/(\d{1,2})(?!\d)")
+_MD_SLASH_RE = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
+_RANGE_RE = re.compile(
+    r"(?<![\d,])(?P<a>\d[\d,]*(?:\.\d+)?)\s*(?P<am>(?:천|백|십|만|억)*)\s*[~\uff5e]\s*"
+    r"(?P<b>\d[\d,]*(?:\.\d+)?)\s*(?P<bm>(?:천|백|십|만|억)*)\s*(?P<unit>" + _UNIT_ALT + r")"
+)
+_SLASH_PER_RE = re.compile(r"/\s*(?=월|일|시간|개|명|인|회|년|주일)")
+_UNIT_EXPANSIONS = (
+    ("㎡", "제곱미터"),
+    ("㎥", "세제곱미터"),
+    ("°C", "도"),
+    ("\u2103", "도"),
+)
+_KM_RE = re.compile(r"(?<![A-Za-z])km(?![A-Za-z])")
+_KG_RE = re.compile(r"(?<![A-Za-z])kg(?![A-Za-z])")
+_P_RE = re.compile(r"(\d)\s*p(?![A-Za-z0-9])")
+
+
+def _range_to_korean(m: re.Match) -> str:
+    """5~10% → 5 %에서 10 % (이어서 speech_text 가 오 퍼센트에서 십 퍼센트로 읽는다)."""
+    a, am = m.group("a"), m.group("am") or ""
+    b, bm = m.group("b"), m.group("bm") or ""
+    unit = m.group("unit")
+    if not am and bm:
+        am = bm
+    return f"{a}{am} {unit}에서 {b}{bm} {unit}"
+
+
+def _normalize_surface(text: str) -> str:
+    """speech_text 전처리 — 인코딩·태그·괄호·따옴표·단위·날짜·범위·기호 방어 정규화."""
+    s = unicodedata.normalize("NFC", str(text or ""))
+    s = _INVISIBLE_RE.sub("", s)
+    s = _TAG_RE.sub(" ", s)
+    s = _QUOTE_RE.sub("", s)
+    s = _BRACKET_RE.sub(" ", s)
+    for k, v in _UNIT_EXPANSIONS:
+        s = s.replace(k, v)
+    s = _KM_RE.sub("킬로미터", s)
+    s = _KG_RE.sub("킬로그램", s)
+    s = _P_RE.sub(r"\1 포인트", s)
+    s = _YMD_SLASH_RE.sub(r"\1년 \2월 \3일", s)
+    s = _ISO_DATE_RE.sub(r"\1년 \2월 \3일", s)
+    s = _MD_SLASH_RE.sub(r"\1월 \2일", s)
+    s = _RANGE_RE.sub(_range_to_korean, s)
+    s = s.replace("~", "에서").replace("\uff5e", "에서")
+    s = s.replace("·", " ").replace("\u2027", " ")
+    s = _SLASH_PER_RE.sub(" 당 ", s)
+    s = s.replace("/", " 또는 ")
+    s = re.sub(r"[ \t]+", " ", s)
+    return s.strip()
+
+
 def speech_text(text: str) -> str:
-    """아라비아 숫자를 TTS 발음용 한국어 수사 띄어 읽기로 바꾼다(멱등)."""
-    s = str(text or "")
-    if not s or not re.search(r"\d", s):
+    """아라비아 숫자를 TTS 발음용 한국어 수사 띄어 읽기로 바꾼다(멱등).
+
+    2026-12-29 보강: 6월→유월·10월→시월, 2026.12.29→이천이십육년 십이월 이십구일,
+    12/31→십이월 삼십일일, 5~10%→오 퍼센트에서 십 퍼센트. 방어 기호 정리도 함께 한다.
+    """
+    s = _normalize_surface(text)
+    if not s:
         return s
-    return _NUMBER_EXPR.sub(_replace_number, s)
+    out = _NUMBER_EXPR.sub(_replace_number, s) if re.search(r"\d", s) else s
+    return re.sub(r"[ \t]+", " ", out).strip()
+
+
+# ---------------------------------------------------------------- TTS 직전 하드 린트(발화형 기준)
+_LATIN_RE = re.compile(r"[A-Za-z]")
+_SPEECH_FORBIDDEN_RE = re.compile(r"[~·\u2027→/()\[\]{}\"'\u2018\u2019\u201c\u201d\u300c\u300d\u300e\u300f<>%\u2103℃]")
+_EMOJI_RE = re.compile(
+    "["
+    "\U0001F000-\U0001FAFF"
+    "\U00002600-\U000027BF"
+    "\U0001F1E6-\U0001F1FF"
+    "\uFE0F\u20E3"
+    "]"
+)
+_MARKDOWN_RE = re.compile(r"(\*\*|__|```|`|~~|\[.*?\]\(.*?\))")
+
+
+def speech_lint_issues(spoken: str) -> list[str]:
+    """발화형(speech_text 결과) 하드 린트 — 영문자·금지 기호·숫자 잔존·이모지·마크다운·<태그>."""
+    s = str(spoken or "")
+    issues: list[str] = []
+    if not s.strip():
+        return ["발화문이 비어 있음"]
+    if _LATIN_RE.search(s):
+        issues.append(f"영문자 잔존({''.join(sorted(set(_LATIN_RE.findall(s))))}) — 영문 약어는 한글 발음으로 쓰세요(IRP→아이알피)")
+    if _SPEECH_FORBIDDEN_RE.search(s):
+        issues.append(f"금지 기호 잔존({''.join(sorted(set(_SPEECH_FORBIDDEN_RE.findall(s))))})")
+    if re.search(r"\d", s):
+        issues.append(f"숫자 잔존({''.join(re.findall(r'\d+(?:\.\d+)?', s))[:20]}) — 발화형 변환 후 숫자가 남으면 안 됩니다")
+    if _EMOJI_RE.search(s):
+        issues.append("이모지 잔존")
+    if _MARKDOWN_RE.search(s):
+        issues.append("마크다운 기호 잔존")
+    if _TAG_RE.search(s):
+        issues.append("<태그> 잔존")
+    return issues
 
 
 # ---------------------------------------------------------------- 검수 비교용 숫자 정규화
@@ -485,35 +596,101 @@ def canonical_numbers(text: str) -> str:
 
 
 def hangul_numeral_issues(text: str) -> list[str]:
-    """LLM 이 숫자 대신 쓴 한글 수사 중 코드가 숫자로 안전하게 못 바꾸는 '엉터리 수사'를 찾는다.
+    """LLM 이 숫자 대신 쓴 한글 수사를 찾는다(2026-12-29: 한글 수사 자체를 게이트에서 반려).
 
-    예: "이십이십칠년"(2027년을 잘못 적음 — 그대로 두면 47년으로 읽혀 Whisper 검수와 어긋난다).
-    유효한 한글 수사("삼 년간", "일월 십오일")는 hangul_to_digits 가 숫자로 되돌리므로 문제 삼지 않는다.
+    - 금액·날짜·비율·측정·법적 수치는 아라비아 숫자로만 쓴다: "삼 년간"·"십 퍼센트"·"열여섯 자리"·
+      "이천이십칠년" → 반려.
+    - 관용 수량사(한/두/세/네/첫/한두/두어/몇 + 단위)는 한글 허용("한 명", "두 가지", "첫째").
+    - "일을 하다"·"오는"·"이 문장은"·"사랑과 사회"처럼 수사 글자+조사/일반 낱말은 오탐하지 않는다.
     """
     s = str(text or "")
     issues: list[str] = []
     if not s or not re.search(r"[가-힣]", s):
         return issues
-    for m in _HANGUL_RUN.finditer(s):
+    runs = list(_HANGUL_RUN.finditer(s))
+    for idx, m in enumerate(runs):
         run = m.group(0)
-        if run in _NON_NUMERAL_WORDS or _canon_hangul_run(run) != run:
+        if run in _NON_NUMERAL_WORDS or run in _ALLOWED_QUANTIFIER_RUNS:
             continue
-        sm = _SINO_RUN_RE.match(run)
-        if not sm:
+        before = s[:m.start()].rstrip()
+        if before and before[-1].isdigit():
+            # 아라비아 숫자 뒤에 붙은 단위·배수("1만 원"의 '만', "3년간"의 '년간')는 수사가 아니다
             continue
-        prefix, rest = sm.group(0), run[len(sm.group(0)):]
-        if len(prefix) < 2:
+        next_run = runs[idx + 1].group(0) if idx + 1 < len(runs) else ""
+        # ① 기존: 해석 불가한 엉터리 한글 수사("이십이십칠년")
+        if _canon_hangul_run(run) == run:
+            sm = _SINO_RUN_RE.match(run)
+            if sm:
+                prefix, rest = sm.group(0), run[len(sm.group(0)):]
+                if len(prefix) >= 2 and ((rest and any(rest.startswith(uw) for uw in _UNIT_WORDS))
+                                         or (not rest and len(run) >= 3)):
+                    issues.append(_numeral_msg(run))
             continue
-        # 단위가 붙은 수사("이십이십칠년")이거나 낱말 전체가 수사 글자인데 해석 불가("이십이십칠")일 때만 잡는다.
-        # "일일부터"·"일일이"처럼 조사가 붙은 것은 양쪽 정규화가 같아지므로 건드리지 않는다.
-        if rest:
-            if not any(rest.startswith(uw) for uw in _UNIT_WORDS):
-                continue
-        elif len(run) < 3:
-            continue
-        issues.append(
-            f"한글 수사 '{run}' — 숫자는 아라비아 숫자 그대로 쓰세요(예: 2027년 1월 1일, 10%, 3년간). "
-            "잘못된 한글 수사는 TTS·Whisper 검수에서 다른 숫자로 읽혀 불일치가 납니다"
-        )
+        # ② 유효한 한글 수사 — 관용 수량사가 아니면 금지
+        if _is_hangul_numeral_use(run, next_run):
+            issues.append(_numeral_msg(run))
     return issues
+
+
+def _numeral_msg(run: str) -> str:
+    return (f"한글 수사 '{run}' — 숫자는 아라비아 숫자 그대로 쓰세요(예: 2027년 1월 1일, 10%, 3년간). "
+            "잘못된 한글 수사는 TTS·Whisper 검수에서 다른 숫자로 읽혀 불일치가 납니다")
+
+
+# 관용 수량사(한 명·두 가지·세 개·첫째·한두 번·두어 개·몇 명) — 한글 허용
+_ALLOWED_QUANTIFIER_RUNS = frozenset(("한", "두", "세", "네", "첫", "첫째", "첫번째", "한두", "두어", "몇",
+                                      "한번", "두번", "세번", "네번"))
+
+
+def _numeral_kind(run: str) -> str | None:
+    """낱말 전체가 수사면 'sino'/'native'."""
+    if _sino_value(run) is not None:
+        return "sino"
+    if _native_value(run) is not None:
+        return "native"
+    return None
+
+
+def _is_hangul_numeral_use(run: str, next_run: str = "") -> bool:
+    """한글 낱말이 '숫자 수사'로 쓰였는지 판단한다(일반 낱말 오탐 방지).
+
+    - 두 글자 이상의 수사(십육·이천이십칠·열여섯·백사십팔만…)는 그 자체로 수사 사용으로 본다.
+    - 한 글자 한자어 수사(일·이·삼·사·오·육·칠·팔·구·십·백·천·만·억)는 단위·수 단위가 붙었을 때만
+      (붙여 쓴 "삼년간" 또는 다음 어절이 단위로 시작하는 "삼 년간") 수사 사용으로 본다.
+    - 한 글자 고유어 수사(한·두·세·네)는 관용 수량사로 허용한다.
+    """
+    # 붙여 쓴 꼴: prefix(수사) + rest(단위/조사)
+    for cut in range(len(run) - 1, 0, -1):
+        prefix, rest = run[:cut], run[cut:]
+        kind = _numeral_kind(prefix)
+        if kind is None or not _suffix_ok(rest):
+            continue
+        if kind == "native" and prefix in ("한", "두", "세", "네"):
+            continue
+        # rest 가 조사뿐(단위 없음)이고 prefix 가 한 글자 한자어 숫자면 일반 낱말 가능성(일을·오는·이를)
+        if len(prefix) == 1 and prefix in _SINO_DIGIT and not _starts_with_unit(rest):
+            continue
+        # 붙여 쓴 한 글자 한자어 수사(사회·이번·사주·이월·오후·구조 처럼 일반 낱말과 겹치는 꼴)는
+        # 삼·육·칠·팔·십·백·천만 수사로 본다(보수적).
+        if len(prefix) == 1 and prefix in _SINO_DIGIT and prefix not in ("삼", "육", "칠", "팔", "십", "백", "천"):
+            continue
+        if len(prefix) == 1 and kind == "native" and not _starts_with_unit(rest):
+            continue
+        if len(prefix) == 1 and prefix in ("만", "억", "조") and not _starts_with_unit(rest):
+            continue
+        return True
+    # 낱말 전체가 수사(띄어 쓴 "삼 년간"·"십 퍼센트"·"열여섯 자리")
+    kind = _numeral_kind(run)
+    if kind is not None:
+        if len(run) >= 2:
+            return True
+        if kind == "native" and run in ("한", "두", "세", "네", "첫"):
+            return False
+        if next_run and _starts_with_unit(next_run):
+            return True
+    return False
+
+
+def _starts_with_unit(token: str) -> bool:
+    return any(token.startswith(uw) for uw in _UNIT_WORDS)
 

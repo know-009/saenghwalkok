@@ -223,15 +223,16 @@ SHORT_DATE, SHORT_SLUG = "2026-12-29", "demo-short"
 
 
 def _short_raw_script() -> dict:
+    # 2026-12-29 TTS 대본 규칙: 1컷 1문장 · 컷당 25~50자 · 아라비아 숫자만
     cuts = [{
-        "tts_text": "12월 31일 지나면 1만 원 못 받습니다. 아직도 안 챙기셨나요?",
+        "tts_text": "12월 31일 지나면 1만 원도 못 받으니 꼭 확인하세요.",
         "steps": [{"lines": ["12월 31일 마감", "1만 원 못 받으면 손해"], "cue": "12월 31일", "hl": ["1만 원"]}],
         "chip": "마감 임박", "chip_color": "red", "image": "cover",
     }]
     for _ in range(1, 5):
         cuts.append({
-            "tts_text": "고향사랑기부제는 10만 원을 내면 13만 원 혜택을 받습니다. 확인하세요.",
-            "steps": [{"lines": ["10만 원 내면", "13만 원 돌려받아요"], "cue": "고향사랑기부제는", "hl": ["13만 원"]}],
+            "tts_text": "고향사랑기부제로 10만 원을 내면 13만 원을 돌려받을 수 있습니다.",
+            "steps": [{"lines": ["10만 원 내면", "13만 원 돌려받아요"], "cue": "고향사랑기부제로", "hl": ["13만 원"]}],
             "chip": "혜택 확인", "chip_color": "blue", "image": "photo-1",
         })
     return {
@@ -539,7 +540,7 @@ def test_short_gate_rejects_invented_number(tmp_path):
     ref = next(r for r in shorts_sector.list_items(repo) if r["slug"] == SHORT_SLUG)
     item = shorts_sector.load_item(repo, ref)
     raw = _short_raw_script()
-    raw["cuts"][2]["tts_text"] = "고향사랑기부제는 99만 원을 내면 13만 원 혜택을 받습니다. 확인하세요."
+    raw["cuts"][2]["tts_text"] = "고향사랑기부제는 99만 원을 내면 13만 원 혜택을 받으니 꼭 확인하세요."
     raw["cuts"][2]["steps"][0]["lines"] = ["99만 원 내면", "13만 원 돌려받아요"]
     cand = shorts_sector.parse_candidate(json.dumps(raw, ensure_ascii=False), item)
     v = shorts_sector.gate(cand, item)
@@ -556,24 +557,26 @@ def test_short_gate_enforces_300_limit_and_hangul_numeral_rules(tmp_path):
     ref = next(r for r in shorts_sector.list_items(repo) if r["slug"] == SHORT_SLUG)
     item = shorts_sector.load_item(repo, ref)
 
-    # ① 300자 상한 — 기준 대본 255자에 두 컷을 이어 붙여 301자로 만들면 validate_script·gate 가 반려
+    # ① 300자 상한 — 기준 대본(241자)의 모든 컷을 50자까지 늘려 아웃트로 포함 300자를 넘기면 validate_script·gate 가 반려
     raw = _short_raw_script()
-    pad = " 추가로 더 확인해야 할 내용이 있습니다."
-    raw["cuts"][1]["tts_text"] += pad
-    raw["cuts"][2]["tts_text"] += pad
+    for c in raw["cuts"]:
+        c["tts_text"] = c["tts_text"][:-1] + "가" * (50 - len(c["tts_text"])) + "."
     over = shorts_sector.parse_candidate(json.dumps(raw, ensure_ascii=False), item)
     assert over["_valid"] is False
     v = shorts_sector.gate(over, item)
     assert any(str(shorts_config.MAX_SCRIPT_TTS_CHARS) in x and "길이가 너무 김" in x for x in v)
 
-    # ② 게이트 함수 자체도 300자 넘는 검증된 대본을 한 번 더 막는다(outro 포함 합계)
+    # ② 게이트 함수 자체도 300자 넘는 검증된 대본을 한 번 더 막는다(outro 포함 합계 — 원문 tts_hint 기준)
     ok = shorts_sector.parse_candidate(json.dumps(_short_raw_script(), ensure_ascii=False), item)
     assert shorts_sector.gate(ok, item) == []
     tampered = dict(ok)
-    tampered["cuts"] = list(ok["cuts"][:-1]) + [dict(ok["cuts"][-1], tts_text=ok["cuts"][-1]["tts_text"] + "가" * 50)]
+    big = dict(ok["cuts"][-1])
+    big["tts_text"] = big["tts_text"] + "가" * 70
+    big["tts_hint"] = big.get("tts_hint", "") + "가" * 70
+    tampered["cuts"] = list(ok["cuts"][:-1]) + [big]
     assert any("길이가 너무 김" in x for x in shorts_sector.gate(tampered, item))
 
-    # ③ 엉터리 한글 수사("이십이십칠년")는 대본 게이트에서 반려
+    # ③ 한글 수사("이십이십칠년"·"창간")는 대본 게이트에서 반려
     bad = _short_raw_script()
     bad["cuts"][2]["tts_text"] = "이십이십칠년 일월 일일부터 국민연금 보험료가 오릅니다."
     bad["cuts"][2]["steps"] = [{"lines": ["2027년 1월부터 인상"], "cue": "이십이십칠년", "hl": []}]
@@ -581,9 +584,10 @@ def test_short_gate_enforces_300_limit_and_hangul_numeral_rules(tmp_path):
     assert rej["_valid"] is False
     assert any("한글 수사" in x and "이십이십칠년" in x for x in shorts_sector.gate(rej, item))
 
-    # ④ 작성 프롬프트에도 같은 규칙(숫자 그대로·300자 상한)이 들어간다
+    # ④ 작성 프롬프트에도 같은 규칙(아라비아 숫자·300자 상한·1컷 1문장)이 들어간다
     prompt = shorts_sector.writer_prompt(item, ok, [], "", 1)
     assert "아라비아 숫자" in prompt and "300" in prompt and "한글로 숫자를 풀어 쓰지 마세요" in prompt
+    assert "[TTS 대본 필수 규칙]" in prompt and "1컷 1문장" in prompt
 
 
 # ================================================================ 루프: 쇼츠 스토리 구상

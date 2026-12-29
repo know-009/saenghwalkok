@@ -203,6 +203,20 @@ def build_timeline(meta: dict, lead: float = config.LEAD, gap: float = config.GA
     return out, total
 
 
+def timeline_plan(meta: dict, *, pad: float = config.END_PAD_SEC) -> dict:
+    """타임라인·패딩·A/V 계획 — 패딩 전 A/V 차이 ≤0.05s 확인 후 영상·오디오를 함께 0.2s 연장한다."""
+    timeline, pre = build_timeline(meta)
+    n_pre = int(round(pre * FPS))
+    av_diff_pre = round(abs(n_pre / FPS - pre), 4)
+    if av_diff_pre > config.AV_MAX_DIFF_SEC:
+        raise RuntimeError(f"렌더 A/V 길이차 {av_diff_pre:.3f}s > {config.AV_MAX_DIFF_SEC}s (패딩 전)")
+    total = round(pre + pad, 3)
+    nframes = int(round(total * FPS))
+    av_diff_post = round(abs(nframes / FPS - total), 4)
+    return {"timeline": timeline, "duration_prepad": pre, "pad_sec": pad, "total": total,
+            "av_diff_pre": av_diff_pre, "av_diff_post": av_diff_post, "nframes": nframes}
+
+
 def decode_pcm(path: Path) -> np.ndarray:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "s16le", "-ac", "2", "-ar", str(config.MIX_SR), "-"],
                          capture_output=True, check=True).stdout
@@ -398,15 +412,19 @@ def render_video(script: dict, meta: dict, post: dict, out_mp4: str | Path, work
     work = Path(work_dir)
     out_mp4 = Path(out_mp4)
     styles = prepare_scene_assets(script, post, work, log=log)
-    timeline, total = build_timeline(meta)
-    if total > config.MAX_SHORTS_SECONDS:
-        raise RuntimeError(f"쇼츠 최대 길이({config.MAX_SHORTS_SECONDS}s) 초과: {total:.1f}s")
+    plan = timeline_plan(meta)
+    timeline, total_prepad = plan["timeline"], plan["duration_prepad"]
+    if total_prepad > config.MAX_SHORTS_SECONDS:
+        raise RuntimeError(f"쇼츠 최대 길이({config.MAX_SHORTS_SECONDS}s) 초과: {total_prepad:.1f}s")
+    av_diff_pre = plan["av_diff_pre"]
+    # MP4 끝 0.2초 무음 패딩 — 영상·오디오를 함께 연장한다
+    total = plan["total"]
     # meta.scenes 의 wav 경로를 그대로 타임라인에 넣는다
     wav_by_id = {s["id"]: s.get("wav", "") for s in meta["scenes"]}
     for sc in timeline:
         sc["wav"] = wav_by_id.get(sc["id"], "")
     audio_dir = Path(next((v for v in wav_by_id.values() if v), str(work / "audio"))).parent
-    log(f"[render] total {total:.2f}s, cuts={len(timeline)}")
+    log(f"[render] total {total:.2f}s (pre-pad {total_prepad:.2f}s + pad {config.END_PAD_SEC}s), cuts={len(timeline)}")
     audio = mix_audio(timeline, total, audio_dir)
 
     base = make_base(script["top_pill"], script["banner"])
@@ -483,13 +501,22 @@ def render_video(script: dict, meta: dict, post: dict, out_mp4: str | Path, work
                        check=True)
         frames[name] = str(out)
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size",
-                            "-show_entries", "stream=codec_name,width,height", "-of", "json", str(out_mp4)],
+                            "-show_entries", "stream=codec_name,codec_type,width,height,duration", "-of", "json", str(out_mp4)],
                            capture_output=True, text=True, check=True)
     info = json.loads(probe.stdout or "{}")
     streams = info.get("streams") or []
     vstream = next((s for s in streams if s.get("width")), {})
+    astream = next((s for s in streams if s.get("codec_type") == "audio"), {})
+    try:
+        av_diff_post = round(abs(float(vstream.get("duration") or 0) - float(astream.get("duration") or 0)), 4)
+    except (TypeError, ValueError):
+        av_diff_post = None
+    if av_diff_post is not None and av_diff_post > config.AV_MAX_DIFF_SEC:
+        raise RuntimeError(f"렌더 후 A/V 길이차 {av_diff_post:.3f}s > {config.AV_MAX_DIFF_SEC}s")
     return {
-        "mp4": str(out_mp4), "duration": total, "bytes": out_mp4.stat().st_size,
+        "mp4": str(out_mp4), "duration": total, "duration_prepad": total_prepad, "pad_sec": config.END_PAD_SEC,
+        "av_diff_pre": av_diff_pre, "av_diff_post": av_diff_post,
+        "bytes": out_mp4.stat().st_size,
         "width": vstream.get("width"), "height": vstream.get("height"),
         "frames": frames, "timeline": [{"id": s["id"], "start": s["start"], "end": s["end"], "dur": s["dur"]} for s in timeline],
     }
