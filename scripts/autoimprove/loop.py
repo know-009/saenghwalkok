@@ -233,8 +233,18 @@ def run_turn(deps: Deps, state: dict, key: str, item: dict, entry: dict) -> dict
             "candidate_summary": _safe_status(mod, cand),
         })
         entry["turn"] = turn
-        entry["feedback"] = ([str(v)[:240] for v in violations[:8]]
-                             + ["위 항목을 고쳐 다시 쓰라. 원본의 숫자·날짜·조건은 그대로 두고 문장만 다듬어라."])
+        # 직전 2회전에서 고쳤던 규칙을 다시 깨는 왕복을 막기 위해 이전 지적도 한 줄로 함께 넘긴다
+        prev_notes = []
+        for rec in (entry.get("history") or [])[-2:]:
+            for p in (rec.get("gate_violations") or []) + (rec.get("improvements") or []):
+                s = str(p)[:160]
+                if s and s not in prev_notes and all(str(v)[:160] not in s for v in violations):
+                    prev_notes.append(s)
+        fb_lines = [str(v)[:240] for v in violations[:8]]
+        if prev_notes:
+            fb_lines.append("이전 회전에서 지적했던 것도 다시 깨지 말 것: " + " / ".join(prev_notes[:3]))
+        fb_lines.append("위 항목을 모두 고쳐 다시 쓰라. 원본의 숫자·날짜·조건은 그대로 두고 문장만 다듬어라.")
+        entry["feedback"] = fb_lines
         entry["history"].append(record)
         entry["last_error"] = " / ".join(record["gate_violations"])[:300]
         entry["updated_at"] = store.now_kst_iso()
