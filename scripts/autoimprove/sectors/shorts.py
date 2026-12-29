@@ -115,13 +115,20 @@ def baseline_candidate(item: dict) -> dict:
 
 # ---------------------------------------------------------------- 후보 텍스트·게이트
 def _script_text(script: dict) -> str:
-    parts = [str(script.get("youtube_title") or ""), str(script.get("banner") or "")]
-    parts += [str(x) for x in (script.get("description_lines") or [])]
-    parts += [str(x) for x in (script.get("hashtags") or [])]
-    for c in script.get("cuts") or []:
+    """팩트 비교용 텍스트 — 검증 전 원본(raw_candidate)이 있으면 그것을 쓴다.
+
+    정규화된 cuts.tts_hint 는 Whisper 힌트용이라 한글 수사가 숫자로 바뀌는 부작용이 있다
+    (예: '조건' → '1000000000000건'). 그래서 아라비아 숫자 원문이 그대로 남은 raw_candidate의
+    tts_text·steps.lines 를 기준으로 본다.
+    """
+    src = script.get("raw_candidate") if isinstance(script.get("raw_candidate"), dict) else script
+    parts = [str(src.get("youtube_title") or ""), str(src.get("banner") or "")]
+    parts += [str(x) for x in (src.get("description_lines") or [])]
+    parts += [str(x) for x in (src.get("hashtags") or [])]
+    for c in src.get("cuts") or []:
         if not isinstance(c, dict):
             continue
-        parts.append(str(c.get("tts_hint") or c.get("tts_text") or ""))
+        parts.append(str(c.get("tts_text") or c.get("tts_hint") or ""))
         for st in c.get("steps") or []:
             parts += [str(x) for x in (st.get("lines") or [])]
         if c.get("chip"):
@@ -225,7 +232,8 @@ def critic_focus() -> str:
 
 # ---------------------------------------------------------------- 황금 포맷
 def golden_template(best: dict, item: dict, meta: dict, strengths: list, cautions: list) -> dict:
-    cuts = [c for c in (best.get("cuts") or []) if isinstance(c, dict)]
+    src = best.get("raw_candidate") if isinstance(best.get("raw_candidate"), dict) else best
+    cuts = [c for c in (src.get("cuts") or []) if isinstance(c, dict)]
     body_cuts = [c for c in cuts if "구독" not in str(c.get("tts_text") or "")][:8]
     hook_cut = body_cuts[0] if body_cuts else {}
     hc = best.get("hook_check") or {}
@@ -233,7 +241,7 @@ def golden_template(best: dict, item: dict, meta: dict, strengths: list, caution
     for i, c in enumerate(body_cuts, 1):
         add = {"cut": i, "chip": c.get("chip"), "image": c.get("image"),
                "subtitle_lines": [ln for st in (c.get("steps") or []) for ln in (st.get("lines") or [])],
-               "tts_example": str(c.get("tts_hint") or c.get("tts_text") or "")[:80]}
+               "tts_example": str(c.get("tts_text") or c.get("tts_hint") or "")[:80]}
         cut_struct.append(add)
     pattern = {
         "title_example": best.get("youtube_title"),
