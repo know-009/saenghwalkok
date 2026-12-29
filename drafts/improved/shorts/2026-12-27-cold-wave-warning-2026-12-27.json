@@ -1,0 +1,79 @@
+{
+ "youtube_title": "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령",
+ "description_lines": [
+  "10월부터 4월 사이 추위와 폭설에 대비하는 일반 시민과 1인 가구예요",
+  "아침 최저기온 -12℃ 이하 2일 지속 시 한파주의보가 발령돼요"
+ ],
+ "hashtags": [],
+ "top_pill": "생활콕 · 핵심 3분 정리",
+ "banner": "10월부터 4월 사이 추위와 폭설에 대비하는 일",
+ "topic": "",
+ "comment_options": [],
+ "hook_check": null,
+ "cuts": [
+  {
+   "id": "s1_hook",
+   "role": "hook",
+   "tts_text": "10월부터 4월 사이 추위와 폭설에 대비하는 일반 시민과 1인 가구예요",
+   "tts_hint": "10월부터 4월 사이 추위와 폭설에 대비하는 일반 시민과 1인 가구예요",
+   "steps": [
+    {
+     "lines": [
+      "10월부터 4월 사이 추위와 "
+     ],
+     "cue": "10월부",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "cover",
+   "highlight_rows": []
+  },
+  {
+   "id": "s2",
+   "role": "body",
+   "tts_text": "아침 최저기온 -12℃ 이하 2일 지속 시 한파주의보가 발령돼요",
+   "tts_hint": "아침 최저기온 -12℃ 이하 2일 지속 시 한파주의보가 발령돼요",
+   "steps": [
+    {
+     "lines": [
+      "아침 최저기온 -12℃ 이하 "
+     ],
+     "cue": "아침 최",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  },
+  {
+   "id": "s3",
+   "role": "body",
+   "tts_text": "기상청 날씨누리와 행정안전부 국민재난안전포털을 확인해요",
+   "tts_hint": "기상청 날씨누리와 행정안전부 국민재난안전포털을 확인해요",
+   "steps": [
+    {
+     "lines": [
+      "기상청 날씨누리와 행정안전부 "
+     ],
+     "cue": "기상청 ",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  }
+ ],
+ "_meta": {
+  "provider": "autoimprover",
+  "model": "golden-template-v1",
+  "autoimprove_score": 28.0,
+  "autoimprove_turns": 6,
+  "graduated_at": "2026-12-29T16:02:15+09:00"
+ }
+}

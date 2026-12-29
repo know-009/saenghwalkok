@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-29T15:53:25+09:00",
+ "updated_at": "2026-12-29T16:02:15+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
@@ -16,11 +16,11 @@
   "shorts": {
    "template": "golden_templates/shorts.json",
    "markdown": "golden_templates/shorts.md",
-   "version": 1,
-   "graduated_at": "2026-12-29T15:53:25+09:00",
-   "source_item": "2026-12-28-finance-brief-2026-12-28",
-   "baseline_score": 27.0,
-   "best_score": 27.0,
+   "version": 2,
+   "graduated_at": "2026-12-29T16:02:15+09:00",
+   "source_item": "2026-12-27-cold-wave-warning-2026-12-27",
+   "baseline_score": 28.0,
+   "best_score": 28.0,
    "turns": 6,
    "target_met": false
   }
