@@ -96,6 +96,8 @@ def load_item(repo_root: Path, ref: dict) -> dict:
         "sector": SECTOR, "id": ref["id"], "title": original["title"],
         "source_path": ref["source_path"], "date": str(front.get("date") or meta.get("date") or ""),
         "section": section, "min_body_chars": 1600 if section == "fortune" else 1800,
+        "source_url": str(front.get("source_url") or meta.get("source_url") or ""),
+        "source_org": str(front.get("source_org") or meta.get("source_org") or ""),
         "front": {k: v for k, v in front.items() if k != "summary"},
         "reject_reason": str(meta.get("reason") or ""),
         "original": original,
@@ -117,7 +119,8 @@ def candidate_text(cand: dict) -> str:
 
 
 def item_text(item: dict) -> str:
-    return candidate_text(item["original"])
+    # front matter의 공식 source_url은 원본이 쓰기 허용된 출처 링크(반려 사유가 '공식 출처 링크 누락'일 때 보강用)
+    return candidate_text(item["original"]) + "\n" + str(item.get("source_url") or "")
 
 
 def parse_candidate(text: str, item: dict) -> dict:
@@ -174,9 +177,18 @@ def gate(cand: dict, item: dict) -> list:
     for w in _META_LEAK:
         if w in searchable:
             v.append(f"AI 작업 지시·메타 문구 노출: '{w}'")
-    v.extend(facts.fact_violations(item_text(item), candidate_text(cand),
-                                   must_keep=item.get("must_keep") or (),
-                                   require_all_original=True, forbid_new=True))
+    # 팩트 가드: 숫자·날짜·금액·비율은 원본과 정확히 일치(유실·추가 0), URL은 '원본/공식 source_url 밖의 새 URL'만 금지
+    cand_text = candidate_text(cand)
+    diff = facts.compare_facts(item_text(item), cand_text, require_all_original=True, forbid_new=True)
+    if diff["lost"]:
+        v.append("팩트 훼손(원본 숫자·날짜 유실/변경): " + ", ".join(facts.format_token(t) for t in diff["lost"][:6]))
+    if diff["added"]:
+        v.append("팩트 훼손(원본에 없는 숫자·날짜 추가): " + ", ".join(facts.format_token(t) for t in diff["added"][:6]))
+    if diff["added_urls"]:
+        v.append("팩트 훼손(원본에 없는 URL 추가): " + ", ".join(diff["added_urls"][:3]))
+    missing_keep = [k for k in (item.get("must_keep") or ()) if k and k not in cand_text]
+    if missing_keep:
+        v.append("고정 요소 누락: " + ", ".join(missing_keep[:6]))
     return v
 
 
@@ -185,6 +197,12 @@ def writer_prompt(item: dict, best: dict, feedback: list, golden_block: str, tur
     fb = "\n".join(f"- {x}" for x in (feedback or [])[:10]) or "- (첫 회전 — 아래 원고를 더 좋게 다듬어라)"
     gb = f"\n{golden_block}\n" if golden_block else ""
     original_json = json.dumps(best, ensure_ascii=False)
+    src_url = str(item.get("source_url") or "").strip()
+    src_org = str(item.get("source_org") or "공식 안내").strip() or "공식 안내"
+    src_block = ("\n[공식 출처 링크 — 본문에 반드시 1개 이상 마크다운 링크로 넣는다]\n"
+                 f"- 기관: {src_org}\n- URL: {src_url}\n"
+                 f"- 형식 예: [{src_org}]({src_url})  (이미 본문에 있으면 그대로 유지)\n"
+                 "- 원고에 있는 URL만 쓸 수 있고 새 URL은 만들지 않는다.\n") if src_url else ""
     return f"""너는 생활콕(koktip.com) 생활·알뜰·세금·경제 블로그의 베테랑 편집장이다.
 아래 [현재 원고]를 '사람이 직접 쓴 글'처럼 더 자연스럽고 읽고 싶게, 그러나 팩트는 한 치도 바꾸지 말고 다듬어라.
 이번은 자가 개선 {turn}회전이다.
@@ -193,6 +211,7 @@ def writer_prompt(item: dict, best: dict, feedback: list, golden_block: str, tur
 - 현재 원고에 있는 모든 숫자·날짜·금액·비율·기온·기관명·공식 URL·법률/세금 조건은 하나도 바꾸지도, 지우지도, 새로 지어내지도 않는다.
 - 원고에 없는 숫자·날짜·금액·비율은 절대 추가하지 않는다. 새 숫자가 필요하면 쓰지 말고 문장으로 풀어 쓴다.
 - 공식 출처 링크([기관명](https://...))는 그대로 유지한다. 이미지 줄(![...])·<img>·<figure>는 쓰지 않는다.
+{src_block}
 
 [품질 기준 — 100점 채점 5축]
 1) 사람 말투: AI 상투어('결론적으로', '살펴보겠습니다', '이처럼', '뿐만 아니라' 등)·번역투·기계적 나열을 없앤다.
