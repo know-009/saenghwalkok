@@ -305,14 +305,19 @@ def test_rubric_parse_computes_total_and_clamps():
 
 
 def test_role_assignment_always_crosses_and_rotates():
-    assert ai.role_assignment(1, ["exaone", "gemini", "openrouter"]) == ("exaone", "gemini")
-    assert ai.role_assignment(2, ["exaone", "gemini", "openrouter"]) == ("gemini", "openrouter")
-    assert ai.role_assignment(3, ["exaone", "gemini", "openrouter"]) == ("openrouter", "exaone")
+    assert ai.role_assignment(1, ["exaone", "gemini", "openrouter"]) == ("gemini", "exaone")
+    assert ai.role_assignment(2, ["exaone", "gemini", "openrouter"]) == ("exaone", "gemini")
+    assert ai.role_assignment(3, ["exaone", "gemini", "openrouter"]) == ("gemini", "exaone")
+    for t in range(1, 12):
+        w, c = ai.role_assignment(t, ["exaone", "gemini", "openrouter"])
+        assert w != c and "openrouter" not in (w, c)   # OpenRouter는 폴백 전용
     for t in range(1, 12):
         w, c = ai.role_assignment(t, ["gemini", "exaone"])
         assert w != c
+    w2, c2 = ai.role_assignment(1, ["exaone", "openrouter"])
+    assert {w2, c2} == {"exaone", "openrouter"}
     with pytest.raises(Exception):
-        ai.role_assignment(1, ["exaone"])
+        ai.role_assignment(1, ["gemini"])
 
 
 def test_golden_template_save_version_and_prompt_block(tmp_path):
@@ -409,8 +414,8 @@ def test_loop_blog_accept_revert_factdamage_then_graduate(tmp_path):
     writer_calls = [c for c in fake.calls if not c["critic"]]
     critic_calls = [c for c in fake.calls if c["critic"]]
     assert len(writer_calls) == 4 and len(critic_calls) == 4   # 기준선 1 + 턴 3회(팩트훼손 턴은 비평 생략)
-    for wc, cc in zip(writer_calls, critic_calls[1:]):
-        assert wc["provider"] != cc["provider"]
+    for h in res["history"]:
+        assert h["writer"] != h["critic"]
     assert critic_calls[0]["provider"] != writer_calls[0]["provider"]
     # 황금 포맷 승격 · 개선 초안 산출물
     tpl = golden.load_template(repo, "blog_post")
@@ -467,14 +472,14 @@ def test_loop_max_turns_graduation_when_never_improves(tmp_path):
 
 def test_loop_writer_fallback_never_equals_critic(tmp_path):
     def writer(provider, prompt):
-        if provider == "exaone":
+        if provider == "gemini":   # 1회전 작성자(gemini) 한도 실패 → 폴백
             return RuntimeError("HTTP 429 한도")
         return json.dumps(_blog_candidate(extra="폴백 작성 문장이에요."), ensure_ascii=False)
 
     scores = iter([62, 93])
 
     def critic(provider, prompt):
-        if provider == "exaone":
+        if provider == "gemini":
             return RuntimeError("비평에 작성 AI가 오면 안 됨")
         return _scores_text(next(scores))
 
@@ -482,7 +487,7 @@ def test_loop_writer_fallback_never_equals_critic(tmp_path):
     res = run_item_to_graduation(deps, "blog_post", BLOG_SLUG)
     assert res["status"] == "graduated" and res["best_score"] == 93.0
     h = res["history"][0]
-    assert h["writer"] == "openrouter" and h["critic"] == "gemini"   # 작성 exaone 실패 → 비평(gemini)을 피해 openrouter로 폴백
+    assert h["writer"] == "openrouter" and h["critic"] == "exaone"   # 작성 gemini 실패 → 비평(exaone)을 피해 openrouter로 폴백
     assert h["writer"] != h["critic"]
 
 

@@ -110,19 +110,23 @@ def call_provider(provider: str, prompt: str, max_tokens: int | None = None) -> 
 def role_assignment(turn: int, available: list) -> tuple:
     """턴별 (작성 AI, 비평 AI) 배정 — 항상 서로 다른 프로바이더가 된다.
 
-    - available 예: ["exaone", "gemini", "openrouter"]
-    - turn 1: writer=avail[0], critic=avail[1] / turn 2: writer=avail[1], critic=avail[2] ...
+    - 회전은 config.ROLE_ROTATION(기본 gemini·exaone) 두 곳을 번갈아 쓴다(openrouter는 폴백 전용).
+    - turn 1: writer=rot[0], critic=rot[1] / turn 2: writer=rot[1], critic=rot[0] ...
+    - 회전 후보가 2곳 미만이면 키가 있는 전체 프로바이더로 교대한다.
     """
-    avail = [p for p in config.PROVIDER_ORDER if p in set(available)]
-    avail += [p for p in available if p not in avail]
-    if len(avail) < 2:
+    have = set(available)
+    rot = [p for p in config.ROLE_ROTATION if p in have]
+    if len(rot) < 2:
+        rot = [p for p in config.PROVIDER_ORDER if p in have]
+        rot += [p for p in available if p not in rot]
+    if len(rot) < 2:
         raise TransientError("작성 AI ≠ 비평 AI 교차에 무료 프로바이더가 2곳 이상 필요합니다")
-    n = len(avail)
+    n = len(rot)
     t = max(1, int(turn))
-    writer = avail[(t - 1) % n]
-    critic = avail[t % n]
+    writer = rot[(t - 1) % n]
+    critic = rot[t % n]
     if writer == critic:  # 방어
-        critic = avail[(t + 1) % n]
+        critic = rot[(t + 1) % n]
     return writer, critic
 
 

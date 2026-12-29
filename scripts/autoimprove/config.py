@@ -30,7 +30,10 @@ RUBRIC_AXES = (
 AXIS_MAX = 20.0
 
 # 작성 AI ≠ 비평 AI 교차 순서 (앞쪽일수록 우선). 모두 무료 API만 쓴다.
-PROVIDER_ORDER = ("exaone", "gemini", "openrouter")
+# 회전(작성/비평 역할 교대)은 안정적인 두 곳(ROLE_ROTATION)만 돌고, OpenRouter는 폴백 전용이다
+# (2026-12-29 실측: openrouter/free가 빈 응답·429가 잦아 주 역할을 맡기면 턴이 자주 막혔다).
+PROVIDER_ORDER = ("gemini", "exaone", "openrouter")
+ROLE_ROTATION = ("gemini", "exaone")
 PROVIDER_LABELS = {
     "exaone": "과장 LG EXAONE 2.5",
     "gemini": "차장 Gemini",
