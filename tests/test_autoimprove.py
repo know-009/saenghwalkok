@@ -470,6 +470,10 @@ def test_loop_max_turns_graduation_when_never_improves(tmp_path):
     res = run_item_to_graduation(deps, "blog_post", BLOG_SLUG)
     assert res["status"] == "graduated" and res["turn"] == config.MAX_TURNS
     assert res["best_score"] == 55.0 and res["history"][0]["reason"] == "gate_failed"
+    # 게이트로 반려된 직전 후보를 다음 회전의 출발 초안으로 다시 준다(진전 유지)
+    writer_prompts = [c["prompt"] for c in fake.calls if not c["critic"]]
+    assert "궁금한 점" not in writer_prompts[0]
+    assert any("궁금한 점" in p for p in writer_prompts[1:])
     tpl = golden.load_template(repo, "blog_post")
     assert tpl["target_met"] is False and tpl["turns"] == 6
 

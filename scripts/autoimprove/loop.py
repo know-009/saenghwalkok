@@ -185,6 +185,24 @@ def _maybe_graduate(deps: Deps, state: dict, key: str, item: dict, entry: dict) 
     return False
 
 
+def _writer_start(deps: Deps, entry: dict, best: dict) -> dict:
+    """작성 AI의 출발 초안 — 직전 회전이 게이트/팩트로 반려됐으면 그 후보를 다시 쓰게 한다.
+
+    매번 최고 본에서 처음부터 다시 쓰면 진전이 지워져 규칙을 왕복해 깸한다.
+    반려 후보에서 '지적된 것만 고치고 나머지는 유지'하게 해 수렴을 돕는다.
+    """
+    hist = entry.get("history") or []
+    if hist and not hist[-1].get("accepted") and hist[-1].get("reason") in ("gate_failed", "fact_damage"):
+        t = hist[-1].get("turn")
+        if t:
+            data = store.load_item_file(deps.state_dir, entry["sector"], entry["id"],
+                                        f"turns/turn-{int(t):02d}.json", None)
+            cand = (data or {}).get("candidate") if isinstance(data, dict) else None
+            if isinstance(cand, dict) and cand:
+                return cand
+    return best
+
+
 def run_turn(deps: Deps, state: dict, key: str, item: dict, entry: dict) -> dict:
     sector, item_id = entry["sector"], entry["id"]
     mod = get_sector(sector)
@@ -192,8 +210,9 @@ def run_turn(deps: Deps, state: dict, key: str, item: dict, entry: dict) -> dict
     turn = int(entry.get("turn") or 0) + 1
     writer, critic = ai.role_assignment(turn, deps.available)
     best = store.load_item_file(deps.state_dir, sector, item_id, "best.json") or mod.baseline_candidate(item)
+    start = _writer_start(deps, entry, best)
     gblock = golden.prompt_block(sector, deps.repo_root)
-    prompt = mod.writer_prompt(item, best, entry.get("feedback") or [], gblock, turn)
+    prompt = mod.writer_prompt(item, start, entry.get("feedback") or [], gblock, turn)
 
     # 1) 작성 AI 호출 (작성 AI ≠ 비평 AI)
     try:
