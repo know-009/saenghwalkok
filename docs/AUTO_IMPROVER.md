@@ -20,7 +20,7 @@
 1. **기준선(0회전)** — 손대지 않은 원본을 비평 AI가 먼저 채점한다(`baseline_score`).
 2. **작성(작성 AI)** — 황금 포맷 블록(있으면) + 원본 팩트 + 직전 비평을 받아 새 버전을 쓴다.
 3. **결정적 게이트** — 팩트 가드(숫자·날짜·금액·비율·URL·고정 요소)와 형식/훅 게이트. 위반이면 비평 없이 **즉시 원복**하고 다음 회전에서 지적을 반영한다.
-   - 블로그: 제목 8~80자, description 30~160자, summary 3줄(≤60자), `##` 소제목 6~14개 + `## 자주 묻는 질문`, 표/목록, 공식 출처 링크, 본문 하한(1,800/1,600자), AI 상투어·메타 문구 금지, 이미지 금지, 숫자·날짜·URL 유지(유실·추가 0).
+   - 블로그: 제목 8~80자, description 30~160자, summary 3줄(≤60자), `##` 소제목 6~14개 + `## 자주 묻는 질문`, 표/목록, 공식 출처 링크, 본문 하한(1,800/1,600자), AI 상투어·메타 문구 금지, 이미지 금지, 숫자·날짜·금액·비율 유실·추가 0(URL은 원본·front source_url 밖의 새 URL만 금지).
    - 쇼츠: `script_gen.validate_script` 전체 규칙 + 훅 점수 ≥45 + 글에 없는 숫자 추가 금지.
    - 스토리: 제목·훅·비트 6~10개·대사 컷 ≥4·반전·마무리·분량(55초 기준) + 고정 인물/숫자 유지·없는 숫자 추가 금지.
 4. **비평(비평 AI, 작성 AI와 항상 다른 프로바이더)** — 5축 각 0~20점 합계 100점.
@@ -33,7 +33,7 @@
 
 ### 무료 AI 팀 배정 (작성 AI ≠ 비평 AI)
 - 기본은 **고정 교차**: 작성 = `gemini`(차장 Gemini) / 비평 = `exaone`(과장 LG EXAONE 2.5). 같은 비평 AI·같은 채점표로 비교하니 회전 간 점수 갱신 판단이 일관된다(모두 무료 API·유료 API 호출 없음).
-- `AUTOIMPROVE_ROLE_FIXED=0` 으로 두 곳을 턴마다 번갈아 회전할 수 있다. `openrouter`(사원 OpenRouter 무료)은 폴백 전용이다(2026-12-29 실측: 빈 응답·429가 잦음).
+- `AUTOIMPROVE_ROLE_FIXED=0` 으로 두 곳을 턴마다 번갈아 회전할 수 있고, `AUTOIMPROVE_ROLE_ROTATION=gemini,openrouter` 처럼 장애 시 교대 쌍을 일시 교체할 수 있다. `openrouter`(사원 OpenRouter 무료)은 폴백 전용이다(2026-12-29 실측: 빈 응답·429가 잦음).
 - 호출 실패(429·503·타임아웃) 시 반대 역할 AI를 제외한 다른 프로바이더로 폴백하므로 작성·비평은 항상 다른 AI다. 교대할 프로바이더가 2곳 미만이면 실행하지 않는다. 각 호출에는 하드 마감(SIGALRM)을 걸어 느린 응답이 틱을 막지 않는다.
 
 ## 3. 모듈 구조 (`scripts/autoimprove/`, `[SECTOR: ...]` 표지판)
@@ -112,4 +112,4 @@ PYTHONPATH=scripts python3 -m autoimprove run-item --sector blog_post --id consu
 PYTHONPATH=scripts python3 -m autoimprove status
 ```
 
-환경변수: `AUTOIMPROVER_REPO`(저장소 루트), `AUTOIMPROVER_STATE_DIR`(상태 폴더), `AUTOIMPROVER_NO_PUSH=1`(커밋·푸시 생략), `AUTOIMPROVER_SSH_KEY`(deploy key 경로), `AUTOIMPROVE_TARGET`(기본 92), `AUTOIMPROVE_MAX_TURNS`(기본 6).
+환경변수: `AUTOIMPROVER_REPO`(저장소 루트), `AUTOIMPROVER_STATE_DIR`(상태 폴더), `AUTOIMPROVER_NO_PUSH=1`(커밋·푸시 생략), `AUTOIMPROVER_SSH_KEY`(deploy key 경로), `AUTOIMPROVE_TARGET`(기본 92), `AUTOIMPROVE_MAX_TURNS`(기본 6), `AUTOIMPROVE_ROLE_FIXED`, `AUTOIMPROVE_ROLE_ROTATION`, `AUTOIMPROVE_EXAONE_TIMEOUT`(기본 260s), `AUTOIMPROVE_GEMINI_TIMEOUT`(150s), `AUTOIMPROVE_OPENROUTER_TIMEOUT`(45s).
