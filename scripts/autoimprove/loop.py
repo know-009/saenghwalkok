@@ -401,7 +401,7 @@ def graduate(deps: Deps, state: dict, key: str, item: dict, entry: dict) -> dict
     tpl_path = golden.save_template(deps.repo_root, sector, template)
     paths += [
         tpl_path.relative_to(deps.repo_root).as_posix(),
-        (Path(deps.repo_root) / config.GOLDEN_DIR / f"{sector}.md").as_posix(),
+        (Path(config.GOLDEN_DIR) / f"{sector}.md").as_posix(),
         golden.index_path(deps.repo_root).relative_to(deps.repo_root).as_posix(),
     ]
     entry["status"] = "graduated"

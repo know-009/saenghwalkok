@@ -751,7 +751,10 @@ def test_loop_dispatch_transport_sends_bundle_and_retries(tmp_path, monkeypatch)
     assert sent and sent[-1]["token"] == "fake-pat"
     bundle = dispatch_sync.decode_bundle(sent[-1]["payload"])
     assert "golden_templates/blog_post.json" in bundle["files"]
+    assert "golden_templates/blog_post.md" in bundle["files"]
+    assert "golden_templates/index.json" in bundle["files"]
     assert f"drafts/improved/blog_post/{BLOG_SLUG}.md" in bundle["files"]
+    assert all(not k.startswith("/") for k in bundle["files"])   # 저장소 상대경로만
     assert "졸업" in bundle["message"]
 
     # 다음 틱 시작 시 pending 번들을 재전송 → 성공하면 해제·파일 삭제
