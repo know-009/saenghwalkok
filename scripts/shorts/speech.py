@@ -314,7 +314,8 @@ def speech_lint_issues(spoken: str) -> list[str]:
     if _SPEECH_FORBIDDEN_RE.search(s):
         issues.append(f"금지 기호 잔존({''.join(sorted(set(_SPEECH_FORBIDDEN_RE.findall(s))))})")
     if re.search(r"\d", s):
-        issues.append(f"숫자 잔존({''.join(re.findall(r'\d+(?:\.\d+)?', s))[:20]}) — 발화형 변환 후 숫자가 남으면 안 됩니다")
+        left = "".join(re.findall(r"\d+(?:\.\d+)?", s))
+        issues.append(f"숫자 잔존({left[:20]}) — 발화형 변환 후 숫자가 남으면 안 됩니다")
     if _EMOJI_RE.search(s):
         issues.append("이모지 잔존")
     if _MARKDOWN_RE.search(s):
