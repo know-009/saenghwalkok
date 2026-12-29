@@ -66,14 +66,22 @@ CHIP_COLORS = {
 }
 
 # ---------------------------------------------------------------- 무료 TTS (Gemini)
-# 일일 무료 한도: 모델별 10회. 통짜 1회 호출이 기준이고 재시도까지 합쳐 하루 총 8회로 스스로 제한한다.
+# 일일 무료 한도: 모델별 10회. API 호출 1회(컷을 공식 쉼 태그로 이은 발화문 1개)가 기준이고 재시도까지 합쳐 하루 총 8회로 스스로 제한한다.
+#
+# 공식 스펙(Gemini 3.8 TTS, 2026-12-23 갱신 문서 기준) — 2026-12-29 헛발화 근본 수정:
+# - `parts[].text` 는 '그대로 읽을 발화문(verbatim transcript)'이다. 지속되는 말투·속도 지시는 part 별
+#   `speechMetadata.style` 로만 짧게 준다. `systemInstruction`·temperature 등은 TTS 모델에서 지원하지 않는다.
+# - style 에 나이·성별·페르소나·메타 지시("~하게 읽어라")를 길게 넣으면 목소리가 흔들리고 문장을 지어내기
+#   쉽다(공식 권장: 빈 style 로 먼저 테스트, 필요하면 짧은 한 줄만). → 기본 빈 style.
+# - 쉼은 문서에 정의된 인라인 태그(`<long pause>` 등, 비영어 대본도 태그는 영어)로 넣는다. 예전 `\n...\n` 은
+#   공식 쉼 표기가 아니라 한 덩어리 발화문 안의 점줄이었고, 이게 모델이 앞부분을 건너뛰거나 없는 마무리 멘트를
+#   지어내게 한 원인이었다(2026-12-29 issue-brief 실사고).
+# - 컷을 여러 part 로 나눠 보내는 것은 공식 문서상 화자 말투 전환용이다. 단일 화자 낭독에서 실측해 보니
+#   앞 컷이 빠지고 마지막 컷을 반복하는 등 오히려 깨졌다(flash-lite-tts 1회 실험) → part 1개 + 공식 인라인 쉼 태그.
 TTS_MODELS = ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
 TTS_VOICE = "Zephyr"
-TTS_STYLE = (
-    "clear, calm, natural Korean female announcer for finance and tax tips, "
-    "speaking at normal 1.0x speed with distinct pauses between sentences"
-)
-TTS_SEP = "\n...\n"
+TTS_STYLE = ""                     # 빈 값이면 speechMetadata 를 아예 보내지 않는다(공식 권장 평범한 낭독)
+TTS_PART_PAUSE = "<long pause>"    # 컷 사이에 넣는 공식 인라인 쉼 태그 — 컷 경계 무음 확보
 TTS_DAILY_LIMIT = 10
 TTS_DAILY_SOFT_CAP = 8
 TTS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -211,8 +219,12 @@ HOOK_BAD_EXAMPLES = (
 )
 
 # ---------------------------------------------------------------- 제목 ↔ 노란 배너 한 쌍 규칙
-# youtube-agent-skill 의 yt-package/title.py 번안: 제목과 배너는 한 쌍이며 같은 말을 반복하면 한 칸을 버린다.
-# 제목 = 검색·정보 요약, 노란 배너 = 감정·이득·기한 훅. 공유 단어는 조사·불용어를 뺀 내용어로 비교한다.
+# youtube-agent-skill 의 yt-package/title.py 번안: 제목과 배너는 한 쌍이며 같은 문장을 복사하면 한 칸을 버린다.
+# 2026-12-29 근 님 승인("오히려 배너에 들어간 글자를 한 번 더 말해주면 기억하기 좋다"):
+# 제목·배너에 같은 핵심 키워드(1월·중순·간소화·개통·연말정산 …)가 3~4개 겹치는 것은 정상 허용한다.
+# 두 문장이 아예 판박이 복붙 수준(정규화 문자열 완전 일치 또는 문장 유사도가 이 값 이상)일 때만 반려한다.
+# (예전 기준: 공유 내용어 3개·숫자 2개 겹치면 반려 → 핵심 키워드까지 막아 글 5회 연속 탈락)
+PAIR_SIMILARITY_MAX = 0.78          # 이 값 이상이면 판박이 복붙으로 반려(0.75~0.80 범위에서 선택)
 PAIR_STOPWORDS = (
     "여러분", "우리", "이번", "오늘", "내일", "지금", "당장", "꼭", "더", "안", "못", "잘", "좀", "딱", "막",
     "이런", "그런", "저런", "모든", "어떤", "가장", "정말", "진짜", "아주", "매우", "너무", "다들", "혹시",

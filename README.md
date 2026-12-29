@@ -128,7 +128,7 @@ python scripts/deploy_cloudflare.py --dir public --project saenghwalkok
 **대본 재시도(2026-12-29 지시)**: 대본 검사는 게이트를 통과할 때까지 이전 오류를 피드백해 최대 5회(`LLM_ATTEMPTS=5`)까지 다시 씁니다. 단, LLM 응답이 429 등 무료 한도 소진이면 같은 한도 창에서는 회복되지 않으므로 즉시 중단합니다. TTS·영상·업로드 단계의 무료 한도 보호(일일 소프트 상한·당일 연속 재작업 금지, 17:30 오라클 트리거는 `quota`만 자동 재시도)는 그대로 유지합니다. 최종 실패 사유는 `summary.json`에 남고, 자동 트리거는 `--retry`를 쓰지 않습니다. 미처리 글이 0편이면 API 호출 없이 0건 처리로 정상 종료한다.
 
 - 오케스트레이터: `python3 scripts/shorts/pipeline.py --count 3` (상세: [`docs/SHORTS_PIPELINE.md`](docs/SHORTS_PIPELINE.md))
-- 흐름: 당일 글 선택 → 무료 LLM 대본(아웃트로 `구독과 좋아요` 문구는 코드가 고정으로 덧붙임 · 긴 자막 줄은 `kiwipiepy` 품사 기반 줄바꿈 보정) → 무료 Gemini TTS(Zephyr, 1.0배속 통짜 1회, 429면 flash-lite 폴백) → 문장 사이 긴 무음 컷(`auto-editor`, margin 0.12초·-38dB, 미설치 시 원본 유지 — Whisper 검수 전) → Groq Whisper 생략 0%·끝음절 잘림 0% 검사(실패 시 재시도, 그래도 실패하면 업로드 중단) → 1.2배속·-14 LUFS 조립 → 검은 배경 템플릿 렌더 → YouTube 업로드 → 첫 고정 댓글 문구(5가지 스타일 순환, 설명란에도 반영; 댓글 게시는 `youtube.force-ssl` 스코프 추가 시 자동).
+- 흐름: 당일 글 선택 → 무료 LLM 대본(아웃트로 `구독과 좋아요` 문구는 코드가 고정으로 덧붙임 · 긴 자막 줄은 `kiwipiepy` 품사 기반 줄바꿈 보정) → 무료 Gemini TTS(Zephyr, 1.0배속, 컷을 공식 인라인 태그 `<long pause>` 로 이은 발화문 1개를 1회 호출, 429면 flash-lite 폴백) → 문장 사이 긴 무음 컷(`auto-editor`, margin 0.12초·-38dB, 미설치 시 원본 유지 — Whisper 검수 전) → Groq Whisper 생략 0%·끝음절 잘림 0% 검사(실패 시 재시도, 그래도 실패하면 업로드 중단) → 1.2배속·-14 LUFS 조립 → 검은 배경 템플릿 렌더 → YouTube 업로드 → 첫 고정 댓글 문구(5가지 스타일 순환, 설명란에도 반영; 댓글 게시는 `youtube.force-ssl` 스코프 추가 시 자동).
 - 업로드 이력·TTS 호출 수·실패 기록은 `data/shorts/state.json`, 실행 리포트는 `data/shorts/runs/YYYY-MM-DD/`. 같은 글은 두 번 올리지 않는다.
 - 필요한 Actions 시크릿: `GROQ_API_KEY`, `YT_SAENGBAEK_CLIENT_ID`, `YT_SAENGBAEK_CLIENT_SECRET`, `YT_SAENGBAEK_REFRESH_TOKEN`(+ 기존 `GEMINI_API_KEY`, `LG_EXAONE_API_KEY`).
 

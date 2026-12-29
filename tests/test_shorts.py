@@ -265,51 +265,50 @@ def test_hook_issues_message_includes_five_element_scores():
     assert "구체성" in msg and "지목" in msg and "손익" in msg and "궁금" in msg and "짧음" in msg
 
 
-def test_pairing_issues_flags_duplicate_title_and_banner():
-    # 1호 제목·배너처럼 같은 숫자(10만 원 → 13만 원)를 두 번 쓰면 반려
-    bad = script_gen.pairing_issues("고향사랑기부제 10만 원 내면 13만 원 돌려받는 법",
-                                    "12/31 마감 · 10만 원 → 13만 원")
-    assert any("반복" in e for e in bad)
-    # 날짜 표기가 달라도(12/31 ↔ 12월 31일), 띄어쓰기가 달라도(10만원 ↔ 10만 원) 같은 숫자·금액이면 중복으로 본다
-    dup = script_gen.pairing_issues("12월 31일 마감! 연말정산 900만 원 챙겨서 148만 원 받는 법",
-                                    "12/31 마감 · 900만 원 채우기")
-    assert any("반복" in e for e in dup)
-    assert script_gen.pairing_issues("고향사랑기부제 10만원 내면 13만원 돌려받는 법", "10만 원 → 13만 원")
-    # 제목=검색·정보 요약, 배너=감정·이득·기한 훅으로 서로 다른 말이면 통과
+def test_pairing_issues_rejects_copypaste_title_and_banner():
+    # 2026-12-29 현실화: 제목·배너가 판박이 복붙 수준(정규화 문자열 완전 일치 또는 문장 유사도 0.78 이상)일 때만 반려
+    title = "2027년 국민연금 10% 인상! 내 월급에서 빠져나갈 돈과 예상 수령액"
+    exact = script_gen.pairing_issues(title, title)
+    assert any("복붙" in e for e in exact)
+    # 띄어쓰기·문장부호만 다르게 베낀 것도 '정규화 문자열 완전 일치'로 반려
+    punct = script_gen.pairing_issues("12월 31일 마감! 연말정산 900만 원 챙겨서 148만 원 받는 법",
+                                      "12월31일 마감 연말정산 900만원 챙겨서 148만원 받는 법")
+    assert any("복붙" in e for e in punct) and any("완전 일치" in e for e in punct)
+    # 문장 대부분이 같은 판박이(유사도 0.78 이상)
+    near = script_gen.pairing_issues("2027년 국민연금 보험료 10% 인상! 내 월급에서 빠져나갈 돈",
+                                     "2027년 국민연금 보험료 10% 인상! 월급에서 빠져나갈 돈")
+    assert any("복붙" in e or "유사도" in e for e in near)
+    # 제목=검색·정보 요약, 배너=감정·이득·기한 훅으로 서로 다른 문장이면 통과
     assert script_gen.pairing_issues("고향사랑기부제 10만 원 내면 13만 원 돌려받는 법", "12/31 마감! 놓치면 손해") == []
     assert script_gen.pairing_issues("우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지",
                                      "놓치면 그냥 손해! 지금 확인") == []
 
 
-def test_validate_script_retries_on_repeated_title_banner():
+def test_validate_script_retries_on_copy_pasted_title_banner():
     raw = _raw_script(5)
-    raw["banner"] = "12/31 마감 · 10만 원 → 13만 원"
+    raw["banner"] = raw["youtube_title"]        # 제목을 그대로 복붙 → 반려·재작성 유도
     script, errors = script_gen.validate_script(raw, _fake_post())
     assert script is None
-    assert any("반복" in e for e in errors)
+    assert any("복붙" in e for e in errors)
 
 
-def test_pairing_issues_allows_one_shared_number():
-    # 2026-12-28 완화: 핵심 숫자 1개·공유 단어 2개까지는 허용(한파 '영하 12도'·'14%' 글 탈락 방지)
+def test_pairing_issues_allows_shared_keywords_and_numbers():
+    # 2026-12-29 근 님 승인: "배너에 들어간 글자를 한 번 더 말해주면 기억하기 좋다"
+    # → 핵심 키워드 3~4개가 겹쳐도 통과(예전엔 공유 단어 3개/숫자 2개만으로 반려해 글 5회 연속 탈락)
+    yearend = script_gen.pairing_issues(
+        "1월 중순 홈택스 간소화 개통! 연말정산 미리 준비할 3가지",
+        "1월 중순 간소화 개통, 놓치면 손해!")
+    assert yearend == []                       # 겹친 핵심어: 1월·중순·간소화·개통 (4개)
+    assert script_gen.pairing_issues("2026 연말정산 부모님·배우자 공제 조건",
+                                     "부모님 배우자 공제 꿀팁") == []          # 핵심어 3개
+    assert script_gen.pairing_issues("정부 경제 정책 3가지 핵심만 정리했습니다",
+                                     "경제 정책 3가지 놓치면 손해") == []
     assert script_gen.pairing_issues("한파 특보! 영하 12도 내려가면 수도관 동파 주의하세요",
                                      "영하 12도! 아직도 옷 얇게 입나요") == []
     assert script_gen.pairing_issues("신용카드 25% 문턱, 연말정산 준비하셨나요?",
                                      "25% 넘기면 유리한 카드") == []
-    assert script_gen.pairing_issues("연말정산 부모님·배우자 공제 조건",
-                                     "부모님 공제 총정리") == []          # 공유 내용어 2개(숫자 0)도 허용
-    # 숫자 2개가 겹치면 여전히 반려
-    assert any("반복" in e for e in script_gen.pairing_issues(
-        "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법", "10만 원 → 13만 원"))
-
-
-def test_pairing_issues_rejects_three_shared_words():
-    # 공유 내용어 3개 이상은 숫자가 1개뿐이어도 반려
-    three = script_gen.pairing_issues("정부 경제 정책 3가지 핵심만 정리했습니다",
-                                      "경제 정책 3가지 놓치면 손해")
-    assert any("반복" in e for e in three) and "공유 단어 3개 이상" in three[0]
-    three_words = script_gen.pairing_issues("2026 연말정산 부모님·배우자 공제 조건",
-                                            "부모님 배우자 공제 꿀팁")
-    assert any("반복" in e for e in three_words)
+    assert script_gen.pairing_issues("고향사랑기부제 10만 원 내면 13만 원 돌려받는 법",
+                                     "10만 원 → 13만 원") == []        # 핵심 숫자 2개 겹쳐도 복붙이 아니면 허용
 
 
 def test_validate_script_allows_title_banner_with_one_shared_number():
@@ -453,7 +452,8 @@ def test_build_prompt_has_hook_formula_and_pair_rules():
         assert good in prompt
     for bad in config.HOOK_BAD_EXAMPLES:
         assert bad in prompt
-    assert "같은 단어·같은 숫자를 반복" in prompt and "서로 보완" in prompt
+    # 2026-12-29 현실화: 핵심 키워드 겹침은 기억에 도움 → 허용, 판박이 복붙만 반려
+    assert "핵심 키워드" in prompt and "판박이 복붙" in prompt
     assert "검색 스니펫" in prompt and "모바일 피드 잘림선" in prompt
 
 
@@ -1019,6 +1019,55 @@ def test_pipeline_dry_run_with_fakes(tmp_path, monkeypatch):
     assert (tmp_path / "data" / "shorts" / "runs" / "2026-12-27" / "summary.json").is_file()
 
 
+def test_pipeline_retries_whisper_with_next_model_when_hint_transcript_hallucinates(tmp_path, monkeypatch):
+    # Whisper 프롬프트 힌트에 이끌린 환각(2026-12-29 실측: large-v3+힌트 → "생활정보 확인하고 전화 주세요")이면
+    # 차순위 모델(같은 힌트)로 다시 전사해 검수를 살린다. 정렬 검사 자체는 그대로 엄격하다.
+    _make_site(tmp_path)
+    script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
+    script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
+    monkeypatch.setattr(pipeline.script_gen, "generate_script",
+                        lambda post, comment_style_index=0, log=print: (script, script["_meta"]))
+
+    def fake_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+        shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
+        Path(out_wav).write_bytes(b"RIFF")
+        return {"model": config.TTS_MODELS[0], "duration": 12.0, "elapsed": 1.0}
+
+    monkeypatch.setattr(pipeline.tts, "synthesize", fake_synth)
+    good = " ".join(c["tts_text"] for c in script["cuts"])
+    seen = []
+
+    def fake_whisper(wav, prompt="", models=config.WHISPER_MODELS, log=print, **kw):
+        seen.append((tuple(models), prompt))
+        if len(seen) == 1:
+            return {"model": models[0], "text": "생활정보 확인하고 전화 주세요. 감사합니다.", "words": []}
+        return {"model": models[0], "text": good, "words": []}
+
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best", fake_whisper)
+
+    def fake_split(wav, wres, cuts, out_dir, log=print, **kw):
+        scenes = [{"id": c["id"], "tts_text": c["tts_text"], "duration": 1.0, "wav": str(Path(out_dir) / f"{c['id']}.wav"),
+                   "steps": [{"lines": st["lines"], "cue": st["cue"], "hl": st["hl"], "start": 0.0, "end": 1.0}
+                             for st in c["steps"]]} for c in cuts]
+        rep = {"cut_checks": [{"id": c["id"], "dur_1.2x": 1.0, "tail_0.15s_rms_dbfs": -70.0,
+                               "head_0.15s_rms_dbfs": -70.0, "tail_pass": True, "head_pass": True} for c in cuts],
+               "all_pass": True, "all_tail_pass": True, "all_head_pass": True}
+        return {"atempo": 1.2, "scenes": scenes}, rep
+
+    monkeypatch.setattr(pipeline.verify, "split_cuts", fake_split)
+    monkeypatch.setattr(pipeline.render, "render_video",
+                        lambda script, meta, post, out_mp4, work_dir, log=print: {
+                            "mp4": str(out_mp4), "duration": 8.0, "bytes": 100, "width": 1080, "height": 1920,
+                            "frames": {}})
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
+                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+    res = report["results"][0]
+    assert res["status"] == "rendered"
+    assert len(seen) == 2
+    assert seen[0][0] == config.WHISPER_MODELS and seen[1][0] == config.WHISPER_MODELS[1:] and seen[1][1]
+    assert res["verify"]["audio_models"]["whisper"] == config.WHISPER_MODELS[1]
+
+
 def test_pipeline_no_posts(tmp_path):
     report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, log=lambda *a, **k: None)
     assert report["status"] == "no_posts"
@@ -1106,17 +1155,56 @@ def test_tts_extract_audio_and_save(tmp_path):
         tts.extract_audio({"candidates": [{"content": {"parts": []}}]})
 
 
-def test_build_full_text_joins_with_pause():
-    text = tts.build_full_text(["문장 하나.", "문장 둘!"])
-    assert text == "문장 하나." + config.TTS_SEP + "문장 둘!"
+def test_build_tts_text_joins_cuts_with_official_pause_tag():
+    # 2026-12-29 헛발화 근본 수정: "\n...\n" 점줄 대신 문서에 정의된 인라인 태그 `<long pause>` 로 컷을 잇는다.
+    text = tts.build_tts_text(["문장 하나.", "문장 둘!"])
+    assert text == "문장 하나. <long pause> 문장 둘!"
+    assert config.TTS_PART_PAUSE == "<long pause>"
+    assert "\n" not in text and "..." not in text
 
 
-def test_build_full_text_spells_numbers_for_tts():
+def test_build_tts_text_spells_numbers_for_tts():
     # 예전 script.json(아라비아 숫자)으로 resume 해도 TTS 입력은 한글 띄어 읽기로 나간다
-    out = tts.build_full_text(["14% 오릅니다.", "900만 원이면 됩니다."])
-    assert out == "십사 퍼센트 오릅니다." + config.TTS_SEP + "구백만 원이면 됩니다."
+    out = tts.build_tts_text(["14% 오릅니다.", "900만 원이면 됩니다."])
+    assert out == "십사 퍼센트 오릅니다. <long pause> 구백만 원이면 됩니다."
     korean = "십사 퍼센트 오릅니다."
-    assert tts.build_full_text([korean]) == korean             # 이미 한글 수사면 그대로(멱등)
+    assert tts.build_tts_text([korean]) == korean             # 이미 한글 수사면 그대로(멱등)
+
+
+def test_call_tts_payload_is_single_verbatim_part_without_long_style(monkeypatch):
+    # 공식 스펙(2026-12-23): text=verbatim, 말투는 part 별 speechMetadata.style 로 짧게(기본 빈 값),
+    # systemInstruction 은 TTS 미지원 → 보내지 않는다.
+    assert config.TTS_STYLE == ""
+    text = tts.build_tts_text(["첫 문장입니다.", "둘째 문장입니다."])
+    payload = tts.build_tts_payload(text)
+    parts = payload["contents"][0]["parts"]
+    assert len(parts) == 1 and parts[0]["text"] == text == "첫 문장입니다. <long pause> 둘째 문장입니다."
+    assert "speechMetadata" not in parts[0]
+    assert "systemInstruction" not in payload
+    assert payload["generationConfig"]["responseModalities"] == ["AUDIO"]
+    assert payload["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == config.TTS_VOICE
+    # list 를 주면 part 여러 개로도 보낼 수 있다(공식 지원 형식)
+    assert len(tts.build_tts_payload(["첫 문장입니다.", "둘째 문장입니다."])["contents"][0]["parts"]) == 2
+    styled = tts.build_tts_payload("한 문장.", style="calm")
+    assert styled["contents"][0]["parts"][0]["speechMetadata"] == {"style": "calm"}
+    # call_tts 가 실제로 이 본문을 보내는지 요청 객체로 확인
+    seen = {}
+
+    class _R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"candidates": []}'
+
+    def fake_urlopen(req, timeout=0):
+        seen["body"] = json.loads(req.data.decode("utf-8"))
+        return _R()
+
+    monkeypatch.setattr(tts, "_urlopen", fake_urlopen)
+    tts.call_tts(text, model=config.TTS_MODELS[0], key="k")
+    body = seen["body"]
+    assert [p["text"] for p in body["contents"][0]["parts"]] == [text]
+    assert "speechMetadata" not in body["contents"][0]["parts"][0]
+    assert "systemInstruction" not in body
 
 
 def test_whisper_trim_prompt_counts_utf8_bytes():

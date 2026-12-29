@@ -57,6 +57,7 @@
    "gemini-3.8-flash-tts": 10
   },
   "2026-12-29": {
+   "gemini-3.8-flash-lite-tts": 2,
    "gemini-3.8-flash-tts": 8
   }
  },

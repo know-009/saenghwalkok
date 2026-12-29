@@ -63,6 +63,15 @@ def _align_brief(align: dict) -> dict:
     return brief
 
 
+def _whisper_alt_options(hint: str) -> list[tuple[tuple[str, ...], str]]:
+    """첫 전사 정렬이 어긋났을 때 다시 볼 전사 조건 — 차순위 모델(같은 힌트), 힌트 없이(전체 모델)."""
+    opts: list[tuple[tuple[str, ...], str]] = []
+    if len(config.WHISPER_MODELS) > 1:
+        opts.append((tuple(config.WHISPER_MODELS[1:]), hint))
+    opts.append((tuple(config.WHISPER_MODELS), ""))
+    return opts
+
+
 def _is_youtube_quota_error(msg: str) -> bool:
     """YouTube Data API 무료 쿼터(10,000 units/일 ≈ 6편) 소진 응답인지."""
     low = str(msg or "").lower()
@@ -180,7 +189,9 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
     result["comment"] = {"style": script.get("comment_style"), "text": script.get("comment_text")}
 
     tts_texts = [c["tts_text"] for c in script["cuts"]]
-    full_text = tts.build_full_text(tts_texts)
+    # TTS 에는 컷을 공식 인라인 쉼 태그 `<long pause>` 로 이은 발화문 1개를 보낸다
+    # (예전 `\n...\n` 점줄·긴 페르소나 style 이 앞부분 누락·문장 창작을 일으켰다).
+    tts_full_text = tts.build_tts_text(tts_texts)
     # Whisper 힌트는 아라비아 숫자 원문(tts_hint)으로 준다 — 힌트까지 한글 수사로 주면 Whisper 가
     # "16자리"를 "열여섯자리"처럼 고유어 수사로 바꿔 전사해 대본과 어긋날 수 있다.
     hint = " ".join(str(c.get("tts_hint") or c["tts_text"]) for c in script["cuts"])
@@ -189,7 +200,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
 
     # 2) TTS → Whisper 검수 → 컷 분할·잘림 검수 (최대 AUDIO_ATTEMPTS 회)
     #    --resume 이고 작업 폴더에 이미 만든 TTS wav 가 있으면 TTS 를 다시 호출하지 않고 그 오디오로 검수한다.
-    tts_sha = hashlib.sha256(full_text.encode("utf-8")).hexdigest()[:16]
+    tts_sha = hashlib.sha256(tts_full_text.encode("utf-8")).hexdigest()[:16]
     reused_wavs: list[Path] = []
     if resume:
         reused_wavs, reuse_reason = _reusable_wavs(work, tts_sha)
@@ -207,7 +218,7 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
         else:
             wav = work / f"full_1.0x_try{attempt}.wav"
             try:
-                tinfo = tts.synthesize(full_text, work_dir=work / "tts_raw", out_wav=wav, state=state, date=tts_day,
+                tinfo = tts.synthesize(tts_full_text, work_dir=work / "tts_raw", out_wav=wav, state=state, date=tts_day,
                                        soft_cap=max_tts, log=log)
             except tts.TTSQuotaError as e:
                 result.update(status="quota", error=str(e)[:300])
@@ -229,11 +240,20 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
             wres = whisper.transcribe_best(wav_sync, prompt=hint, log=log)
             align = verify.alignment_check(tts_texts, wres["text"])
             if not align["pass"]:
-                # Whisper 전사 흔들림일 수 있으니 같은 오디오로 한 번 더 전사해 본다
-                wres2 = whisper.transcribe_best(wav_sync, prompt=hint, log=log)
-                align2 = verify.alignment_check(tts_texts, wres2["text"])
-                if align2["pass"] or align2["similarity"] > align["similarity"]:
-                    wres, align = wres2, align2
+                # Whisper 전사 흔들림(힌트에 이끌린 환각·오전사)일 수 있으니 다른 조건으로 다시 전사해 본다:
+                # ① 차순위 모델(같은 힌트) → ② 힌트 없이. 정렬 검사 자체는 그대로 엄격하게 본다.
+                # (실측 2026-12-29: whisper-large-v3+힌트가 "생활정보 확인하고 전화 주세요"로 환각 → turbo+힌트는 100% 일치)
+                for alt_models, alt_prompt in _whisper_alt_options(hint):
+                    try:
+                        wres2 = whisper.transcribe_best(wav_sync, prompt=alt_prompt, models=alt_models, log=log)
+                    except whisper.WhisperError as e2:
+                        log(f"[pipeline] 보조 전사 실패: {str(e2)[:160]}")
+                        continue
+                    align2 = verify.alignment_check(tts_texts, wres2["text"])
+                    if align2["pass"] or align2["similarity"] > align["similarity"]:
+                        wres, align = wres2, align2
+                    if align["pass"]:
+                        break
         except whisper.WhisperError as e:
             att["failure"] = "whisper: " + str(e)[:200]
             attempts.append(att)

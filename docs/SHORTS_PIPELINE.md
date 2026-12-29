@@ -30,8 +30,8 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
        → 제목·노란 메인 배너 규칙: 제목은 일상어 클릭형(15~60자, 목표 25~40자 · 모바일 잘림선 앞 40자 안에 숫자·기한),
          배너는 0.5초 훅 한 줄(공백 제외 8~20자 · 숫자·기한·이득·경고 중 하나 필수 · ~연장·~안내·~요약·~발표·~브리핑 같은
           건조한 명사형 끝맺음 반려, 행정 용어·축약 금지, 최소 글자 34px 한 줄 폭(940px) 넘으면 잘림 반려)
-       → 제목 ↔ 배너 한 쌍 검사(yt-package 번안): 제목=검색·정보 요약, 배너=감정·이득·기한 훅. 같은 말·같은 숫자 반복 금지
-         (조사·불용어를 뺀 공유 내용어 2개 이상 또는 숫자 겹침 → 반려·재생성)
+       → 제목 ↔ 배너 한 쌍 검사: 제목=검색·정보 요약, 배너=0.5초 훅. 핵심 키워드가 3~4개 겹치는 것은 기억에 도움이 되므로
+         정상 허용(2026-12-29 근 님 승인). 두 문장이 판박이 복붙 수준(정규화 문자열 완전 일치 또는 문장 유사도 ≥ 0.78)일 때만 반려·재생성
        → 0~3초 훅 검사(yt-script·hookscore 번안, scripts/shorts/hooks.py): cuts[0] 첫 문장을 5요소
          (구체성·시청자 지목·손실·이득·궁금증·짧음)로 채점(평균 60% + 가장 약한 요소 40%), 45점 미달이거나
          인사·예고·채널 소개로 시작하면 반려·재생성. 훅 공식 10가지(숫자·금액, 기한·마감, 손실 회피, 통념 뒤집기,
@@ -53,7 +53,10 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
           같은 문구를 설명란에도 넣고, script.json·youtube_meta.json·state.json 에 저장한다.
   3. 무료 TTS  scripts/shorts/tts.py
        gemini-3.8-flash-tts (Zephyr) 우선 → 429/한도면 gemini-3.8-flash-lite-tts (Zephyr) 폴백
-       전체 컷을 "\n...\n" 쉼으로 이어 통짜 1회 호출 · 1.0배속 정속 · 스타일 고정
+       API 호출은 편당 1회 — 컷을 공식 인라인 태그 `<long pause>` 로 이은 발화문 1개(part 1개) · 1.0배속 정속 · 스타일 빈 값
+       (Gemini 3.8 TTS 공식 스펙 2026-12-23: text=verbatim·speechMetadata.style 는 짧게/빈 값·systemInstruction 미지원 —
+        예전 `\n...\n` 점줄·긴 성별/페르소나 style 이 앞부분 누락·문장 창작을 일으킨 12-29 실사고 근본 수정.
+        컷을 여러 part 로 나눠 보내는 방식도 flash-lite 로 실측해 보니 앞 컷 누락·마지막 컷 반복으로 오히려 깨져 part 1개로 보냄)
        모델별 하루 한도 10회, 파이프라인 총 호출은 하루 8회 소프트 상한(data/shorts/state.json)
        ※ 무료 한도는 태평양 자정 = 17:00 KST(겨울)에 리셋 → 호출 수·소진 표시를 달력 날짜가 아니라
           17:00 KST 에 시작하는 '한도 창(quota day)' 라벨(`posts.quota_day_kst`)로 센다.
@@ -72,6 +75,8 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
           생략 글자 0개 · 컷 문장 전부 존재 · 대본 덮은 비율(coverage) ≥ 0.97 · precision ≥ 0.80
           (Whisper 가 문장을 중복·환각으로 덧붙여도 대본이 전부 전사됐으면 탈락시키지 않음)
           ※ Groq prompt 제한은 글자 수가 아니라 UTF-8 바이트(896B) — 840B 로 자르고, 400 이면 prompt 없이 재시도
+          ※ 정렬이 어칷나면 차순위 Whisper 모델(같은 힌트) → 힌트 없이 순서로 다시 전사한다(힌트에 이끌린 환각 대비 —
+             2026-12-29 실측: whisper-large-v3+힌트가 "생활정보 확인하고 전화 주세요"로 환각, turbo+힌트는 100% 일치)
        b) 컷 경계: Whisper 단어 시각으로 컷 순서·구간을 잡고, 실제 분할은 오디오의 가장 긴 무음 구간(≤ -42 dBFS) 중앙
           (Whisper 단어 시각이 0.1~0.5초 틀어져도 실패하지 않게)
        c) 컷별 앞 0.20초 · 뒤 0.30초 무음 여유(1.0x) → FFmpeg atempo=1.20 → 잘림 검수
@@ -162,6 +167,6 @@ python scripts/shorts/pipeline.py --date 2026-12-27 --count 7 --retry \
 ## 무료 한도 메모
 
 - YouTube Data API: 10,000 units/일, `videos.insert` 1건 = 1,600 units → **하루 약 6편**(댓글 50 units 포함).
-- Gemini TTS: 모델별 10회/일 전후(실측 429) → 통짜 1회 호출이라 **편당 1회**(재시도 포함 2회). 하루 8회 소프트 상한.
+- Gemini TTS: 모델별 10회/일 전후(실측 429) → 발화문 1개를 1회 호출이라 **편당 1회**(재시도 포함 2회). 하루 8회 소프트 상한.
 - 무료 한도 리셋 시각은 태평양 자정 = **17:00 KST(겨울 기준)** → 매일 **17:30 KST** 오라클 재시도가 리셋 직후 빈 한도로 밀린 글을 이어서 처리한다.
 - Groq Whisper: 무료 티어 분당 요청 제한(편당 1~2회 호출).

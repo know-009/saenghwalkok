@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""무료 Gemini TTS 발성 — Zephyr 보이스, 1.0배속 정속, 전체 컷을 `...` 쉼으로 이어 통짜 1회 호출.
+"""무료 Gemini TTS 발성 — Zephyr 보이스, 1.0배속 정속, 컷을 공식 쉼 태그로 이은 발화문 1개를 1회 호출.
 
 - 우선 `gemini-3.8-flash-tts`, 429·일일 한도면 `gemini-3.8-flash-lite-tts` 로 폴백(둘 다 Zephyr).
 - 모델별 무료 한도 10회/일. 파이프라인 전체 TTS 호출은 하루 8회(소프트 상한)로 스스로 제한한다.
 - 피클 유료 `tts` CLI 는 사용하지 않는다(크레딧 0원).
+
+공식 스펙(Gemini 3.8 TTS)에 맞춘 2026-12-29 수정:
+- `contents[0].parts[]` 는 발화문 1개(part 1개)다. 예전처럼 컷을 `\n...\n` 점줄로 이어 붙이지 않고
+  문서에 정의된 인라인 쉼 태그(`<long pause>`)로 잇는다(비영어 대본도 태그는 영어 유지).
+- 컷을 여러 part 로 나눠 보내는 방식은 공식 문서상 화자 말투 전환용이고, 단일 화자 낭독에서는
+  앞 컷 누락·마지막 컷 반복으로 오히려 깨졌다(flash-lite-tts 실측) → part 1개로 보낸다.
+- `text` 는 그대로 읽을 발화문이다. 말투는 `speechMetadata.style` 로 짧게만 준다(기본 빈 값 — 나이·성별·
+  페르소나·메타 지시를 길게 쓰면 목소리가 흔들리고 문장을 지어내기 쉽다).
+- `systemInstruction` 등은 아예 보내지 않는다(TTS 미지원).
 """
 from __future__ import annotations
 
@@ -46,19 +55,41 @@ def _is_quota_error(code: int, body: str) -> bool:
     return code in (429, 403) or "per day" in low or "quota" in low or "rate limit" in low or "resource_exhausted" in low
 
 
-def call_tts(text: str, *, model: str, key: str | None = None, voice: str = config.TTS_VOICE,
-             style: str = config.TTS_STYLE, timeout: float = config.TTS_TIMEOUT) -> dict:
-    api_key = (key or os.environ.get("GEMINI_API_KEY") or "").strip()
-    if not api_key:
-        raise TTSError("GEMINI_API_KEY 환경변수가 없습니다")
-    url = config.TTS_ENDPOINT.format(model=model) + "?key=" + api_key
-    payload = {
-        "contents": [{"role": "user", "parts": [{"text": text, "speechMetadata": {"style": style}}]}],
+def build_tts_payload(text: str | list[str], *, voice: str = config.TTS_VOICE,
+                      style: str | None = None) -> dict:
+    """Gemini 3.8 TTS generateContent 요청 본문.
+
+    - 기본 경로는 발화문 1개(str)를 part 1개로 보내는 것이다. list 를 주면 part 로 나눠 보낸다(공식 지원 형식).
+    - `speechMetadata.style` 는 값이 있을 때만 part 에 붙인다. 기본 TTS_STYLE 은 빈 문자열이다.
+    - `systemInstruction` 은 TTS 모델에서 지원하지 않으므로 넣지 않는다.
+    """
+    texts = [text] if isinstance(text, str) else [str(t) for t in (text or [])]
+    texts = [t for t in texts if str(t).strip()]
+    if not texts:
+        raise TTSError("TTS 입력 텍스트가 비어 있습니다")
+    st = config.TTS_STYLE if style is None else style
+    parts: list[dict] = []
+    for t in texts:
+        part: dict = {"text": t}
+        if st:
+            part["speechMetadata"] = {"style": st}
+        parts.append(part)
+    return {
+        "contents": [{"role": "user", "parts": parts}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {"voiceConfig": {"voice": voice}},
         },
     }
+
+
+def call_tts(text: str | list[str], *, model: str, key: str | None = None, voice: str = config.TTS_VOICE,
+             style: str | None = None, timeout: float = config.TTS_TIMEOUT) -> dict:
+    api_key = (key or os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not api_key:
+        raise TTSError("GEMINI_API_KEY 환경변수가 없습니다")
+    url = config.TTS_ENDPOINT.format(model=model) + "?key=" + api_key
+    payload = build_tts_payload(text, voice=voice, style=style)
     req = urllib.request.Request(
         url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={"Content-Type": "application/json", "User-Agent": UA},
@@ -110,11 +141,11 @@ def save_response_wav(resp: dict, out_wav: str | Path, work_dir: str | Path) -> 
     return {"mime": mime, "finish": finish, "duration": round(dur, 3), "bytes": Path(out_wav).stat().st_size}
 
 
-def synthesize(text: str, *, work_dir: str | Path, out_wav: str | Path, state: dict | None = None,
+def synthesize(text: str | list[str], *, work_dir: str | Path, out_wav: str | Path, state: dict | None = None,
                date: str | None = None, models: tuple[str, ...] = config.TTS_MODELS,
                soft_cap: int = config.TTS_DAILY_SOFT_CAP, key: str | None = None,
                log=print) -> dict:
-    """모델 우선순위대로 통짜 1회 호출. 한도 소진 모델은 건너뛰고 다음 모델로 폴백한다."""
+    """모델 우선순위대로 1회 호출(발화문 1개 또는 part 목록). 한도 소진 모델은 건너뛰고 다음 모델로 폴백한다."""
     errors: list[str] = []
     for model in models:
         if state is not None and date is not None:
@@ -152,10 +183,14 @@ def synthesize(text: str, *, work_dir: str | Path, out_wav: str | Path, state: d
     raise TTSQuotaError("모든 TTS 모델 실패: " + " | ".join(errors)[:400])
 
 
-def build_full_text(tts_texts: list[str]) -> str:
-    """컷 대본을 통짜 TTS 입력으로 이어 붙인다.
+def build_tts_text(tts_texts: list[str]) -> str:
+    """컷 대본을 Gemini TTS 발화문 1개로 잇는다.
 
     숫자는 TTS 가 읽기 좋도록 한국어 수사 띄어 읽기로 바꾼다("14%"→"십사 퍼센트",
     "12도"→"십이 도"). 이미 한글로 바뀐 tts_text(script_gen 이 저장한 것)는 그대로 둔다(멱등).
+    컷 사이는 공식 인라인 쉼 태그 `<long pause>` 로 잇는다 — Whisper·컷 분할이 쓸 무음 경계를 만들고
+    (실측 쉼 0.58~0.72초), 예전 `\n...\n` 점줄처럼 모델이 점줄을 읽다 흘리지 않는다.
     """
-    return config.TTS_SEP.join(speech.speech_text(str(t).strip()) for t in tts_texts if str(t).strip())
+    cleaned = [speech.speech_text(str(t).strip()) for t in tts_texts if str(t).strip()]
+    sep = f" {config.TTS_PART_PAUSE} " if config.TTS_PART_PAUSE else " "
+    return sep.join(cleaned)

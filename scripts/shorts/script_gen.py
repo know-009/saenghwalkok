@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import copy
+import difflib
 import json
 import re
 import sys
@@ -198,26 +199,36 @@ def _pair_tokens(text: str) -> list[str]:
     return out
 
 
-def pairing_issues(title: str, banner: str) -> list[str]:
-    """제목 ↔ 노란 배너 한 쌍 검사 — 같은 말·숫자 반복 금지(yt-package/title.py 번안).
+def _pair_compact(text: str) -> str:
+    """문장 유사도 비교용 — 숫자 표기·띄어쓰기·문장부호를 뺀 영숫자만 남긴다."""
+    return "".join(ch.lower() for ch in _normalize_pair_text(text) if ch.isalnum())
 
-    제목 = 검색·정보 요약, 노란 배너 = 감정·이득·기한 훅. 공유 내용어가 3개 이상이거나
-    숫자가 2개 이상 겹치면 한 칸을 같은 말로 두 번 쓰는 것이라 반려한다.
-    핵심 숫자 1개가 겹치는 것(예: '14%', '영하 12도')은 허용한다(근 님 지시 2026-12-28:
-    숫자 1개 글들이 계속 탈락하던 것을 완화).
+
+def pairing_issues(title: str, banner: str) -> list[str]:
+    """제목 ↔ 노란 배너 한 쌍 검사 — 판박이 복붙만 반려한다(2026-12-29 현실화).
+
+    근 님 승인: "오히려 배너에 들어간 글자를 한 번 더 말해주면 기억하기 좋다".
+    → 1월·중순·간소화·개통·연말정산 같은 핵심 키워드가 3~4개 겹치는 것은 정상 허용한다.
+    두 문장을 그대로 복사했거나(정규화 문자열 완전 일치) 문장 유사도(SequenceMatcher ratio)가
+    PAIR_SIMILARITY_MAX(0.78) 이상으로 판박이 수준일 때만 반려한다.
     """
-    issues: list[str] = []
+    t_norm = _pair_compact(title)
+    b_norm = _pair_compact(banner)
+    if not t_norm or not b_norm:
+        return []
+    ratio = difflib.SequenceMatcher(None, t_norm, b_norm, autojunk=False).ratio()
+    exact = t_norm == b_norm
+    if not exact and ratio < config.PAIR_SIMILARITY_MAX:
+        return []
     t_tokens = set(_pair_tokens(title))
-    b_tokens = _pair_tokens(banner)
-    shared = [t for t in b_tokens if t in t_tokens]
-    num_shared = [t for t in shared if re.search(r"\d", t)]
-    if len(shared) >= 3 or len(num_shared) >= 2:
-        issues.append(
-            "youtube_title 과 banner 가 같은 말을 반복함(" + ", ".join(f"'{t}'" for t in shared[:4]) + ") — "
-            "공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. "
-            "제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
-        )
-    return issues
+    shared = [t for t in _pair_tokens(banner) if t in t_tokens]
+    kind = "정규화 문자열 완전 일치" if exact else f"문장 유사도 {ratio:.2f} ≥ {config.PAIR_SIMILARITY_MAX:.2f}"
+    shared_txt = f" (겹친 핵심어: {', '.join(repr(t) for t in shared[:4])})" if shared else ""
+    return [
+        f"youtube_title 과 banner 가 판박이 복붙 수준({kind}){shared_txt} — "
+        "제목=검색·정보 요약, 노란 배너=0.5초 훅으로 서로 다른 문장으로 다시 쓰세요. "
+        "핵심 키워드 1~2개가 겹치는 것은 기억에 도움이 되므로 괜찮습니다"
+    ]
 
 
 def normalize_image_key(raw: str, post: dict) -> str:
@@ -628,11 +639,11 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
    · 좋은 훅은 다섯 가지 중 셋 이상을 갖습니다: ①구체성(숫자·금액·기한) ②시청자 지목(여러분·~시나요?·~라면) ③손실·이득(손해·놓치면·못 받는) ④궁금증(질문·'아직도·모르셨죠?') ⑤짧음(0~3초에 끝나는 한 문장).
    · 좋은 예: {hook_good}
    · 나쁜 예(반려): {hook_bad}
-1-4) youtube_title 과 banner 는 한 쌍입니다. 같은 단어·같은 숫자를 반복하면 한 칸을 버리는 것입니다. 서로 보완하세요.
-   · 제목 = 검색창에 칠 말과 정보 요약. 노란 배너 = 감정·이득·기한·경고 훅.
-   · 나쁜 예(반복): 제목 "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법" + 배너 "12/31 마감 · 10만 원 → 13만 원" (제목의 숫자를 그대로 반복).
-   · 좋은 예(보완): 제목 "고향사랑기부제 10만 원 내면 13만 원 돌려받는 법" + 배너 "12/31 마감! 놓치면 손해".
-   · 제목에 이미 나온 숫자·단어를 배너에 되풀이하지 마세요(공유 단어 3개 이상 또는 숫자 2개 이상 겹치면 반려, 핵심 숫자 1개가 겹치는 것은 허용).
+1-4) youtube_title 과 banner 는 한 쌍입니다. 제목 = 검색창에 칠 말과 정보 요약, 노란 배너 = 0.5초에 시선을 끄는 이득·기한·경고 훅.
+   · 배너에 들어간 핵심 키워드(예: '1월', '중순', '간소화', '개통', '연말정산')를 제목이 한 번 더 말해 주는 것은 기억에 도움이 되므로 정상 허용합니다(3~4개가 겹쳐도 괜찮습니다).
+   · 다만 제목과 배너를 통째로 복사하거나 문장 대부분이 같은 판박이 복붙(문장 유사도 0.78 이상)은 반려됩니다. 두 문장은 서로 다른 역할로 다시 쓰세요.
+   · 좋은 예: 제목 "1월 중순 홈택스 간소화 개통! 연말정산 미리 준비할 3가지" + 배너 "1월 중순 간소화 개통, 놓치면 손해!".
+   · 나쁜 예(복붙): 제목 "1월 중순 홈택스 간소화 개통! 연말정산 미리 준비할 3가지" + 배너 "1월 중순 홈택스 간소화 개통! 연말정산 미리 준비할 3가지".
 1-5) description_lines 는 딱 2줄(각 40자 이내). 첫 두 줄이 유튜브 검색 스니펫·미리보기에 그대로 보입니다. 시청자가 검색창에 칠 핵심 검색어(제도 이름·대상·숫자·기한)를 넣어 '이 영상이 무엇을 주는지'를 두 줄 안에 보여 주세요.
 3) cuts[1:] 은 핵심 포인트를 한 컷에 하나씩. 글에 있는 숫자·기한·대상만 정확히 쓰고, 글에 없는 사실은 절대 만들지 마세요.
 4) tts_text: 구어체 존댓말 1~2문장, 10~60자. 숫자·날짜·금액·비율·개수는 반드시 아라비아 숫자와 기호 그대로 쓰세요 — 예: "2027년", "10%", "3년간", "12월 31일", "900만 원", "1,485,000원", "119개월". 한글로 숫자를 풀어 쓰지 마세요("이십이십칠년", "이천이십육년", "삼 년간", "십 퍼센트", "열여섯 자리", "백십구 개월" 모두 금지 — 잘못 쓰면 TTS·검수에서 다른 숫자로 읽힙니다). %·℃ 기호도 그대로 두고 "퍼센트"·"도"로 바꾸지 마세요. → · ~ 같은 기호와 영문 표기만 말로 풀어 쓰세요(예: "고향사랑e음" → "고향사랑 이음", "10만~20만 원" → "10만 원에서 20만 원"). TTS 발음용 한글 띄어 읽기는 시스템이 코드로 자동 변환합니다. 화면 자막 steps.lines 도 아라비아 숫자 그대로 쓰세요.
