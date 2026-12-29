@@ -204,7 +204,9 @@ def _script_summary(script: dict) -> str:
 
 
 def writer_prompt(item: dict, best: dict, feedback: list, golden_block: str, turn: int) -> str:
-    base_prompt = script_gen.build_prompt(item["post"], None)
+    # 검증기 오류(이전 응답의 오류)는 script_gen 프롬프트의 전용 블록에 그대로 넣는다 —
+    # 대본 파이프라인이 재시도할 때와 같은 자리에 들어가 모델이 누락을 덜 보고 고친다.
+    base_prompt = script_gen.build_prompt(item["post"], prev_errors=(feedback or None))
     fb = "\n".join(f"- {x}" for x in (feedback or [])[:10]) or "- (첫 회전 — 아래 기본 초안보다 훅·제목·배너·전개를 더 강하게)"
     gb = f"\n{golden_block}\n" if golden_block else ""
     return f"""{base_prompt}
