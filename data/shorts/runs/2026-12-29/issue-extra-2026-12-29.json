@@ -1,0 +1,10 @@
+{
+ "date": "2026-12-29",
+ "slug": "issue-extra-2026-12-29",
+ "section": "trend",
+ "status": "failed",
+ "started_at": "2026-12-29T18:13:21+09:00",
+ "title": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리",
+ "post_url": "https://koktip.com/trend/issue-extra-2026-12-29/",
+ "error": "script: ScriptGenerationError: 대본 생성 실패(1회 시도 후 중단): youtube_title 과 banner 가 같은 말을 반복함('1월', '중순', '건강보험', '환급금') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요"
+}
