@@ -18,11 +18,12 @@ _YEAR = r"(?P<year>\d{4})\s?년"
 _PCT = r"(?P<pctv>(?:(?<![\w./-])-)?\d+(?:\.\d+)?)\s?(?:%|퍼센트)"
 _MONEY = r"(?P<ms>(?:\d[\d,]*(?:\.\d+)?\s?(?:(?:억|만|천)\s?)*)+)원"
 _DEG = r"(?P<degv>(?:(?<![\w./-])-)?\d+(?:\.\d+)?)\s?(?:℃|도씨|도)"
+_DEG_SUB = r"영하\s?(?P<degn>\d+(?:\.\d+)?)\s?(?:℃|도씨|도)"
 # 음수 부호는 앞이 글자·경로 구분자가 아닐 때만(위생랩-9·brief-2026 같은 경로 하이픈을 음수로 오인하지 않게)
 _PLAIN = r"(?P<num>(?:(?<![\w./-])-)?\d[\d,]*(?:\.\d+)?)"
 
 _MASTER = re.compile("|".join([
-    _FULL_KO, _FULL_ISO, _MONTH_DAY, _YEAR_MONTH, _YEAR, _PCT, _MONEY, _DEG, _PLAIN,
+    _FULL_KO, _FULL_ISO, _MONTH_DAY, _YEAR_MONTH, _YEAR, _PCT, _MONEY, _DEG_SUB, _DEG, _PLAIN,
 ]))
 _URL_RE = re.compile(r"https?://[^\s\)\]\"'<>]+")
 _URL_TRIM = ".,;:!?…'\"’”)」』>"
@@ -83,6 +84,8 @@ def extract_fact_tokens(text: str) -> set:
             out.add(("pct", _canon(_num(g["pctv"]))))
         elif g.get("ms"):
             out.add(("won", _canon(_money_value(g["ms"]) + 0.0)))
+        elif g.get("degn") is not None:
+            out.add(("deg", _canon(-_num(g["degn"]))))
         elif g.get("degv") is not None:
             out.add(("deg", _canon(_num(g["degv"]))))
         elif g.get("num") is not None:
@@ -135,7 +138,7 @@ def sign_hints(original_text: str, added: list) -> list:
     hints = []
     for tok in added or []:
         if tok[0] == "deg" and ("deg", -tok[1]) in orig:
-            hints.append(f"{tok[1]}도 → 원본은 영하 {-tok[1]}도(-{-tok[1]}도), 부호·조건어를 빼지 말고 그대로")
+            hints.append(f"{tok[1]}도 → 원본은 영하 {tok[1]}도(-{tok[1]}도), 부호·조건어를 빼지 말고 그대로")
         elif tok[0] == "pct" and ("pct", -tok[1]) in orig:
             hints.append(f"{tok[1]}% → 원본은 -{tok[1]}%, 부호를 빼지 말 것")
     return hints

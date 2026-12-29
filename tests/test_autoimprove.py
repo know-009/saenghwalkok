@@ -789,7 +789,9 @@ def test_dispatch_event_payload_cli(tmp_path, monkeypatch):
 
 
 def test_fact_sign_hint_for_negative_temperature():
-    v = facts.fact_violations("아침 최저기온 영하 12도 이하", "아침 최저기온 12도 이하")
+    # '영하 12도' 와 '-12℃' 는 같은 팩트 토큰으로 정규화된다
+    assert facts.extract_fact_tokens("영하 12도 이하") == facts.extract_fact_tokens("아침 최저 -12℃ 이하")
+    v = facts.fact_violations("아침 최저기온 -12℃ 이하", "아침 최저기온 12도 이하")
     joined = " ".join(v)
     assert "12도" in joined and "영하 12도" in joined
     assert facts.sign_hints("영하 12도", [("deg", 12)]) == ["12도 → 원본은 영하 12도(-12도), 부호·조건어를 빼지 말고 그대로"]
