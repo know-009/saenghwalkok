@@ -53,7 +53,7 @@ LLM_TIMEOUT = float(os.environ.get("AUTOIMPROVE_LLM_TIMEOUT", "260"))
 PROVIDER_TIMEOUTS = {
     "exaone": float(os.environ.get("AUTOIMPROVE_EXAONE_TIMEOUT", "260")),
     "gemini": float(os.environ.get("AUTOIMPROVE_GEMINI_TIMEOUT", "150")),
-    "openrouter": float(os.environ.get("AUTOIMPROVE_OPENROUTER_TIMEOUT", "90")),
+    "openrouter": float(os.environ.get("AUTOIMPROVE_OPENROUTER_TIMEOUT", "45")),
 }
 
 # 시스템 시각 표기
