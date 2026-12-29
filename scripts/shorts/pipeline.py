@@ -169,7 +169,8 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
             else:
                 script, smeta = script_gen.generate_script(post, comment_style_index=comment_style_index, log=log)
     except Exception as e:  # noqa: BLE001
-        # 연속 재작업 금지(2026-12-29) — 대본은 1회만 시도하고, 실패 사유는 summary.json 에 구체적으로 남긴다
+        # 대본 게이트는 통과할 때까지 최대 LLM_ATTEMPTS(5)회 재시도 후 실패(429 한도는 즉시 중단)
+        # — 실패 사유는 summary.json 에 구체적으로 남기고 자동 재시도는 하지 않는다(--retry 수동만)
         result.update(error=f"script: {type(e).__name__}: {e}"[:1000])
         shorts_state.record_failure(state, date, slug, "script_failed", {"at": now_iso(), "error": result["error"]})
         return result

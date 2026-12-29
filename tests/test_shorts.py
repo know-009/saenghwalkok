@@ -1166,9 +1166,28 @@ def test_shorts_workflow_has_no_cron_and_fast_skip():
     assert "default: false" in text                                   # retry 기본 꺼짐(자동 재작성 금지)
 
 
-def test_llm_attempts_is_one_no_consecutive_rewrite():
-    # 근 님 지시(12-29): 연속 재작업 금지 — 대본 AI 작성은 한 글당 딱 1회, 게이트 실패는 즉시 중단
-    assert config.LLM_ATTEMPTS == 1
+def test_llm_attempts_retries_until_gate_passes_with_feedback():
+    # 근 님 지시(12-29): "대본검사는 계속해서 만족할때까지 돌려야지" — 게이트 통과까지 최대 5회,
+    # 이전 오류를 [이전 응답의 오류] 블록으로 피드백해 다시 쓴다.
+    assert config.LLM_ATTEMPTS == 5
+    calls = []
+    bad, good = _raw_script(3), _raw_script(5)       # bad 는 컷 3개뿐 → 게이트 반려
+
+    def fake_llm(prompt):
+        calls.append(prompt)
+        raw = bad if len(calls) == 1 else good
+        return {"ok": True, "provider": "fake", "model": "fake", "text": json.dumps(raw, ensure_ascii=False)}
+
+    script, trace = script_gen.generate_script(_fake_post(), llm_call=fake_llm, log=lambda *a, **k: None)
+    assert len(calls) == 2
+    assert trace["attempts"] == 2 and trace["errors_seen"]
+    assert "이전 응답의 오류" not in calls[0]          # 첫 요청은 오류 피드백 없음
+    assert "이전 응답의 오류" in calls[1]              # 두 번째 요청에 게이트 오류를 붙여 재요청
+    assert "최소 5개" in calls[1]
+    assert script["youtube_title"] and len(script["cuts"]) == 6
+
+
+def test_llm_attempts_exhausted_stops_after_max_and_reports_errors():
     calls = []
 
     def fake_llm(prompt):
@@ -1176,9 +1195,29 @@ def test_llm_attempts_is_one_no_consecutive_rewrite():
         return {"ok": True, "provider": "fake", "model": "fake", "text": "{\"cuts\": []}"}
 
     with pytest.raises(script_gen.ScriptGenerationError) as ei:
-        script_gen.generate_script(_fake_post(), llm_call=fake_llm, attempts=4, log=lambda *a, **k: None)
-    assert len(calls) == 1                                           # attempts=4 를 넘겨도 1회만
-    assert "1회 시도 후 중단" in str(ei.value)
+        script_gen.generate_script(_fake_post(), llm_call=fake_llm, log=lambda *a, **k: None)
+    assert len(calls) == config.LLM_ATTEMPTS == 5      # 상한 5회까지만
+    assert "5회 시도 후 중단" in str(ei.value)
+
+
+def test_llm_quota_429_stops_retry_loop_immediately():
+    # 429 등 무료 한도 소진이 체인 전체에서 나오면 같은 한도 창에서 재시도해도 소용없어 즉시 중단
+    calls = []
+
+    def fake_llm(prompt):
+        calls.append(prompt)
+        return {"ok": False, "text": "", "error": "모든 프로바이더 실패",
+                "attempts": [{"provider": "gemini", "error": "HTTP 429: You exceeded your current quota"},
+                             {"provider": "exaone", "error": "HTTP 429: too many requests"}]}
+
+    with pytest.raises(script_gen.ScriptGenerationError) as ei:
+        script_gen.generate_script(_fake_post(), llm_call=fake_llm, log=lambda *a, **k: None)
+    assert len(calls) == 1                             # 5회 루프를 돌지 않고 중단
+    assert "429" in str(ei.value) and "1회 시도 후 중단" in str(ei.value)
+    assert script_gen.is_llm_quota_failure(
+        {"attempts": [{"error": "HTTP 429: quota"}, {"error": "rate limit exceeded"}]})
+    assert not script_gen.is_llm_quota_failure(
+        {"attempts": [{"error": "LG_EXAONE_API_KEY missing"}]})
 
 
 def test_select_posts_quota_failure_retried_without_retry_flag(tmp_path):
@@ -1196,7 +1235,7 @@ def test_select_posts_quota_failure_retried_without_retry_flag(tmp_path):
     assert [p["slug"] for p in posts.select_posts(tmp_path, "2026-12-27", 1, st, retry=True)] == ["b"]
 
 
-def test_pipeline_script_gate_failure_stops_after_one_call_and_writes_reason(tmp_path, monkeypatch):
+def test_pipeline_script_gate_failure_stops_after_max_attempts_and_writes_reason(tmp_path, monkeypatch):
     _make_site(tmp_path)
     calls = []
 
@@ -1207,12 +1246,12 @@ def test_pipeline_script_gate_failure_stops_after_one_call_and_writes_reason(tmp
     monkeypatch.setattr(pipeline.script_gen, "default_llm_call", fake_llm)
     report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, work_root=tmp_path / "work",
                           log=lambda *a, **k: None)
-    assert len(calls) == 1                                           # 한 글당 LLM 1회
+    assert len(calls) == config.LLM_ATTEMPTS == 5                    # 한 글당 대본 게이트 5회까지
     assert report["status"] == "failed"
     summary = json.loads((tmp_path / "data" / "shorts" / "runs" / "2026-12-27" / "summary.json")
                          .read_text(encoding="utf-8"))
     res = summary["results"][0]
-    assert res["status"] == "failed" and "1회 시도 후 중단" in res["error"]
+    assert res["status"] == "failed" and "5회 시도 후 중단" in res["error"]
     st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
     assert shorts_state.failure_reason(st, "2026-12-27", "a") == "script_failed"
     # 실패 확정 글은 다음 실행(새 창)에서도 --retry 없이는 다시 고르지 않는다

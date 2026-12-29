@@ -661,27 +661,69 @@ def default_llm_call(prompt: str) -> dict:
     return writers_llm.call(config.LLM_CHAIN, prompt, max_tokens=config.LLM_MAX_TOKENS)
 
 
-def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMPTS,
+# 429·무료 한도 소진 응답 판별 — writers.llm.call 은 체인(gemini→exaone→local)을 한 번 다 돌고
+# 프로바이더별 오류를 attempts 목록에 담아 돌려준다.
+_LLM_QUOTA_RE = re.compile(
+    r"http\s*429|resource[_ ]?exhausted|quota|rate[\s_-]?limit(?:ed)?|too many requests", re.I
+)
+
+
+def _llm_provider_errors(res: dict) -> list[str]:
+    out: list[str] = []
+    for a in res.get("attempts") or []:
+        if isinstance(a, dict) and a.get("error"):
+            out.append(str(a["error"]))
+    return out
+
+
+def is_llm_quota_failure(res: dict) -> bool:
+    """LLM 체인의 모든 프로바이더가 429·무료 한도 소진으로 실패했는지.
+
+    writers.llm.call 이 프로바이더 폴백을 이미 한 번 다 마친 결과이므로, 전부가 429·한도 소진이면
+    같은 한도 창 안에서 다시 불러도 회복되지 않는다 → generate_script 는 재시도를 멈춘다.
+    """
+    errs = _llm_provider_errors(res)
+    if not errs:
+        return False
+    return all(_LLM_QUOTA_RE.search(e) for e in errs)
+
+
+def generate_script(post: dict, llm_call=None, attempts: int | None = None,
                     comment_style_index: int = 0, log=print) -> tuple[dict, dict]:
-    """대본 1편 생성 — 2026-12-29 근 님 지시로 **연속 재작업 금지: 딱 1회만 시도**한다.
-    
-    검증(훅 점수·제목↔배너 중복·금지어·형식)에 걸리면 다시 쓰지 않고 바로 ScriptGenerationError 로
-    멈춘다. 사유는 예외 메시지(그리고 summary.json 의 error)에 그대로 남아 사용자가 보고 피드백을 줄 수 있다.
-    이전에 여러 번 재요청하던 루프(LLM_ATTEMPTS=4)는 무료 한도 낭비·연속 재작업 금지 위반이라 1회로 
-    못박았다(attempts 인자는 테스트·호환용이며 1을 넘겨도 1회만 쓴다).
+    """대본 1편 생성 — 2026-12-29 근 님 지시("대본검사는 계속해서 만족할때까지 돌려야지").
+
+    대본(텍스트 LLM) 게이트(훅 점수·제목↔배너 중복·금지어·형식)에 걸리면 즉시 포기하지 않고
+    이전 오류를 [이전 응답의 오류] 블록으로 붙여 통과할 때까지 최대 LLM_ATTEMPTS(기본 5)회 다시 쓴다.
+    단, LLM 응답이 429 등 무료 한도 소진이면 같은 한도 창에서는 재시도해도 소용없으므로 그 자리에서
+    중단한다(한도 보호·무한 루프 방지). TTS·영상·업로드 단계의 한도 보호는 pipeline 이 그대로 맡는다.
+    attempts 인자는 테스트용 상한 오버라이드(기본 config.LLM_ATTEMPTS).
     """
     call = llm_call or default_llm_call
-    attempts = 1
+    max_attempts = max(1, int(attempts if attempts is not None else config.LLM_ATTEMPTS))
     prev_errors: list[str] = []
     tried: list[dict] = []
-    for attempt in range(1, attempts + 1):
+    quota_streak = 0
+    attempt = 1
+    for attempt in range(1, max_attempts + 1):
         prompt = build_prompt(post, prev_errors)
         res = call(prompt) or {}
         if not res.get("ok"):
-            prev_errors = [f"LLM 호출 실패: {str(res.get('error') or res.get('attempts'))[:200]}"]
-            tried.append({"attempt": attempt, "ok": False, "error": prev_errors[0]})
-            log(f"[script] attempt {attempt}: LLM 실패 {prev_errors[0]}")
+            errs = _llm_provider_errors(res)
+            all_quota = is_llm_quota_failure(res)
+            has_quota = any(_LLM_QUOTA_RE.search(e) for e in errs)
+            quota_streak = quota_streak + 1 if has_quota else 0
+            if all_quota:
+                reason = ("무료 LLM 한도(429) 소진 — 모든 프로바이더가 한도·과부하로 실패해 재시도를 중단: "
+                          + "; ".join(errs)[:200])
+            else:
+                reason = f"LLM 호출 실패: {str(res.get('error') or res.get('attempts'))[:200]}"
+            prev_errors = [reason]
+            tried.append({"attempt": attempt, "ok": False, "error": reason})
+            log(f"[script] attempt {attempt}: {reason}")
+            if all_quota or quota_streak >= config.LLM_QUOTA_STREAK_LIMIT:
+                break
             continue
+        quota_streak = 0
         raw = extract_json(res.get("text") or "")
         if raw is None:
             prev_errors = ["응답이 올바른 JSON 이 아님"]
@@ -705,4 +747,4 @@ def generate_script(post: dict, llm_call=None, attempts: int = config.LLM_ATTEMP
         tried.append({"attempt": attempt, "ok": False, "error": "; ".join(errors)[:300]})
         log(f"[script] attempt {attempt} 검증 실패: {errors[:5]}")
     detail = "; ".join(str(e) for e in prev_errors)[:800]
-    raise ScriptGenerationError(f"대본 생성 실패({attempts}회 시도 후 중단): {detail}")
+    raise ScriptGenerationError(f"대본 생성 실패({attempt}회 시도 후 중단): {detail}")

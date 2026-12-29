@@ -21,7 +21,7 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
        이미 업로드(data/shorts/state.json uploads) · 실패분 제외(단, tts_quota·youtube_quota 는 한도 창이 바뀌면 자동 재시도), 섹션 우선순위 trend > subsidy > calendar > schedule > tools > fortune
   2. 대본  scripts/shorts/script_gen.py · comments.py
        writers/llm.py 무료 LLM 체인(review: Gemini→EXAONE→로컬)에게 JSON 대본 요청(5~6 본문 컷)
-       → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 실패하면 다시 쓰지 않고 즉시 중단(LLM_ATTEMPTS=1, 연속 재작업 금지 — 사유를 summary.json 에 기록)
+       → 검증(컷 수·자막 줄 길이·cue·이미지 키·강조 행) → 게이트에 걸리면 이전 오류를 [이전 응답의 오류]로 피드백해 통과할 때까지 최대 5회 재시도(LLM_ATTEMPTS=5). 단 429·무료 한도 소진 응답이면 같은 한도 창에서는 회복되지 않으므로 즉시 중단 — 최종 사유는 summary.json 에 기록
        → 자막 줄바꿈 보정(scripts/shorts/caption_lines.py, kiwipiepy 품사 분할 · 오프라인 0토큰):
          LLM 이 자막 한 줄을 길게 줘도 재요청 없이 어절(공백) 경계에서만 다시 나눈다. 어절 중간은 쪼개지 않으므로
          조사·어미가 줄 첫머리에 홀로 오지 않고, 종결·연결 어미(EF/EC)·문장부호·조사 뒤에서 끊는다.
@@ -36,7 +36,7 @@ Daily Publish (성공) ─workflow_run─▶ Shorts Publish (.github/workflows/s
          (구체성·시청자 지목·손실·이득·궁금증·짧음)로 채점(평균 60% + 가장 약한 요소 40%), 45점 미달이거나
          인사·예고·채널 소개로 시작하면 반려·재생성. 훅 공식 10가지(숫자·금액, 기한·마감, 손실 회피, 통념 뒤집기,
          시청자 호명, 질문, 경고, 숨은 혜택, 숫자 리스트, 공개·방법)를 프롬프트에 넣고, 통과한 점수는 script.json `hook_check` 에 남긴다
-       → 위반 시 재생성하지 않고 즉시 실패(1회 시도 — 훅 점수는 구체성·지목·손익·궁금·짧음 5요소 점수까지 오류 메시지로 알려 줌)
+       → 위반 시 오류 메시지(훅 점수는 구체성·지목·손익·궁금·짧음 5요소 점수까지 포함)를 붙여 최대 5회까지 다시 쓰고, 그래도 실패하면 summary.json 에 사유를 남기고 중단(429 한도는 즉시 중단)
        → 아웃트로 컷은 코드가 항상 덧붙임:
           "생활정보를 빠르게 받고 싶다면 구독과 좋아요 부탁드려요! 자세한 내용은 설명란의 생활콕에서 확인하세요."
        → 첫 고정 댓글 문구 `comment_text` 를 5가지 스타일로 돌아가며 자동 생성(2줄):
