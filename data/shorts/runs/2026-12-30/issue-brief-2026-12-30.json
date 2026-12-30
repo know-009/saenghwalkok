@@ -2,41 +2,290 @@
  "date": "2026-12-30",
  "slug": "issue-brief-2026-12-30",
  "section": "trend",
- "status": "quota",
- "started_at": "2026-12-30T06:56:43+09:00",
+ "status": "uploaded",
+ "started_at": "2026-12-30T17:30:53+09:00",
  "title": "군 적금 신용 카드 발급 혜택, 신용점수 자동 가점 추진 소식",
  "post_url": "https://koktip.com/trend/issue-brief-2026-12-30/",
  "script": {
-  "cuts": 6,
-  "title": "군 적금 들면 신용점수 자동 상승! 카드 발급 유리해지는 법",
+  "cuts": 7,
+  "title": "군 적금만 부어도 신용점수 자동 상승! 전역 후 카드 발급 쉬워지는 법",
   "llm": {
    "provider": "gemini",
-   "model": "gemini-3.5-flash-lite",
+   "model": "gemini-3-flash-preview",
    "attempts": 3,
    "errors_seen": [
-    "대본 전체 발화 길이가 너무 김(307자 > 300자, 본문 250자 + 아웃트로 57자) — 1.2배속 약 35~40초 안에 끝나야 Gemini TTS 가 문장을 빼먹지 않습니다. 본문 cuts 의 tts_text 합계를 243자 이내(컷당 30~45자)로 짧게 다시 쓰세요; 훅 점수 미달(31점 < 45점, 약점 stakes) [구체성 34·지목 26·손익 22·궁금 24·짧음 76] — 첫 문장 '장병내일준비적금을 성실하게 납부하면 신용점수가 자동으로 올라갑니다.' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지",
-    "훅 점수 미달(44점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 100·궁금 24·짧음 100] — 첫 문장 '군 적금 들고 카드 만들 때 이거 안 챙기면 손해입니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
+    "youtube_title 이 모바일 잘림선(40자)을 넘는데 앞 40자 안에 숫자·기한이 없음(41자): '군대 적금만 부어도 신용점수 자동 상승! 군 장병 신용 카드 발급 쉬워진다' — 핵심 숫자·대상을 앞쪽으로 옮기거나 40자 안으로 줄이세요; 훅 점수 미달(34점 < 45점, 약점 stakes) [구체성 34·지목 26·손익 22·궁금 24·짧음 100] — 첫 문장 '군대에서 적금만 꼬박꼬박 부어도 신용점수가 자동으로 오릅니다.' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지나면 사라지는'처럼 안 챙겼을 때 ",
+    "훅 점수 미달(41점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 74·궁금 24·짧음 100] — 첫 문장 '전역 후 카드 발급 거절당하기 싫다면 이 혜택 꼭 확인해야 합니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
    ]
   },
   "hook": {
-   "text": "군 적금 성실히 부으면 신용점수 올라가는 거 아직도 모르셨나요?",
+   "text": "군 적금 꼬박꼬박 붓기만 해도 신용점수 오르는 거 혹시 모르셨나요.",
    "properties": {
     "specificity": 34,
     "address": 76,
-    "stakes": 22,
-    "curiosity": 76,
+    "stakes": 48,
+    "curiosity": 58,
     "brevity": 100
    },
-   "verdict": 46,
+   "verdict": 52,
    "band": "WORKABLE",
-   "weakest": "stakes",
-   "formula": "질문",
-   "formula_hits": 2
+   "weakest": "specificity",
+   "formula": "미분류",
+   "formula_hits": 0
   }
  },
  "comment": {
   "style": "next_topic",
-  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n군적금신용점수 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!"
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n군적금신용가점 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!",
+  "status": "posted",
+  "comment_id": "UgxUjY1cvByzG92IOih4AaABAg"
  },
- "error": "오늘 TTS 호출 소프트 상한(8회) 도달 — 다음 날 다시 시도"
+ "attempts": [
+  {
+   "attempt": 1,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 10.0,
+   "wav_duration": 36.18,
+   "whisper_model": "whisper-large-v3",
+   "whisper_compare": {
+    "models": [
+     "whisper-large-v3-turbo",
+     "whisper-large-v3"
+    ],
+    "selected": "whisper-large-v3",
+    "warn": false,
+    "sim_delta": 0.0071,
+    "core_token_mismatch": false,
+    "reasons": [],
+    "pass_flags": [
+     false,
+     true
+    ]
+   },
+   "alignment": {
+    "similarity": 0.9905,
+    "similarity_min": 0.97,
+    "coverage": 0.9905,
+    "precision": 0.9905,
+    "omitted_count": 0,
+    "omitted_chars": 0,
+    "omitted_rate": 0.0,
+    "substituted_expected_chars": 2,
+    "extra_count": 0,
+    "substituted_count": 1,
+    "pass_omission_zero": false,
+    "pass_similarity": true,
+    "pass": true,
+    "expected_chars": 211,
+    "got_chars": 211,
+    "whisper_raw": "군적금꼬박꼬박붓기만해도신용점수오르는거혹시모르셨나요이제서류제출없이적금납입정보가신용점수에자동반영됩니다금융실적이부족한장병들을위해금융위원회가2제도를추진합니다전역후신용카드발급이나대출금리우대에아주큰도움이됩니다장병내일준비적금을만기까지유지해야신용갓잠을챙길수있습니다구체적인시행일정은금융위원회누리집보도자료에서확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+    "min_cut_sim": 0.931,
+    "cut_sims": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.931,
+     1.0,
+     1.0
+    ],
+    "nums_ok": true,
+    "polarity_ok": true,
+    "locked_ok": true,
+    "locked_missing": [],
+    "sec_per_char": 0.1715,
+    "dur_ok": true,
+    "tag_leak": false,
+    "warnings": [],
+    "fail_reasons": [],
+    "expected_numbers": [
+     "2"
+    ],
+    "got_numbers": [
+     "2"
+    ],
+    "expected_polarity": [
+     "없"
+    ],
+    "got_polarity": [
+     "없"
+    ],
+    "cuts_found": 6,
+    "cuts_total": 7
+   },
+   "cuts": [
+    {
+     "id": "s1_hook",
+     "dur": 4.099,
+     "tail_db": -180.0,
+     "head_db": -66.7,
+     "decay_db": -63.0,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s2",
+     "dur": 4.26,
+     "tail_db": -180.0,
+     "head_db": -69.1,
+     "decay_db": -56.7,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s3",
+     "dur": 4.109,
+     "tail_db": -180.0,
+     "head_db": -76.1,
+     "decay_db": -63.2,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s4",
+     "dur": 3.959,
+     "tail_db": -180.0,
+     "head_db": -99.7,
+     "decay_db": -60.7,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s5",
+     "dur": 4.074,
+     "tail_db": -180.0,
+     "head_db": -93.3,
+     "decay_db": -61.6,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s6",
+     "dur": 3.711,
+     "tail_db": -180.0,
+     "head_db": -104.2,
+     "decay_db": -62.6,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s7_outro",
+     "dur": 5.642,
+     "tail_db": -180.0,
+     "head_db": -66.1,
+     "decay_db": -60.1,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    }
+   ]
+  }
+ ],
+ "verify": {
+  "alignment": {
+   "similarity": 0.9905,
+   "similarity_min": 0.97,
+   "coverage": 0.9905,
+   "precision": 0.9905,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 2,
+   "extra_count": 0,
+   "substituted_count": 1,
+   "pass_omission_zero": false,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 211,
+   "got_chars": 211,
+   "whisper_raw": "군적금꼬박꼬박붓기만해도신용점수오르는거혹시모르셨나요이제서류제출없이적금납입정보가신용점수에자동반영됩니다금융실적이부족한장병들을위해금융위원회가2제도를추진합니다전역후신용카드발급이나대출금리우대에아주큰도움이됩니다장병내일준비적금을만기까지유지해야신용갓잠을챙길수있습니다구체적인시행일정은금융위원회누리집보도자료에서확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+   "min_cut_sim": 0.931,
+   "cut_sims": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.931,
+    1.0,
+    1.0
+   ],
+   "nums_ok": true,
+   "polarity_ok": true,
+   "locked_ok": true,
+   "locked_missing": [],
+   "sec_per_char": 0.1715,
+   "dur_ok": true,
+   "tag_leak": false,
+   "warnings": [],
+   "fail_reasons": [],
+   "expected_numbers": [
+    "2"
+   ],
+   "got_numbers": [
+    "2"
+   ],
+   "expected_polarity": [
+    "없"
+   ],
+   "got_polarity": [
+    "없"
+   ],
+   "cuts_found": 6,
+   "cuts_total": 7
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3"
+  },
+  "silence_trim": null,
+  "warnings": [],
+  "whisper_compare": {
+   "models": [
+    "whisper-large-v3-turbo",
+    "whisper-large-v3"
+   ],
+   "selected": "whisper-large-v3",
+   "warn": false,
+   "sim_delta": 0.0071,
+   "core_token_mismatch": false,
+   "reasons": [],
+   "pass_flags": [
+    false,
+    true
+   ]
+  }
+ },
+ "video": {
+  "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/issue-brief-2026-12-30/issue-brief-2026-12-30_shorts.mp4",
+  "duration": 32.014,
+  "bytes": 4503113,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/issue-brief-2026-12-30/frames/verify_hook.png",
+   "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/issue-brief-2026-12-30/frames/verify_body.png"
+  }
+ },
+ "youtube": {
+  "title": "군 적금만 부어도 신용점수 자동 상승! 전역 후 카드 발급 쉬워지는 법 #Shorts",
+  "tags": [
+   "군적금신용가점",
+   "군장병혜택",
+   "장병내일준비적금",
+   "신용점수",
+   "금융위원회",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "t9YTLw4FeJk",
+ "video_url": "https://youtube.com/shorts/t9YTLw4FeJk",
+ "upload_status": "processed"
 }

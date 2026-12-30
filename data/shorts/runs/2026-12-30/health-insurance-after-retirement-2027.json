@@ -1,0 +1,303 @@
+{
+ "date": "2026-12-30",
+ "slug": "health-insurance-after-retirement-2027",
+ "section": "subsidy",
+ "status": "uploaded",
+ "started_at": "2026-12-30T17:34:32+09:00",
+ "title": "퇴직 후 건강보험 임의계속가입 vs 피부양자, 2027년 보험료 비교",
+ "post_url": "https://koktip.com/subsidy/health-insurance-after-retirement-2027/",
+ "script": {
+  "cuts": 7,
+  "title": "퇴직 후 건강보험료 0원 만드는 법! 2027년 보험료 줄이는 꿀팁",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3-flash-preview",
+   "attempts": 1,
+   "errors_seen": []
+  },
+  "hook": {
+   "text": "퇴직하고 건강보험료 0원이나 반값으로 줄이는 법 알고 계셨나요.",
+   "properties": {
+    "specificity": 56,
+    "address": 96,
+    "stakes": 36,
+    "curiosity": 41,
+    "brevity": 100
+   },
+   "verdict": 54,
+   "band": "WORKABLE",
+   "weakest": "stakes",
+   "formula": "숫자·금액",
+   "formula_hits": 1
+  }
+ },
+ "comment": {
+  "style": "choice",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n0원 피부양자 vs 반값 임의계속, 여러분의 선택은? 댓글로 알려 주세요!",
+  "status": "posted",
+  "comment_id": "UgwLqF1azya5NSoaHAB4AaABAg"
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "tts_model": "gemini-3.8-flash-tts",
+   "tts_elapsed": 12.2,
+   "wav_duration": 44.46,
+   "whisper_model": "whisper-large-v3-turbo",
+   "whisper_compare": {
+    "models": [
+     "whisper-large-v3-turbo"
+    ],
+    "selected": "whisper-large-v3-turbo",
+    "warn": false,
+    "sim_delta": 0.0,
+    "core_token_mismatch": false,
+    "reasons": []
+   },
+   "alignment": {
+    "similarity": 0.9955,
+    "similarity_min": 0.97,
+    "coverage": 0.9955,
+    "precision": 0.9955,
+    "omitted_count": 0,
+    "omitted_chars": 0,
+    "omitted_rate": 0.0,
+    "substituted_expected_chars": 1,
+    "extra_count": 0,
+    "substituted_count": 1,
+    "pass_omission_zero": false,
+    "pass_similarity": true,
+    "pass": true,
+    "expected_chars": 223,
+    "got_chars": 223,
+    "whisper_raw": "퇴직하고건강보험료0원이나반값으로줄이는법알고계셨나요소득20000000원이하라면가족의피부양자로보험료0원이가능합니다피부양자가안된다면임의계속가입으로36개월간반값만내세요2027년건강보험료율은칠점일구퍼센트로올해와똑같이동결되었습니다첫지역보험료납부기한에서2개월이지나기전에꼭신청해야합니다고지서를받으면공단앱에서본인에게가장유리한쪽을확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활곡에서확인하세요",
+    "min_cut_sim": 0.9773,
+    "cut_sims": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.9773
+    ],
+    "nums_ok": true,
+    "polarity_ok": true,
+    "locked_ok": true,
+    "locked_missing": [],
+    "sec_per_char": 0.1994,
+    "dur_ok": true,
+    "tag_leak": false,
+    "warnings": [],
+    "fail_reasons": [],
+    "expected_numbers": [
+     "0",
+     "20000000",
+     "0",
+     "36",
+     "2027",
+     "2"
+    ],
+    "got_numbers": [
+     "0",
+     "20000000",
+     "0",
+     "36",
+     "2027",
+     "2"
+    ],
+    "expected_polarity": [
+     "이하",
+     "안"
+    ],
+    "got_polarity": [
+     "이하",
+     "안"
+    ],
+    "cuts_found": 6,
+    "cuts_total": 7
+   },
+   "cuts": [
+    {
+     "id": "s1_hook",
+     "dur": 4.317,
+     "tail_db": -180.0,
+     "head_db": -93.2,
+     "decay_db": -68.0,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s2",
+     "dur": 4.265,
+     "tail_db": -180.0,
+     "head_db": -73.0,
+     "decay_db": -58.0,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s3",
+     "dur": 4.425,
+     "tail_db": -180.0,
+     "head_db": -102.9,
+     "decay_db": -62.1,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s4",
+     "dur": 4.985,
+     "tail_db": -180.0,
+     "head_db": -88.8,
+     "decay_db": -68.7,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s5",
+     "dur": 3.965,
+     "tail_db": -180.0,
+     "head_db": -62.5,
+     "decay_db": -59.5,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s6",
+     "dur": 3.892,
+     "tail_db": -180.0,
+     "head_db": -93.7,
+     "decay_db": -71.3,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    },
+    {
+     "id": "s7_outro",
+     "dur": 6.626,
+     "tail_db": -180.0,
+     "head_db": -70.2,
+     "decay_db": -62.1,
+     "decay_grade": "pass",
+     "tail_extended_sec": 0.0,
+     "pass": true
+    }
+   ]
+  }
+ ],
+ "verify": {
+  "alignment": {
+   "similarity": 0.9955,
+   "similarity_min": 0.97,
+   "coverage": 0.9955,
+   "precision": 0.9955,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 1,
+   "extra_count": 0,
+   "substituted_count": 1,
+   "pass_omission_zero": false,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 223,
+   "got_chars": 223,
+   "whisper_raw": "퇴직하고건강보험료0원이나반값으로줄이는법알고계셨나요소득20000000원이하라면가족의피부양자로보험료0원이가능합니다피부양자가안된다면임의계속가입으로36개월간반값만내세요2027년건강보험료율은칠점일구퍼센트로올해와똑같이동결되었습니다첫지역보험료납부기한에서2개월이지나기전에꼭신청해야합니다고지서를받으면공단앱에서본인에게가장유리한쪽을확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활곡에서확인하세요",
+   "min_cut_sim": 0.9773,
+   "cut_sims": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9773
+   ],
+   "nums_ok": true,
+   "polarity_ok": true,
+   "locked_ok": true,
+   "locked_missing": [],
+   "sec_per_char": 0.1994,
+   "dur_ok": true,
+   "tag_leak": false,
+   "warnings": [],
+   "fail_reasons": [],
+   "expected_numbers": [
+    "0",
+    "20000000",
+    "0",
+    "36",
+    "2027",
+    "2"
+   ],
+   "got_numbers": [
+    "0",
+    "20000000",
+    "0",
+    "36",
+    "2027",
+    "2"
+   ],
+   "expected_polarity": [
+    "이하",
+    "안"
+   ],
+   "got_polarity": [
+    "이하",
+    "안"
+   ],
+   "cuts_found": 6,
+   "cuts_total": 7
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3-turbo"
+  },
+  "silence_trim": null,
+  "warnings": [],
+  "whisper_compare": {
+   "models": [
+    "whisper-large-v3-turbo"
+   ],
+   "selected": "whisper-large-v3-turbo",
+   "warn": false,
+   "sim_delta": 0.0,
+   "core_token_mismatch": false,
+   "reasons": []
+  }
+ },
+ "video": {
+  "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/health-insurance-after-retirement-2027/health-insurance-after-retirement-2027_shorts.mp4",
+  "duration": 34.635,
+  "bytes": 4732382,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/health-insurance-after-retirement-2027/frames/verify_hook.png",
+   "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/health-insurance-after-retirement-2027/frames/verify_body.png"
+  }
+ },
+ "youtube": {
+  "title": "퇴직 후 건강보험료 0원 만드는 법! 2027년 보험료 줄이는 꿀팁 #Shorts",
+  "tags": [
+   "건강보험료 절약",
+   "건강보험료",
+   "퇴직후건강보험",
+   "임의계속가입",
+   "피부양자",
+   "2027년",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "lkJiyIiXFCU",
+ "video_url": "https://youtube.com/shorts/lkJiyIiXFCU",
+ "upload_status": "processed"
+}

@@ -1,59 +1,905 @@
 {
  "date": "2026-12-30",
  "dates": [
-  "2026-12-30"
+  "2026-12-30",
+  "2026-12-29"
  ],
- "started_at": "2026-12-30T06:56:43+09:00",
+ "started_at": "2026-12-30T17:30:53+09:00",
  "count_requested": 3,
  "selected": [
   "issue-brief-2026-12-30",
   "issue-extra-2026-12-30",
-  "daily-fortune-2026-12-30"
+  "health-insurance-after-retirement-2027"
  ],
  "results": [
   {
    "date": "2026-12-30",
    "slug": "issue-brief-2026-12-30",
    "section": "trend",
-   "status": "quota",
-   "started_at": "2026-12-30T06:56:43+09:00",
+   "status": "uploaded",
+   "started_at": "2026-12-30T17:30:53+09:00",
    "title": "군 적금 신용 카드 발급 혜택, 신용점수 자동 가점 추진 소식",
    "post_url": "https://koktip.com/trend/issue-brief-2026-12-30/",
    "script": {
-    "cuts": 6,
-    "title": "군 적금 들면 신용점수 자동 상승! 카드 발급 유리해지는 법",
+    "cuts": 7,
+    "title": "군 적금만 부어도 신용점수 자동 상승! 전역 후 카드 발급 쉬워지는 법",
     "llm": {
      "provider": "gemini",
-     "model": "gemini-3.5-flash-lite",
+     "model": "gemini-3-flash-preview",
      "attempts": 3,
      "errors_seen": [
-      "대본 전체 발화 길이가 너무 김(307자 > 300자, 본문 250자 + 아웃트로 57자) — 1.2배속 약 35~40초 안에 끝나야 Gemini TTS 가 문장을 빼먹지 않습니다. 본문 cuts 의 tts_text 합계를 243자 이내(컷당 30~45자)로 짧게 다시 쓰세요; 훅 점수 미달(31점 < 45점, 약점 stakes) [구체성 34·지목 26·손익 22·궁금 24·짧음 76] — 첫 문장 '장병내일준비적금을 성실하게 납부하면 신용점수가 자동으로 올라갑니다.' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지",
-      "훅 점수 미달(44점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 100·궁금 24·짧음 100] — 첫 문장 '군 적금 들고 카드 만들 때 이거 안 챙기면 손해입니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
+      "youtube_title 이 모바일 잘림선(40자)을 넘는데 앞 40자 안에 숫자·기한이 없음(41자): '군대 적금만 부어도 신용점수 자동 상승! 군 장병 신용 카드 발급 쉬워진다' — 핵심 숫자·대상을 앞쪽으로 옮기거나 40자 안으로 줄이세요; 훅 점수 미달(34점 < 45점, 약점 stakes) [구체성 34·지목 26·손익 22·궁금 24·짧음 100] — 첫 문장 '군대에서 적금만 꼬박꼬박 부어도 신용점수가 자동으로 오릅니다.' 이(가) 밋밋합니다. '안 챙기면 손해'·'못 받는 돈'·'지나면 사라지는'처럼 안 챙겼을 때 ",
+      "훅 점수 미달(41점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 74·궁금 24·짧음 100] — 첫 문장 '전역 후 카드 발급 거절당하기 싫다면 이 혜택 꼭 확인해야 합니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
      ]
     },
     "hook": {
-     "text": "군 적금 성실히 부으면 신용점수 올라가는 거 아직도 모르셨나요?",
+     "text": "군 적금 꼬박꼬박 붓기만 해도 신용점수 오르는 거 혹시 모르셨나요.",
      "properties": {
       "specificity": 34,
       "address": 76,
-      "stakes": 22,
-      "curiosity": 76,
+      "stakes": 48,
+      "curiosity": 58,
       "brevity": 100
      },
-     "verdict": 46,
+     "verdict": 52,
      "band": "WORKABLE",
-     "weakest": "stakes",
-     "formula": "질문",
-     "formula_hits": 2
+     "weakest": "specificity",
+     "formula": "미분류",
+     "formula_hits": 0
     }
    },
    "comment": {
     "style": "next_topic",
-    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n군적금신용점수 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!"
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n군적금신용가점 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!",
+    "status": "posted",
+    "comment_id": "UgxUjY1cvByzG92IOih4AaABAg"
    },
-   "error": "오늘 TTS 호출 소프트 상한(8회) 도달 — 다음 날 다시 시도"
+   "attempts": [
+    {
+     "attempt": 1,
+     "tts_model": "gemini-3.8-flash-tts",
+     "tts_elapsed": 10.0,
+     "wav_duration": 36.18,
+     "whisper_model": "whisper-large-v3",
+     "whisper_compare": {
+      "models": [
+       "whisper-large-v3-turbo",
+       "whisper-large-v3"
+      ],
+      "selected": "whisper-large-v3",
+      "warn": false,
+      "sim_delta": 0.0071,
+      "core_token_mismatch": false,
+      "reasons": [],
+      "pass_flags": [
+       false,
+       true
+      ]
+     },
+     "alignment": {
+      "similarity": 0.9905,
+      "similarity_min": 0.97,
+      "coverage": 0.9905,
+      "precision": 0.9905,
+      "omitted_count": 0,
+      "omitted_chars": 0,
+      "omitted_rate": 0.0,
+      "substituted_expected_chars": 2,
+      "extra_count": 0,
+      "substituted_count": 1,
+      "pass_omission_zero": false,
+      "pass_similarity": true,
+      "pass": true,
+      "expected_chars": 211,
+      "got_chars": 211,
+      "whisper_raw": "군적금꼬박꼬박붓기만해도신용점수오르는거혹시모르셨나요이제서류제출없이적금납입정보가신용점수에자동반영됩니다금융실적이부족한장병들을위해금융위원회가2제도를추진합니다전역후신용카드발급이나대출금리우대에아주큰도움이됩니다장병내일준비적금을만기까지유지해야신용갓잠을챙길수있습니다구체적인시행일정은금융위원회누리집보도자료에서확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+      "min_cut_sim": 0.931,
+      "cut_sims": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       0.931,
+       1.0,
+       1.0
+      ],
+      "nums_ok": true,
+      "polarity_ok": true,
+      "locked_ok": true,
+      "locked_missing": [],
+      "sec_per_char": 0.1715,
+      "dur_ok": true,
+      "tag_leak": false,
+      "warnings": [],
+      "fail_reasons": [],
+      "expected_numbers": [
+       "2"
+      ],
+      "got_numbers": [
+       "2"
+      ],
+      "expected_polarity": [
+       "없"
+      ],
+      "got_polarity": [
+       "없"
+      ],
+      "cuts_found": 6,
+      "cuts_total": 7
+     },
+     "cuts": [
+      {
+       "id": "s1_hook",
+       "dur": 4.099,
+       "tail_db": -180.0,
+       "head_db": -66.7,
+       "decay_db": -63.0,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s2",
+       "dur": 4.26,
+       "tail_db": -180.0,
+       "head_db": -69.1,
+       "decay_db": -56.7,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s3",
+       "dur": 4.109,
+       "tail_db": -180.0,
+       "head_db": -76.1,
+       "decay_db": -63.2,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s4",
+       "dur": 3.959,
+       "tail_db": -180.0,
+       "head_db": -99.7,
+       "decay_db": -60.7,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s5",
+       "dur": 4.074,
+       "tail_db": -180.0,
+       "head_db": -93.3,
+       "decay_db": -61.6,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s6",
+       "dur": 3.711,
+       "tail_db": -180.0,
+       "head_db": -104.2,
+       "decay_db": -62.6,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s7_outro",
+       "dur": 5.642,
+       "tail_db": -180.0,
+       "head_db": -66.1,
+       "decay_db": -60.1,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      }
+     ]
+    }
+   ],
+   "verify": {
+    "alignment": {
+     "similarity": 0.9905,
+     "similarity_min": 0.97,
+     "coverage": 0.9905,
+     "precision": 0.9905,
+     "omitted_count": 0,
+     "omitted_chars": 0,
+     "omitted_rate": 0.0,
+     "substituted_expected_chars": 2,
+     "extra_count": 0,
+     "substituted_count": 1,
+     "pass_omission_zero": false,
+     "pass_similarity": true,
+     "pass": true,
+     "expected_chars": 211,
+     "got_chars": 211,
+     "whisper_raw": "군적금꼬박꼬박붓기만해도신용점수오르는거혹시모르셨나요이제서류제출없이적금납입정보가신용점수에자동반영됩니다금융실적이부족한장병들을위해금융위원회가2제도를추진합니다전역후신용카드발급이나대출금리우대에아주큰도움이됩니다장병내일준비적금을만기까지유지해야신용갓잠을챙길수있습니다구체적인시행일정은금융위원회누리집보도자료에서확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활콕에서확인하세요",
+     "min_cut_sim": 0.931,
+     "cut_sims": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.931,
+      1.0,
+      1.0
+     ],
+     "nums_ok": true,
+     "polarity_ok": true,
+     "locked_ok": true,
+     "locked_missing": [],
+     "sec_per_char": 0.1715,
+     "dur_ok": true,
+     "tag_leak": false,
+     "warnings": [],
+     "fail_reasons": [],
+     "expected_numbers": [
+      "2"
+     ],
+     "got_numbers": [
+      "2"
+     ],
+     "expected_polarity": [
+      "없"
+     ],
+     "got_polarity": [
+      "없"
+     ],
+     "cuts_found": 6,
+     "cuts_total": 7
+    },
+    "audio_models": {
+     "tts": "gemini-3.8-flash-tts",
+     "whisper": "whisper-large-v3"
+    },
+    "silence_trim": null,
+    "warnings": [],
+    "whisper_compare": {
+     "models": [
+      "whisper-large-v3-turbo",
+      "whisper-large-v3"
+     ],
+     "selected": "whisper-large-v3",
+     "warn": false,
+     "sim_delta": 0.0071,
+     "core_token_mismatch": false,
+     "reasons": [],
+     "pass_flags": [
+      false,
+      true
+     ]
+    }
+   },
+   "video": {
+    "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/issue-brief-2026-12-30/issue-brief-2026-12-30_shorts.mp4",
+    "duration": 32.014,
+    "bytes": 4503113,
+    "width": 1080,
+    "height": 1920,
+    "frames": {
+     "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/issue-brief-2026-12-30/frames/verify_hook.png",
+     "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/issue-brief-2026-12-30/frames/verify_body.png"
+    }
+   },
+   "youtube": {
+    "title": "군 적금만 부어도 신용점수 자동 상승! 전역 후 카드 발급 쉬워지는 법 #Shorts",
+    "tags": [
+     "군적금신용가점",
+     "군장병혜택",
+     "장병내일준비적금",
+     "신용점수",
+     "금융위원회",
+     "생활콕",
+     "생콕",
+     "Shorts"
+    ]
+   },
+   "video_id": "t9YTLw4FeJk",
+   "video_url": "https://youtube.com/shorts/t9YTLw4FeJk",
+   "upload_status": "processed"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "issue-extra-2026-12-30",
+   "section": "trend",
+   "status": "uploaded",
+   "started_at": "2026-12-30T17:32:43+09:00",
+   "title": "국민 연금 인상률 기준과 미납 걱정 없는 납부 확인법",
+   "post_url": "https://koktip.com/trend/issue-extra-2026-12-30/",
+   "script": {
+    "cuts": 7,
+    "title": "국민연금 얼마나 오를까? 병원 다니면 밀린 돈 있나 꼭 보세요",
+    "llm": {
+     "provider": "gemini",
+     "model": "gemini-3-flash-preview",
+     "attempts": 3,
+     "errors_seen": [
+      "훅 점수 미달(42점 < 45점, 약점 curiosity) [구체성 56·지목 26·손익 62·궁금 24·짧음 100] — 첫 문장 '국민연금 인상액이 1월부터 내 계좌로 바로 지급됩니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요",
+      "훅 점수 미달(44점 < 45점, 약점 curiosity) [구체성 34·지목 26·손익 100·궁금 24·짧음 100] — 첫 문장 '이거 확인 안 하면 나중에 국민연금 못 받을 수 있습니다.' 이(가) 밋밋합니다. 질문('~나요?')이나 '아직도'·'모르셨죠?'로 궁금증의 빈틈을 남기세요"
+     ]
+    },
+    "hook": {
+     "text": "아직도 내 국민연금 잘 쌓이는지 모르고 계셨나요.",
+     "properties": {
+      "specificity": 34,
+      "address": 96,
+      "stakes": 48,
+      "curiosity": 58,
+      "brevity": 100
+     },
+     "verdict": 54,
+     "band": "WORKABLE",
+     "weakest": "specificity",
+     "formula": "숨은 혜택",
+     "formula_hits": 1
+    }
+   },
+   "comment": {
+    "style": "check",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n국민연금 납부확인 챙기셨나요? 이미 알고 계셨다면 '알고 있었어요' 한 줄 부탁드려요!",
+    "status": "posted",
+    "comment_id": "Ugyzm9Yt7tvp-abcsbF4AaABAg"
+   },
+   "attempts": [
+    {
+     "attempt": 1,
+     "tts_model": "gemini-3.8-flash-tts",
+     "tts_elapsed": 9.9,
+     "wav_duration": 35.75,
+     "whisper_model": "whisper-large-v3-turbo",
+     "whisper_compare": {
+      "models": [
+       "whisper-large-v3-turbo"
+      ],
+      "selected": "whisper-large-v3-turbo",
+      "warn": false,
+      "sim_delta": 0.0,
+      "core_token_mismatch": false,
+      "reasons": []
+     },
+     "alignment": {
+      "similarity": 0.9947,
+      "similarity_min": 0.97,
+      "coverage": 0.9947,
+      "precision": 0.9947,
+      "omitted_count": 0,
+      "omitted_chars": 0,
+      "omitted_rate": 0.0,
+      "substituted_expected_chars": 1,
+      "extra_count": 0,
+      "substituted_count": 1,
+      "pass_omission_zero": false,
+      "pass_similarity": true,
+      "pass": true,
+      "expected_chars": 188,
+      "got_chars": 188,
+      "whisper_raw": "아직도내국민연금잘쌓이는지모르고계셨나요2026년국민연금은물가가오른만큼더많이받습니다65000000000달러외환스와프도2027년말까지연장됩니다회사가보험료를안내면나중에연금을못받을수있습니다특히병원급은밀린돈이많으니공단앱에서꼭보세요간편인증만하면내가낸돈과예상액이바로나옵니다생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란에생활콕에서확인하세요",
+      "min_cut_sim": 0.9773,
+      "cut_sims": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       0.9773
+      ],
+      "nums_ok": true,
+      "polarity_ok": true,
+      "locked_ok": true,
+      "locked_missing": [],
+      "sec_per_char": 0.1902,
+      "dur_ok": true,
+      "tag_leak": false,
+      "warnings": [],
+      "fail_reasons": [],
+      "expected_numbers": [
+       "2026",
+       "65000000000",
+       "2027"
+      ],
+      "got_numbers": [
+       "2026",
+       "65000000000",
+       "2027"
+      ],
+      "expected_polarity": [
+       "안",
+       "못"
+      ],
+      "got_polarity": [
+       "안",
+       "못"
+      ],
+      "cuts_found": 6,
+      "cuts_total": 7
+     },
+     "cuts": [
+      {
+       "id": "s1_hook",
+       "dur": 3.41,
+       "tail_db": -180.0,
+       "head_db": -51.4,
+       "decay_db": -63.5,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s2",
+       "dur": 4.084,
+       "tail_db": -180.0,
+       "head_db": -59.7,
+       "decay_db": -53.5,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s3",
+       "dur": 4.234,
+       "tail_db": -180.0,
+       "head_db": -82.7,
+       "decay_db": -62.0,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s4",
+       "dur": 3.4,
+       "tail_db": -180.0,
+       "head_db": -72.0,
+       "decay_db": -62.7,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s5",
+       "dur": 3.623,
+       "tail_db": -180.0,
+       "head_db": -96.2,
+       "decay_db": -65.1,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s6",
+       "dur": 3.535,
+       "tail_db": -180.0,
+       "head_db": -58.0,
+       "decay_db": -59.3,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s7_outro",
+       "dur": 6.507,
+       "tail_db": -180.0,
+       "head_db": -70.6,
+       "decay_db": -30.4,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      }
+     ]
+    }
+   ],
+   "verify": {
+    "alignment": {
+     "similarity": 0.9947,
+     "similarity_min": 0.97,
+     "coverage": 0.9947,
+     "precision": 0.9947,
+     "omitted_count": 0,
+     "omitted_chars": 0,
+     "omitted_rate": 0.0,
+     "substituted_expected_chars": 1,
+     "extra_count": 0,
+     "substituted_count": 1,
+     "pass_omission_zero": false,
+     "pass_similarity": true,
+     "pass": true,
+     "expected_chars": 188,
+     "got_chars": 188,
+     "whisper_raw": "아직도내국민연금잘쌓이는지모르고계셨나요2026년국민연금은물가가오른만큼더많이받습니다65000000000달러외환스와프도2027년말까지연장됩니다회사가보험료를안내면나중에연금을못받을수있습니다특히병원급은밀린돈이많으니공단앱에서꼭보세요간편인증만하면내가낸돈과예상액이바로나옵니다생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란에생활콕에서확인하세요",
+     "min_cut_sim": 0.9773,
+     "cut_sims": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.9773
+     ],
+     "nums_ok": true,
+     "polarity_ok": true,
+     "locked_ok": true,
+     "locked_missing": [],
+     "sec_per_char": 0.1902,
+     "dur_ok": true,
+     "tag_leak": false,
+     "warnings": [],
+     "fail_reasons": [],
+     "expected_numbers": [
+      "2026",
+      "65000000000",
+      "2027"
+     ],
+     "got_numbers": [
+      "2026",
+      "65000000000",
+      "2027"
+     ],
+     "expected_polarity": [
+      "안",
+      "못"
+     ],
+     "got_polarity": [
+      "안",
+      "못"
+     ],
+     "cuts_found": 6,
+     "cuts_total": 7
+    },
+    "audio_models": {
+     "tts": "gemini-3.8-flash-tts",
+     "whisper": "whisper-large-v3-turbo"
+    },
+    "silence_trim": null,
+    "warnings": [],
+    "whisper_compare": {
+     "models": [
+      "whisper-large-v3-turbo"
+     ],
+     "selected": "whisper-large-v3-turbo",
+     "warn": false,
+     "sim_delta": 0.0,
+     "core_token_mismatch": false,
+     "reasons": []
+    }
+   },
+   "video": {
+    "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/issue-extra-2026-12-30/issue-extra-2026-12-30_shorts.mp4",
+    "duration": 30.953,
+    "bytes": 4234195,
+    "width": 1080,
+    "height": 1920,
+    "frames": {
+     "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/issue-extra-2026-12-30/frames/verify_hook.png",
+     "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/issue-extra-2026-12-30/frames/verify_body.png"
+    }
+   },
+   "youtube": {
+    "title": "국민연금 얼마나 오를까? 병원 다니면 밀린 돈 있나 꼭 보세요 #Shorts",
+    "tags": [
+     "국민연금 납부확인",
+     "국민연금",
+     "연금인상",
+     "납부확인",
+     "노후준비",
+     "생활콕",
+     "생콕",
+     "Shorts"
+    ]
+   },
+   "video_id": "PWwsGNjC5Cs",
+   "video_url": "https://youtube.com/shorts/PWwsGNjC5Cs",
+   "upload_status": "processed"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "health-insurance-after-retirement-2027",
+   "section": "subsidy",
+   "status": "uploaded",
+   "started_at": "2026-12-30T17:34:32+09:00",
+   "title": "퇴직 후 건강보험 임의계속가입 vs 피부양자, 2027년 보험료 비교",
+   "post_url": "https://koktip.com/subsidy/health-insurance-after-retirement-2027/",
+   "script": {
+    "cuts": 7,
+    "title": "퇴직 후 건강보험료 0원 만드는 법! 2027년 보험료 줄이는 꿀팁",
+    "llm": {
+     "provider": "gemini",
+     "model": "gemini-3-flash-preview",
+     "attempts": 1,
+     "errors_seen": []
+    },
+    "hook": {
+     "text": "퇴직하고 건강보험료 0원이나 반값으로 줄이는 법 알고 계셨나요.",
+     "properties": {
+      "specificity": 56,
+      "address": 96,
+      "stakes": 36,
+      "curiosity": 41,
+      "brevity": 100
+     },
+     "verdict": 54,
+     "band": "WORKABLE",
+     "weakest": "stakes",
+     "formula": "숫자·금액",
+     "formula_hits": 1
+    }
+   },
+   "comment": {
+    "style": "choice",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n0원 피부양자 vs 반값 임의계속, 여러분의 선택은? 댓글로 알려 주세요!",
+    "status": "posted",
+    "comment_id": "UgwLqF1azya5NSoaHAB4AaABAg"
+   },
+   "attempts": [
+    {
+     "attempt": 1,
+     "tts_model": "gemini-3.8-flash-tts",
+     "tts_elapsed": 12.2,
+     "wav_duration": 44.46,
+     "whisper_model": "whisper-large-v3-turbo",
+     "whisper_compare": {
+      "models": [
+       "whisper-large-v3-turbo"
+      ],
+      "selected": "whisper-large-v3-turbo",
+      "warn": false,
+      "sim_delta": 0.0,
+      "core_token_mismatch": false,
+      "reasons": []
+     },
+     "alignment": {
+      "similarity": 0.9955,
+      "similarity_min": 0.97,
+      "coverage": 0.9955,
+      "precision": 0.9955,
+      "omitted_count": 0,
+      "omitted_chars": 0,
+      "omitted_rate": 0.0,
+      "substituted_expected_chars": 1,
+      "extra_count": 0,
+      "substituted_count": 1,
+      "pass_omission_zero": false,
+      "pass_similarity": true,
+      "pass": true,
+      "expected_chars": 223,
+      "got_chars": 223,
+      "whisper_raw": "퇴직하고건강보험료0원이나반값으로줄이는법알고계셨나요소득20000000원이하라면가족의피부양자로보험료0원이가능합니다피부양자가안된다면임의계속가입으로36개월간반값만내세요2027년건강보험료율은칠점일구퍼센트로올해와똑같이동결되었습니다첫지역보험료납부기한에서2개월이지나기전에꼭신청해야합니다고지서를받으면공단앱에서본인에게가장유리한쪽을확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활곡에서확인하세요",
+      "min_cut_sim": 0.9773,
+      "cut_sims": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       0.9773
+      ],
+      "nums_ok": true,
+      "polarity_ok": true,
+      "locked_ok": true,
+      "locked_missing": [],
+      "sec_per_char": 0.1994,
+      "dur_ok": true,
+      "tag_leak": false,
+      "warnings": [],
+      "fail_reasons": [],
+      "expected_numbers": [
+       "0",
+       "20000000",
+       "0",
+       "36",
+       "2027",
+       "2"
+      ],
+      "got_numbers": [
+       "0",
+       "20000000",
+       "0",
+       "36",
+       "2027",
+       "2"
+      ],
+      "expected_polarity": [
+       "이하",
+       "안"
+      ],
+      "got_polarity": [
+       "이하",
+       "안"
+      ],
+      "cuts_found": 6,
+      "cuts_total": 7
+     },
+     "cuts": [
+      {
+       "id": "s1_hook",
+       "dur": 4.317,
+       "tail_db": -180.0,
+       "head_db": -93.2,
+       "decay_db": -68.0,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s2",
+       "dur": 4.265,
+       "tail_db": -180.0,
+       "head_db": -73.0,
+       "decay_db": -58.0,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s3",
+       "dur": 4.425,
+       "tail_db": -180.0,
+       "head_db": -102.9,
+       "decay_db": -62.1,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s4",
+       "dur": 4.985,
+       "tail_db": -180.0,
+       "head_db": -88.8,
+       "decay_db": -68.7,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s5",
+       "dur": 3.965,
+       "tail_db": -180.0,
+       "head_db": -62.5,
+       "decay_db": -59.5,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s6",
+       "dur": 3.892,
+       "tail_db": -180.0,
+       "head_db": -93.7,
+       "decay_db": -71.3,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      },
+      {
+       "id": "s7_outro",
+       "dur": 6.626,
+       "tail_db": -180.0,
+       "head_db": -70.2,
+       "decay_db": -62.1,
+       "decay_grade": "pass",
+       "tail_extended_sec": 0.0,
+       "pass": true
+      }
+     ]
+    }
+   ],
+   "verify": {
+    "alignment": {
+     "similarity": 0.9955,
+     "similarity_min": 0.97,
+     "coverage": 0.9955,
+     "precision": 0.9955,
+     "omitted_count": 0,
+     "omitted_chars": 0,
+     "omitted_rate": 0.0,
+     "substituted_expected_chars": 1,
+     "extra_count": 0,
+     "substituted_count": 1,
+     "pass_omission_zero": false,
+     "pass_similarity": true,
+     "pass": true,
+     "expected_chars": 223,
+     "got_chars": 223,
+     "whisper_raw": "퇴직하고건강보험료0원이나반값으로줄이는법알고계셨나요소득20000000원이하라면가족의피부양자로보험료0원이가능합니다피부양자가안된다면임의계속가입으로36개월간반값만내세요2027년건강보험료율은칠점일구퍼센트로올해와똑같이동결되었습니다첫지역보험료납부기한에서2개월이지나기전에꼭신청해야합니다고지서를받으면공단앱에서본인에게가장유리한쪽을확인하세요생활정보를빠르게받고싶다면구독과좋아요부탁드려요자세한내용은설명란의생활곡에서확인하세요",
+     "min_cut_sim": 0.9773,
+     "cut_sims": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.9773
+     ],
+     "nums_ok": true,
+     "polarity_ok": true,
+     "locked_ok": true,
+     "locked_missing": [],
+     "sec_per_char": 0.1994,
+     "dur_ok": true,
+     "tag_leak": false,
+     "warnings": [],
+     "fail_reasons": [],
+     "expected_numbers": [
+      "0",
+      "20000000",
+      "0",
+      "36",
+      "2027",
+      "2"
+     ],
+     "got_numbers": [
+      "0",
+      "20000000",
+      "0",
+      "36",
+      "2027",
+      "2"
+     ],
+     "expected_polarity": [
+      "이하",
+      "안"
+     ],
+     "got_polarity": [
+      "이하",
+      "안"
+     ],
+     "cuts_found": 6,
+     "cuts_total": 7
+    },
+    "audio_models": {
+     "tts": "gemini-3.8-flash-tts",
+     "whisper": "whisper-large-v3-turbo"
+    },
+    "silence_trim": null,
+    "warnings": [],
+    "whisper_compare": {
+     "models": [
+      "whisper-large-v3-turbo"
+     ],
+     "selected": "whisper-large-v3-turbo",
+     "warn": false,
+     "sim_delta": 0.0,
+     "core_token_mismatch": false,
+     "reasons": []
+    }
+   },
+   "video": {
+    "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/health-insurance-after-retirement-2027/health-insurance-after-retirement-2027_shorts.mp4",
+    "duration": 34.635,
+    "bytes": 4732382,
+    "width": 1080,
+    "height": 1920,
+    "frames": {
+     "verify_hook.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/health-insurance-after-retirement-2027/frames/verify_hook.png",
+     "verify_body.png": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2026-12-30/health-insurance-after-retirement-2027/frames/verify_body.png"
+    }
+   },
+   "youtube": {
+    "title": "퇴직 후 건강보험료 0원 만드는 법! 2027년 보험료 줄이는 꿀팁 #Shorts",
+    "tags": [
+     "건강보험료 절약",
+     "건강보험료",
+     "퇴직후건강보험",
+     "임의계속가입",
+     "피부양자",
+     "2027년",
+     "생활콕",
+     "생콕",
+     "Shorts"
+    ]
+   },
+   "video_id": "lkJiyIiXFCU",
+   "video_url": "https://youtube.com/shorts/lkJiyIiXFCU",
+   "upload_status": "processed"
   }
  ],
- "status": "quota",
- "finished_at": "2026-12-30T06:56:53+09:00"
+ "status": "ok",
+ "finished_at": "2026-12-30T17:36:16+09:00"
 }
