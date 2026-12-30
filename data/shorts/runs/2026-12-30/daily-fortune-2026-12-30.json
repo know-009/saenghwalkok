@@ -1,0 +1,355 @@
+{
+ "date": "2026-12-30",
+ "slug": "daily-fortune-2026-12-30",
+ "section": "fortune",
+ "status": "uploaded",
+ "started_at": "2026-12-30T20:23:30+09:00",
+ "title": "2026년 12월 30일 무인일 띠별 운세와 오늘의 일진 해설",
+ "post_url": "https://koktip.com/fortune/daily-fortune-2026-12-30/",
+ "script": {
+  "template": "kakao",
+  "turns": 7,
+  "title": "12월 30일 무인일 운세! 말띠와 개띠는 길하고 뱀띠는 주의할 점",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "attempts": 2,
+   "errors_seen": [
+    "outro.big 에 숫자·금액이 없음: '재물운 상승!'"
+   ]
+  },
+  "hook": {
+   "text": "12월 30일 무인일 운세, 내 띠는 오늘 어떤 하루인지 아셨나요?",
+   "properties": {
+    "specificity": 78,
+    "address": 96,
+    "stakes": 36,
+    "curiosity": 42,
+    "brevity": 100
+   },
+   "verdict": 57,
+   "band": "WORKABLE",
+   "weakest": "stakes",
+   "formula": "질문",
+   "formula_hits": 2
+  }
+ },
+ "comment": {
+  "style": "next_topic",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n무인일 운세 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!",
+  "status": "posted",
+  "comment_id": "UgyeLj73l36JuWt0lwB4AaABAg"
+ },
+ "video": {
+  "mp4": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/daily-fortune-2026-12-30/daily-fortune-2026-12-30_shorts.mp4",
+  "duration": 29.033,
+  "bytes": 2116571,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/daily-fortune-2026-12-30/frames/verify_hook.jpg",
+   "verify_body": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/daily-fortune-2026-12-30/frames/verify_body.jpg",
+   "verify_outro": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/daily-fortune-2026-12-30/frames/verify_outro.jpg"
+  },
+  "av_diff": 0.0003
+ },
+ "verify": {
+  "template": "kakao",
+  "alignment": {
+   "similarity": 0.9878,
+   "similarity_min": 0.97,
+   "coverage": 0.9878,
+   "precision": 0.9878,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 2,
+   "extra_count": 0,
+   "substituted_count": 1,
+   "pass_omission_zero": false,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 164,
+   "got_chars": 164,
+   "whisper_raw": "12월31무인일운세내띠는오늘어떤하루인지아셨나요오늘특별히운이좋은띠가따로있어말띠와개띠는삼합의기운으로재물흐름이좋고기래요그럼반대로조심해야할띠도있지뱀띠는서두르지말고지출을주의하고원숭이띠는변동을조심하세요오늘은속도를낮추고일정을꼼꼼히점검하는것이좋아요12월31띠별운세와행운요소더자세한조건은프로필생활콕에서확인하세요",
+   "min_cut_sim": 0.9302,
+   "cut_sims": [
+    1.0,
+    1.0,
+    0.9302,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nums_ok": true,
+   "polarity_ok": true,
+   "locked_ok": true,
+   "locked_missing": [],
+   "sec_per_char": 0.214,
+   "dur_ok": true,
+   "tag_leak": false,
+   "warnings": [],
+   "fail_reasons": [],
+   "expected_numbers": [
+    "12",
+    "31",
+    "12",
+    "31"
+   ],
+   "got_numbers": [
+    "12",
+    "31",
+    "12",
+    "31"
+   ],
+   "expected_polarity": [],
+   "got_polarity": [],
+   "cuts_found": 6,
+   "cuts_total": 7
+  },
+  "spans": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 5.5,
+    "whisper_start": 0.0,
+    "whisper_end": 5.58,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 1,
+    "start": 6.33,
+    "end": 8.14,
+    "whisper_start": 6.24,
+    "whisper_end": 8.18,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 2,
+    "start": 8.9,
+    "end": 13.41,
+    "whisper_start": 8.9,
+    "whisper_end": 13.02,
+    "matched_ratio": 0.93
+   },
+   {
+    "index": 3,
+    "start": 14.46,
+    "end": 16.43,
+    "whisper_start": 14.42,
+    "whisper_end": 16.44,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 17.26,
+    "end": 22.8,
+    "whisper_start": 17.2,
+    "whisper_end": 22.56,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 5,
+    "start": 23.65,
+    "end": 27.72,
+    "whisper_start": 23.62,
+    "whisper_end": 27.66,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 6,
+    "start": 28.35,
+    "end": 35.09,
+    "whisper_start": 28.28,
+    "whisper_end": 35.12,
+    "matched_ratio": 1.0
+   }
+  ],
+  "spans_whisper": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 5.58,
+    "w0": 0,
+    "w1": 9,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 1,
+    "start": 6.24,
+    "end": 8.18,
+    "w0": 10,
+    "w1": 16,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 2,
+    "start": 8.9,
+    "end": 13.02,
+    "w0": 17,
+    "w1": 23,
+    "matched_ratio": 0.93
+   },
+   {
+    "index": 3,
+    "start": 14.42,
+    "end": 16.44,
+    "w0": 25,
+    "w1": 30,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 17.2,
+    "end": 22.56,
+    "w0": 31,
+    "w1": 38,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 5,
+    "start": 23.62,
+    "end": 27.66,
+    "w0": 39,
+    "w1": 46,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 6,
+    "start": 28.28,
+    "end": 35.12,
+    "w0": 47,
+    "w1": 58,
+    "matched_ratio": 1.0
+   }
+  ],
+  "timeline": {
+   "fps": 30,
+   "lead": 0.25,
+   "tail": 2.2,
+   "total": 29.033,
+   "speed": 1.32,
+   "duration_1.0x": 35.09,
+   "duration_1.32x": 26.583,
+   "turns": [
+    {
+     "index": 0,
+     "speech_start": 0.25,
+     "speech_end": 4.417,
+     "appear": 0.13
+    },
+    {
+     "index": 1,
+     "speech_start": 5.045,
+     "speech_end": 6.417,
+     "appear": 4.925
+    },
+    {
+     "index": 2,
+     "speech_start": 6.992,
+     "speech_end": 10.409,
+     "appear": 6.872
+    },
+    {
+     "index": 3,
+     "speech_start": 11.205,
+     "speech_end": 12.697,
+     "appear": 11.085
+    },
+    {
+     "index": 4,
+     "speech_start": 13.326,
+     "speech_end": 17.523,
+     "appear": 13.206
+    },
+    {
+     "index": 5,
+     "speech_start": 18.167,
+     "speech_end": 21.25,
+     "appear": 18.047
+    },
+    {
+     "index": 6,
+     "speech_start": 21.727,
+     "speech_end": 26.833,
+     "appear": 21.607
+    }
+   ],
+   "outro_appear": 21.607,
+   "noti_in": [
+    0.03,
+    0.52
+   ],
+   "noti_out": [
+    4.367,
+    4.747
+   ],
+   "sfx": {
+    "pop": 0.05,
+    "ding": 0.055,
+    "chime": 0.05
+   },
+   "nframes": 871
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3-turbo"
+  },
+  "final": {
+   "ok": true,
+   "similarity": 1.0,
+   "coverage": 1.0,
+   "min_cut_sim": 1.0,
+   "fail_reasons": [],
+   "whisper_model": "whisper-large-v3-turbo",
+   "onset_deltas": [
+    -0.03,
+    -0.08,
+    -0.03,
+    -0.11,
+    -0.07,
+    -0.09,
+    -0.09
+   ],
+   "onset_within": true
+  },
+  "warnings": [],
+  "whisper_compare": {
+   "models": [
+    "whisper-large-v3-turbo"
+   ],
+   "selected": "whisper-large-v3-turbo",
+   "warn": false,
+   "sim_delta": 0.0,
+   "core_token_mismatch": false,
+   "reasons": []
+  },
+  "hints": [
+   "12월 30일 무인일 운세, 내 띠는 오늘 어떤 하루인지 아셨나요?",
+   "오늘 특별히 운이 좋은 띠가 따로 있어?",
+   "말띠와 개띠는 삼합의 기운으로 재물 흐름이 좋고 길해요.",
+   "그럼 반대로 조심해야 할 띠도 있지?",
+   "뱀띠는 서두르지 말고 지출을 주의하고 원숭이띠는 변동을 조심하세요.",
+   "오늘은 속도를 낮추고 일정을 꼼꼼히 점검하는 것이 좋아요.",
+   "12월 30일 띠별 운세와 행운 요소! 더 자세한 조건은 프로필 생활콕에서 확인하세요."
+  ]
+ },
+ "youtube": {
+  "title": "12월 30일 무인일 운세! 말띠와 개띠는 길하고 뱀띠는 주의할 점 #Shorts",
+  "tags": [
+   "무인일 운세",
+   "무인일운세",
+   "띠별운세",
+   "오늘의일진",
+   "말띠운세",
+   "개띠운세",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "MJ5lcID1rdo",
+ "video_url": "https://youtube.com/shorts/MJ5lcID1rdo",
+ "upload_status": "processed"
+}

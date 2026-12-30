@@ -1,0 +1,368 @@
+{
+ "date": "2026-12-30",
+ "slug": "retirement-pay-irp-tax-2026",
+ "section": "subsidy",
+ "status": "uploaded",
+ "started_at": "2026-12-30T20:21:53+09:00",
+ "title": "퇴직금 IRP 일시금 vs 연금 수령, 퇴직소득세 30~50% 감면 비교",
+ "post_url": "https://koktip.com/subsidy/retirement-pay-irp-tax-2026/",
+ "script": {
+  "template": "kakao",
+  "turns": 7,
+  "title": "퇴직금 IRP 연금으로 받으면 퇴직소득세 최대 50% 감면",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "attempts": 5,
+   "errors_seen": [
+    "noti.title 이 알림 제목 한 줄 폭(780px)을 넘어 잘림: '퇴직금 연금 수령 세금 30에서 50% 줄이는 법' — 더 짧게; turns[4] 숫자 토큰 4개(>3) — 컷당 2개 이하 권장, 3개 초과 금지",
+    "noti.title 이 너무 김(22자 > 20자, 공백 제외): '퇴직금 연금 수령 세금 30에서 50퍼센트 줄이는 법'; noti.title 이 알림 제목 한 줄 폭(780px)을 넘어 잘림: '퇴직금 연금 수령 세금 30에서 50퍼센트 줄이는 법' — 더 짧게; turns[4] 숫자 토큰 4개(>3) — 컷당 2개 이하 권장, 3개 초과 금지",
+    "turns[4] tts_text 가 너무 김(57자 > 50자) — 컷당 25~45자(하드 50자); turns[4] 숫자 토큰 4개(>3) — 컷당 2개 이하 권장, 3개 초과 금지",
+    "noti.title 이 알림 제목 한 줄 폭(780px)을 넘어 잘림: '퇴직금 IRP 연금으로 받으면 세금 50% 감면' — 더 짧게"
+   ]
+  },
+  "hook": {
+   "text": "퇴직금 아이알피 연금으로 받으면 세금 최대 50%까지 깎아주는 거 아셨나요?",
+   "properties": {
+    "specificity": 56,
+    "address": 96,
+    "stakes": 36,
+    "curiosity": 42,
+    "brevity": 70
+   },
+   "verdict": 50,
+   "band": "WORKABLE",
+   "weakest": "stakes",
+   "formula": "질문",
+   "formula_hits": 2
+  }
+ },
+ "comment": {
+  "style": "experience",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n혹시 퇴직금 IRP 연금, 직접 경험해 보셨나요? 꿀팁이나 주의할 점을 댓글로 나눠 주세요!",
+  "status": "posted",
+  "comment_id": "UgygBi_k9AQu00Qc-DV4AaABAg"
+ },
+ "video": {
+  "mp4": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/retirement-pay-irp-tax-2026/retirement-pay-irp-tax-2026_shorts.mp4",
+  "duration": 29.852,
+  "bytes": 2171594,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/retirement-pay-irp-tax-2026/frames/verify_hook.jpg",
+   "verify_body": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/retirement-pay-irp-tax-2026/frames/verify_body.jpg",
+   "verify_outro": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/retirement-pay-irp-tax-2026/frames/verify_outro.jpg"
+  },
+  "av_diff": 0.0147
+ },
+ "verify": {
+  "template": "kakao",
+  "alignment": {
+   "similarity": 1.0,
+   "similarity_min": 0.97,
+   "coverage": 1.0,
+   "precision": 1.0,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 0,
+   "extra_count": 0,
+   "substituted_count": 0,
+   "pass_omission_zero": true,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 186,
+   "got_chars": 186,
+   "whisper_raw": "퇴직금irp연금으로받으면세금최대50퍼센트까지깎아주는거아셨나요그냥일시금으로1번에받는게편하지않아요일시금으로받으면퇴직소득세전액을그대로내야합니다연금으로받으면세금이얼마나줄어들어요20년넘게연금으로받으면퇴직소득세50퍼센트를감면받아요단553이후연금수령한도이내로만인출하셔야합니다퇴직금irp연금수령시세금50퍼센트감면더자세한조건은프로필생활콕에서확인하세요",
+   "min_cut_sim": 1.0,
+   "cut_sims": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nums_ok": true,
+   "polarity_ok": true,
+   "locked_ok": true,
+   "locked_missing": [],
+   "sec_per_char": 0.1945,
+   "dur_ok": true,
+   "tag_leak": false,
+   "warnings": [],
+   "fail_reasons": [],
+   "expected_numbers": [
+    "50",
+    "1",
+    "20",
+    "50",
+    "553",
+    "50"
+   ],
+   "got_numbers": [
+    "50",
+    "1",
+    "20",
+    "50",
+    "553",
+    "50"
+   ],
+   "expected_polarity": [
+    "않"
+   ],
+   "got_polarity": [
+    "않"
+   ],
+   "cuts_found": 7,
+   "cuts_total": 7
+  },
+  "spans": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 6.02,
+    "whisper_start": 0.0,
+    "whisper_end": 5.86,
+    "matched_ratio": 0.896
+   },
+   {
+    "index": 1,
+    "start": 6.58,
+    "end": 9.07,
+    "whisper_start": 6.54,
+    "whisper_end": 8.98,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 2,
+    "start": 9.88,
+    "end": 14.05,
+    "whisper_start": 9.84,
+    "whisper_end": 13.92,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 14.69,
+    "end": 17.11,
+    "whisper_start": 14.64,
+    "whisper_end": 17.1,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 17.76,
+    "end": 22.44,
+    "whisper_start": 17.74,
+    "whisper_end": 22.44,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 5,
+    "start": 23.19,
+    "end": 27.34,
+    "whisper_start": 23.14,
+    "whisper_end": 27.14,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 6,
+    "start": 28.28,
+    "end": 35.98,
+    "whisper_start": 28.22,
+    "whisper_end": 35.98,
+    "matched_ratio": 0.914
+   }
+  ],
+  "spans_whisper": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 5.86,
+    "w0": 0,
+    "w1": 9,
+    "matched_ratio": 0.896
+   },
+   {
+    "index": 1,
+    "start": 6.54,
+    "end": 8.98,
+    "w0": 10,
+    "w1": 17,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 2,
+    "start": 9.84,
+    "end": 13.92,
+    "w0": 18,
+    "w1": 24,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 14.64,
+    "end": 17.1,
+    "w0": 25,
+    "w1": 29,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 17.74,
+    "end": 22.44,
+    "w0": 30,
+    "w1": 36,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 5,
+    "start": 23.14,
+    "end": 27.14,
+    "w0": 37,
+    "w1": 43,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 6,
+    "start": 28.22,
+    "end": 35.98,
+    "w0": 44,
+    "w1": 57,
+    "matched_ratio": 0.914
+   }
+  ],
+  "timeline": {
+   "fps": 30,
+   "lead": 0.25,
+   "tail": 2.2,
+   "total": 29.852,
+   "speed": 1.32,
+   "duration_1.0x": 36.17,
+   "duration_1.32x": 27.402,
+   "turns": [
+    {
+     "index": 0,
+     "speech_start": 0.25,
+     "speech_end": 4.811,
+     "appear": 0.13
+    },
+    {
+     "index": 1,
+     "speech_start": 5.235,
+     "speech_end": 7.121,
+     "appear": 5.115
+    },
+    {
+     "index": 2,
+     "speech_start": 7.735,
+     "speech_end": 10.894,
+     "appear": 7.615
+    },
+    {
+     "index": 3,
+     "speech_start": 11.379,
+     "speech_end": 13.212,
+     "appear": 11.259
+    },
+    {
+     "index": 4,
+     "speech_start": 13.705,
+     "speech_end": 17.25,
+     "appear": 13.585
+    },
+    {
+     "index": 5,
+     "speech_start": 17.818,
+     "speech_end": 20.962,
+     "appear": 17.698
+    },
+    {
+     "index": 6,
+     "speech_start": 21.674,
+     "speech_end": 27.508,
+     "appear": 21.554
+    }
+   ],
+   "outro_appear": 21.554,
+   "noti_in": [
+    0.03,
+    0.52
+   ],
+   "noti_out": [
+    4.761,
+    5.141
+   ],
+   "sfx": {
+    "pop": 0.05,
+    "ding": 0.055,
+    "chime": 0.05
+   },
+   "nframes": 896
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3-turbo"
+  },
+  "final": {
+   "ok": false,
+   "similarity": 0.9626,
+   "coverage": 0.9574,
+   "min_cut_sim": 0.8955,
+   "fail_reasons": [
+    "coverage",
+    "cut_sim"
+   ],
+   "whisper_model": "whisper-large-v3-turbo",
+   "onset_deltas": [
+    -0.07,
+    -0.04,
+    -0.04,
+    -0.06,
+    -0.04,
+    -0.06,
+    -0.07
+   ],
+   "onset_within": true
+  },
+  "warnings": [],
+  "whisper_compare": {
+   "models": [
+    "whisper-large-v3-turbo"
+   ],
+   "selected": "whisper-large-v3-turbo",
+   "warn": false,
+   "sim_delta": 0.0,
+   "core_token_mismatch": false,
+   "reasons": []
+  },
+  "hints": [
+   "퇴직금 아이알피 연금으로 받으면 세금 최대 50%까지 깎아주는 거 아셨나요?",
+   "그냥 일시금으로 1 번에 받는 게 편하지 않아요?",
+   "일시금으로 받으면 퇴직소득세 전액을 그대로 내야 합니다.",
+   "연금으로 받으면 세금이 얼마나 줄어들어요?",
+   "20년 넘게 연금으로 받으면 퇴직소득세 50%를 감면받아요.",
+   "단, 55세 이후 연금수령한도 이내로만 인출하셔야 합니다.",
+   "퇴직금 아이알피 연금 수령 시 세금 50% 감면! 더 자세한 조건은 프로필 생활콕에서 확인하세요."
+  ]
+ },
+ "youtube": {
+  "title": "퇴직금 IRP 연금으로 받으면 퇴직소득세 최대 50% 감면 #Shorts",
+  "tags": [
+   "퇴직금 IRP 연금",
+   "퇴직금",
+   "IRP",
+   "퇴직소득세",
+   "연금수령",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "K0giPCksZCc",
+ "video_url": "https://youtube.com/shorts/K0giPCksZCc",
+ "upload_status": "processed"
+}

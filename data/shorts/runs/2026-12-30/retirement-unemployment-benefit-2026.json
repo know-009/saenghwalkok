@@ -1,0 +1,360 @@
+{
+ "date": "2026-12-30",
+ "slug": "retirement-unemployment-benefit-2026",
+ "section": "subsidy",
+ "status": "uploaded",
+ "started_at": "2026-12-30T20:17:05+09:00",
+ "title": "정년퇴직 후 실업급여 조건·수령액과 신청 절차, 2027년 변경점",
+ "post_url": "https://koktip.com/subsidy/retirement-unemployment-benefit-2026/",
+ "script": {
+  "template": "kakao",
+  "turns": 7,
+  "title": "정년퇴직하고 실업급여 최대 1,800만 원 받는 법 알고 계신가요?",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-flash-latest",
+   "attempts": 1,
+   "errors_seen": []
+  },
+  "hook": {
+   "text": "정년퇴직해도 실업급여 최대 1,800만 원 나오는 거 아셨나요?",
+   "properties": {
+    "specificity": 56,
+    "address": 96,
+    "stakes": 36,
+    "curiosity": 42,
+    "brevity": 100
+   },
+   "verdict": 54,
+   "band": "WORKABLE",
+   "weakest": "stakes",
+   "formula": "질문",
+   "formula_hits": 2
+  }
+ },
+ "comment": {
+  "style": "hidden_tip",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n정년퇴직 실업급여 관련 아는 꿀팁 하나씩만 댓글로 공유해 주세요. 다음 영상에 소개할게요!",
+  "status": "posted",
+  "comment_id": "Ugz2tqHZFIznmWZQMxF4AaABAg"
+ },
+ "video": {
+  "mp4": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/retirement-unemployment-benefit-2026/retirement-unemployment-benefit-2026_shorts.mp4",
+  "duration": 23.382,
+  "bytes": 1715964,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/retirement-unemployment-benefit-2026/frames/verify_hook.jpg",
+   "verify_body": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/retirement-unemployment-benefit-2026/frames/verify_body.jpg",
+   "verify_outro": "/workspace/work/saenghwalkok/shorts_work/2026-12-30/retirement-unemployment-benefit-2026/frames/verify_outro.jpg"
+  },
+  "av_diff": 0.0153
+ },
+ "verify": {
+  "template": "kakao",
+  "alignment": {
+   "similarity": 0.9873,
+   "similarity_min": 0.97,
+   "coverage": 0.9873,
+   "precision": 0.9873,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 2,
+   "extra_count": 0,
+   "substituted_count": 1,
+   "pass_omission_zero": false,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 158,
+   "got_chars": 158,
+   "whisper_raw": "정년퇴직해도실업급여최대18000000원나오는거알겠나요정년퇴직도실업급여를받을수있어정년퇴직은비자발적퇴사라당당히받을수있어요얼마나오래받을수있는건데503이상에10년넘게일했다면최대271까지나와요단퇴직하고12개월지나면사라지니바로신청하세요하루최대68100원지급더자세한신청법은프로필생활콕에서확인하세요",
+   "min_cut_sim": 0.931,
+   "cut_sims": [
+    0.931,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nums_ok": true,
+   "polarity_ok": true,
+   "locked_ok": true,
+   "locked_missing": [],
+   "sec_per_char": 0.1749,
+   "dur_ok": true,
+   "tag_leak": false,
+   "warnings": [],
+   "fail_reasons": [],
+   "expected_numbers": [
+    "18000000",
+    "503",
+    "10",
+    "271",
+    "12",
+    "68100"
+   ],
+   "got_numbers": [
+    "18000000",
+    "503",
+    "10",
+    "271",
+    "12",
+    "68100"
+   ],
+   "expected_polarity": [
+    "이상"
+   ],
+   "got_polarity": [
+    "이상"
+   ],
+   "cuts_found": 6,
+   "cuts_total": 7
+  },
+  "spans": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 3.77,
+    "whisper_start": 0.0,
+    "whisper_end": 3.78,
+    "matched_ratio": 0.931
+   },
+   {
+    "index": 1,
+    "start": 4.77,
+    "end": 7.16,
+    "whisper_start": 4.74,
+    "whisper_end": 7.2,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 2,
+    "start": 7.84,
+    "end": 11.03,
+    "whisper_start": 7.8,
+    "whisper_end": 11.02,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 11.62,
+    "end": 13.14,
+    "whisper_start": 11.56,
+    "whisper_end": 13.16,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 13.74,
+    "end": 17.67,
+    "whisper_start": 13.66,
+    "whisper_end": 18.04,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 5,
+    "start": 18.47,
+    "end": 21.65,
+    "whisper_start": 18.4,
+    "whisper_end": 21.5,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 6,
+    "start": 22.69,
+    "end": 27.58,
+    "whisper_start": 22.64,
+    "whisper_end": 27.58,
+    "matched_ratio": 0.943
+   }
+  ],
+  "spans_whisper": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 3.78,
+    "w0": 0,
+    "w1": 7,
+    "matched_ratio": 0.931
+   },
+   {
+    "index": 1,
+    "start": 4.74,
+    "end": 7.2,
+    "w0": 8,
+    "w1": 12,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 2,
+    "start": 7.8,
+    "end": 11.02,
+    "w0": 13,
+    "w1": 19,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 11.56,
+    "end": 13.16,
+    "w0": 20,
+    "w1": 25,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 13.66,
+    "end": 18.04,
+    "w0": 26,
+    "w1": 33,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 5,
+    "start": 18.4,
+    "end": 21.5,
+    "w0": 34,
+    "w1": 40,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 6,
+    "start": 22.64,
+    "end": 27.58,
+    "w0": 41,
+    "w1": 51,
+    "matched_ratio": 0.943
+   }
+  ],
+  "timeline": {
+   "fps": 30,
+   "lead": 0.25,
+   "tail": 2.2,
+   "total": 23.382,
+   "speed": 1.32,
+   "duration_1.0x": 27.63,
+   "duration_1.32x": 20.932,
+   "turns": [
+    {
+     "index": 0,
+     "speech_start": 0.25,
+     "speech_end": 3.106,
+     "appear": 0.13
+    },
+    {
+     "index": 1,
+     "speech_start": 3.864,
+     "speech_end": 5.674,
+     "appear": 3.744
+    },
+    {
+     "index": 2,
+     "speech_start": 6.189,
+     "speech_end": 8.606,
+     "appear": 6.069
+    },
+    {
+     "index": 3,
+     "speech_start": 9.053,
+     "speech_end": 10.205,
+     "appear": 8.933
+    },
+    {
+     "index": 4,
+     "speech_start": 10.659,
+     "speech_end": 13.636,
+     "appear": 10.539
+    },
+    {
+     "index": 5,
+     "speech_start": 14.242,
+     "speech_end": 16.652,
+     "appear": 14.122
+    },
+    {
+     "index": 6,
+     "speech_start": 17.439,
+     "speech_end": 21.144,
+     "appear": 17.319
+    }
+   ],
+   "outro_appear": 17.319,
+   "noti_in": [
+    0.03,
+    0.52
+   ],
+   "noti_out": [
+    3.056,
+    3.436
+   ],
+   "sfx": {
+    "pop": 0.05,
+    "ding": 0.055,
+    "chime": 0.05
+   },
+   "nframes": 701
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3-turbo"
+  },
+  "final": {
+   "ok": true,
+   "similarity": 0.9873,
+   "coverage": 0.9873,
+   "min_cut_sim": 0.931,
+   "fail_reasons": [],
+   "whisper_model": "whisper-large-v3-turbo",
+   "onset_deltas": [
+    -0.05,
+    -0.02,
+    -0.05,
+    -0.09,
+    -0.08,
+    -0.12,
+    -0.1
+   ],
+   "onset_within": true
+  },
+  "warnings": [],
+  "whisper_compare": {
+   "models": [
+    "whisper-large-v3-turbo"
+   ],
+   "selected": "whisper-large-v3-turbo",
+   "warn": false,
+   "sim_delta": 0.0,
+   "core_token_mismatch": false,
+   "reasons": []
+  },
+  "hints": [
+   "정년퇴직해도 실업급여 최대 1,800만 원 나오는 거 아셨나요?",
+   "정년퇴직도 실업급여를 받을 수 있어?",
+   "정년퇴직은 비자발적 퇴사라 당당히 받을 수 있어요!",
+   "얼마나 오래 받을 수 있는 건데?",
+   "50세 이상에 10년 넘게 일했다면 최대 270일까지 나와요.",
+   "단, 퇴직하고 12개월 지나면 사라지니 바로 신청하세요!",
+   "하루 최대 68,100원 지급! 더 자세한 신청법은 프로필 생활콕에서 확인하세요."
+  ]
+ },
+ "youtube": {
+  "title": "정년퇴직하고 실업급여 최대 1,800만 원 받는 법 알고 계신가요? #Shorts",
+  "tags": [
+   "정년퇴직 실업급여",
+   "정년퇴직실업급여",
+   "실업급여조건",
+   "실업급여금액",
+   "고용보험",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "1LuG-0bzo6U",
+ "video_url": "https://youtube.com/shorts/1LuG-0bzo6U",
+ "upload_status": "processed"
+}
