@@ -1,0 +1,13 @@
+{
+ "sector": "blog_post",
+ "id": "finance-brief-2026-12-26",
+ "source_path": "drafts/rejected/2026-12-26/finance-brief-2026-12-26.md",
+ "title": "2026년 12월 26일 금융·세금 소식 — 제4회 ‘금융위人상’, 혁신적인 성과에 파격포상",
+ "baseline_score": 65.0,
+ "best_score": 67.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-30T16:45:43+09:00",
+ "template": "golden_templates/blog_post.json",
+ "note": "자가 개선 루프가 다듬은 추가·대기 초안 — 발행 전 validate_post 재검증 필요"
+}

@@ -1,15 +1,15 @@
 {
  "version": 1,
- "updated_at": "2026-12-30T13:10:36+09:00",
+ "updated_at": "2026-12-30T16:45:43+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
    "markdown": "golden_templates/blog_post.md",
-   "version": 2,
-   "graduated_at": "2026-12-29T17:08:12+09:00",
-   "source_item": "consumer-brief-2026-12-27",
-   "baseline_score": 63.5,
-   "best_score": 75.0,
+   "version": 3,
+   "graduated_at": "2026-12-30T16:45:43+09:00",
+   "source_item": "finance-brief-2026-12-26",
+   "baseline_score": 65.0,
+   "best_score": 67.0,
    "turns": 6,
    "target_met": false
   },
