@@ -1,0 +1,79 @@
+{
+ "youtube_title": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리",
+ "description_lines": [
+  "2026년 12월 29일 화요일 일진과 사주 흐름을 확인하고 싶은 분들을 대상으로 해요.",
+  "천간 丁과 지지 丑이 만난 丁丑일로 기운과 12띠별 흐름을 살펴봐요."
+ ],
+ "hashtags": [],
+ "top_pill": "생활콕 · 핵심 3분 정리",
+ "banner": "2026년 12월 29일 화요일 일진과 사주 흐",
+ "topic": "",
+ "comment_options": [],
+ "hook_check": null,
+ "cuts": [
+  {
+   "id": "s1_hook",
+   "role": "hook",
+   "tts_text": "2026년 12월 29일 화요일 일진과 사주 흐름을 확인하고 싶은 분들을 대상으로 해요.",
+   "tts_hint": "2026년 12월 29일 화요일 일진과 사주 흐름을 확인하고 싶은 분들을 대상으로 해요.",
+   "steps": [
+    {
+     "lines": [
+      "2026년 12월 29일 화요"
+     ],
+     "cue": "2026",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "cover",
+   "highlight_rows": []
+  },
+  {
+   "id": "s2",
+   "role": "body",
+   "tts_text": "천간 丁과 지지 丑이 만난 丁丑일로 기운과 12띠별 흐름을 살펴봐요.",
+   "tts_hint": "천간 丁과 지지 丑이 만난 丁丑일로 기운과 12띠별 흐름을 살펴봐요.",
+   "steps": [
+    {
+     "lines": [
+      "천간 丁과 지지 丑이 만난 丁"
+     ],
+     "cue": "천간 丁",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  },
+  {
+   "id": "s3",
+   "role": "body",
+   "tts_text": "행운의 색과 띠별 맞춤 조언을 참고해 오늘 하루를 준비해 보세요.",
+   "tts_hint": "행운의 색과 띠별 맞춤 조언을 참고해 오늘 하루를 준비해 보세요.",
+   "steps": [
+    {
+     "lines": [
+      "행운의 색과 띠별 맞춤 조언을"
+     ],
+     "cue": "행운의 ",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  }
+ ],
+ "_meta": {
+  "provider": "autoimprover",
+  "model": "golden-template-v1",
+  "autoimprove_score": 30.0,
+  "autoimprove_turns": 6,
+  "graduated_at": "2026-12-30T22:09:12+09:00"
+ }
+}

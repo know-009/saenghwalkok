@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-30T21:38:25+09:00",
+ "updated_at": "2026-12-30T22:09:12+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
@@ -16,11 +16,11 @@
   "shorts": {
    "template": "golden_templates/shorts.json",
    "markdown": "golden_templates/shorts.md",
-   "version": 7,
-   "graduated_at": "2026-12-30T21:38:25+09:00",
-   "source_item": "2026-12-27-cold-wave-warning-2026-12-27",
-   "baseline_score": 7.0,
-   "best_score": 7.0,
+   "version": 8,
+   "graduated_at": "2026-12-30T22:09:12+09:00",
+   "source_item": "2026-12-29-daily-fortune-2026-12-29",
+   "baseline_score": 30.0,
+   "best_score": 30.0,
    "turns": 6,
    "target_met": false
   },
