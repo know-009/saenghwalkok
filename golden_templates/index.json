@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-30T18:18:18+09:00",
+ "updated_at": "2026-12-30T19:35:04+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
@@ -16,11 +16,11 @@
   "shorts": {
    "template": "golden_templates/shorts.json",
    "markdown": "golden_templates/shorts.md",
-   "version": 4,
-   "graduated_at": "2026-12-30T13:10:36+09:00",
-   "source_item": "2026-12-29-issue-extra-2026-12-29",
-   "baseline_score": 26.0,
-   "best_score": 76.0,
+   "version": 5,
+   "graduated_at": "2026-12-30T19:35:04+09:00",
+   "source_item": "2026-12-29-issue-brief-2026-12-29",
+   "baseline_score": 18.0,
+   "best_score": 68.0,
    "turns": 6,
    "target_met": false
   },
