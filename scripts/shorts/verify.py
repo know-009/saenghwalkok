@@ -130,6 +130,14 @@ def _best_window(cue: str, got: str, cursor: int) -> tuple[float, int]:
     return round(max(best_r, 0.0), 4), best_p
 
 
+def _apply_pron_map(norm_s: str, pairs: list[tuple[str, str]]) -> str:
+    """발음 표기↔원어 약어를 한쪽 표기로 통일한다 — 예: '아이알피'↔'irp'(Whisper 가 IRP 로 적는 경우)."""
+    for k, v in pairs:
+        if k and v and k != v and k in norm_s:
+            norm_s = norm_s.replace(k, v)
+    return norm_s
+
+
 def alignment_check(tts_texts: list[str], whisper_text: str, *, duration: float | None = None,
                     locked_tokens: list[str] | None = None, pron_map: dict | None = None,
                     similarity_min: float = config.ALIGN_SIMILARITY_MIN) -> dict:
@@ -144,6 +152,20 @@ def alignment_check(tts_texts: list[str], whisper_text: str, *, duration: float 
     exp_raw = " ".join(texts)
     exp = norm_text(exp_raw)
     got = norm_text(whisper_text)
+    # pron_map(발음↔원어 약어) 쌍은 양쪽을 같은 표기로 통일해 비교한다.
+    # Whisper 는 TTS 가 '아이알피'라고 읽은 것을 'IRP' 로 적기 때문에, 이 통일이 없으면 약어 한 곳만으로
+    # 컬 마다 유사도가 0.90 아래로 떨어진다(2026-12-30 IRP 실사고: min_cut 0.8955 — 실제 발음은 정상).
+    pmap_early = pron_map if isinstance(pron_map, dict) else {}
+    pron_pairs: list[tuple[str, str]] = []
+    for k, v in pmap_early.items():
+        vals = [v] if isinstance(v, str) else ([str(x) for x in v] if isinstance(v, (list, tuple)) else [])
+        for vv in vals:
+            nk, nv = norm_text(str(k)), norm_text(vv)
+            if nk and nv and nk != nv:
+                pron_pairs.append((nk, nv))
+    if pron_pairs:
+        exp = _apply_pron_map(exp, pron_pairs)
+        got = _apply_pron_map(got, pron_pairs)
     sm = difflib.SequenceMatcher(None, exp, got, autojunk=False)
     missing, extra, subs = [], [], []
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
@@ -169,6 +191,8 @@ def alignment_check(tts_texts: list[str], whisper_text: str, *, duration: float 
     cursor = 0
     for i, t in enumerate(texts):
         nt = norm_text(t)
+        if pron_pairs:
+            nt = _apply_pron_map(nt, pron_pairs)
         r, p = _best_window(nt, got, cursor)
         cut_sims.append(round(float(r), 4))
         cuts.append({"index": i, "chars": len(nt), "found_in_transcript": bool(nt) and nt in got,

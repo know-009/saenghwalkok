@@ -289,6 +289,7 @@ def validate_dialogue(raw: dict, post: dict, comment_style_index: int = 0) -> tu
 
     turns: list[dict] = []
     first_raw_texts: list[str] = []
+    repaired_acronyms: set[str] = set()   # 발화문에 영문 약어가 남아 한글 발음으로 고친 것(pron_map·locked_tokens 에 자동 반영)
     for ci, rc in enumerate(raw_turns):
         if not isinstance(rc, dict):
             errors.append(f"turns[{ci}] 형식 오류")
@@ -301,7 +302,9 @@ def validate_dialogue(raw: dict, post: dict, comment_style_index: int = 0) -> tu
         if not raw_tts:
             errors.append(f"turns[{ci}] tts_text 비어 있음")
             continue
+        raw_tts_orig = raw_tts
         raw_tts = repair_latin_speech(raw_tts)
+        repaired_acronyms.update(a for a in config.KAKAO_LATIN_REPAIR if a in raw_tts_orig and a not in raw_tts)
         errors.extend(f"turns[{ci}] {e}" for e in turn_tts_issues(raw_tts, speaker))
         digit_text = speech.hangul_to_digits(raw_tts)
         spoken = speech.speech_text(digit_text)
@@ -351,7 +354,9 @@ def validate_dialogue(raw: dict, post: dict, comment_style_index: int = 0) -> tu
 
     # 아웃트로(하단 배너 + 마지막 발화)
     outro_raw = raw.get("outro") if isinstance(raw.get("outro"), dict) else {}
-    outro_tts_raw = repair_latin_speech(_clean(outro_raw.get("tts_text") or ""))
+    outro_tts_orig = _clean(outro_raw.get("tts_text") or "")
+    outro_tts_raw = repair_latin_speech(outro_tts_orig)
+    repaired_acronyms.update(a for a in config.KAKAO_LATIN_REPAIR if a in outro_tts_orig and a not in outro_tts_raw)
     errors.extend(f"outro {e}" for e in outro_tts_issues(outro_tts_raw))
     outro_digit = speech.hangul_to_digits(outro_tts_raw)
     outro_spoken = speech.speech_text(outro_digit)
@@ -401,7 +406,14 @@ def validate_dialogue(raw: dict, post: dict, comment_style_index: int = 0) -> tu
     locked_tokens = ([str(x).strip() for x in locked_raw if str(x).strip()]
                      if isinstance(locked_raw, list) else [])
     pron_raw = raw.get("pron_map")
-    pron_map = pron_raw if isinstance(pron_raw, dict) else {}
+    pron_map = dict(pron_raw) if isinstance(pron_raw, dict) else {}
+    # 코드가 영문 약어를 한글 발음으로 고쳤으면(IRP→아이알피) 검수 비교·locked 검사를 위해 pron_map 에 자동 등록.
+    # (Whisper 는 '아이알피'를 'IRP' 로 적는다 — verify.alignment_check 가 pron_map 쌍을 같은 표기로 통일한다)
+    for acr in sorted(repaired_acronyms):
+        hangul = config.KAKAO_LATIN_REPAIR[acr]
+        pron_map.setdefault(hangul, acr)
+        if acr not in locked_tokens:
+            locked_tokens.append(acr)
 
     script = {
         "template": "kakao",
@@ -1116,7 +1128,8 @@ def render_video(script: dict, audio_info: dict, post: dict, out_mp4: str | Path
 
 
 def verify_final_audio(mp4: str | Path, texts: list[str], timeline: dict, work_dir: str | Path,
-                       *, log=print) -> dict:
+                       *, locked_tokens: list[str] | None = None, pron_map: dict | None = None,
+                       log=print) -> dict:
     """최종 MP4 오디오를 무힌트 Whisper 로 다시 들어 정렬 유지·턴 onset 델타를 확인한다(무료·정보용)."""
     try:
         from . import whisper as _whisper
@@ -1128,7 +1141,8 @@ def verify_final_audio(mp4: str | Path, texts: list[str], timeline: dict, work_d
                     "-c:a", "pcm_s16le", str(wav)], check=True)
     dur = verify.probe_duration(wav)
     res = _whisper.transcribe(wav, model=config.WHISPER_MODELS[0], log=log)
-    align = verify.alignment_check(texts, res.get("text", ""), duration=dur)
+    align = verify.alignment_check(texts, res.get("text", ""), duration=dur,
+                                   locked_tokens=locked_tokens, pron_map=pron_map)
     out: dict = {"ok": bool(align.get("pass")), "similarity": align.get("similarity"),
                  "coverage": align.get("coverage"), "min_cut_sim": align.get("min_cut_sim"),
                  "fail_reasons": align.get("fail_reasons"), "whisper_model": res.get("model")}

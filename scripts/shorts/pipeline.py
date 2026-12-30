@@ -683,7 +683,9 @@ def process_post_kakao(plan: dict, *, state: dict, root: Path = config.ROOT, dry
 
     # 4-1) 최종 MP4 오디오 무힌트 재확인(정보용 — 실패해도 업로드는 막지 않는다)
     try:
-        final_chk = kakao.verify_final_audio(out_mp4, texts, rinfo["timeline"], work, log=log)
+        final_chk = kakao.verify_final_audio(out_mp4, texts, rinfo["timeline"], work,
+                                             locked_tokens=script.get("locked_tokens") or [],
+                                             pron_map=script.get("pron_map") or {}, log=log)
     except Exception as e:  # noqa: BLE001
         final_chk = {"ok": None, "error": f"{type(e).__name__}: {str(e)[:200]}"}
     result["verify"] = {"template": "kakao", "alignment": _align_brief(align), "spans": spans_used,

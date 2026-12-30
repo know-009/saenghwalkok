@@ -2209,6 +2209,21 @@ def test_kakao_resume_script_is_reused_without_llm(tmp_path):
     assert pipeline._load_resumed_script(work) is None          # turns 없으면 재사용 안 함
 
 
+def test_alignment_pron_map_unifies_hangul_and_latin_acronym_transcripts():
+    # Whisper 가 TTS '아이알피'를 'IRP' 로 적어도 pron_map 쌍이 있으면 같은 표기로 통일해 통과한다(2026-12-30 IRP 실사고)
+    texts = ["퇴직금을 아이알피 계좌로 받으면 세금 최대 50%까지 깎아주는 거 아셨나요?"]
+    got = "퇴직금을 IRP 계좌로 받으면 세금 최대 50%까지 깎아주는 거 아셨나요?"
+    no_map = verify.alignment_check(texts, got, duration=8.0)
+    assert no_map["pass"] is False and no_map["min_cut_sim"] < 0.90
+    ok = verify.alignment_check(texts, got, duration=8.0, locked_tokens=["IRP"], pron_map={"아이알피": "IRP"})
+    assert ok["pass"] is True and ok["min_cut_sim"] == 1.0 and ok["locked_ok"] is True
+    # kakao 게이트는 영문 약어를 고칠 때 pron_map·locked_tokens 를 자동으로 채운다
+    raw = _kakao_raw()
+    raw["turns"][4]["tts_text"] = "퇴직금을 IRP에 넣으면 36개월간 반값만 내면 돼요."
+    script, errs = kakao.validate_dialogue(raw, _kakao_post())
+    assert errs == [] and script["pron_map"] == {"아이알피": "IRP"} and "IRP" in script["locked_tokens"]
+
+
 def test_pipeline_kakao_dry_run_with_fakes(tmp_path, monkeypatch):
     _make_site(tmp_path)
     script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
@@ -2239,7 +2254,7 @@ def test_pipeline_kakao_dry_run_with_fakes(tmp_path, monkeypatch):
 
     monkeypatch.setattr(pipeline.kakao, "render_video", fake_render)
     monkeypatch.setattr(pipeline.kakao, "verify_final_audio",
-                        lambda mp4, texts, tl, work, log=print: {"ok": True, "similarity": 1.0})
+                        lambda mp4, texts, tl, work, log=print, **kw: {"ok": True, "similarity": 1.0})
 
     report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
                           work_root=tmp_path / "work", log=lambda *a, **k: None)
