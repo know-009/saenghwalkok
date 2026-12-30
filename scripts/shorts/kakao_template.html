@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Pretendard'; src: url('file://__FONT_DIR__/Pretendard-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: 'Pretendard'; src: url('file://__FONT_DIR__/Pretendard-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Pretendard'; src: url('file://__FONT_DIR__/Pretendard-ExtraBold.ttf'); font-weight: 800; }
+@font-face { font-family: 'Pretendard'; src: url('file://__FONT_DIR__/Pretendard-Black.ttf'); font-weight: 900; }
+@font-face { font-family: 'BlackHanSans'; src: url('file://__FONT_DIR__/BlackHanSans-Regular.ttf'); font-weight: 400; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; }
+body { font-family: 'Pretendard', 'Noto Sans CJK KR', sans-serif; -webkit-font-smoothing: antialiased; }
+.stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background:#b2c7d9; }
+.wall { position:absolute; inset:0; background:
+  radial-gradient(700px 500px at 80% 10%, rgba(255,255,255,.45), transparent 60%),
+  radial-gradient(800px 700px at 10% 90%, rgba(120,160,200,.5), transparent 60%),
+  linear-gradient(180deg,#b9d0e4 0%, #a9c1d6 55%, #9db7cf 100%); }
+.wall::before { content:''; position:absolute; inset:0; opacity:.22;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><g fill='none' stroke='white' stroke-width='5'><circle cx='35' cy='42' r='22'/><circle cx='105' cy='98' r='22'/><path d='M20 110 h30 M95 30 h20'/></g></svg>"); }
+
+/* 알림 팝업 — position:absolute 오버레이: 훅 구간에 내려왔다가 1턴이 끝나면 위로 사라진다 */
+.noti { position:absolute; left:0; top:0; width:1080px; height:196px; z-index:60; border-radius:0 0 46px 46px; background:rgba(250,252,255,.9); backdrop-filter: blur(20px); box-shadow: 0 24px 50px rgba(30,50,80,.28), inset 0 1px 0 #fff; display:flex; padding:24px 78px 24px 78px; gap:24px; align-items:flex-start; will-change: transform, opacity; }
+.noti.active { box-shadow: 0 24px 50px rgba(30,50,80,.28), inset 0 1px 0 #fff, 0 0 0 5px rgba(255,214,59,.95); }
+.noti .ic { width:106px; height:106px; border-radius:26px; background:linear-gradient(180deg,#ffe44d,#ffd100); display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 6px 14px rgba(0,0,0,.15); }
+.noti .ic svg { width:64px; height:64px; }
+.noti .body { flex:1; min-width:0; }
+.noti .h { display:flex; justify-content:space-between; align-items:center; font-size:30px; font-weight:800; color:#33414f; }
+.noti .h .app { letter-spacing:-.5px; }
+.noti .h .time { font-size:26px; color:#6c7a88; font-weight:600; }
+.noti .ttl { margin-top:10px; font-size:44px; font-weight:900; color:#101c28; letter-spacing:-1.5px; white-space:nowrap; }
+.noti .msg { margin-top:8px; font-size:34px; font-weight:700; color:#2e3c4a; letter-spacing:-1px; white-space:nowrap; }
+.noti .msg b { color:#d61f2b; }
+
+/* 채팅 헤더 — 최상단 고정 */
+.hdr { position:absolute; left:0; top:0; width:1080px; height:128px; z-index:10; background:rgba(228,238,247,.88); display:flex; align-items:center; padding:0 34px; gap:22px; border-bottom:2px solid rgba(0,0,0,.08); }
+.hdr .back { width:36px; height:36px; border-left:7px solid #1f2b38; border-bottom:7px solid #1f2b38; transform:rotate(45deg); margin-right:8px; }
+.hdr .ttl { font-size:48px; font-weight:900; color:#111c27; letter-spacing:-1px; white-space:nowrap; }
+.hdr .cnt { font-size:30px; color:#5e6e7e; font-weight:700; margin-left:6px; }
+.hdr .sp { flex:1; }
+.hdr svg { width:46px; height:46px; }
+
+/* 채팅 본문 (스크롤 뷰포트) */
+#chat { position:absolute; left:0; top:140px; width:1080px; height:1524px; overflow:hidden; }
+#chatInner { position:absolute; left:0; top:0; width:1080px; will-change: transform; }
+.daychip { margin:4px auto 2px; width:max-content; padding:8px 30px; border-radius:40px; background:rgba(80,105,130,.32); color:#fff; font-size:28px; font-weight:700; }
+.row { display:flex; align-items:flex-start; gap:16px; padding:0 30px; margin-top:14px; will-change: transform, opacity; }
+.row.right { justify-content:flex-end; align-items:flex-end; gap:10px; }
+.pf { width:84px; height:84px; border-radius:36px; background:linear-gradient(180deg,#ffe44d,#ffd100); flex:none; display:flex; align-items:center; justify-content:center; font-family:'BlackHanSans'; font-size:38px; color:#3a2c00; box-shadow:0 4px 10px rgba(0,0,0,.12); }
+.col { max-width:760px; }
+.name { font-size:28px; font-weight:800; color:#26323f; margin:0 0 6px 6px; }
+.bub { position:relative; padding:20px 30px; border-radius:32px; font-size:42px; font-weight:800; color:#111; letter-spacing:-1.5px; line-height:1.32; box-shadow:0 6px 14px rgba(20,40,70,.12); word-break:keep-all; }
+.bub.white { background:#ffffff; border-top-left-radius:8px; }
+.bub.yellow { background:#fee500; border-top-right-radius:8px; color:#1a1a1a; }
+.bub .red { color:#d61f2b; }
+.bub .blue { color:#1b54c9; }
+.bub .hl { background:linear-gradient(transparent 40%, #ffd23f 40%, #ffd23f 94%, transparent 94%); padding:0 6px; }
+.bub .big { font-size:58px; font-weight:900; letter-spacing:-2px; }
+.bub.small { font-size:38px; }
+.bub .tiny { display:block; margin-top:8px; font-size:30px; color:#5f6b78; font-weight:700; letter-spacing:-.5px; }
+.row.active .bub.white { box-shadow: 0 0 0 5px rgba(255,214,59,.95), 0 10px 24px rgba(20,40,70,.22); }
+.row.active .bub.yellow { box-shadow: 0 0 0 5px rgba(255,255,255,.98), 0 10px 24px rgba(20,40,70,.22); }
+.meta { display:flex; align-items:flex-end; gap:8px; }
+.meta .t { font-size:26px; color:#4c5b6a; font-weight:600; margin-bottom:4px; white-space:nowrap; }
+.meta .unread { background:#fee500; color:#3b2e00; font-weight:900; font-size:26px; border-radius:20px; padding:2px 12px; margin-bottom:4px; display:inline-block; }
+
+/* 입력바 & 채널바 */
+.inputbar { position:absolute; left:0; bottom:124px; width:1080px; height:132px; background:#d4e0ea; display:flex; align-items:center; padding:0 28px; gap:18px; border-top:2px solid rgba(0,0,0,.07); }
+.inputbar .plus { font-size:56px; color:#5b6b7c; font-weight:400; line-height:1; }
+.inputbar .field { flex:1; height:88px; border-radius:44px; background:#fff; display:flex; align-items:center; padding:0 34px; color:#8b98a6; font-size:38px; font-weight:600; }
+.inputbar .send { width:86px; height:86px; border-radius:50%; background:#fee500; display:flex; align-items:center; justify-content:center; }
+.inputbar .send svg { width:46px; height:46px; }
+.chanbar { position:absolute; left:0; bottom:0; width:1080px; height:124px; background:#131a24; display:flex; align-items:center; justify-content:space-between; padding:0 56px; }
+.chanbar .c { color:#fff; font-size:44px; font-weight:900; letter-spacing:-1px; display:flex; align-items:center; gap:14px; }
+.chanbar .c i { display:inline-block; width:30px; height:30px; border-radius:10px; background:#fee500; }
+.chanbar .r { color:#c9d6e8; font-size:28px; font-weight:700; letter-spacing:3px; }
+
+/* 아웃트로 하단 배너 */
+#outro { position:absolute; left:0; bottom:0; width:1080px; height:256px; z-index:40; will-change: transform;
+  background:linear-gradient(180deg,#0e1a30 0%, #131a24 100%); border-radius:40px 40px 0 0;
+  box-shadow:0 -14px 40px rgba(8,16,32,.45); padding:26px 48px 0 48px; overflow:hidden; }
+#outro .bar { position:absolute; left:0; top:0; width:1080px; height:8px; background:linear-gradient(90deg,#fee500,#ffd100); }
+#outro .ob-badge { display:inline-block; background:#fee500; color:#2a2100; font-size:32px; font-weight:900; letter-spacing:-.5px; padding:5px 20px; border-radius:16px; }
+#outro .ob-badge.empty { display:none; }
+#outro .ob-big { margin-top:8px; font-size:66px; font-weight:900; color:#fff; letter-spacing:-2px; line-height:1.12; white-space:nowrap; }
+#outro .ob-big .num { color:#fee500; }
+#outro .ob-sub { margin-top:6px; font-size:35px; font-weight:800; color:#d7e4f6; letter-spacing:-1px; white-space:nowrap; }
+#outro .ob-arrow { position:absolute; right:44px; top:74px; width:112px; height:112px; border-radius:50%; background:#fee500; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(0,0,0,.35); }
+#outro .ob-arrow svg { width:64px; height:64px; }
+</style></head>
+<body><div class="stage">
+  <div class="wall"></div>
+
+  <div class="noti" id="noti">
+    <div class="ic"><svg viewBox="0 0 64 64"><rect x="10" y="6" width="44" height="52" rx="8" fill="#fff" stroke="#3a2c00" stroke-width="4"/><path d="M32 16 v10 M27 21 h10" stroke="#d61f2b" stroke-width="6" stroke-linecap="round"/><path d="M20 36 h24 M20 46 h16" stroke="#3a2c00" stroke-width="4" stroke-linecap="round"/></svg></div>
+    <div class="body">
+      <div class="h"><span class="app">__NOTI_APP__</span><span class="time">__NOTI_TIME__</span></div>
+      <div class="ttl">__NOTI_TITLE__</div>
+      <div class="msg">__NOTI_MSG__</div>
+    </div>
+  </div>
+
+  <div class="hdr">
+    <div class="back"></div>
+    <div class="ttl">__CHAT_TITLE__</div><div class="cnt">__CHAT_BADGE__</div>
+    <div class="sp"></div>
+    <svg viewBox="0 0 48 48"><circle cx="22" cy="22" r="13" fill="none" stroke="#1f2b38" stroke-width="5"/><path d="M32 32 L42 42" stroke="#1f2b38" stroke-width="5" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 48 48"><path d="M10 14 h28 M10 24 h28 M10 34 h28" stroke="#1f2b38" stroke-width="5" stroke-linecap="round"/></svg>
+  </div>
+
+  <div id="chat">
+    <div id="chatInner">
+      <div class="daychip" id="daychip">__DAYCHIP__</div>
+__ROWS_HTML__
+    </div>
+  </div>
+
+  <div class="inputbar">
+    <span class="plus">+</span>
+    <div class="field">메시지 입력</div>
+    <div class="send"><svg viewBox="0 0 48 48"><path d="M24 40 V12 M24 12 L12 24 M24 12 L36 24" fill="none" stroke="#3a2c00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="chanbar"><div class="c"><i></i>생콕 · 생활콕</div><div class="r">SAENGKOK TALK</div></div>
+
+  <div id="outro">
+    <div class="bar"></div>
+    __OUTRO_BADGE__
+    <div class="ob-big">__OUTRO_BIG__</div>
+    <div class="ob-sub">__OUTRO_SUB__</div>
+    <div class="ob-arrow"><svg viewBox="0 0 48 48"><path d="M24 38 V12 M24 12 L11 25 M24 12 L37 25" fill="none" stroke="#2a2100" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+</div>
+<script>
+const CHAT_H = 1524, PAD_BOTTOM = 14;
+let TL = null, ROWS = [], OFF = [], outAppear = 0;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOutCubic = p => 1 - Math.pow(1 - p, 3);
+const easeInCubic = p => p * p * p;
+const easeOutBack = (p, c1 = 1.25) => { const c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+
+window.initTimeline = function (tl) {
+  TL = tl;
+  ROWS = Array.from(document.querySelectorAll('.row'));
+  outAppear = tl.outro_appear;
+  const chip = document.getElementById('daychip');
+  let y = chip.offsetHeight + 6;
+  OFF = [];
+  ROWS.forEach((r, i) => {
+    y += r.offsetHeight + 14;
+    OFF.push(Math.max(0, y + PAD_BOTTOM - CHAT_H));
+  });
+  ROWS.forEach(r => { r.style.display = 'none'; });
+  return { offsets: OFF };
+};
+
+window.measure = function () {
+  const out = [];
+  ROWS.forEach((r, i) => {
+    const b = r.querySelector('.bub');
+    const rr = r.getBoundingClientRect();
+    const bb = b ? b.getBoundingClientRect() : rr;
+    out.push({ i, rowTop: Math.round(rr.top), rowH: Math.round(rr.height), bubL: Math.round(bb.left), bubR: Math.round(bb.right), bubW: Math.round(bb.width), bubH: Math.round(bb.height) });
+  });
+  const chip = document.getElementById('daychip').getBoundingClientRect();
+  return { rows: out, chip: { top: Math.round(chip.top), h: Math.round(chip.height) }, offsets: OFF };
+};
+
+window.setTime = function (t) {
+  const turns = TL.turns;
+  // ---- 알림 팝업: 훅 구간에 살짝 내려와 유지 → 1턴 끝나면 위로 사라진다(고정 헤더가 드러남)
+  const noti = document.getElementById('noti');
+  let notiY, notiOp;
+  const [ni0, ni1] = TL.noti_in, [no0, no1] = TL.noti_out;
+  if (t < ni0) { notiY = -320; notiOp = 0; }
+  else if (t < ni1) { const e = easeOutCubic(clamp((t - ni0) / (ni1 - ni0), 0, 1)); notiY = -320 * (1 - e); notiOp = clamp((t - ni0) / 0.18, 0, 1); }
+  else if (t < no0) { notiY = 0; notiOp = 1; }
+  else if (t < no1) { const e = easeInCubic(clamp((t - no0) / (no1 - no0), 0, 1)); notiY = -340 * e; notiOp = 1 - e; }
+  else { notiY = -340; notiOp = 0; }
+  noti.style.opacity = notiOp;
+  noti.style.transform = `translateY(${notiY}px)`;
+  noti.style.visibility = notiOp <= 0.001 ? 'hidden' : 'visible';
+  noti.classList.toggle('active', t >= ni1 && t <= turns[0].speech_end + 0.15);
+
+  // ---- 데이칩
+  const chipEl = document.getElementById('daychip');
+  const cp = clamp((t - 0.10) / 0.40, 0, 1);
+  chipEl.style.opacity = cp;
+  chipEl.style.transform = `scale(${0.9 + 0.1 * easeOutCubic(cp)})`;
+
+  // ---- 스크롤(말풍선이 쌓이면 실제 카톡처럼 위로 부드럽게)
+  let s = 0, sPrev = 0;
+  for (let i = 0; i < ROWS.length; i++) {
+    const a = turns[i].appear;
+    if (t <= a) break;
+    const p = clamp((t - a) / 0.42, 0, 1);
+    const e = easeOutCubic(p);
+    s = sPrev + (OFF[i] - sPrev) * e;
+    sPrev = OFF[i];
+  }
+  document.getElementById('chatInner').style.transform = `translateY(${-s}px)`;
+
+  // ---- 말풍선 팝인 + 현재 발화 말풍선 강조
+  let lastAppeared = -1;
+  for (let i = 0; i < ROWS.length; i++) if (t >= turns[i].appear) lastAppeared = i;
+  ROWS.forEach((r, i) => {
+    const a = turns[i].appear;
+    if (t < a) { r.style.display = 'none'; return; }
+    r.style.display = 'flex';
+    const p = clamp((t - a) / 0.30, 0, 1);
+    const e = easeOutCubic(p);
+    const sc = 0.86 + 0.14 * easeOutBack(p);
+    const y = (1 - e) * 46;
+    r.style.opacity = clamp(p / 0.5, 0, 1);
+    r.style.transformOrigin = r.classList.contains('right') ? '100% 100%' : '0% 100%';
+    r.style.transform = `translateY(${y}px) scale(${sc})`;
+    const active = (i === lastAppeared) && t <= turns[i].speech_end + 0.10;
+    r.classList.toggle('active', active);
+  });
+
+  // ---- 안읽음 '1' 사라지는 연출(상대 답장이 뜨는 순간 읽힘)
+  for (const key of Object.keys(TL.unread || {})) {
+    const el = document.getElementById('unread' + key);
+    if (!el) continue;
+    const readAt = TL.unread[key];
+    const p = clamp((t - readAt) / 0.22, 0, 1);
+    el.style.opacity = 1 - easeOutCubic(p);
+    el.style.transform = `scale(${1 - 0.25 * easeOutCubic(p)})`;
+  }
+
+  // ---- 아웃트로 하단 배너
+  const outro = document.getElementById('outro');
+  if (t < outAppear) { outro.style.transform = 'translateY(105%)'; outro.style.opacity = 0; }
+  else {
+    const p = clamp((t - outAppear) / 0.45, 0, 1);
+    const e = easeOutCubic(p);
+    outro.style.opacity = 1;
+    outro.style.transform = `translateY(${(1 - e) * 100}%)`;
+  }
+};
+</script>
+</body></html>

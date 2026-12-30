@@ -35,9 +35,10 @@ if str(_THIS.parent) not in sys.path:
     sys.path.insert(0, str(_THIS.parent))
 
 try:
-    from . import config, posts, render, script_gen, silence, speech, state as shorts_state, tts, verify, whisper, youtube
+    from . import config, kakao, posts, render, script_gen, silence, speech, state as shorts_state, tts, verify, whisper, youtube
 except ImportError:  # 스크립트로 직접 실행할 때
     import config  # type: ignore[no-redef]
+    import kakao  # type: ignore[no-redef]
     import posts  # type: ignore[no-redef]
     import render  # type: ignore[no-redef]
     import script_gen  # type: ignore[no-redef]
@@ -50,6 +51,11 @@ except ImportError:  # 스크립트로 직접 실행할 때
     import youtube  # type: ignore[no-redef]
 
 KST = timezone(timedelta(hours=config.KST_TZ_OFFSET_HOURS))
+
+
+def _is_kakao() -> bool:
+    """기본 템플릿(카톡 대화형 2인)으로 처리할지 — config.SHORTS_TEMPLATE 로 고른다."""
+    return str(getattr(config, "SHORTS_TEMPLATE", "classic")).strip().lower() == "kakao"
 
 
 def now_iso() -> str:
@@ -146,10 +152,11 @@ def _load_improved_script(root: Path, date: str, slug: str, post: dict, comment_
     return script
 
 
-def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: bool = False,
-                 skip_upload: bool = False, work_root: str | Path | None = None,
-                 comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP,
-                 resume: bool = False, log=print) -> dict:
+def process_post_classic(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: bool = False,
+                         skip_upload: bool = False, work_root: str | Path | None = None,
+                         comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP,
+                         resume: bool = False, log=print) -> dict:
+    """레거시 검은 배경 자막형 템플릿(SHORTS_TEMPLATE="classic") — 참고용 경로."""
     date, section, slug = plan["date"], plan["section"], plan["slug"]
     tts_day = posts.quota_day_kst()     # 무료 TTS 한도 창(17:00 KST 리셋) 기준 — 달력 날짜가 아니라 17:00 에 시작하는 창으로 센다
     work = Path(work_root or config.WORK_DIR) / date / slug
@@ -435,6 +442,16 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
                        "width": rinfo["width"], "height": rinfo["height"], "frames": rinfo["frames"]}
     log(f"[pipeline] {slug}: 영상 완성 {rinfo['duration']}s {rinfo['bytes']}B {rinfo['width']}x{rinfo['height']}")
 
+    # 4) 업로드 메타 → 5) 업로드 → 첫 댓글 → 상태 기록
+    return _upload_stage(work, script, post, out_mp4, state, date, slug, result, dry_run=dry_run,
+                         skip_upload=skip_upload, tts_model=chosen["tts_model"],
+                         whisper_model=chosen["whisper_model"], log=log)
+
+
+def _upload_stage(work: Path, script: dict, post: dict, out_mp4: str | Path, state: dict, date: str, slug: str,
+                  result: dict, *, dry_run: bool, skip_upload: bool, tts_model: str | None,
+                  whisper_model: str | None, log=print) -> dict:
+    """4) 업로드 메타 → 5) YouTube 업로드 → 5-1) 첫 고정 댓글 → 상태 기록 (classic·kakao 공용)."""
     # 4) 업로드 메타
     title = script_gen.finalize_title(script["youtube_title"], post)
     description = script_gen.build_description(script, post)
@@ -489,16 +506,205 @@ def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: 
         "privacy": summary.get("privacy") or up.get("privacy"),
         "upload_status": summary.get("upload_status"), "duration": summary.get("duration"),
         "uploaded_at": now_iso(), "bytes": up.get("bytes"), "post_url": post["url"],
-        "tts_model": chosen["tts_model"], "whisper_model": chosen["whisper_model"],
+        "tts_model": tts_model, "whisper_model": whisper_model,
         "comment_text": comment_text, "comment_style": script.get("comment_style"),
         "comment_status": comment_status, "comment_id": comment_id,
+        "template": script.get("template") or "classic",
     })
     result["comment"].update({"status": comment_status, "comment_id": comment_id})
     result.update(status="uploaded", video_id=up["video_id"], video_url=up["url"], upload_status=summary.get("upload_status"))
     return result
 
 
-# ---------------------------------------------------------------- 실행
+# ---------------------------------------------------------------- 카톡 대화형 2인 쇼츠(기본 템플릿)
+def _kakao_reusable_wav(work: Path, cache_text: str) -> tuple[Path | None, str, dict]:
+    """--resume 시 재사용할 1.0x WAV — 캐시 키가 지금 대본과 맞을 때만(아니면 새 호출)."""
+    wav = work / "full_1.0x.wav"
+    if not wav.is_file():
+        return None, "none", {}
+    src: dict = {}
+    src_file = work / "tts_source.json"
+    if src_file.is_file():
+        try:
+            loaded = json.loads(src_file.read_text(encoding="utf-8"))
+            src = loaded if isinstance(loaded, dict) else {}
+        except Exception:  # noqa: BLE001
+            src = {}
+    model = str(src.get("model") or config.TTS_MODELS[0])
+    if src.get("tts_key") and src["tts_key"] != tts.cache_key(cache_text, model, voice=kakao.voice_tag(),
+                                                           pause_mode=kakao.pause_mode()):
+        return None, "hash_mismatch", src
+    if src.get("speech_ver") not in (None, speech.SPEECH_VER):
+        return None, "hash_mismatch", src
+    return wav, "ok", src
+
+
+def process_post_kakao(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: bool = False,
+                       skip_upload: bool = False, work_root: str | Path | None = None,
+                       comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP,
+                       resume: bool = False, log=print) -> dict:
+    """카톡 대화형 2인 쇼츠(기본 템플릿) — 대본 → 2인 TTS 1회 호출 → 무힌트 Whisper 게이트 → 렌더 → 업로드.
+
+    TTS 호출은 영상당 정확히 1회. 정렬 게이트·렌더가 실패해도 TTS 를 다시 부르지 않는다(무료 한도 보호 —
+    실패 사유는 상태에 남기고 자동 재시도하지 않는다). 429 한도 소진은 상태 quota 로 멈춘다.
+    """
+    date, section, slug = plan["date"], plan["section"], plan["slug"]
+    tts_day = posts.quota_day_kst()
+    work = Path(work_root or config.WORK_DIR) / date / slug
+    work.mkdir(parents=True, exist_ok=True)
+    result: dict = {"date": date, "slug": slug, "section": section, "status": "failed", "started_at": now_iso()}
+
+    try:
+        post = posts.load_post(root, section, slug)
+    except Exception as e:  # noqa: BLE001
+        result.update(error=f"post_load: {type(e).__name__}: {e}"[:300])
+        shorts_state.record_failure(state, date, slug, "post_load_failed", {"at": now_iso(), "error": result["error"]})
+        return result
+    result.update(title=post["title"], post_url=post["url"])
+
+    # 1) 카톡 대화체 대본 (--resume: 같은 작업 폴더의 script.json 재사용)
+    resumed_script = _load_resumed_script(work) if resume else None
+    if resumed_script is not None and resumed_script.get("template") == "kakao" and resumed_script.get("turns"):
+        script = resumed_script
+        smeta = dict(script.get("_meta") or {})
+        script.setdefault("_meta", smeta)
+        if "comment_text" not in script:
+            c = script_gen.comments.build_comment(post, script, comment_style_index)
+            script["comment"] = c
+            script["comment_text"] = c["text"]
+            script["comment_style"] = c["style"]
+        log(f"[pipeline] {slug}: 기존 카톡 대본 재사용 ({len(script['turns'])}턴+아웃트로)")
+    else:
+        try:
+            script, smeta = kakao.generate_dialogue(post, comment_style_index=comment_style_index, log=log)
+        except Exception as e:  # noqa: BLE001
+            result.update(error=f"script: {type(e).__name__}: {e}"[:1000])
+            shorts_state.record_failure(state, date, slug, "script_failed", {"at": now_iso(), "error": result["error"]})
+            return result
+    _write_json(work / "script.json", script)
+    result["script"] = {"template": "kakao", "turns": len(kakao.dialogue_turns(script)),
+                        "title": script["youtube_title"], "llm": smeta, "hook": script.get("hook_check")}
+    result["comment"] = {"style": script.get("comment_style"), "text": script.get("comment_text")}
+
+    texts = kakao.tts_texts(script)
+    hints = kakao.tts_hints(script)
+    lint_errors = kakao.preflight_lint(script)
+    if lint_errors:
+        result.update(error="tts_lint: " + "; ".join(lint_errors)[:600])
+        shorts_state.record_failure(state, date, slug, "tts_text_lint", {"at": now_iso(), "error": result["error"]})
+        log(f"[pipeline] {slug}: TTS 직전 린트 실패 — TTS 호출 0회: {lint_errors[:3]}")
+        return result
+    audio_dir = work / "audio"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+
+    # 2) 2인 다중화자 TTS 1회 호출 (상대=Zephyr, 나=Puck) — 429 면 즉시 중단
+    wav = work / "full_1.0x.wav"
+    cache_text = tts.build_tts_text(texts)
+    src_meta: dict = {}
+    reused = False
+    if resume:
+        wav_r, reason, src_meta = _kakao_reusable_wav(work, cache_text)
+        if reason == "hash_mismatch":
+            log(f"[pipeline] {slug}: 기존 TTS 오디오는 다른 대본용(캐시 키 불일치) → 재사용 안 함")
+        elif wav_r is not None:
+            wav, reused = wav_r, True
+            log(f"[pipeline] {slug}: 기존 2인 TTS 오디오 재사용 (새 TTS 호출 0회)")
+    if reused:
+        model_used = str(src_meta.get("model") or config.TTS_MODELS[0])
+        tinfo = {"model": model_used, "elapsed": 0, "duration": tts.probe_duration(wav), "reused": True}
+    else:
+        try:
+            tinfo = tts.synthesize_dialogue(kakao.build_multispeaker_parts(script), work_dir=work / "tts_raw",
+                                            out_wav=wav, state=state, date=tts_day, soft_cap=max_tts, log=log)
+        except tts.TTSQuotaError as e:
+            result.update(status="quota", error=str(e)[:300])
+            shorts_state.record_failure(state, date, slug, "tts_quota", {"at": now_iso(), "error": result["error"]})
+            return result
+        except tts.TTSError as e:
+            result.update(error=f"tts: {str(e)[:300]}")
+            shorts_state.record_failure(state, date, slug, "tts_failed", {"at": now_iso(), "error": result["error"]})
+            log(f"[pipeline] {slug}: TTS 실패 — {str(e)[:200]}")
+            return result
+        model_used = str(tinfo.get("model") or config.TTS_MODELS[0])
+        _write_json(work / "tts_source.json", {
+            "tts_key": tts.cache_key(cache_text, model_used, voice=kakao.voice_tag(), pause_mode=kakao.pause_mode()),
+            "speech_ver": speech.SPEECH_VER, "model": model_used, "voice": kakao.voice_tag(),
+            "pause_mode": kakao.pause_mode(), "wav": wav.name})
+    dur = float(tinfo.get("duration") or verify.probe_duration(wav))
+
+    # 3) 무힌트 Whisper 정렬 게이트(8fe4239 — turbo→v3, prompt 없음) — 실패해도 TTS 재호출 없음
+    try:
+        wres = whisper.transcribe_best(wav, texts, duration=dur, locked_tokens=script.get("locked_tokens") or [],
+                                       pron_map=script.get("pron_map") or {}, log=log)
+    except whisper.WhisperError as e:
+        result.update(error=f"whisper: {str(e)[:300]}")
+        shorts_state.record_failure(state, date, slug, "audio_verify_failed", {"at": now_iso(), "error": result["error"]})
+        return result
+    _write_json(work / "whisper.json", wres)
+    align = wres.get("align") or verify.alignment_check(texts, wres.get("text", ""), duration=dur,
+                                                        locked_tokens=script.get("locked_tokens") or [],
+                                                        pron_map=script.get("pron_map") or {})
+    if not align.get("pass"):
+        result.update(error="audio_verify_failed", verify={"alignment": _align_brief(align)})
+        shorts_state.record_failure(state, date, slug, "audio_verify_failed",
+                                    {"at": now_iso(), "fail_reasons": align.get("fail_reasons"),
+                                     "min_cut_sim": align.get("min_cut_sim"), "coverage": align.get("coverage")})
+        log(f"[pipeline] {slug}: 음성 정렬 게이트 실패 — TTS 재호출 없이 중단: {align.get('fail_reasons')}")
+        return result
+
+    try:
+        whisper_spans = verify.cut_spans(texts, wres.get("words") or [], log=log)
+        refined = kakao.refine_turn_spans(wav, whisper_spans, dur=dur, log=log)
+        spans_used = refined or whisper_spans
+    except verify.VerifyError as e:
+        result.update(error=f"spans: {str(e)[:300]}")
+        shorts_state.record_failure(state, date, slug, "audio_verify_failed", {"at": now_iso(), "error": result["error"]})
+        return result
+
+    # 4) 영상 조립 — atempo 1.32 · 효과음 · HTML(Playwright) · mp4
+    out_mp4 = work / f"{slug}_shorts.mp4"
+    try:
+        rinfo = kakao.render_video(script, {"wav": str(wav), "duration": dur, "spans": spans_used},
+                                   post, out_mp4, work, log=log)
+    except Exception as e:  # noqa: BLE001
+        result.update(error=f"render: {type(e).__name__}: {e}"[:400])
+        shorts_state.record_failure(state, date, slug, "render_failed", {"at": now_iso(), "error": result["error"]})
+        return result
+    result["video"] = {"mp4": rinfo["mp4"], "duration": rinfo["duration"], "bytes": rinfo["bytes"],
+                       "width": rinfo["width"], "height": rinfo["height"], "frames": rinfo["frames"],
+                       "av_diff": rinfo.get("av_diff")}
+    log(f"[pipeline] {slug}: 영상 완성 {rinfo['duration']}s {rinfo['bytes']}B {rinfo['width']}x{rinfo['height']}")
+
+    # 4-1) 최종 MP4 오디오 무힌트 재확인(정보용 — 실패해도 업로드는 막지 않는다)
+    try:
+        final_chk = kakao.verify_final_audio(out_mp4, texts, rinfo["timeline"], work, log=log)
+    except Exception as e:  # noqa: BLE001
+        final_chk = {"ok": None, "error": f"{type(e).__name__}: {str(e)[:200]}"}
+    result["verify"] = {"template": "kakao", "alignment": _align_brief(align), "spans": spans_used,
+                        "spans_whisper": whisper_spans, "timeline": rinfo["timeline"],
+                        "audio_models": {"tts": tinfo["model"], "whisper": wres.get("model")},
+                        "final": final_chk, "warnings": align.get("warnings") or [],
+                        "whisper_compare": wres.get("compare"), "hints": hints}
+    _write_json(work / "verify_report.json", result["verify"])
+
+    # 5) 업로드 메타 → 업로드 → 첫 댓글 → 상태 기록
+    return _upload_stage(work, script, post, out_mp4, state, date, slug, result, dry_run=dry_run,
+                         skip_upload=skip_upload, tts_model=tinfo["model"],
+                         whisper_model=wres.get("model"), log=log)
+
+
+def process_post(plan: dict, *, state: dict, root: Path = config.ROOT, dry_run: bool = False,
+                 skip_upload: bool = False, work_root: str | Path | None = None,
+                 comment_style_index: int = 0, max_tts: int = config.TTS_DAILY_SOFT_CAP,
+                 resume: bool = False, log=print) -> dict:
+    """기본 템플릿(카톡 대화형 2인)으로 글 1편 처리. SHORTS_TEMPLATE="classic" 이면 기존 경로."""
+    if _is_kakao():
+        return process_post_kakao(plan, state=state, root=root, dry_run=dry_run, skip_upload=skip_upload,
+                                  work_root=work_root, comment_style_index=comment_style_index,
+                                  max_tts=max_tts, resume=resume, log=log)
+    return process_post_classic(plan, state=state, root=root, dry_run=dry_run, skip_upload=skip_upload,
+                                work_root=work_root, comment_style_index=comment_style_index,
+                                max_tts=max_tts, resume=resume, log=log)
 def _window_dates(date: str | None, pending_days: int) -> list[str]:
     """처리할 날짜 목록(최신순). pending_days>=2 면 date(기본 오늘)부터 거꾸로 N일 — 쇼츠 시작일 이전은 제외."""
     if pending_days and int(pending_days) > 0:

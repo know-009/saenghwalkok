@@ -13,6 +13,7 @@ import pytest
 from PIL import Image
 
 from shorts import caption_lines, comments, config, hooks, pending as shorts_pending, posts, render, script_gen, silence, speech, state as shorts_state, svg_raster, tts, verify, whisper, youtube
+from shorts import kakao
 from shorts import pipeline
 
 ROOT = config.ROOT
@@ -1036,6 +1037,7 @@ def _fake_transcribe_best(align_fn=None):
 
 # ---------------------------------------------------------------- 파이프라인(가짜 어댑터)
 def test_pipeline_dry_run_with_fakes(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "SHORTS_TEMPLATE", "classic")   # 레거시 경로(검은 배경 자막형) 배선 테스트
     _make_site(tmp_path)
     script, _ = script_gen.validate_script(_raw_script(5), _fake_post())
     script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
@@ -1164,6 +1166,7 @@ def test_reusable_wavs_checks_script_hash(tmp_path):
 
 
 def test_pipeline_resume_reuses_script_and_audio(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "SHORTS_TEMPLATE", "classic")   # 레거시 경로(검은 배경 자막형) 배선 테스트
     _make_site(tmp_path)
     work = tmp_path / "work"
     site = work / "2026-12-27" / "a"
@@ -1652,6 +1655,7 @@ def test_silence_trim_real_wav_removes_only_long_gaps(tmp_path):
 
 
 def test_pipeline_silence_trim_off_by_default_and_optional(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "SHORTS_TEMPLATE", "classic")   # 레거시 경로(검은 배경 자막형) 배선 테스트
     # 2026-12-29 최종 합의: auto-editor 선행 무음컷은 기본 꺼짐(SILENCE_TRIM=False) —
     # 원본 TTS wav 를 그대로 Whisper·split_cuts 에 넘긴다. 옵션으로 켤 때만 트림이 적용된다.
     assert config.SILENCE_TRIM is False
@@ -1922,3 +1926,375 @@ def test_render_timeline_plan_pads_video_and_audio_together():
     assert abs(tl[1]["start"] - (config.LEAD + 2.13 + config.GAP)) < 1e-6
     assert pre == round(config.LEAD + 2.13 + config.GAP + 3.47 + config.TAIL, 3)
     assert tl[1]["end"] + config.TAIL + config.END_PAD_SEC == total
+
+
+# ================================================================ 카톡 대화형 2인 쇼츠(2026-12-30 기본 템플릿)
+def _kakao_raw() -> dict:
+    """샘플 2탄(건강보험료) 대본을 카톡 대화형 JSON 계약으로 옮긴 픽스처 — 게이트를 통과한다."""
+    return {
+        "youtube_title": "퇴직 후 건강보험료 0원 만드는 법! 2027년 보험료 줄이는 꿀팁",
+        "description_lines": ["퇴직 후 건강보험료 0원으로 줄이는 방법", "임의계속가입 36개월 반값 조건"],
+        "hashtags": ["#건강보험료", "#퇴직후건강보험", "#피부양자"],
+        "topic": "퇴직 후 건강보험료",
+        "comment_options": ["피부양자 등록", "임의계속가입"],
+        "chat_title": "건강보험공단",
+        "noti": {"title": "퇴직 후 건강보험료 0원 만드는 법", "msg": "소득 2,000만 원 이하라면 피부양자 0원!",
+                 "msg_hl": "피부양자 0원", "app": "건강보험공단 · 지금", "time": "오후 7:02"},
+        "turns": [
+            {"speaker": "other", "tts_text": "퇴직하고 건강보험료 0원이나 반값으로 줄이는 법 알고 계셨나요?",
+             "lines": ["퇴직하고 건강보험료 0원이나", "반값으로 줄이는 법", "알고 계셨나요?"], "hl": ["반값"], "em": ["0원"]},
+            {"speaker": "me", "tts_text": "에이, 퇴직하면 무조건 비싸게 내는 거 아니야?",
+             "lines": ["에이, 퇴직하면 무조건", "비싸게 내는 거 아니야?"], "hl": [], "em": []},
+            {"speaker": "other", "tts_text": "소득 2,000만 원 이하라면 가족 피부양자로 보험료 0원이에요!",
+             "lines": ["소득 2,000만 원 이하라면", "가족 피부양자로", "보험료 0원이에요!"], "hl": [], "em": ["0원"]},
+            {"speaker": "me", "tts_text": "2,000만 원 넘으면 어떡해요?",
+             "lines": ["2,000만 원 넘으면", "어떡해요?"], "hl": [], "em": []},
+            {"speaker": "other", "tts_text": "임의계속가입 신청하면 36개월간 반값만 내면 돼요.",
+             "lines": ["임의계속가입 신청하면", "36개월간 반값만 내면 돼요."], "hl": [], "em": ["36개월"]},
+            {"speaker": "other", "tts_text": "단, 첫 지역보험료 납부기한에서 2개월 지나기 전에 꼭 신청하세요!",
+             "lines": ["첫 지역보험료 납부기한에서", "2개월 지나기 전에 꼭 신청하세요!"], "hl": ["첫 지역보험료 납부기한"], "em": ["2개월"]},
+        ],
+        "outro": {"tts_text": "2027년 건강보험료율은 7.19% 동결! 더 자세한 조건은 프로필 생활콕에서 확인하세요.",
+                  "badge": "2027년 건강보험료율", "big": "7.19% 동결!",
+                  "sub": "더 자세한 조건은 프로필 생활콕에서 확인하세요"},
+    }
+
+
+def _kakao_post(**over) -> dict:
+    return _fake_post(slug="health-insurance-after-retirement-2027", date="2026-12-30", **over)
+
+
+def test_kakao_is_default_template_with_sample_rules():
+    assert config.SHORTS_TEMPLATE == "kakao"                     # 카톡 대화형 2인 = 기본 템플릿
+    assert config.KAKAO_SPEED == 1.32 and config.ATEMPO == 1.20   # 1.32배속(카톡) / 레거시 1.20 유지
+    assert config.KAKAO_SPEAKER_VOICES == {"other": "Zephyr", "me": "Puck"}
+    assert config.KAKAO_TEMPLATE_HTML.is_file()
+    for f in ("Pretendard-Regular.ttf", "Pretendard-Bold.ttf", "Pretendard-ExtraBold.ttf", "Pretendard-Black.ttf",
+              "BlackHanSans-Regular.ttf"):
+        assert (config.KAKAO_FONT_DIR / f).is_file(), f           # 저장소 번들 폰트(외부 다운로드 0)
+
+
+def test_kakao_validate_dialogue_accepts_sample_and_normalizes():
+    script, errors = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
+    assert errors == [] and script is not None
+    assert script["template"] == "kakao" and len(script["turns"]) == 6 and len(kakao.dialogue_turns(script)) == 7
+    assert [t["speaker"] for t in script["turns"]] == ["other", "me", "other", "me", "other", "other"]
+    # 화면 글자는 아라비아 숫자 그대로, TTS 발화만 한글 수사로 띄어 읽기
+    assert "0원" in " ".join(script["turns"][0]["lines"])
+    assert script["turns"][0]["tts_text"].startswith("퇴직하고 건강보험료 영 원이나")
+    assert script["turns"][0]["tts_hint"].startswith("퇴직하고 건강보험료 0원이나")
+    assert script["turns"][0]["em"] == ["0원"] and script["turns"][0]["hl"] == ["반값"]
+    assert script["outro"]["speaker"] == "other"                # 아웃트로 = 상대(Zephyr)
+    assert script["outro"]["big"] == "7.19% 동결!"
+    assert script["noti"]["msg_hl"] == "피부양자 0원"
+    assert script["hook_check"]["verdict"] >= config.HOOK_MIN_VERDICT
+    assert script["comment_text"].startswith(comments.GUIDE_LINE)
+    assert kakao.preflight_lint(script) == []
+    # 멀티스피커 호출 부품: other→'상대', me→'나'
+    parts = kakao.build_multispeaker_parts(script)
+    assert [lb for lb, _ in parts] == ["상대", "나", "상대", "나", "상대", "상대", "상대"]
+    assert parts[0][1].startswith("퇴직하고 건강보험료 영 원이나")
+
+
+def test_kakao_validate_dialogue_rejects_dialogue_rule_violations():
+    raw = _kakao_raw()
+    raw["turns"][0]["speaker"] = "me"                           # 첫 턴은 상대여야 함
+    raw["turns"][1]["speaker"] = "me"                           # 나 연속 금지
+    _s, errs = kakao.validate_dialogue(raw, _kakao_post())
+    assert _s is None
+    assert any("turns[0] 은 상대(other)" in e for e in errs)
+    assert any("연속" in e for e in errs)
+
+    raw = _kakao_raw()
+    raw["outro"]["tts_text"] = "2027년 건강보험료율은 7.19% 동결! 더 자세한 조건은 프로필에서 확인하세요."
+    raw["outro"]["sub"] = "더 자세한 조건은 프로필에서 확인하세요"
+    _s, errs = kakao.validate_dialogue(raw, _kakao_post())
+    assert _s is None and any("생활콕" in e for e in errs)
+
+    raw = _kakao_raw()
+    raw["outro"]["big"] = "9.99% 동결!"                              # tts_text 에 없는 숫자·말
+    _s, errs = kakao.validate_dialogue(raw, _kakao_post())
+    assert _s is None and any("outro.big" in e for e in errs)
+
+    # 영문 약어는 코드가 한글 발음으로 결정적 변환(IRP→아이알피) — 발화문 영문자 0
+    assert kakao.repair_latin_speech("퇴직금 IRP 계좌로 ISA 이동") == "퇴직금 아이알피 계좌로 아이에스에이 이동"
+    raw = _kakao_raw()
+    raw["turns"][4]["tts_text"] = "퇴직금을 IRP에 넣으면 36개월간 반값만 내면 돼요."
+    raw["turns"][4]["hl"] = []
+    _s, errs = kakao.validate_dialogue(raw, _kakao_post())
+    assert _s is not None and "아이알피" in _s["turns"][4]["tts_text"] and "IRP" not in _s["turns"][4]["tts_text"]
+    # outro.big 의 숫자가 발화문 숫자와 같으면 표기(~·%)가 달라도 허용(배너=화면 글자)
+    raw = _kakao_raw()
+    raw["outro"]["tts_text"] = "2027년 건강보험료율은 7.19% 동결! 더 자세한 조건은 프로필 생활콕에서 확인하세요."
+    raw["outro"]["big"] = "보험료율 7.19% 동결!"
+    _s, errs = kakao.validate_dialogue(raw, _kakao_post())
+    assert errs == [] and _s["outro"]["big"] == "보험료율 7.19% 동결!"
+
+    raw = _kakao_raw()
+    raw["turns"] = raw["turns"][:2]                             # 말풍선 2개뿐(최소 5개)
+    _s, errs = kakao.validate_dialogue(raw, _kakao_post())
+    assert _s is None and any("최소 5개" in e for e in errs)
+
+    raw = _kakao_raw()
+    raw["turns"][2]["tts_text"] = "소득 2,000만 원 이하라면 가족 피부양자로 보험료 0원이에요! 그리고 더 있어요."
+    raw["turns"][2]["tts_text"] = "소득 2,000만 원 이하라면 가족 피부양자로 보험료 0원이에요. 그리고 더 있어요."
+    _s, errs = kakao.validate_dialogue(raw, _kakao_post())
+    assert _s is None and any("1컷 1문장" in e for e in errs)
+
+
+def test_kakao_validate_dialogue_enforces_total_length_and_prompt_rules():
+    raw = _kakao_raw()
+    for t in raw["turns"]:
+        t["tts_text"] = t["tts_text"][:-1] + " 정말로 꼭 확인해야 합니다" + t["tts_text"][-1]
+    prompt = kakao.build_prompt(_fake_post())
+    for kw in ("카카오톡 대화형", "speaker", "other", "me", "chat_title", "noti", "outro", "생활콕", "300자",
+               "1컷 1문장", "hl", "em", "훅"):
+        assert kw in prompt, kw
+    _s, errs = kakao.validate_dialogue(raw, _kakao_post())
+    assert _s is None and any("전체 발화 길이" in e for e in errs)
+
+
+def test_kakao_generate_dialogue_retries_with_feedback_until_gate_passes():
+    calls = []
+
+    def fake_llm(prompt):
+        calls.append(prompt)
+        raw = _kakao_raw()
+        if len(calls) == 1:
+            raw["turns"][0]["speaker"] = "me"
+        return {"ok": True, "provider": "fake", "model": "fake", "text": json.dumps(raw, ensure_ascii=False)}
+
+    script, trace = kakao.generate_dialogue(_kakao_post(), llm_call=fake_llm, log=lambda *a, **k: None)
+    assert len(calls) == 2 and trace["attempts"] == 2 and trace["errors_seen"]
+    assert "이전 응답의 오류" not in calls[0] and "이전 응답의 오류" in calls[1]
+    assert script["template"] == "kakao" and len(script["turns"]) == 6
+
+
+def test_kakao_multispeaker_payload_and_single_call_synthesize(tmp_path, monkeypatch):
+    parts = [("상대", "첫 문장입니다."), ("나", "둘째 질문이야?"), ("상대", "셋째 문장입니다.")]
+    voices = {"상대": "Zephyr", "나": "Puck"}
+    payload = tts.build_multispeaker_payload(parts, voices=voices)
+    cparts = payload["contents"][0]["parts"]
+    assert [p["speechMetadata"]["speaker"] for p in cparts] == ["상대", "나", "상대"]
+    assert cparts[0]["text"] == f"첫 문장입니다. {config.TTS_PART_PAUSE}" and cparts[1]["text"].endswith(config.TTS_PART_PAUSE)
+    assert cparts[2]["text"] == "셋째 문장입니다."
+    swc = payload["generationConfig"]["speechConfig"]["multiSpeakerVoiceConfig"]["speakerVoiceConfigs"]
+    assert swc == [{"speaker": "상대", "voiceConfig": {"voice": "Zephyr"}},
+                   {"speaker": "나", "voiceConfig": {"voice": "Puck"}}]
+    assert payload["generationConfig"]["responseModalities"] == ["AUDIO"]
+    assert "voiceConfig" not in payload["generationConfig"]["speechConfig"]   # 단일 voiceConfig 아님
+
+    # synthesize_dialogue — 영상당 정확히 1회 호출·상태 카운트 1 증가
+    calls = []
+
+    class _R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"candidates": []}'
+
+    def fake_generate(payload, *, model, key=None, timeout=0):
+        calls.append(model)
+        return {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"inlineData": {"mimeType": "audio/wav",
+                "data": base64.b64encode(b"RIFFxxxxWAVE").decode()}}]}}]}
+
+    saved = {}
+    monkeypatch.setattr(tts, "_generate", fake_generate)
+    monkeypatch.setattr(tts, "save_response_wav", lambda resp, out_wav, wd: (
+        saved.update(out=str(out_wav)) or {"mime": "audio/wav", "finish": "STOP", "duration": 12.0, "bytes": 100}))
+    st = shorts_state.default_state()
+    info = tts.synthesize_dialogue(parts, work_dir=tmp_path / "raw", out_wav=tmp_path / "full.wav", state=st,
+                                   date="2026-12-30", log=lambda *a, **k: None)
+    assert calls == [config.TTS_MODELS[0]] and info["mode"] == "multiSpeakerVoiceConfig"
+    assert info["voices"] == {config.KAKAO_SPEAKER_LABELS["other"]: "Zephyr", config.KAKAO_SPEAKER_LABELS["me"]: "Puck"}
+    assert shorts_state.tts_count(st, "2026-12-30", config.TTS_MODELS[0]) == 1
+
+    # 429 → TTSQuotaError + 해당 모델 exhausted 표시(자동 재시도 없음)
+    def quota_generate(payload, *, model, key=None, timeout=0):
+        raise tts.TTSQuotaError("HTTP 429: quota")
+
+    monkeypatch.setattr(tts, "_generate", quota_generate)
+    with pytest.raises(tts.TTSQuotaError):
+        tts.synthesize_dialogue(parts, work_dir=tmp_path / "raw", out_wav=tmp_path / "full.wav", state=st,
+                                date="2026-12-30", log=lambda *a, **k: None)
+    assert shorts_state.is_model_exhausted(st, "2026-12-30", config.TTS_MODELS[0])
+    with pytest.raises(tts.TTSQuotaError):
+        tts.synthesize_dialogue(parts, work_dir=tmp_path / "raw", out_wav=tmp_path / "full.wav", state=st,
+                                date="2026-12-30", log=lambda *a, **k: None)
+
+
+def test_kakao_timeline_audio_and_html_build(tmp_path):
+    spans = [{"index": i, "start": i * 4.0, "end": i * 4.0 + 3.2} for i in range(7)]
+    tl = kakao.build_timeline(spans, dur_voice_1x=29.0)
+    assert tl["speed"] == 1.32 and tl["lead"] == 0.25 and tl["tail"] == 2.2
+    assert tl["turns"][0]["speech_start"] == round(0.25, 3)
+    assert tl["turns"][1]["speech_start"] == round(0.25 + 4.0 / 1.32, 3)
+    assert tl["turns"][0]["appear"] == round(max(0.05, tl["turns"][0]["speech_start"] - 0.12), 3)
+    assert tl["outro_appear"] == tl["turns"][-1]["appear"]
+    assert tl["noti_in"] == list(config.KAKAO_NOTI_IN)
+    assert tl["noti_out"][0] == round(max(0.6, tl["turns"][0]["speech_end"] - 0.05), 3)
+    assert tl["total"] == round(0.25 + 29.0 / 1.32 + 2.2, 3)
+
+    # 1.32x 음성(합성 톤) → 최종 오디오: 길이=total, 효과음 피크 -26dBFS 안팎
+    sr = config.KAKAO_AUDIO_SR
+    tone = 0.6 * np.sin(2 * np.pi * 440 * np.arange(int((29.0 / 1.32) * sr)) / sr).astype(np.float32)
+    voice_wav = tmp_path / "voice.wav"
+    kakao.write_wav_stereo(voice_wav, tone, sr)
+    final = tmp_path / "final.wav"
+    info = kakao.build_final_audio(voice_wav, tl, final, sr=sr)
+    assert abs(info["seconds"] - tl["total"]) <= 0.01
+    with wave.open(str(final), "rb") as w:
+        assert w.getnchannels() == 2 and w.getframerate() == sr
+        assert abs(w.getnframes() / sr - tl["total"]) <= 0.01
+    for name in ("pop", "ding", "chime"):
+        assert 0.02 < config.KAKAO_SFX_PEAKS[name] < 0.08          # 소리 작게(-26dBFS 안팎)
+
+    # HTML — 말풍선 6개·헤더·알림·아웃트로·안읽음·타임스탬프
+    script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
+    html_text = kakao.build_html(script, tl, "2026-12-30")
+    for tok in ("__FONT_DIR__", "__ROWS_HTML__", "__NOTI_TITLE__", "__OUTRO_BIG__", "__DAYCHIP__"):
+        assert tok not in html_text
+    assert html_text.count('class="row') == 6 and 'id="row5"' in html_text and 'id="row6"' not in html_text
+    assert "건강보험공단" in html_text and "2026년 12월 30일 수요일" in html_text
+    assert '<span class="red big">0원</span>' in html_text and '<span class="hl">반값</span>' in html_text
+    assert "<b>피부양자 0원</b>" in html_text
+    assert '<span class="num">7.19%</span> 동결!' in html_text
+    assert 'id="unread1"' in html_text and 'id="unread3"' in html_text
+    assert "오후 7:03" in html_text and "오후 7:04" in html_text
+    tl_js = kakao.build_tl_js(script, tl)
+    assert set(tl_js["unread"].keys()) == {"1", "3"} and tl_js["unread"]["1"] == tl["turns"][2]["appear"]
+    assert len(tl_js["turns"]) == 7
+
+
+def test_kakao_refine_turn_spans_snaps_to_quiet_gaps(tmp_path):
+    sr = config.FS
+    def tone(sec, amp=0.5):
+        return amp * np.sin(2 * np.pi * 330 * np.arange(int(sec * sr)) / sr).astype(np.float32)
+    x = np.concatenate([tone(2.0), np.zeros(int(0.5 * sr), np.float32), tone(2.0),
+                        np.zeros(int(0.5 * sr), np.float32), tone(1.5)])
+    wav = tmp_path / "full_1.0x.wav"
+    verify.write_wav(wav, x, sr)
+    spans = [{"index": 0, "start": 0.0, "end": 2.3}, {"index": 1, "start": 2.2, "end": 4.6},
+             {"index": 2, "start": 5.0, "end": 7.0}]
+    refined = kakao.refine_turn_spans(wav, spans, dur=len(x) / sr, log=lambda *a, **k: None)
+    assert refined is not None and len(refined) == 3
+    assert refined[0]["start"] == 0.0 and abs(refined[0]["end"] - 2.0) <= 0.05
+    assert abs(refined[1]["start"] - 2.5) <= 0.05 and abs(refined[1]["end"] - 4.5) <= 0.05
+    assert abs(refined[2]["start"] - 5.0) <= 0.05
+    assert refined[0]["end"] <= refined[1]["start"] and refined[1]["end"] <= refined[2]["start"]
+    # 긴 무음이 없으면 None(Whisper 시각을 그대로 쓰게)
+    x2 = tone(4.0)
+    wav2 = tmp_path / "flat.wav"
+    verify.write_wav(wav2, x2, sr)
+    assert kakao.refine_turn_spans(wav2, spans[:2], dur=4.0, log=lambda *a, **k: None) is None
+
+
+def test_kakao_time_step_and_daychip():
+    assert kakao._time_next("오후 7:02") == "오후 7:03"
+    assert kakao._time_next("오전 11:59") == "오후 12:00"
+    assert kakao._time_next("오후 12:30") == "오후 12:31"
+    assert kakao._time_next("이상한 값") == config.KAKAO_NOTI_TIME_DEFAULT
+    assert kakao.daychip_text("2026-12-30") == "2026년 12월 30일 수요일"
+
+
+def test_pipeline_kakao_dry_run_with_fakes(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
+    script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
+    monkeypatch.setattr(pipeline.kakao, "generate_dialogue",
+                        lambda post, comment_style_index=0, log=print: (script, script["_meta"]))
+    synth_calls = []
+
+    def fake_dialogue_synth(parts, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+        synth_calls.append(parts)
+        shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
+        Path(out_wav).write_bytes(b"RIFF")
+        return {"model": config.TTS_MODELS[0], "duration": 29.0, "elapsed": 1.0}
+
+    monkeypatch.setattr(pipeline.tts, "synthesize_dialogue", fake_dialogue_synth)
+    monkeypatch.setattr(pipeline.tts, "probe_duration", lambda p: 29.0)
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best", _fake_transcribe_best())
+    monkeypatch.setattr(pipeline.verify, "cut_spans",
+                        lambda texts, words, log=print: [{"index": i, "start": i * 4.0, "end": i * 4.0 + 3.0}
+                                                         for i in range(len(texts))])
+    monkeypatch.setattr(pipeline.kakao, "refine_turn_spans", lambda wav, spans, dur=None, log=print: None)
+
+    def fake_render(script, audio_info, post, out_mp4, work_dir, log=print):
+        Path(out_mp4).write_bytes(b"mp4")
+        tl = kakao.build_timeline(audio_info["spans"], audio_info["duration"])
+        return {"mp4": str(out_mp4), "duration": tl["total"], "bytes": 3, "width": 1080, "height": 1920,
+                "frames": {}, "timeline": tl, "av_diff": 0.0}
+
+    monkeypatch.setattr(pipeline.kakao, "render_video", fake_render)
+    monkeypatch.setattr(pipeline.kakao, "verify_final_audio",
+                        lambda mp4, texts, tl, work, log=print: {"ok": True, "similarity": 1.0})
+
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
+                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+    assert report["status"] == "ok" and report["selected"] == ["a"]
+    res = report["results"][0]
+    assert res["status"] == "rendered" and res["script"]["template"] == "kakao"
+    assert res["script"]["turns"] == 7 and res["video"]["width"] == 1080
+    assert res["youtube"]["title"].endswith("#Shorts")
+    assert len(synth_calls) == 1 and len(synth_calls[0]) == 7          # 2인 TTS 1회 호출
+    st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
+    assert shorts_state.tts_total(st, posts.quota_day_kst()) >= 1
+    assert not shorts_state.is_uploaded(st, "2026-12-27", "a")
+    assert (tmp_path / "work" / "2026-12-27" / "a" / "script.json").is_file()
+
+
+def test_pipeline_kakao_alignment_failure_never_recalls_tts(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
+    monkeypatch.setattr(pipeline.kakao, "generate_dialogue",
+                        lambda post, comment_style_index=0, log=print: (script, {"attempts": 1}))
+    synth_calls = []
+
+    def fake_dialogue_synth(parts, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+        synth_calls.append(1)
+        shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
+        Path(out_wav).write_bytes(b"RIFF")
+        return {"model": config.TTS_MODELS[0], "duration": 29.0, "elapsed": 1.0}
+
+    monkeypatch.setattr(pipeline.tts, "synthesize_dialogue", fake_dialogue_synth)
+
+    def bad_align(texts):
+        al = _pass_align(texts)
+        al.update({"pass": False, "coverage": 0.72, "min_cut_sim": 0.70, "fail_reasons": ["coverage", "cut_sim"]})
+        return al
+
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best", _fake_transcribe_best(bad_align))
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
+                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+    assert report["status"] == "failed" and len(synth_calls) == 1     # TTS 재호출 없음(무료 한도 보호)
+    res = report["results"][0]
+    assert res["error"] == "audio_verify_failed"
+    st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
+    assert shorts_state.failure_reason(st, "2026-12-27", "a") == "audio_verify_failed"
+    assert shorts_state.tts_count(st, posts.quota_day_kst(), config.TTS_MODELS[0]) == 1
+
+
+def test_pipeline_kakao_tts_quota_stops_cleanly(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
+    monkeypatch.setattr(pipeline.kakao, "generate_dialogue",
+                        lambda post, comment_style_index=0, log=print: (script, {"attempts": 1}))
+
+    def quota_synth(parts, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+        raise tts.TTSQuotaError("HTTP 429: quota")
+
+    monkeypatch.setattr(pipeline.tts, "synthesize_dialogue", quota_synth)
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
+                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+    assert report["status"] == "quota" and report["results"][0]["status"] == "quota"
+    st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
+    assert shorts_state.failure_reason(st, "2026-12-27", "a") == "tts_quota"
+
+
+def test_requirements_and_runtime_bootstrap_playwright_for_kakao_render():
+    # GitHub App 에 workflows 파일 쓰기 권한이 없어 워크플로를 고칠 수 없으므로,
+    # requirements.txt 의 playwright 설치 + 첫 렌더 때 Chromium 자동 설치(_launch_chromium)로 동작한다.
+    req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    assert "playwright==" in req
+    src = (ROOT / "scripts" / "shorts" / "kakao.py").read_text(encoding="utf-8")
+    assert "playwright" in src and "install" in src and "def _launch_chromium" in src
+    assert "--with-deps" in src

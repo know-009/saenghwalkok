@@ -78,13 +78,12 @@ def build_tts_payload(text: str, *, voice: str = config.TTS_VOICE) -> dict:
     }
 
 
-def call_tts(text: str, *, model: str, key: str | None = None, voice: str = config.TTS_VOICE,
-             timeout: float = config.TTS_TIMEOUT) -> dict:
+def _generate(payload: dict, *, model: str, key: str | None = None, timeout: float = config.TTS_TIMEOUT) -> dict:
+    """Gemini TTS generateContent 호출 1회(본문 payload 그대로) — 429·한도는 TTSQuotaError."""
     api_key = (key or os.environ.get("GEMINI_API_KEY") or "").strip()
     if not api_key:
         raise TTSError("GEMINI_API_KEY 환경변수가 없습니다")
     url = config.TTS_ENDPOINT.format(model=model) + "?key=" + api_key
-    payload = build_tts_payload(text, voice=voice)
     req = urllib.request.Request(
         url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={"Content-Type": "application/json", "User-Agent": UA},
@@ -102,6 +101,85 @@ def call_tts(text: str, *, model: str, key: str | None = None, voice: str = conf
         raise TTSError(f"HTTP {e.code}: {body[:200]}") from None
     except Exception as e:  # noqa: BLE001
         raise TTSError(f"{type(e).__name__}: {str(e)[:200]}") from None
+
+
+def call_tts(text: str, *, model: str, key: str | None = None, voice: str = config.TTS_VOICE,
+             timeout: float = config.TTS_TIMEOUT) -> dict:
+    payload = build_tts_payload(text, voice=voice)
+    return _generate(payload, model=model, key=key, timeout=timeout)
+
+
+def build_multispeaker_payload(parts: list[tuple[str, str]], *, voices: dict[str, str]) -> dict:
+    """2인 다중화자 TTS 요청(샘플 2탄 검증판) — 턴마다 text part 1개 + speechMetadata.speaker.
+
+    턴 사이에는 공식 인라인 쉼 태그 `<long pause>`. `speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs`
+    로 화자별 목소리(상대=Zephyr, 나=Puck)를 한 호출에 지정한다.
+    (단일 part 로 speaker 라벨 글자만 넣으면 HTTP 400 — 반드시 part 별 speechMetadata.speaker 가 필요하다)
+    """
+    if not parts:
+        raise TTSError("다중화자 TTS 입력이 비어 있습니다")
+    payload_parts: list[dict] = []
+    labels: list[str] = []
+    for i, (label, text) in enumerate(parts):
+        t = str(text or "").strip()
+        if not t:
+            raise TTSError("빈 발화문이 있습니다")
+        if label not in voices:
+            raise TTSError(f"화자 라벨 '{label}' 의 목소리가 없습니다")
+        if i < len(parts) - 1:
+            t = t + " " + config.TTS_PART_PAUSE
+        payload_parts.append({"text": t, "speechMetadata": {"speaker": label}})
+        if label not in labels:
+            labels.append(label)
+    return {
+        "contents": [{"role": "user", "parts": payload_parts}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
+                {"speaker": lb, "voiceConfig": {"voice": voices[lb]}} for lb in labels]}},
+        },
+    }
+
+
+def call_tts_multi(parts: list[tuple[str, str]], *, model: str, voices: dict[str, str], key: str | None = None,
+                   timeout: float = config.TTS_TIMEOUT) -> dict:
+    payload = build_multispeaker_payload(parts, voices=voices)
+    return _generate(payload, model=model, key=key, timeout=timeout)
+
+
+def synthesize_dialogue(parts: list[tuple[str, str]], *, work_dir: str | Path, out_wav: str | Path,
+                        state: dict | None = None, date: str | None = None,
+                        model: str = config.TTS_MODELS[0], soft_cap: int = config.TTS_DAILY_SOFT_CAP,
+                        voices: dict[str, str] | None = None, key: str | None = None, log=print) -> dict:
+    """카톡 대화형 2인 TTS — 영상당 정확히 1회 호출(자동 재시도 없음: 무료 한도 10회 보호).
+
+    429·한도 소진은 TTSQuotaError(모델 exhausted 표시), 그 밖의 실패는 TTSError 로 그대로 올린다.
+    호출 수는 호출 직전에 상태에 기록한다(실패해도 한도 창 카운트에 반영).
+    """
+    vmap = dict(voices or {config.KAKAO_SPEAKER_LABELS["other"]: config.KAKAO_SPEAKER_VOICES["other"],
+                           config.KAKAO_SPEAKER_LABELS["me"]: config.KAKAO_SPEAKER_VOICES["me"]})
+    payload = build_multispeaker_payload(parts, voices=vmap)
+    if state is not None and date is not None:
+        if (shorts_state.is_model_exhausted(state, date, model)
+                or shorts_state.tts_count(state, date, model) >= config.TTS_DAILY_LIMIT):
+            raise TTSQuotaError(f"{model}: 오늘 한도({config.TTS_DAILY_LIMIT}) 사용")
+        if shorts_state.tts_total(state, date) >= soft_cap:
+            raise TTSQuotaError(f"오늘 TTS 호출 소프트 상한({soft_cap}회) 도달 — 다음 날 다시 시도")
+        shorts_state.bump_tts_call(state, date, model)
+    t0 = time.time()
+    try:
+        resp = _generate(payload, model=model, key=key)
+    except TTSQuotaError as e:
+        if state is not None and date is not None:
+            shorts_state.mark_model_exhausted(state, date, model, str(e))
+        raise
+    info = save_response_wav(resp, out_wav, work_dir)
+    if info.get("finish") not in (None, "STOP"):
+        raise TTSError(f"finishReason={info.get('finish')} — 응답 폐기")
+    info.update({"model": model, "voices": vmap, "mode": "multiSpeakerVoiceConfig",
+                 "elapsed": round(time.time() - t0, 1)})
+    log(f"[tts] ok multi-speaker {model} ({info['duration']}s, {info['elapsed']}s)")
+    return info
 
 
 def extract_audio(resp: dict) -> tuple[str, bytes, str | None]:

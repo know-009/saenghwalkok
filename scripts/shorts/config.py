@@ -26,6 +26,13 @@ CHANNEL_HANDLE = "@saengkok"
 BRAND_NAME = "생활콕"
 BRAND_DOMAIN = "koktip.com"
 
+# ---------------------------------------------------------------- 쇼츠 템플릿
+# 2026-12-30 근 님 승인: 카톡 대화형 2인 쇼츠(샘플 2탄 검증판)를 기본 템플릿으로 쓴다.
+#   "kakao"   — 카톡 대화형: Zephyr(상대 흰 말풍선) + Puck(나 노랑 말풍선) 2인 다중화자, 1.32배속,
+#               상단 고정 헤더·알림 오버레이·팝/딩/차임 효과음·하단 아웃트로 배너 (scripts/shorts/kakao.py)
+#   "classic" — 기존 검은 배경 자막형(참고용 레거시 경로 — scripts/shorts/render.py)
+SHORTS_TEMPLATE = "kakao"
+
 # ---------------------------------------------------------------- 영상 규격
 W, H, FPS = 1080, 1920, 30
 LEAD, GAP, TAIL = 0.30, 0.16, 0.70
@@ -64,6 +71,51 @@ CHIP_COLORS = {
     "orange": (234, 88, 12),
     "slate": (71, 85, 105),
 }
+
+# ---------------------------------------------------------------- 카톡 대화형(기본 템플릿) 규격 — 샘플 2탄(shorts_kakao_sample_v2) 검증값
+KAKAO_SPEED = 1.32                 # 1.0x 원본 → atempo 1.32 (전체 음성 1회 변환)
+KAKAO_LEAD = 0.25                  # 영상 앞 무음 여유(1.32x 기준 초)
+KAKAO_TAIL = 2.20                  # 아웃트로 배너를 읽을 뒤 여유
+KAKAO_ANTICIPATE = 0.12            # 말풍선은 말 시작 살짝 전에 팝인
+KAKAO_NOTI_IN = (0.03, 0.52)       # 알림 배너가 내려오는 구간
+KAKAO_NOTI_OUT_BEFORE = 0.05       # 1턴 발화 끝 0.05초 전부터 알림 배너가 위로 사라진다
+KAKAO_NOTI_OUT_SEC = 0.38          # 알림 배너가 사라지는 데 걸리는 시간
+# 2인 화자 — other(상대: 정보·알림·아웃트로·흰 말풍선)=Zephyr, me(나: 질문·리액션·노랑 말풍선)=Puck
+KAKAO_SPEAKER_VOICES = {"other": "Zephyr", "me": "Puck"}
+KAKAO_SPEAKER_LABELS = {"other": "상대", "me": "나"}   # multiSpeakerVoiceConfig speaker 라벨
+KAKAO_MIN_BODY_TURNS = 5           # 말풍선 5~6개 + 아웃트로 1턴 = 총 6~7턴
+KAKAO_MAX_BODY_TURNS = 6
+KAKAO_TURN_MIN_CHARS = 20          # other(상대) 턴 최소 길이
+KAKAO_ME_TURN_MIN_CHARS = 8        # me(나) 짧은 질문·리액션 최소 길이
+KAKAO_TURN_MAX_CHARS = 50          # 컷 하드 상한(기존 MAX_TTS_TEXT_CHARS 와 동일)
+KAKAO_MAX_BUBBLE_LINES = 3         # 노랑 말풍선은 2줄, 흰 말풍선은 1~3줄
+KAKAO_BUBBLE_LINE_CHARS = 16       # 말풍선 한 줄(공백 제외 글자 수)
+KAKAO_MAX_HL = 2                   # 노란 형광 강조어/말풍선
+KAKAO_MAX_EM = 1                   # 빨간 큰 글씨 강조(숫자·금액) 1개
+KAKAO_OUTRO_MAX_CHARS = 62         # 아웃트로 턴 발화 상한(핵심 숫자 한 줄 + 프로필 생활콕 안내)
+KAKAO_OUTRO_MUST_CONTAIN = "생활콕"
+KAKAO_OUTRO_SUB_DEFAULT = "프로필 생활콕에서 확인하세요"
+KAKAO_OUTRO_SUB_MAX_CHARS = 26
+KAKAO_CHAT_TITLE_LEN = (2, 12)     # 카톡 헤더 상대 이름 길이
+KAKAO_CHAT_BADGE = "3"             # 카톡 헤더 안읽음 수(디자인 고정)
+KAKAO_NOTI_TITLE_MAX_CHARS = 20    # 알림 제목 공백 제외 글자 수(알림 박스 한 줄 780px·_approx_px 로 실폭 검사)
+KAKAO_NOTI_MSG_MAX_CHARS = 26      # 알림 내용 공백 제외 글자 수(실폭 780px 검사가 실질 상한)
+# 발화문에 남은 영문 약어를 코드가 한글 발음으로 결정적 변환(LLM 이 IRP·ISA 를 영문으로 쓰는 실수 방지)
+KAKAO_LATIN_REPAIR = {
+    "IRP": "아이알피", "ISA": "아이에스에이", "ETF": "이티에프", "AI": "에이아이", "TV": "티브이",
+    "SMS": "에스엠에스", "GDP": "지디피", "CPI": "씨피아이", "OK": "오케이", "APP": "앱",
+}
+KAKAO_NOTI_APP_MAX_CHARS = 26
+KAKAO_NOTI_TIME_DEFAULT = "오후 7:02"
+KAKAO_SFX_PEAKS = {"pop": 0.050, "ding": 0.055, "chime": 0.050}   # 모두 -26dBFS 안팎
+KAKAO_VOICE_PEAK_DB = -1.5         # 최종 음성 피크 정리
+KAKAO_AUDIO_SR = 48000
+KAKAO_RENDER_CRF = 19
+KAKAO_RENDER_QUALITY = 93          # 프레임 JPEG 품질
+KAKAO_FINAL_DELTA_SEC = 0.25       # 최종 MP4 무힌트 Whisper 턴 onset 델타 허용(±초)
+KAKAO_VERIFY_FRAMES = ((0.9, "verify_hook"), (None, "verify_body"), (None, "verify_outro"))
+KAKAO_TEMPLATE_HTML = Path(__file__).resolve().parent / "kakao_template.html"
+KAKAO_FONT_DIR = ASSETS_DIR / "fonts" / "shorts"
 
 # ---------------------------------------------------------------- 무료 TTS (Gemini)
 # 일일 무료 한도: 모델별 10회. API 호출 1회(컷을 공식 쉼 태그로 이은 발화문 1개)가 기준이고 재시도까지 합쳐 하루 총 8회로 스스로 제한한다.

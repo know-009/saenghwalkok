@@ -19,3 +19,6 @@ auto-editor==31.13.0
 # 429·타임아웃·미설치 시 해당 키워드만 건너뛰는 안전 폴백 내장
 # (의존 requests·selenium; explore는 브라우저 실행 없이 동작)
 trendspyg==2.0.0
+# 생콕 쇼츠 카톡 대화형(기본 템플릿) HTML→30fps 프레임 렌더(scripts/shorts/kakao.py) — 2026-12-30
+# GitHub Actions 는 shorts-publish.yml 에서 `python -m playwright install --with-deps chromium` 로 브라우저를 받는다
+playwright==1.65.3
