@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
+<meta name="robots" content="{{robots}}">
+<meta name="naver-site-verification" content="a894bbda455e9d7aa155d83b850dc48e54990ff1"><!-- pragma: allowlist secret -->
+<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="{{og_type}}">
+<meta property="og:site_name" content="{{site_name}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:locale" content="{{locale}}">
+<meta property="og:image" content="{{og_image}}">
+<meta property="og:image:width" content="{{og_image_width}}">
+<meta property="og:image:height" content="{{og_image_height}}">
+<meta property="og:image:alt" content="{{og_image_alt}}">
+<meta name="twitter:card" content="{{twitter_card}}">
+<meta name="twitter:title" content="{{title}}">
+<meta name="twitter:description" content="{{description}}">
+<meta name="twitter:image" content="{{og_image}}">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/fonts/pretendard/pretendard.css">
+{{analytics}}
+{{ads_head}}
+{{jsonld}}
+</head>
+<body class="home">
+<a class="skip-link" href="#main">본문 바로가기</a>
+
+<!-- 에디터 운영 로그 바 (매일 06:30 발행 결과로 자동 갱신) -->
+<div class="editor-bar" role="region" aria-label="오늘의 편집 소식">
+  <div class="container editor-bar-inner">
+    <div class="editor-bar-left">
+      <span class="editor-avatar" aria-hidden="true">콕</span>
+      <p class="editor-log">
+        <strong>{{editor_label}}</strong>
+        <span class="editor-log-date">{{editor_date}}</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>{{editor_summary}}</span>
+      </p>
+    </div>
+    <a class="editor-link" href="/about/">편집 노트 <span aria-hidden="true">→</span></a>
+  </div>
+</div>
+
+<header class="site-header" role="banner">
+  <div class="container home-header">
+    <a class="logo" href="/" aria-label="{{site_name}} 홈">
+      <span class="logo-mark" aria-hidden="true">콕</span>
+      <span class="logo-word">{{site_name}}</span>
+      <span class="logo-tag">{{short_tagline}}</span>
+    </a>
+    <nav class="site-nav" aria-label="주요 메뉴">{{nav}}</nav>
+    <button type="button" class="home-search" data-search-open aria-label="사이트 내 검색 열기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.6 4.6"/></svg>
+      <span class="home-search-text">계산기·지원금·운세 검색</span>
+      <span class="home-search-key" aria-hidden="true">검색</span>
+    </button>
+  </div>
+</header>
+
+<div class="read-progress" aria-hidden="true"></div>
+<main id="main" class="container home-main">
+{{content}}
+</main>
+{{ad_slot_footer}}
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          <span class="logo-mark" aria-hidden="true">콕</span>
+          <strong>{{site_name}}</strong>
+        </div>
+        <p class="footer-tag">{{site_name}}은 공식 기관의 발표 자료를 바탕으로 지원금, 생활 캘린더, 금융 일정, 운세, 무료 계산 도구를 알기 쉽게 정리하는 생활정보 블로그입니다.</p>
+      </div>
+      <nav class="footer-links" aria-label="사이트 안내">
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/terms/">이용약관</a>
+        <a href="/disclaimer/">면책 고지</a>
+        <a href="/contact/">문의</a>
+        <a href="/sitemap.xml">사이트맵</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+    </div>
+    <p class="footer-note">{{site_name}}은 공식 기관의 발표 자료를 바탕으로 정리하는 생활정보 블로그입니다. 투자·세무·법률 자문이 아닌 참고용 정보를 제공합니다. 모든 글은 기준일과 공식 출처를 함께 표기하며, 제도는 바뀔 수 있으니 신청·납부 전에 꼭 원문을 확인해 주세요.</p>
+    <p class="footer-copy">© {{copyright_year}} {{site_name}} · <a href="/sitemap.xml">사이트맵</a> · <a href="/llms.txt">llms.txt</a></p>
+  </div>
+</footer>
+<button type="button" class="to-top" data-to-top aria-label="맨 위로 이동" hidden>↑</button>
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-title" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-dialog">
+    <div class="search-head">
+      <h2 id="search-title">생활콕 검색</h2>
+      <button type="button" class="search-close" data-search-close aria-label="검색 닫기">✕</button>
+    </div>
+    <label class="visually-hidden" for="search-input">검색어</label>
+    <input id="search-input" class="input search-input" type="search" placeholder="예: 연봉, 설날, 사주, 자동차세" autocomplete="off" enterkeyhint="search">
+    <p class="search-hint">글·무료 도구·운세를 한 번에 찾습니다.</p>
+    <ul class="search-results" id="search-results" aria-live="polite"></ul>
+  </div>
+</div>
+<script defer src="/assets/app.js"></script>
+</body>
+</html>

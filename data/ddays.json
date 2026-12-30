@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "comment": "홈 '오늘 챙길 것' D-day 보드 데이터. month/day 는 매년 반복(지난 날짜는 다음 해로 자동 롤오버), always 는 상시 안내, special=minimum_wage 는 data/yearly_constants.json 의 확정 최저임금으로 자동 생성한다. window_days 보다 먼 항목은 자동 숨김.",
+  "window_days": 75,
+  "items": [
+    {
+      "id": "pension-irp-deadline",
+      "month": 12,
+      "day": 31,
+      "title": "연말정산 연금저축·IRP 납입 마감",
+      "desc": "12월 31일까지 넣어야 그해 귀속 세액공제에 반영돼요",
+      "href": "/subsidy/yearend-tax-pension-irp-2026/",
+      "fallback_href": "/subsidy/"
+    },
+    {
+      "id": "minimum-wage",
+      "special": "minimum_wage",
+      "title": "{year}년 최저임금 {hourly} 시행",
+      "desc": "1월 1일부터 · 월 환산 {monthly} ({org} 고시)",
+      "href": "/tools/2027-minimum-wage/",
+      "fallback_href": "/tools/"
+    },
+    {
+      "id": "yearend-simplify",
+      "month": 1,
+      "day": 15,
+      "title": "연말정산 간소화 서비스 개통",
+      "desc": "매년 1월 15일 전후 개통 · 일괄제공 동의는 1월 19일까지",
+      "href": "/subsidy/yearend-tax-2026-december-checklist/",
+      "fallback_href": "/subsidy/"
+    },
+    {
+      "id": "comprehensive-income-tax",
+      "month": 5,
+      "day": 31,
+      "title": "종합소득세 신고·납부 기간 마감",
+      "desc": "매년 5월 1일~31일, 대상자는 기간 안에 신고·납부해야 해요",
+      "href": "/calendar/",
+      "fallback_href": "/calendar/"
+    },
+    {
+      "id": "health-insurance-continuation",
+      "always": true,
+      "badge": "2개월",
+      "badge_small": "안에 신청",
+      "title": "건강보험 임의계속가입 신청",
+      "desc": "첫 지역보험료 납부기한부터 2개월 안에 신청해야 해요",
+      "href": "/subsidy/health-insurance-after-retirement-2027/",
+      "fallback_href": "/subsidy/"
+    }
+  ]
+}

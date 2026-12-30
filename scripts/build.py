@@ -21,7 +21,7 @@ import json
 import re
 import shutil
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -34,14 +34,14 @@ import validate_post  # noqa: E402
 import tool_pages  # noqa: E402
 from media import manifest as media_manifest  # noqa: E402
 
-ENGINE_VERSION = "m2-4"
+ENGINE_VERSION = "m3-1"
 KST = timezone(timedelta(hours=9))
 SECTION_ORDER = ["calendar", "subsidy", "trend", "schedule", "fortune", "tools"]
 POLICY_ORDER = ["about", "privacy", "terms", "disclaimer", "contact"]
-TEMPLATE_FILES = ["base.html", "index.html", "hub.html", "article.html", "page.html", "tool.html", "404.html"]
+TEMPLATE_FILES = ["base.html", "base_home.html", "index.html", "hub.html", "article.html", "page.html", "tool.html", "404.html"]
 # Cloudflare Pages가 정적 에셋에 4시간 캐시(max-age=14400)를 내려주기 때문에, 새 HTML과
 # 옛 CSS/JS가 섞여 화면이 깨지지 않도록 에셋 URL에 파일 내용 해시(앞 8자리)를 ?v=로 붙인다.
-VERSIONED_ASSETS = ("style.css", "app.js", "tool-detail.css")
+VERSIONED_ASSETS = ("style.css", "app.js", "tool-detail.css", "fonts/pretendard/pretendard.css")
 
 
 class BuildError(RuntimeError):
@@ -950,45 +950,548 @@ def render_hub(section: str, posts: list[dict], site: dict, templates: dict, ctx
     return render_tpl(templates["base.html"], page_ctx)
 
 
-def render_home(posts: list[dict], site: dict, templates: dict, constants: list[dict], ctx: dict) -> str:
+# ---------------------------------------------------------------------------
+# 홈화면 '사람손' 리디자인 (2026-12-30) — 매일 자동 발행으로 자동 갱신
+# ---------------------------------------------------------------------------
+
+WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"]
+
+# 홈 도구 4×2 그리드: 핵심 8종(중복 제거) + 컬러 SVG 아이콘 + 사람 말투 라벨.
+# 사이트에 없는 href 는 자동으로 건너뛰고, 새 도구는 site.json 도구 목록에서 보충한다.
+HOME_TOOL_ORDER = [
+    "/tools/salary-calc/", "/tools/deposit-calc/", "/tools/severance-calc/", "/tools/weekly-allowance/",
+    "/tools/car-tax-calc/", "/tools/holiday-calc/", "/fortune/saju/", "/fortune/daily/",
+]
+HOME_TOOL_META = {
+    "/tools/salary-calc/": {"tone": "blue", "icon": "salary", "chip": "직장인 필수",
+                           "name": "연봉·최저시급 실수령액", "desc": "4대보험·소득세 떼고 실제 받는 월급"},
+    "/tools/deposit-calc/": {"tone": "green", "icon": "deposit", "chip": "직접 계산",
+                             "name": "예적금 이자 계산기", "desc": "세후 이자와 만기 때 받는 돈 한 번에"},
+    "/tools/severance-calc/": {"tone": "amber", "icon": "severance", "chip": "퇴직 준비",
+                               "name": "퇴직금 계산기", "desc": "최근 3개월 임금으로 법정 퇴직금 확인"},
+    "/tools/weekly-allowance/": {"tone": "coral", "icon": "clock", "chip": "알바생 필수",
+                                 "name": "주휴수당 계산기", "desc": "시급·근무시간으로 주휴수당과 월 환산액"},
+    "/tools/car-tax-calc/": {"tone": "teal", "icon": "cartax", "chip": "1월 연납",
+                             "name": "자동차세 연납 할인", "desc": "1·3·6·9월 연납, 얼마 아끼는지 비교"},
+    "/tools/holiday-calc/": {"tone": "violet", "icon": "holiday", "chip": "연차 계획",
+                             "name": "2027 공휴일·연차 계산", "desc": "공휴일 24일 기준 황금연휴 찾기"},
+    "/fortune/saju/": {"tone": "indigo", "icon": "saju", "chip": "재미로 콕",
+                       "name": "사주·만세력·삼재 조회", "desc": "생년월일시로 네 기둥과 삼재 확인"},
+    "/fortune/daily/": {"tone": "gold", "icon": "daily", "chip": "매일 아침",
+                        "name": "오늘의 운세·띠별 일진", "desc": "날짜를 고르면 12띠 흐름이 한눈에"},
+}
+HOME_SECTION_META = {
+    "calendar": {"tone": "blue", "icon": "calendar", "desc": "월별 제도 변경·납부·신청 일정"},
+    "subsidy": {"tone": "green", "icon": "gift", "desc": "정부·지자체 지원금과 정책 공고"},
+    "trend": {"tone": "amber", "icon": "chart", "desc": "생활·금융·IT 이슈 해결 방법"},
+    "schedule": {"tone": "teal", "icon": "clock", "desc": "공모주·예적금 특판 일정"},
+    "fortune": {"tone": "violet", "icon": "sparkle", "desc": "오늘의 운세·띠별 운세·꿈해몽"},
+    "tools": {"tone": "coral", "icon": "deposit", "desc": "계산기·사주·운세·꿈해몽 검색"},
+}
+HOME_ICONS = {
+    "salary": '<rect x="3" y="6.5" width="18" height="13" rx="3"/><path d="M3 10.5h18"/>'
+              '<circle cx="16.5" cy="15" r="1.4" fill="currentColor" stroke="none"/>'
+              '<path d="M6.5 6.5V5.2A1.7 1.7 0 0 1 8.2 3.5h6.6"/>',
+    "deposit": '<rect x="5" y="2.8" width="14" height="18.4" rx="3"/><rect x="8.2" y="5.8" width="7.6" height="3.2" rx="1"/>'
+               '<circle cx="8.7" cy="13" r=".95" fill="currentColor" stroke="none"/><circle cx="12" cy="13" r=".95" fill="currentColor" stroke="none"/>'
+               '<circle cx="15.3" cy="13" r=".95" fill="currentColor" stroke="none"/><circle cx="8.7" cy="17" r=".95" fill="currentColor" stroke="none"/>'
+               '<circle cx="12" cy="17" r=".95" fill="currentColor" stroke="none"/><circle cx="15.3" cy="17" r=".95" fill="currentColor" stroke="none"/>',
+    "severance": '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/>'
+                 '<path d="M3 12.5h18"/><path d="M12 11.5v2"/>',
+    "clock": '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l3.2 2"/>',
+    "cartax": '<path d="M5 11l1.5-4A2 2 0 0 1 8.4 5.7h7.2A2 2 0 0 1 17.5 7L19 11"/><rect x="3.5" y="11" width="17" height="5.5" rx="2"/>'
+              '<circle cx="7.5" cy="16.5" r="1.7"/><circle cx="16.5" cy="16.5" r="1.7"/><path d="M7.4 13.7h.01M16.6 13.7h.01"/>',
+    "holiday": '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17"/><path d="M8 3v4M16 3v4"/>'
+               '<path d="M8.5 14.5l2.2 2.2 4.3-4.3"/>',
+    "saju": '<path d="M11 3.5l1.6 4.4 4.4 1.6-4.4 1.6L11 15.5l-1.6-4.4L5 9.5l4.4-1.6L11 3.5z"/>'
+            '<path d="M18 13.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1z"/>',
+    "daily": '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/>',
+    "calendar": '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+    "gift": '<rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M3.5 13h17M12 9v11"/>'
+            '<path d="M12 9c-1.5-3-5-3.4-5-.8 0 1.2 1.2 1.8 5 .8zM12 9c1.5-3 5-3.4 5-.8 0 1.2-1.2 1.8-5 .8z"/>',
+    "chart": '<path d="M4 19V5M4 19h16"/><path d="M6.5 15l3.7-4 3 2.4L18.5 7"/><path d="M15.5 7h3v3"/>',
+    "sparkle": '<path d="M11 3.5l1.6 4.4 4.4 1.6-4.4 1.6L11 15.5l-1.6-4.4L5 9.5l4.4-1.6L11 3.5z"/>'
+               '<path d="M18 13.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1z"/>',
+}
+HOME_ARROW_SVG = ('<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+                  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
+HOME_TONES = ("blue", "green", "amber", "coral", "teal", "violet", "indigo", "gold")
+
+
+def _home_icon(name: str, cls: str = "") -> str:
+    inner = HOME_ICONS.get(name) or HOME_ICONS["deposit"]
+    klass = f' class="{cls}"' if cls else ""
+    return (f'<svg{klass} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{inner}</svg>')
+
+
+def _parse_iso_date(value) -> date | None:
+    s = str(value or "").strip()[:10]
+    try:
+        return datetime.strptime(s, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def _fmt_dot(d: date) -> str:
+    return f"{d.year}.{d.month:02d}.{d.day:02d}"
+
+
+def _fmt_long(d: date) -> str:
+    return f"{d.year}년 {d.month}월 {d.day}일 {WEEKDAYS_KO[d.weekday()]}요일"
+
+
+def _fmt_dot_weekday(d: date) -> str:
+    return f"{_fmt_dot(d)} ({WEEKDAYS_KO[d.weekday()]})"
+
+
+def load_home_ddays(root: Path | None) -> dict:
+    """data/ddays.json — 홈 '오늘 챙길 것' D-day 보드 설정."""
+    p = Path(root or ROOT) / "data" / "ddays.json"
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"items": [], "window_days": 75}
+    if not isinstance(data, dict):
+        return {"items": [], "window_days": 75}
+    return data
+
+
+def _home_first_sentence(post: dict, limit: int = 110) -> str:
+    """'에디터 한 줄' — 본문 첫 문장을 안전하게 추출(실패 시 description/title 폴백)."""
+    body = post.get("body") or ""
+    for raw in body.splitlines():
+        line = raw.strip()
+        if not line or line.startswith(("#", "!", "|", ">", "-", "*", "```")):
+            continue
+        if re.match(r"^\d+\.\s", line):
+            continue
+        text = markdown_to_plain(line)
+        if len(text) < 12:
+            continue
+        m = re.search(r".+?[.!?](?=\s|$)", text)
+        sentence = (m.group(0) if m else text).strip()
+        if len(sentence) > limit:
+            sentence = sentence[:limit].rstrip() + "…"
+        return sentence
+    desc = (post.get("description") or "").strip()
+    if desc:
+        m = re.search(r".+?[.!?](?=\s|$)", desc)
+        return (m.group(0) if m else desc)[:limit]
+    return post.get("title", "")
+
+
+def _home_cover(post: dict, media: dict | None) -> tuple[str, str, int, int]:
+    """대표/썸네일 이미지 (url, alt, width, height). 커버가 없으면 기본 OG 이미지."""
+    images = (media or {}).get("images") or {}
+    url = (post["front"].get("cover_image") or "").strip()
+    if url.startswith(media_manifest.POST_IMAGE_PREFIX):
+        meta = images.get(url) or {}
+        alt = (meta.get("alt") or post["title"] or "").strip() or post["title"]
+        return url, alt, int(meta.get("width") or 1200), int(meta.get("height") or 630)
+    return media_manifest.OG_DEFAULT, (post.get("title") or "생활콕 대표 이미지"), 1200, 630
+
+
+def _home_has_cover(post: dict, media: dict | None) -> bool:
+    images = (media or {}).get("images") or {}
+    url = (post["front"].get("cover_image") or "").strip()
+    return bool(url) and url.startswith(media_manifest.POST_IMAGE_PREFIX) and url in images
+
+
+def _home_editor_bar(posts: list[dict], site: dict, today: date) -> tuple[str, str, str]:
+    if not posts:
+        return "오늘 업데이트", _fmt_dot_weekday(today), "새 글을 준비하고 있어요"
+    latest_date = posts[0]["date"]
+    d = _parse_iso_date(latest_date) or today
+    todays = [p for p in posts if p["date"] == latest_date]
+    parts = []
+    for key in SECTION_ORDER:
+        n = sum(1 for p in todays if p["section"] == key)
+        if n:
+            parts.append(f"{site['sections'][key]['nav']} {n}편")
+    summary = (" · ".join(parts) + " 새로 정리했어요") if parts else "새 글을 준비하고 있어요"
+    label = "오늘 업데이트" if d == today else "최근 업데이트"
+    return label, _fmt_dot_weekday(d), summary
+
+
+def _home_feature_card(pick: dict | None, site: dict, media: dict | None) -> str:
+    if pick is None:
+        name = esc(site["name"])
+        return (
+            '<article class="feature"><div class="feature-body">'
+            f'<h1 class="feature-title" id="hero-title">{name} — {esc(site["tagline"])}</h1>'
+            f'<p class="feature-summary">{esc(site["description"])}</p></div></article>'
+        )
+    url = esc(pick["url"])
+    title = esc(pick["title"])
+    cover, alt, w, h = _home_cover(pick, media)
+    sec_title = site["sections"][pick["section"]]["title"]
+    src_org = (pick["front"].get("source_org") or "").strip()
+    d = _parse_iso_date(pick["date"]) or _parse_iso_date(pick["updated"])
+    date_text = _fmt_dot(d) if d else esc(pick["date"])
+    read_min = max(1, round(len(markdown_to_plain(pick["body"])) / 600))
+    editor_line = esc(_home_first_sentence(pick))
+    chip = (f'<span class="feature-chip"><b>{esc(sec_title)}</b> {esc(src_org)}</span>' if src_org
+            else f'<span class="feature-chip"><b>{esc(sec_title)}</b></span>')
+    src_meta = (f'<span class="bar src" aria-hidden="true"></span><span class="src">{esc(src_org)}</span>'
+                if src_org else "")
+    return (
+        '<article class="feature">'
+        f'<a class="feature-media" href="{url}" aria-label="오늘의 PICK — {title} 글 읽기">'
+        f'<img src="{esc(cover)}" alt="{esc(alt)}" width="{w}" height="{h}" fetchpriority="high" decoding="async">'
+        '<span class="pick-badge"><span class="star" aria-hidden="true">★</span><span class="hl">오늘의 PICK</span></span>'
+        f'{chip}'
+        '</a>'
+        '<div class="feature-body">'
+        '<p class="feature-meta">'
+        f'<span>{date_text}</span><span class="bar" aria-hidden="true"></span>'
+        f'<span class="cat">{esc(sec_title)}</span><span class="bar" aria-hidden="true"></span>'
+        f'<span>읽는 시간 {read_min}분</span>{src_meta}'
+        '</p>'
+        f'<h1 class="feature-title" id="hero-title"><a href="{url}">{title}</a></h1>'
+        f'<p class="feature-summary">{esc(pick["description"])}</p>'
+        '<div class="feature-foot">'
+        f'<a class="read-more" href="{url}">글 읽어보기 {HOME_ARROW_SVG}</a>'
+        f'<p class="editor-note"><span class="mini-avatar" aria-hidden="true">콕</span>'
+        f'<span><b>에디터 한 줄</b> · {editor_line}</span></p>'
+        '</div>'
+        '</div>'
+        '</article>'
+    )
+
+
+def _home_today_list(items: list[dict], site: dict, media: dict | None) -> str:
+    if not items:
+        return '<p class="today-empty">아직 새 글이 없어요. 곧 정리해서 올릴게요.</p>'
+    lis = []
+    for p in items:
+        cover, alt, _w, _h = _home_cover(p, media)
+        d = _parse_iso_date(p["date"])
+        date_text = _fmt_dot(d) if d else esc(p["date"])
+        sec_title = site["sections"][p["section"]]["title"]
+        lis.append(
+            '<li class="today-item">'
+            f'<a href="{esc(p["url"])}">'
+            f'<img class="thumb" src="{esc(cover)}" alt="{esc(alt)}" width="86" height="66" loading="lazy" decoding="async">'
+            '<span>'
+            f'<span class="today-meta">{date_text} · <span class="series">{esc(sec_title)}</span></span>'
+            f'<span class="today-title">{esc(p["title"])}</span>'
+            f'<span class="today-desc">{esc(p["description"])}</span>'
+            '</span>'
+            '</a>'
+            '</li>'
+        )
+    return '<ul>' + "".join(lis) + '</ul>'
+
+
+def _home_tool_cards(site: dict) -> tuple[str, str, int]:
+    tools = [t for t in (site.get("tools") or []) if t.get("href")]
+    by_href = {t["href"]: t for t in tools}
+    cards: list[str] = []
+    used: set[str] = set()
+    for idx, href in enumerate(HOME_TOOL_ORDER):
+        t = by_href.get(href)
+        if not t:
+            continue
+        meta = HOME_TOOL_META.get(href) or {
+            "tone": HOME_TONES[idx % len(HOME_TONES)], "icon": "deposit",
+            "chip": t.get("status", "무료 도구"), "name": t["name"], "desc": t["desc"],
+        }
+        cards.append(
+            f'<a class="tool-card tone-{meta["tone"]}" href="{esc(href)}">'
+            f'<span class="tool-top"><span class="tool-icon">{_home_icon(meta["icon"])}</span>'
+            f'<span class="tool-chip">{esc(meta["chip"])}</span></span>'
+            f'<strong class="tool-name">{esc(meta["name"])}</strong>'
+            f'<span class="tool-desc">{esc(meta["desc"])}</span>{HOME_ARROW_SVG}</a>'
+        )
+        used.add(href)
+    for t in tools:
+        if len(cards) >= 8:
+            break
+        if t["href"] in used:
+            continue
+        tone = HOME_TONES[len(cards) % len(HOME_TONES)]
+        cards.append(
+            f'<a class="tool-card tone-{tone}" href="{esc(t["href"])}">'
+            f'<span class="tool-top"><span class="tool-icon">{_home_icon("deposit")}</span>'
+            f'<span class="tool-chip">{esc(t.get("status", "무료 도구"))}</span></span>'
+            f'<strong class="tool-name">{esc(t["name"])}</strong>'
+            f'<span class="tool-desc">{esc(t["desc"])}</span>{HOME_ARROW_SVG}</a>'
+        )
+        used.add(t["href"])
+    rest = [t for t in tools if t["href"] not in used]
+    more = ""
+    if rest:
+        links = " · ".join(f'<a href="{esc(t["href"])}">{esc(t["name"])}</a>' for t in rest)
+        more = f'<p class="tool-rest">그 외 무료 도구: {links}</p>'
+    return "".join(cards), more, len(tools)
+
+
+def _upcoming_min_wage(constants: list[dict], today: date) -> dict | None:
+    """data/yearly_constants.json 의 확정 최저임금 중 앞으로 시행일이 남은 가장 가까운 항목."""
+    by_key = {c.get("key"): c for c in constants if isinstance(c, dict)}
+    cands = []
+    for c in constants:
+        if not isinstance(c, dict):
+            continue
+        key = str(c.get("key") or "")
+        if not key.startswith("minimum_wage_hourly_"):
+            continue
+        if c.get("confirmed") != "confirmed" or not isinstance(c.get("value"), (int, float)):
+            continue
+        eff = _parse_iso_date(c.get("effective_from"))
+        if not eff or eff < today:
+            continue
+        try:
+            year = int(key.rsplit("_", 1)[1])
+        except ValueError:
+            continue
+        cands.append((eff, year, c))
+    if not cands:
+        return None
+    cands.sort(key=lambda x: x[0])
+    eff, year, h = cands[0]
+    m = by_key.get(f"minimum_wage_monthly_{year}")
+    monthly = (f"{int(m['value']):,}{m.get('unit', '원')}"
+               if m and isinstance(m.get("value"), (int, float)) else "")
+    return {
+        "effective": eff, "year": year,
+        "hourly": f"{int(h['value']):,}{h.get('unit', '원')}", "monthly": monthly,
+        "org": h.get("source_org", ""), "source_url": h.get("source_url", ""),
+    }
+
+
+def _home_dday_block(site: dict, constants: list[dict], posts: list[dict], today: date,
+                     root: Path | None) -> tuple[str, str]:
+    cfg = load_home_ddays(root)
+    try:
+        window = int(cfg.get("window_days") or 75)
+    except (TypeError, ValueError):
+        window = 75
+    valid_urls = ({p["url"] for p in posts} | {f"/{s}/" for s in SECTION_ORDER}
+                  | {"/about/", "/privacy/", "/terms/", "/disclaimer/", "/contact/"}
+                  | {t.get("href") for t in (site.get("tools") or []) if t.get("href")})
+    rows: list[tuple[tuple[int, int], str]] = []
+    months: list[int] = []
+    for it in cfg.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        href = it.get("href") or it.get("fallback_href") or "/"
+        if href not in valid_urls:
+            href = it.get("fallback_href") or "/"
+        if href not in valid_urls:
+            href = "/"
+        if it.get("always"):
+            badge = esc(it.get("badge", ""))
+            if it.get("badge_small"):
+                badge += f'<small>{esc(it["badge_small"])}</small>'
+            rows.append(((1, 0),
+                f'<li><a href="{esc(href)}"><span class="dday dday--blue">{badge}</span>'
+                f'<span><span class="dday-title">{esc(it.get("title", ""))}</span>'
+                f'<span class="dday-desc">{esc(it.get("desc", ""))}</span></span></a></li>'))
+            continue
+        if it.get("special") == "minimum_wage":
+            mw = _upcoming_min_wage(constants, today)
+            if not mw:
+                continue
+            days = (mw["effective"] - today).days
+            if days > window:
+                continue
+            fmt = {"year": mw["year"], "hourly": mw["hourly"], "monthly": mw["monthly"], "org": mw["org"]}
+            title = esc(str(it.get("title", "")).format(**fmt).strip())
+            desc = esc(str(it.get("desc", "")).format(**fmt).strip())
+            months.append(mw["effective"].month)
+        else:
+            try:
+                m, d = int(it.get("month", 0)), int(it.get("day", 0))
+                cand = date(today.year, m, d)
+            except (TypeError, ValueError):
+                continue
+            if cand < today:
+                try:
+                    cand = date(today.year + 1, m, d)
+                except ValueError:
+                    continue
+            days = (cand - today).days
+            if days > window:
+                continue
+            title = esc(it.get("title", ""))
+            desc = esc(it.get("desc", ""))
+            months.append(cand.month)
+        tone = "red" if days <= 1 else ("amber" if days <= 10 else "gray")
+        label = "D-DAY" if days == 0 else f"D-{days}"
+        rows.append(((0, days),
+            f'<li><a href="{esc(href)}"><span class="dday dday--{tone}">{label}</span>'
+            f'<span><span class="dday-title">{title}</span>'
+            f'<span class="dday-desc">{desc}</span></span></a></li>'))
+    rows.sort(key=lambda r: r[0])
+    if not rows:
+        return "지금 챙길 것", ('<p class="dday-empty">지금 당장 마감이 임박한 일정은 없어요. '
+                            '<a href="/calendar/">생활 캘린더에서 월별 일정 보기 →</a></p>')
+    ordered: list[int] = []
+    for m in months:
+        if m not in ordered:
+            ordered.append(m)
+    if len(ordered) >= 2:
+        heading = f"{ordered[0]}월~{ordered[-1]}월, 놓치면 아쉬운 것들"
+    elif ordered:
+        heading = f"{ordered[0]}월, 놓치면 아쉬운 것들"
+    else:
+        heading = "늘 챙겨 두면 좋은 것들"
+    return heading, '<ul class="dday-list">' + "".join(r[1] for r in rows) + '</ul>'
+
+
+FORTUNE_GRADE_CLASS = {"길": "is-good", "대길": "is-good", "소길": "is-mild",
+                       "주의": "is-warn", "신중": "is-warn", "흉": "is-warn"}
+
+
+def _parse_fortune_rows(body: str) -> list[dict]:
+    """daily-fortune 글의 '| 띠 | 일진 관계 | 등급 | 총운 요약 |' 표를 12띠 목록으로 파싱."""
+    rows: list[dict] = []
+    seen: set[str] = set()
+    for raw in (body or "").splitlines():
+        line = raw.strip()
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) < 4:
+            continue
+        name, _rel, grade, summary = cells[0], cells[1], cells[2], cells[3]
+        if name == "띠" or not name.endswith("띠") or not grade or not summary:
+            continue
+        if set(name) <= set("-: "):
+            continue
+        if name in seen:
+            continue
+        seen.add(name)
+        rows.append({"name": name, "grade": grade, "summary": summary})
+    return rows
+
+
+def _home_fortune_card(posts: list[dict], today: date) -> str:
+    daily = [p for p in posts if p["section"] == "fortune" and p["slug"].startswith("daily-fortune-")]
+    post = next((p for p in daily if p["date"] == today.isoformat()), None) or (daily[0] if daily else None)
+    link = esc(post["url"]) if post else "/fortune/daily/"
+    d = (_parse_iso_date(post["date"]) if post else None) or today
+    rows = _parse_fortune_rows(post["body"]) if post else []
+    if len(rows) < 12:
+        return (
+            '<div class="fortune-card fortune-card--fallback">'
+            '<div class="fortune-head"><div><span class="kicker">오늘의 띠별 한 줄 운세</span>'
+            f'<h3>{d.month}월 {d.day}일 {WEEKDAYS_KO[d.weekday()]}요일</h3></div>'
+            f'<a class="fortune-more" href="{link}">자세히 보기 →</a></div>'
+            '<p class="fortune-fallback">오늘의 12띠 흐름을 한눈에 정리해 두었어요. '
+            f'<a href="{link}">오늘의 띠별 운세 보러 가기 →</a></p></div>'
+        )
+    iljin = ""
+    if post:
+        m = re.search(r"(\d{1,2})일\s+([가-힣]{1,3}일)", post["title"])
+        if m:
+            iljin = m.group(2)
+    head_date = f"{d.month}월 {d.day}일 {WEEKDAYS_KO[d.weekday()]}요일" + (f" · {esc(iljin)}" if iljin else "")
+    items = []
+    good, warn = [], []
+    for r in rows:
+        cls = FORTUNE_GRADE_CLASS.get(r["grade"], "")
+        if cls == "is-good":
+            good.append(r["name"])
+        elif cls == "is-warn":
+            warn.append(r["name"])
+        items.append(
+            f'<li class="zodiac-item{" " + cls if cls else ""}">'
+            f'<span class="zodiac-top"><span class="z-name">{esc(r["name"])}</span>'
+            f'<span class="z-grade">{esc(r["grade"])}</span></span>'
+            f'<span class="z-line">{esc(r["summary"])}</span></li>'
+        )
+    note_parts = []
+    if good:
+        note_parts.append("길한 띠는 " + "·".join(good))
+    if warn:
+        note_parts.append("조심할 띠는 " + "·".join(warn))
+    note = (", ".join(note_parts) + ". " if note_parts else "") + "운세는 재미와 참고용으로 봐 주세요."
+    return (
+        '<div class="fortune-card">'
+        '<div class="fortune-head"><div><span class="kicker">오늘의 띠별 한 줄 운세</span>'
+        f'<h3>{head_date}</h3></div>'
+        f'<a class="fortune-more" href="{link}">자세히 보기 →</a></div>'
+        '<ul class="zodiac-grid">' + "".join(items) + '</ul>'
+        f'<p class="fortune-note">{esc(note)}</p>'
+        '</div>'
+    )
+
+
+def _home_section_tiles(posts: list[dict], site: dict) -> str:
+    tools = [t for t in (site.get("tools") or []) if t.get("href")]
+    tiles = []
+    for key in SECTION_ORDER:
+        sec = site["sections"][key]
+        meta = HOME_SECTION_META.get(key) or {"tone": "blue", "icon": "deposit", "desc": sec.get("desc", "")}
+        if key == "tools":
+            cnt_text = f"도구 {len(tools)}종"
+        else:
+            cnt = sum(1 for p in posts if p["section"] == key)
+            cnt_text = f"글 {cnt}개" if cnt else "첫 글 준비 중"
+        tiles.append(
+            f'<a class="cat-tile tone-{meta["tone"]}" href="/{key}/">'
+            f'<span class="cat-ico">{_home_icon(meta["icon"])}</span>'
+            f'<span class="cat-name">{esc(sec["title"])}</span>'
+            f'<span class="cat-count">{esc(cnt_text)}</span>'
+            f'<span class="cat-desc">{esc(meta["desc"])}</span></a>'
+        )
+    return "".join(tiles)
+
+
+def render_home(posts: list[dict], site: dict, templates: dict, constants: list[dict], ctx: dict,
+                 media: dict | None = None, root: Path | None = None) -> str:
     base_url = site["base_url"].rstrip("/")
     canonical = base_url + "/"
-    latest = post_list_html(posts, site, limit=5)
+    today = now_kst().date()
+    latest_date = posts[0]["date"] if posts else ""
+    today_posts = [p for p in posts if p["date"] == today.isoformat()]
+    recent = [p for p in posts if p["date"] == latest_date]
 
-    tool_cards = []
-    for t in site.get("tools") or []:
-        status = t.get("status", "준비 중")
-        badge_cls = "badge badge-wait" if not t.get("href") else "badge"
-        href = t.get("href") or f'/tools/#tool-{t["slug"]}'
-        tool_cards.append(
-            f'<a class="card" href="{esc(href)}">'
-            f'<span class="{badge_cls}">{esc(status)}</span>'
-            f'<span class="card-title">{esc(t["name"])}</span>'
-            f'<span class="card-desc">{esc(t["desc"])}</span></a>'
-        )
+    # 대표 글: 최신 글 중 커버가 있는 글(지원금·정책 우선, 없으면 최신)
+    cover_pool = [p for p in recent if _home_has_cover(p, media)] or [p for p in posts if _home_has_cover(p, media)]
+    pick = next((p for p in cover_pool if p["section"] == "subsidy"), cover_pool[0] if cover_pool else None)
+    if pick is None and posts:
+        pick = posts[0]
 
-    section_cards = []
-    for key in SECTION_ORDER:
-        s = site["sections"][key]
-        cnt = sum(1 for p in posts if p["section"] == key)
-        cnt_text = f"글 {cnt}개" if cnt else "첫 글 준비 중"
-        section_cards.append(
-            f'<a class="card" href="/{key}/">'
-            f'<span class="badge">{esc(cnt_text)}</span>'
-            f'<span class="card-title">{esc(s["title"])}</span>'
-            f'<span class="card-desc">{esc(s["desc"])}</span></a>'
-        )
+    # 오늘 올라온 글 4편: 대표 글 제외, 오늘 글·운세 제외 우선(부족하면 이전 글로 보충)
+    cands = [p for p in posts if pick is None or p["url"] != pick["url"]]
+    cands = sorted(cands, key=lambda p: (1 if p["date"] == latest_date else 0,
+                                         1 if p["section"] != "fortune" else 0), reverse=True)
+    today_items = cands[:4]
+    fortune_today = next((p for p in recent if p["section"] == "fortune"), None)
+    today_foot = ""
+    if fortune_today is not None:
+        today_foot = ('<p class="today-foot">오늘의 띠별 운세 1편은 아래 '
+                      '<a href="#revisit">‘오늘 챙길 것’</a>에 한 줄로 정리했어요 ↓</p>')
+
+    editor_label, editor_date, editor_summary = _home_editor_bar(posts, site, today)
+    dday_heading, dday_list = _home_dday_block(site, constants, posts, today, root)
+    tool_cards, tool_more, tools_count = _home_tool_cards(site)
+    count_recent = len(today_posts) or len(recent)
+    today_count_line = (f"오늘 올라온 글 {len(today_posts)}편" if today_posts
+                        else f"최신 글 {count_recent}편")
+    today_heading = "오늘 올라온 글" if today_posts else "최근 올라온 글"
 
     content = render_tpl(templates["index.html"], {
-        "site_name": esc(site["name"]),
-        "tagline": esc(site["tagline"]),
-        "year": esc(site.get("year", "")),
-        "site_lead": esc(site["description"]),
+        "today_long": esc(_fmt_long(today)),
+        "today_count_line": esc(today_count_line),
+        "today_heading": esc(today_heading),
+        "today_list_count": f"{len(today_items)}편",
+        "feature_card": _home_feature_card(pick, site, media),
+        "today_list": _home_today_list(today_items, site, media),
+        "today_foot": today_foot,
         "fact_strip": confirmed_fact_strip(site, constants, posts),
-        "quick_cards": quick_tool_cards(site),
-        "tool_cards": "".join(tool_cards),
-        "latest_posts": latest,
-        "section_cards": "".join(section_cards),
+        "tools_count": str(tools_count),
+        "tool_cards": tool_cards,
+        "tool_more_links": tool_more,
+        "dday_heading": esc(dday_heading),
+        "as_of": esc(_fmt_dot(today)),
+        "dday_list": dday_list,
+        "fortune_card": _home_fortune_card(posts, today),
+        "section_cards": _home_section_tiles(posts, site),
     })
     ld = {
         "@context": "https://schema.org",
@@ -1009,8 +1512,11 @@ def render_home(posts: list[dict], site: dict, templates: dict, constants: list[
         "og_type": "website",
         "jsonld": jsonld_script(ld),
         "content": content,
+        "editor_label": esc(editor_label),
+        "editor_date": esc(editor_date),
+        "editor_summary": esc(editor_summary),
     })
-    return render_tpl(templates["base.html"], page_ctx)
+    return render_tpl(templates["base_home.html"], page_ctx)
 
 
 def render_tool_page(tool: dict, site: dict, templates: dict, ctx: dict) -> str:
@@ -1282,9 +1788,12 @@ def build(root: Path | str = ROOT, out_dir: Path | str | None = None, *, full: b
     home_ctx_active = base_ctx(site, templates, "home")
     latest_post_date = posts[0]["updated"] if posts else site.get("launch_date", "")
 
+    cover_fp = json.dumps({u: (media_manifest_data.get("images", {}).get(u) or {}).get("alt", "")
+                           for u in [p["front"].get("cover_image", "") for p in posts[:8]]}, ensure_ascii=False, sort_keys=True)
     add("index.html", "/", "index", True, latest_post_date, site["name"],
-        "index|" + stable_post_meta(posts) + "|" + json.dumps([c for c in constants if c.get("confirmed") == "confirmed"], ensure_ascii=False, sort_keys=True),
-        lambda: render_home(posts, site, templates, constants, home_ctx_active))
+        "index|" + stable_post_meta(posts) + "|" + json.dumps([c for c in constants if c.get("confirmed") == "confirmed"], ensure_ascii=False, sort_keys=True)
+        + "|today=" + now_kst().date().isoformat() + "|" + cover_fp,
+        lambda: render_home(posts, site, templates, constants, home_ctx_active, media_manifest_data, root))
 
     for key in SECTION_ORDER:
         sec_posts = [p for p in posts if p["section"] == key]

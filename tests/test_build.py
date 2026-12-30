@@ -307,3 +307,27 @@ def test_indexnow_key_file_is_copied_to_site_root(site_root):
     assert kf.is_file()
     assert kf.read_text(encoding="utf-8").strip() == key
     assert stats["static_written"] >= 1
+
+
+def test_home_redesign_structure_and_dark_mode(site_root):
+    """홈 '사람손' 리디자인(2026-12-30): 에디터 바·매거진 히어로·도구 8종·오늘 챙길 것·다크모드."""
+    site_build.build(site_root)
+    home = (site_root / "public" / "index.html").read_text(encoding="utf-8")
+    assert '<body class="home">' in home
+    assert 'class="editor-bar"' in home
+    assert 'class="hero-mag"' in home
+    assert 'class="pick-badge"' in home and "오늘의 PICK" in home
+    assert 'id="today-heading"' in home
+    assert 'class="revisit"' in home and 'id="revisit-heading"' in home
+    assert 'class="dday-list"' in home and "D-" in home
+    assert 'class="zodiac-grid"' in home and home.count('class="zodiac-item') >= 12
+    assert home.count('class="tool-card tone-') == 8
+    assert 'id="search-modal"' in home and 'data-search-open' in home
+    # 기존 필수 보존 요소(애드센스·GA4·푸터 링크)
+    assert "pub-4627018129498813" in home and "G-61HXGV90TV" in home
+    for href in ("/about/", "/privacy/", "/terms/", "/disclaimer/", "/contact/", "/sitemap.xml", "/llms.txt"):
+        assert f'href="{href}"' in home
+    css = (site_root / "assets" / "style.css").read_text(encoding="utf-8")
+    assert "@media (prefers-color-scheme: dark)" in css
+    assert ".home .tone-blue" in css and "--paper: #141517" in css
+    assert "base_home.html" in site_build.TEMPLATE_FILES

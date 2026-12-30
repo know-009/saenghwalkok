@@ -13,6 +13,7 @@
   3) 텍스트 잘림: scrollWidth > clientWidth + 1 이면서 스크롤 가능(overflow-x: auto/scroll)이 아닌 요소
      (.table-wrap, pre 및 그 내부는 가로 스크롤 설계라 제외)
   4) 콘텐츠 폭: 데스크톱에서 .container가 --container-max(760px)+패딩 안에 머무름
+     (홈 `/`만 2026-12-30 '사람손' 리디자인으로 max-width 1160px 예외 — 1200px까지 허용)
   5) 키보드 이동: 홈에서 Tab 연속 이동 시 포커스가 문서 밖으로 나가지 않고 :focus-visible 외곽선이 보임
   6) 고정 샘플: 긴 제목·큰 숫자·넓은 표·긴 URL·도구 폼(tests/fixtures/layout_stress.html)을
      320px(WCAG 1.4.10 리플로우 = 1280px 화면 400% 확대와 동등)·375px·1280px에서 검사.
@@ -273,8 +274,10 @@ def check_page(page, base: str, url: str, vp_name: str, label: str, shots: str |
     page.goto(base + url, wait_until="load")
     res = page.evaluate(CHECK_JS)
     bad = res["rootOverflow"] > 1 or res["overflow"] or res["clipped"] or res.get("images", {}).get("issues")
-    if vp_name == "desktop" and res.get("container") and res["container"]["width"] > 800:
-        bad = True
+    if vp_name == "desktop" and res.get("container"):
+        container_limit = 1200 if url == "/" else 800
+        if res["container"]["width"] > container_limit:
+            bad = True
     if table_stats is not None:
         table_stats["images"] = table_stats.get("images", 0) + res.get("images", {}).get("count", 0)
     if res.get("hidden", {}).get("leaks") or res.get("exposed"):

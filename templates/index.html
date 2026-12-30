@@ -1,46 +1,64 @@
-<section class="hero">
-  <p class="eyebrow">{{year}}년 생활정보 허브</p>
-  <h1>{{site_name}} — {{tagline}}</h1>
-  <p class="lead">{{site_lead}}</p>
-  <button type="button" class="hero-search" data-search-open>
-    <span class="hero-search-icon" aria-hidden="true">🔍</span>
-    <span class="hero-search-text">계산기·지원금·운세·꿈해몽 검색</span>
-    <span class="hero-search-key" aria-hidden="true">검색</span>
-  </button>
-  <div class="hero-actions">
-    <a class="btn btn-primary" href="/calendar/">월별 생활정보 보기</a>
-    <a class="btn btn-ghost" href="/tools/">무료 도구 둘러보기</a>
+<section class="hero-mag" aria-labelledby="hero-title">
+  <div class="hero-topline">
+    <p class="hero-date"><strong>{{today_long}}</strong><span class="sep" aria-hidden="true">·</span><span>{{today_count_line}}</span></p>
+    <p class="hero-quote">공식 자료를, 내 생활 언어로 쓰는 블로그</p>
   </div>
+
+  <div class="hero-grid">
+    {{feature_card}}
+    <aside class="today-list" aria-labelledby="today-heading">
+      <div class="today-head">
+        <h2 id="today-heading"><span class="live-dot" aria-hidden="true"></span>{{today_heading}}</h2>
+        <span class="today-count">{{today_list_count}}</span>
+      </div>
+      {{today_list}}
+      {{today_foot}}
+    </aside>
+  </div>
+
+  {{fact_strip}}
 </section>
 
-{{fact_strip}}
-
-<section class="block" aria-labelledby="quick-heading">
-  <div class="block-head">
-    <h2 id="quick-heading">지금 많이 찾는 도구</h2>
-    <a class="more" href="/tools/">전체 보기</a>
+<section class="tools-section" aria-labelledby="tools-heading">
+  <div class="sec-head">
+    <div>
+      <span class="kicker" id="quick-heading">지금 많이 찾는 무료 도구 · {{tools_count}}종 모두 0원</span>
+      <h2 id="tools-heading">필요할 때 바로 꺼내 쓰는 <span class="scribble">계산기</span></h2>
+    </div>
+    <p class="sec-desc">앱 설치 없이, 열자마자 3초면 끝나요.</p>
   </div>
-  <div class="card-grid tools-grid">{{quick_cards}}</div>
+  <div class="tool-grid">{{tool_cards}}</div>
+  <div class="tools-more">
+    <a class="btn-outline" href="/tools/">전체 도구 {{tools_count}}개 보기
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+  {{tool_more_links}}
 </section>
 
-<section class="block" aria-labelledby="tools-heading">
-  <div class="block-head">
-    <h2 id="tools-heading">무료 도구</h2>
-    <a class="more" href="/tools/">전체 보기</a>
+<section class="revisit" id="revisit" aria-labelledby="revisit-heading">
+  <span class="tape" aria-hidden="true"></span>
+  <div class="revisit-head">
+    <span class="kicker coral">다시 와도 반가운 코너</span>
+    <h2 id="revisit-heading">오늘 챙길 것</h2>
   </div>
-  <div class="card-grid tools-grid">{{tool_cards}}</div>
-</section>
 
-<section class="block" aria-labelledby="latest-heading">
-  <div class="block-head">
-    <h2 id="latest-heading">최신 글</h2>
+  <div class="revisit-grid">
+    <div class="ddays">
+      <div class="ddays-head">
+        <h3>{{dday_heading}}</h3>
+        <span class="as-of">{{as_of}} 기준</span>
+      </div>
+      {{dday_list}}
+    </div>
+    {{fortune_card}}
   </div>
-  {{latest_posts}}
-</section>
 
-<section class="block" aria-labelledby="sections-heading">
-  <div class="block-head">
-    <h2 id="sections-heading">주제별 모아보기</h2>
+  <div class="cats">
+    <div class="cats-head">
+      <h3>주제별 모아보기</h3>
+      <p>생활콕의 6개 코너를 한눈에</p>
+    </div>
+    <div class="cat-grid">{{section_cards}}</div>
   </div>
-  <div class="card-grid section-grid">{{section_cards}}</div>
 </section>

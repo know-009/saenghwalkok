@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "engine_version": "m2-4",
-  "global_hash": "3e30e9b4f62e02f608a6be36d956813b",
-  "updated_at": "2026-12-30T08:39:03+09:00",
+  "engine_version": "m3-1",
+  "global_hash": "323b4075905241257f65d1c143bbce0f",
+  "updated_at": "2026-12-30T21:24:17+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -10,7 +10,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "페이지를 찾을 수 없습니다",
-      "fingerprint": "c25ef70f2cef00ccd507ec189b08e2b5"
+      "fingerprint": "5792b2ec55bc6e4424e50b88b355427c"
     },
     "about/index.html": {
       "url": "/about/",
@@ -18,7 +18,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "생활콕 소개",
-      "fingerprint": "00f3f85e99993a985f13d3f0221eacb7"
+      "fingerprint": "b5e364b9b122ce0ef1ed0421de3c62e1"
     },
     "calendar/2027-lunar-holidays-seollal/index.html": {
       "url": "/calendar/2027-lunar-holidays-seollal/",
@@ -26,7 +26,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2027년 설날·대보름 날짜 — 음력 1월 1일은 2월 7일, 연휴·대체공휴일 확인법",
-      "fingerprint": "985c8ac51a50f81778a11aa5437ac109"
+      "fingerprint": "f4a01ebbf540dce9d10e883bccb506cc"
     },
     "calendar/index.html": {
       "url": "/calendar/",
@@ -34,7 +34,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "생활정보 캘린더",
-      "fingerprint": "683daaef8c97c55d77dfc62e93b93cce"
+      "fingerprint": "4c40253d614d1cacfe7b1aec0c406e3a"
     },
     "calendar/january-2027-calendar-minimum-wage/index.html": {
       "url": "/calendar/january-2027-calendar-minimum-wage/",
@@ -42,7 +42,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2027년 1월 생활 캘린더 — 최저임금 10,700원 시행과 1월에 챙길 일",
-      "fingerprint": "b07d2b1834208c9d40ac8ba40be3d071"
+      "fingerprint": "738dbf52e0b6792668bed7b7bacdb351"
     },
     "contact/index.html": {
       "url": "/contact/",
@@ -50,7 +50,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "문의",
-      "fingerprint": "aa33e37f3a436e5a7095035ce4db0ec2"
+      "fingerprint": "9e6e368b495189fc15ea3db19d116e22"
     },
     "disclaimer/index.html": {
       "url": "/disclaimer/",
@@ -58,7 +58,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "면책 고지",
-      "fingerprint": "1f0446a3c211c55436e40b1c46c34674"
+      "fingerprint": "9245b1952af9a9e92c0d032f721055e8"
     },
     "fortune/2027-jeongmi-year-zodiac-fortune/index.html": {
       "url": "/fortune/2027-jeongmi-year-zodiac-fortune/",
@@ -66,7 +66,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027 정미년 띠별 운세 — 12띠 흐름과 삼재 띠 총정리",
-      "fingerprint": "4465e41dcd250195f1821b5dd5fc9305"
+      "fingerprint": "2bc079d9d5d6d7f51baa12e77986750c"
     },
     "fortune/2027-samjae-zodiac-guide/index.html": {
       "url": "/fortune/2027-samjae-zodiac-guide/",
@@ -74,7 +74,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 삼재 띠와 계산법 — 들삼재·울삼재·날삼재 3년 흐름",
-      "fingerprint": "1b9f9e6e07eb9cba8bc6216edf75a12c"
+      "fingerprint": "8a384ed1bb983f8f71b88a6781a39364"
     },
     "fortune/daily-fortune-2026-12-25/index.html": {
       "url": "/fortune/daily-fortune-2026-12-25/",
@@ -82,7 +82,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 오늘의 일진·띠별 운세 — 癸酉일",
-      "fingerprint": "cbe257d7570fec6243417f1b8207c2d3"
+      "fingerprint": "85b8a108943b9f254df77a8035eb093c"
     },
     "fortune/daily-fortune-2026-12-26/index.html": {
       "url": "/fortune/daily-fortune-2026-12-26/",
@@ -90,7 +90,7 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 오늘의 일진·띠별 운세 — 甲戌일",
-      "fingerprint": "f6da71f8f79fc89ccfe2f4a924a4f9d2"
+      "fingerprint": "0c4556b35396a7b9c3ab3e209a4a13b0"
     },
     "fortune/daily-fortune-2026-12-27/index.html": {
       "url": "/fortune/daily-fortune-2026-12-27/",
@@ -98,7 +98,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 오늘의 일진·띠별 운세 — 乙亥일 행운 요소",
-      "fingerprint": "abbf50fa0531d5620dc5659a2b50fc72"
+      "fingerprint": "7cb6b28dd660f21a7d8fcee2f61886ca"
     },
     "fortune/daily-fortune-2026-12-28/index.html": {
       "url": "/fortune/daily-fortune-2026-12-28/",
@@ -106,7 +106,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "2026년 12월 28일 丙子일 일진 기운과 12띠별 운세 완벽 가이드",
-      "fingerprint": "2d5c5255d39f3550059b8d3fe7536d88"
+      "fingerprint": "d779d9134da26aa208db43ad067226ac"
     },
     "fortune/daily-fortune-2026-12-29/index.html": {
       "url": "/fortune/daily-fortune-2026-12-29/",
@@ -114,7 +114,7 @@
       "indexable": true,
       "lastmod": "2026-12-29",
       "title": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리",
-      "fingerprint": "ed5e54b516a6e2359b3bd9415710852a"
+      "fingerprint": "3e589c49ad6b98f034eee0ee225fd09c"
     },
     "fortune/daily-fortune-2026-12-30/index.html": {
       "url": "/fortune/daily-fortune-2026-12-30/",
@@ -122,7 +122,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "2026년 12월 30일 무인일 띠별 운세와 오늘의 일진 해설",
-      "fingerprint": "f19c22a8239c0ac493dbad5f7a6b7aa1"
+      "fingerprint": "ff2ff1dbcaadc9ceb8ef17938a7e396f"
     },
     "fortune/daily/index.html": {
       "url": "/fortune/daily/",
@@ -130,7 +130,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "오늘의 운세·띠별 일진 운세",
-      "fingerprint": "426c368de8fd21f833d3a7915311af67"
+      "fingerprint": "fbb9117b2840b4ed191e25bd1943d182"
     },
     "fortune/dream-symbols-24/index.html": {
       "url": "/fortune/dream-symbols-24/",
@@ -138,7 +138,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "꿈해몽 상징 24종, 돼지·뱀·이·물 꿈의 기본 의미",
-      "fingerprint": "bdd38cf70a4bf8a3049b7b71053e25f5"
+      "fingerprint": "26b860756ba7904cedb38ef8da048430"
     },
     "fortune/dream/index.html": {
       "url": "/fortune/dream/",
@@ -146,7 +146,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "꿈해몽 검색기 — 보편 꿈 상징 24종",
-      "fingerprint": "991aaac510dea6ed3d75af3c23c25c88"
+      "fingerprint": "676746e106f6d9a8d4894901b5d6bafe"
     },
     "fortune/iljin-saju-tool-guide/index.html": {
       "url": "/fortune/iljin-saju-tool-guide/",
@@ -154,7 +154,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "일진·사주·만세력 보는 법 — 오늘의 운세와 간편 사주 활용 가이드",
-      "fingerprint": "3ebd8af98db0326e8cf257cf50ce3879"
+      "fingerprint": "303597e20013471fbaea35f72736803e"
     },
     "fortune/index.html": {
       "url": "/fortune/",
@@ -162,7 +162,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "운세·꿈해몽",
-      "fingerprint": "ee294a803c6a2e8f5838c456ae543513"
+      "fingerprint": "093a427eac5f573b55845ef40ba2941c"
     },
     "fortune/saju/index.html": {
       "url": "/fortune/saju/",
@@ -170,7 +170,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "간편 사주·만세력·삼재 조회",
-      "fingerprint": "faed413395af5aba3fe6155612f58fd6"
+      "fingerprint": "e1095005ffcb90d5a9905b1d78a75c4f"
     },
     "index.html": {
       "url": "/",
@@ -178,7 +178,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "생활콕",
-      "fingerprint": "a3b33020b3c7f9b246171ce55412639e"
+      "fingerprint": "02ff39adfb8bddd126e94bacfb04ea95"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -186,7 +186,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "개인정보처리방침",
-      "fingerprint": "a042dfcc2f52650c54cc7a155542629b"
+      "fingerprint": "2e18ab3fed325180d6161c659714d2cb"
     },
     "schedule/2026-deposit-rates-top/index.html": {
       "url": "/schedule/2026-deposit-rates-top/",
@@ -194,7 +194,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 12월 24일 정기예금 금리 비교 — SC제일·전북·부산은행 상위권",
-      "fingerprint": "0bbeaab975902e6a82077387f1b2d891"
+      "fingerprint": "dfb74be3010c7bcd7b779ddb0c00df8c"
     },
     "schedule/2026-saving-rates-top/index.html": {
       "url": "/schedule/2026-saving-rates-top/",
@@ -202,7 +202,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 12월 적금 금리 상위 — 토스뱅크·케이뱅크·카카오뱅크",
-      "fingerprint": "ff916e9969962a1b41d9aa7b49341c47"
+      "fingerprint": "399cdac6d13683875ba475b6a0ea765b"
     },
     "schedule/2027-january-ipo-schedule/index.html": {
       "url": "/schedule/2027-january-ipo-schedule/",
@@ -210,7 +210,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 1월 공모주 청약 일정 9종목 — 희망 공모가·주간사 정리",
-      "fingerprint": "0aa2404dade67dfd459f04c351a54795"
+      "fingerprint": "eeb8cbcf7162d9fafc94a552e3dde965"
     },
     "schedule/deposit-rates-top-2026-12-25/index.html": {
       "url": "/schedule/deposit-rates-top-2026-12-25/",
@@ -218,7 +218,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
-      "fingerprint": "e306c1ffdd88a21b043f488b225cbbaa"
+      "fingerprint": "8e81aed3dc5c28cc4803959807960133"
     },
     "schedule/deposit-rates-top-2026-12-26/index.html": {
       "url": "/schedule/deposit-rates-top-2026-12-26/",
@@ -226,7 +226,7 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
-      "fingerprint": "59629b51a3f4530a5522b100179eca7f"
+      "fingerprint": "822f450cdabb9e1c2d27904d53867fc4"
     },
     "schedule/deposit-rates-top-2026-12-27/index.html": {
       "url": "/schedule/deposit-rates-top-2026-12-27/",
@@ -234,7 +234,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 정기예금 금리 상위 — 한국스탠다드차타드은행 최고 4.25%",
-      "fingerprint": "d177cfc7d12c97ebd074b2e468e12b2e"
+      "fingerprint": "ea23d573b6a397087e57cb3b722e59de"
     },
     "schedule/index.html": {
       "url": "/schedule/",
@@ -242,7 +242,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "금융·일정",
-      "fingerprint": "9966933933ca5e0e1fb3e7b849044281"
+      "fingerprint": "5f302e1a4a1e3063569796da5e9043bc"
     },
     "schedule/saving-rates-top-2026-12-25/index.html": {
       "url": "/schedule/saving-rates-top-2026-12-25/",
@@ -250,7 +250,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 적금 금리 상위 — 토스뱅크 최고 10%",
-      "fingerprint": "63b056affcd8c44fb6c0aab3ae6188d4"
+      "fingerprint": "702b8017d9f26d969ada0585dee5a6e5"
     },
     "schedule/saving-rates-top-2026-12-27/index.html": {
       "url": "/schedule/saving-rates-top-2026-12-27/",
@@ -258,7 +258,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 적금 금리 상위 비교 — 토스뱅크 최고 10%",
-      "fingerprint": "5b413238e9b3efc3c4eeb8f053fd191b"
+      "fingerprint": "2859eaeb7acfbb2bcc70b8960b41c280"
     },
     "subsidy/birth-childcare-support-2026/index.html": {
       "url": "/subsidy/birth-childcare-support-2026/",
@@ -266,7 +266,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "출산·육아 지원 2종 — 임신·출산 진료비 100만원과 산모·신생아 건강관리",
-      "fingerprint": "8dd51341bc3b1c8801bb6bb041ec6d70"
+      "fingerprint": "2f3b36425f9f48908176f942adc8da0e"
     },
     "subsidy/bojogeum24-2026-benefits/index.html": {
       "url": "/subsidy/bojogeum24-2026-benefits/",
@@ -274,7 +274,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "보조금24 공공서비스 10,856건 — 2026년 지원금 찾는 법",
-      "fingerprint": "6560ef46f78c9fcda8d6450e9239cb43"
+      "fingerprint": "f5a0970d036f77a7d1ffddb2a5705994"
     },
     "subsidy/health-insurance-after-retirement-2027/index.html": {
       "url": "/subsidy/health-insurance-after-retirement-2027/",
@@ -282,7 +282,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "퇴직 후 건강보험 임의계속가입 vs 피부양자, 2027년 보험료 비교",
-      "fingerprint": "e4542afbb5b3b92f9bcbb619d36d7c9b"
+      "fingerprint": "ac6b079bcacfb5177852dd4db217b4ed"
     },
     "subsidy/hometown-love-donation-2026-guide/index.html": {
       "url": "/subsidy/hometown-love-donation-2026-guide/",
@@ -290,7 +290,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "고향사랑기부제 10만원 내고 13만원 환급…12월 31일 전 신청 방법",
-      "fingerprint": "20579ad29cfddd5ddb8db9180dd451bd"
+      "fingerprint": "b2b586b501cb2f7ffab09c2d600cdfa5"
     },
     "subsidy/index.html": {
       "url": "/subsidy/",
@@ -298,7 +298,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "지원금·정책",
-      "fingerprint": "e220d77714405f849dbd8d761f3219f5"
+      "fingerprint": "63ae2b47474f6f7c2f35ea2ddd0db7c2"
     },
     "subsidy/retirement-pay-irp-tax-2026/index.html": {
       "url": "/subsidy/retirement-pay-irp-tax-2026/",
@@ -306,7 +306,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "퇴직금 IRP 일시금 vs 연금 수령, 퇴직소득세 30~50% 감면 비교",
-      "fingerprint": "101c4c5ef1ad01583a68c65e7c5760e6"
+      "fingerprint": "8abb64512eb01931dd005df4b76bcb15"
     },
     "subsidy/retirement-unemployment-benefit-2026/index.html": {
       "url": "/subsidy/retirement-unemployment-benefit-2026/",
@@ -314,7 +314,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "정년퇴직 후 실업급여 조건·수령액과 신청 절차, 2027년 변경점",
-      "fingerprint": "8d3b544589c4f712bfbf427e9fad31e9"
+      "fingerprint": "48239880af5ed31ec4f3b0bf4510c6b9"
     },
     "subsidy/winter-energy-support-2026/index.html": {
       "url": "/subsidy/winter-energy-support-2026/",
@@ -322,7 +322,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "겨울철 에너지 지원 4종 — 에너지바우처·도시가스 요금 경감·난방지원 한눈에",
-      "fingerprint": "22a89a10513564bcb7c9b82d01dfc4cf"
+      "fingerprint": "d573bc2af29b18b7f24abfd740577955"
     },
     "subsidy/yearend-tax-2026-december-checklist/index.html": {
       "url": "/subsidy/yearend-tax-2026-december-checklist/",
@@ -330,7 +330,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "연말정산 12월 31일 전 챙길 절세 꿀팁 — 연금저축·IRP 900만원",
-      "fingerprint": "f50fa4dfb5871e3825c094d47f62dbc6"
+      "fingerprint": "6f2e211601133f3e83fa2d59e1530ed6"
     },
     "subsidy/yearend-tax-card-ratio-2026/index.html": {
       "url": "/subsidy/yearend-tax-card-ratio-2026/",
@@ -338,7 +338,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "신용카드·체크카드 25% 황금비율…소득공제 계산과 2026 한도",
-      "fingerprint": "9b444de7bfb2652ab931713fbace679e"
+      "fingerprint": "48826a12dd43a9e6fadb1260a6593585"
     },
     "subsidy/yearend-tax-dependents-2026/index.html": {
       "url": "/subsidy/yearend-tax-dependents-2026/",
@@ -346,7 +346,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "부모님·배우자 부양가족 공제 150만원 조건과 중복공제 주의",
-      "fingerprint": "77a451fca0a245392750be0078df0584"
+      "fingerprint": "600edc0acdfd1c46b090a66face298bf"
     },
     "subsidy/yearend-tax-monthly-rent-2026/index.html": {
       "url": "/subsidy/yearend-tax-monthly-rent-2026/",
@@ -354,7 +354,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "월세 세액공제 2026 총급여 8천만 원 이하 조건과 17% 환급 방법",
-      "fingerprint": "77795f019ce639cc7b2146e07f007e4d"
+      "fingerprint": "81e8cd592f9aa4953104a3e6b74e9f91"
     },
     "subsidy/yearend-tax-pension-irp-2026/index.html": {
       "url": "/subsidy/yearend-tax-pension-irp-2026/",
@@ -362,7 +362,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "연금저축·IRP 900만원 세액공제 12월 31일 마감, 환급액 비교",
-      "fingerprint": "002f0d1a8785d9fbee45c6c5b978c840"
+      "fingerprint": "8d1c2e48be78a88b82eb0147055fa59f"
     },
     "terms/index.html": {
       "url": "/terms/",
@@ -370,7 +370,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "이용약관",
-      "fingerprint": "8f1c75ccda14273e80fdbc1bc48ef98d"
+      "fingerprint": "1ce335d1369651eb2f144597d1f737ff"
     },
     "tools/2027-minimum-wage/index.html": {
       "url": "/tools/2027-minimum-wage/",
@@ -378,7 +378,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 최저임금 10,700원 확정 — 월 환산 2,236,300원 계산 기준",
-      "fingerprint": "3d99b072ce037e7294ec4756e8d0364d"
+      "fingerprint": "058b84c2dc1d274b99b43057c59f6505"
     },
     "tools/broker-fee-calc/index.html": {
       "url": "/tools/broker-fee-calc/",
@@ -386,7 +386,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "부동산 중개보수 계산기 — 매매·전세·월세 상한요율",
-      "fingerprint": "d277c059b42e5e72eb7c536be489184b"
+      "fingerprint": "8289c16089e9bf344206f5ddd2885307"
     },
     "tools/car-tax-calc/index.html": {
       "url": "/tools/car-tax-calc/",
@@ -394,7 +394,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "자동차세 연납 할인 계산기 — 2027년 지방세법 기준",
-      "fingerprint": "8163da4813a639a99d6297e7fb8f58de"
+      "fingerprint": "bcbc4a72bb15a8b130b29ef7bce704f6"
     },
     "tools/deposit-calc-guide/index.html": {
       "url": "/tools/deposit-calc-guide/",
@@ -402,7 +402,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "예적금 이자 계산기 사용법 — 일반과세 15.4%·비과세·세금우대 9.9% 비교",
-      "fingerprint": "07292da7724abc934d4f8f055784336a"
+      "fingerprint": "1f04cc14ae8ef5f39eff0b98684f9a10"
     },
     "tools/deposit-calc/index.html": {
       "url": "/tools/deposit-calc/",
@@ -410,7 +410,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "예적금 이자 계산기 — 세후 이자·만기 수령액",
-      "fingerprint": "888acda24e6f6cf65381fb742e95d4be"
+      "fingerprint": "9bccac5d8b7e610a26c5b8ea04bfaf23"
     },
     "tools/holiday-calc/index.html": {
       "url": "/tools/holiday-calc/",
@@ -418,7 +418,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2027 공휴일·연차 계산기 — 황금연휴 추천",
-      "fingerprint": "9aad42ec8044d4b15512e599788d913e"
+      "fingerprint": "7d0645e131f9542937ac3a4401e83201"
     },
     "tools/index.html": {
       "url": "/tools/",
@@ -426,7 +426,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "무료 도구",
-      "fingerprint": "8f6569e68f269503c56b66dabe2d0865"
+      "fingerprint": "585bb207efcafb211135da1a0cfaf43c"
     },
     "tools/salary-calc/index.html": {
       "url": "/tools/salary-calc/",
@@ -434,7 +434,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "연봉·최저시급 실수령액 계산기 — 2027년 4대보험·소득세",
-      "fingerprint": "4f9fd4a38f34e2bc40846155b465d340"
+      "fingerprint": "b1a033a573dd567f211c781d6821a5cd"
     },
     "tools/severance-calc/index.html": {
       "url": "/tools/severance-calc/",
@@ -442,7 +442,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "퇴직금 계산기 — 평균임금·상여금·연차수당 반영",
-      "fingerprint": "55f20da3f5c12017a0bbef0a3f374a70"
+      "fingerprint": "81df9293415c971234a98fe953c5db8c"
     },
     "tools/weekly-allowance/index.html": {
       "url": "/tools/weekly-allowance/",
@@ -450,7 +450,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "주휴수당 계산기 — 2027년 최저임금 10,700원 기준",
-      "fingerprint": "324b792fed3b8ffaaa09e7e2b72d79c5"
+      "fingerprint": "492a4de55a6d3fec7f5291050538a1f2"
     },
     "trend/2026-year-end-policy-changes/index.html": {
       "url": "/trend/2026-year-end-policy-changes/",
@@ -458,7 +458,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 연말 정책 변화 5가지: 부탄 부과금 면제부터 잊힐 권리까지",
-      "fingerprint": "5930389bb272bf1ca74f362860fe9ffa"
+      "fingerprint": "cd54053839d99298bcb4488c239aea43"
     },
     "trend/cold-wave-warning-2026-12-27/index.html": {
       "url": "/trend/cold-wave-warning-2026-12-27/",
@@ -466,7 +466,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령",
-      "fingerprint": "e9658153518edc448a9222799f54a6d3"
+      "fingerprint": "590c9d279d6f5e34cc1a6559084c4ed6"
     },
     "trend/dart-weekly-disclosures-2026-12-24/index.html": {
       "url": "/trend/dart-weekly-disclosures-2026-12-24/",
@@ -474,7 +474,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "DART 최근 7일 공시 — 주요사항보고 290건·발행공시 730건 한눈에",
-      "fingerprint": "a551ec5a4aa0554dbaf26c82fa7ecb1e"
+      "fingerprint": "b698f7edd443316cad50181f71454f5e"
     },
     "trend/finance-brief-2026-12-28/index.html": {
       "url": "/trend/finance-brief-2026-12-28/",
@@ -482,7 +482,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "2027년 통화신용정책 운영방향 및 금융 세정 지원 확인",
-      "fingerprint": "858079b57b139d0d423d35e679b5f750"
+      "fingerprint": "9f81ec10a75093dc2de3af6aed611f9c"
     },
     "trend/index.html": {
       "url": "/trend/",
@@ -490,7 +490,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "트렌드 해결법",
-      "fingerprint": "1fe974ad54eeec2a839ae95a6932ba03"
+      "fingerprint": "56081a7305dcfbbe8719c103d364517b"
     },
     "trend/issue-brief-2026-12-25/index.html": {
       "url": "/trend/issue-brief-2026-12-25/",
@@ -498,7 +498,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 국민연금 국내주식 투자 비중 축소와 출산 인정 기간 확대 소식이에요",
-      "fingerprint": "e8cbd93be3631480113a821c5e0e3a03"
+      "fingerprint": "70f744c6cf0f4d1e08d2d0114666ec48"
     },
     "trend/issue-brief-2026-12-26/index.html": {
       "url": "/trend/issue-brief-2026-12-26/",
@@ -506,7 +506,7 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 생활·경제 이슈 — 금리 핵심 정리",
-      "fingerprint": "4bc7b38d3c834eb591e7c7bea49ca7a0"
+      "fingerprint": "4df491be7b3c312a5e768c275a5a0826"
     },
     "trend/issue-brief-2026-12-27/index.html": {
       "url": "/trend/issue-brief-2026-12-27/",
@@ -514,7 +514,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 물가 경제 이슈와 국민연금 핵심 정보 정리",
-      "fingerprint": "7b2887e82f28e14c81fc21be7688cfc8"
+      "fingerprint": "9c089b345db8c6015ffaa1f1bfb6e96c"
     },
     "trend/issue-brief-2026-12-28/index.html": {
       "url": "/trend/issue-brief-2026-12-28/",
@@ -522,7 +522,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "배민 상품권 등록 방법과 신세계 현대 백화점 온라인 사용처",
-      "fingerprint": "53e919f975f1a6b6f5db860ac45172b8"
+      "fingerprint": "f41ab39ab9b25920524b6a3472bd654f"
     },
     "trend/issue-brief-2026-12-29/index.html": {
       "url": "/trend/issue-brief-2026-12-29/",
@@ -530,7 +530,7 @@
       "indexable": true,
       "lastmod": "2026-12-29",
       "title": "국민연금 보험료율 10% 인상 및 납부액 변화와 예상 수령액 조회",
-      "fingerprint": "8d5e8a9fdde03e0dc9529846954974a8"
+      "fingerprint": "35300a07a23d99221614131fa87efdb7"
     },
     "trend/issue-brief-2026-12-30/index.html": {
       "url": "/trend/issue-brief-2026-12-30/",
@@ -538,7 +538,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "군 적금 신용 카드 발급 혜택, 신용점수 자동 가점 추진 소식",
-      "fingerprint": "0b93bc920f521cbc23b3eacdc07ba7cc"
+      "fingerprint": "f69860acfc9ab943d96a7420e6367b91"
     },
     "trend/issue-extra-2026-12-29/index.html": {
       "url": "/trend/issue-extra-2026-12-29/",
@@ -546,7 +546,7 @@
       "indexable": true,
       "lastmod": "2026-12-29",
       "title": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리",
-      "fingerprint": "d8d7b3f2532b9d2c77684ad4a3a4a555"
+      "fingerprint": "504d12525d2505ec621bf06d3bf7c699"
     },
     "trend/issue-extra-2026-12-30/index.html": {
       "url": "/trend/issue-extra-2026-12-30/",
@@ -554,7 +554,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "국민 연금 인상률 기준과 미납 걱정 없는 납부 확인법",
-      "fingerprint": "1b5ee8d0d2d20a1b50f234fdf37e8c71"
+      "fingerprint": "ebe689cb62a303f4c3bc8a8acf4af158"
     },
     "trend/mohw-weekly-briefing-2026-12-24/index.html": {
       "url": "/trend/mohw-weekly-briefing-2026-12-24/",
@@ -562,7 +562,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "보건복지부 12월 넷째 주 소식: 상급종합병원 47개소 지정 및 의료혁신 녹서",
-      "fingerprint": "908f57d1fc4c3d9626ce1379edbd0e04"
+      "fingerprint": "a1900fadc7a98337c8f24f4bc9f5f2f5"
     },
     "trend/policy-digest-2026-12-27/index.html": {
       "url": "/trend/policy-digest-2026-12-27/",
@@ -570,7 +570,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
-      "fingerprint": "3ff39e5039fd1a22ddbe9e2c81e2baa4"
+      "fingerprint": "7fdd17794c75666557771442c30aad69"
     }
   }
 }
