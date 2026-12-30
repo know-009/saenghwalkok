@@ -2122,6 +2122,7 @@ def test_kakao_multispeaker_payload_and_single_call_synthesize(tmp_path, monkeyp
                                 date="2026-12-30", log=lambda *a, **k: None)
 
 
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg 필요(CI 기본 러너에는 없음)")
 def test_kakao_timeline_audio_and_html_build(tmp_path):
     spans = [{"index": i, "start": i * 4.0, "end": i * 4.0 + 3.2} for i in range(7)]
     tl = kakao.build_timeline(spans, dur_voice_1x=29.0)
@@ -2165,6 +2166,7 @@ def test_kakao_timeline_audio_and_html_build(tmp_path):
     assert len(tl_js["turns"]) == 7
 
 
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg 필요(CI 기본 러너에는 없음)")
 def test_kakao_refine_turn_spans_snaps_to_quiet_gaps(tmp_path):
     sr = config.FS
     def tone(sec, amp=0.5):
