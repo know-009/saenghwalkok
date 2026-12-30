@@ -1,0 +1,13 @@
+{
+ "sector": "blog_post",
+ "id": "work-biz-brief-2026-12-27",
+ "source_path": "drafts/rejected/2026-12-27/work-biz-brief-2026-12-27.md",
+ "title": "2026년 12월 27일 일자리·지원 소식 — 중앙대학교 지역연계 창업역량 강화 프로그램 참가팀 모집",
+ "baseline_score": 59.0,
+ "best_score": 59.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-30T18:18:18+09:00",
+ "template": "golden_templates/blog_post.json",
+ "note": "자가 개선 루프가 다듬은 추가·대기 초안 — 발행 전 validate_post 재검증 필요"
+}
