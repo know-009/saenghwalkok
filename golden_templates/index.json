@@ -1,15 +1,15 @@
 {
  "version": 1,
- "updated_at": "2026-12-31T02:33:10+09:00",
+ "updated_at": "2026-12-31T04:20:37+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
    "markdown": "golden_templates/blog_post.md",
-   "version": 7,
-   "graduated_at": "2026-12-31T02:33:10+09:00",
-   "source_item": "issue-extra-2026-12-28",
-   "baseline_score": 70.0,
-   "best_score": 76.0,
+   "version": 8,
+   "graduated_at": "2026-12-31T04:20:37+09:00",
+   "source_item": "housing-welfare-brief-2026-12-27",
+   "baseline_score": 68.0,
+   "best_score": 68.0,
    "turns": 6,
    "target_met": false
   },

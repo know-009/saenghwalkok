@@ -1,0 +1,13 @@
+{
+ "sector": "blog_post",
+ "id": "housing-welfare-brief-2026-12-27",
+ "source_path": "drafts/rejected/2026-12-27/housing-welfare-brief-2026-12-27.md",
+ "title": "2026년 12월 27일 부동산 및 복지 소식 핵심 정리",
+ "baseline_score": 68.0,
+ "best_score": 68.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-31T04:20:37+09:00",
+ "template": "golden_templates/blog_post.json",
+ "note": "자가 개선 루프가 다듬은 추가·대기 초안 — 발행 전 validate_post 재검증 필요"
+}
