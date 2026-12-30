@@ -123,9 +123,15 @@ def _load_resumed_script(work: Path) -> dict | None:
         return None
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) and data.get("cuts") else None
     except Exception:  # noqa: BLE001
         return None
+    if not isinstance(data, dict):
+        return None
+    if data.get("cuts"):
+        return data                                   # classic(자막형) 대본
+    if data.get("template") == "kakao" and data.get("turns"):
+        return data                                   # 카톡 대화형 대본 — --resume 시 LLM 재호출 없이 재사용
+    return None
 
 
 def _load_improved_script(root: Path, date: str, slug: str, post: dict, comment_style_index: int = 0) -> dict | None:

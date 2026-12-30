@@ -2198,6 +2198,17 @@ def test_kakao_time_step_and_daychip():
     assert kakao.daychip_text("2026-12-30") == "2026년 12월 30일 수요일"
 
 
+def test_kakao_resume_script_is_reused_without_llm(tmp_path):
+    work = tmp_path / "2026-12-30" / "a"
+    work.mkdir(parents=True)
+    script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
+    (work / "script.json").write_text(json.dumps(script, ensure_ascii=False), encoding="utf-8")
+    loaded = pipeline._load_resumed_script(work)
+    assert loaded is not None and loaded["template"] == "kakao" and len(loaded["turns"]) == 6
+    (work / "script.json").write_text(json.dumps({"template": "kakao"}), encoding="utf-8")
+    assert pipeline._load_resumed_script(work) is None          # turns 없으면 재사용 안 함
+
+
 def test_pipeline_kakao_dry_run_with_fakes(tmp_path, monkeypatch):
     _make_site(tmp_path)
     script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
