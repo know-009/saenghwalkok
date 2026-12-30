@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-30T21:27:28+09:00",
+ "updated_at": "2026-12-30T21:38:25+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
@@ -16,11 +16,11 @@
   "shorts": {
    "template": "golden_templates/shorts.json",
    "markdown": "golden_templates/shorts.md",
-   "version": 6,
-   "graduated_at": "2026-12-30T20:21:19+09:00",
-   "source_item": "2026-12-27-yearend-tax-2026-december-checklist",
-   "baseline_score": 14.5,
-   "best_score": 14.5,
+   "version": 7,
+   "graduated_at": "2026-12-30T21:38:25+09:00",
+   "source_item": "2026-12-27-cold-wave-warning-2026-12-27",
+   "baseline_score": 7.0,
+   "best_score": 7.0,
    "turns": 6,
    "target_met": false
   },

@@ -6,11 +6,11 @@
  "youtube_title": "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령",
  "banner": "10월부터 4월 사이 추위와 폭설에 대비하는 일",
  "hook_score": null,
- "baseline_score": 45.0,
- "best_score": 45.0,
+ "baseline_score": 7.0,
+ "best_score": 7.0,
  "turns": 6,
  "target_met": false,
- "graduated_at": "2026-12-29T16:13:16+09:00",
+ "graduated_at": "2026-12-30T21:38:25+09:00",
  "template": "golden_templates/shorts.json",
  "note": "자가 개선 루프가 다듬은 쇼츠 대본 — shorts/pipeline.py가 대본 생성 전에 자동 재사용"
 }
