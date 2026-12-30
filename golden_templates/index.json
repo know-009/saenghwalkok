@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-29T17:08:12+09:00",
+ "updated_at": "2026-12-30T13:10:36+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
@@ -16,11 +16,11 @@
   "shorts": {
    "template": "golden_templates/shorts.json",
    "markdown": "golden_templates/shorts.md",
-   "version": 3,
-   "graduated_at": "2026-12-29T16:13:16+09:00",
-   "source_item": "2026-12-27-cold-wave-warning-2026-12-27",
-   "baseline_score": 45.0,
-   "best_score": 45.0,
+   "version": 4,
+   "graduated_at": "2026-12-30T13:10:36+09:00",
+   "source_item": "2026-12-29-issue-extra-2026-12-29",
+   "baseline_score": 26.0,
+   "best_score": 76.0,
    "turns": 6,
    "target_met": false
   },
