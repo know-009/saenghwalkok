@@ -1,0 +1,12 @@
+{
+ "sector": "shorts_story",
+ "id": "ssul-salary-50-2026",
+ "title": "월급날마다 통장에서 사라진 50만 원의 충격적인 진실",
+ "baseline_score": 53.0,
+ "best_score": 84.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-30T21:27:28+09:00",
+ "template": "golden_templates/shorts_story.json",
+ "note": "자가 개선 루프가 다듬은 쇼츠 스토리 구상 — scripts/writers/story.py가 새 스토리 작성 시 황금 포맷 참조"
+}

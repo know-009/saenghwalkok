@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-30T20:52:13+09:00",
+ "updated_at": "2026-12-30T21:27:28+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
@@ -27,11 +27,11 @@
   "shorts_story": {
    "template": "golden_templates/shorts_story.json",
    "markdown": "golden_templates/shorts_story.md",
-   "version": 1,
-   "graduated_at": "2026-12-29T16:51:43+09:00",
-   "source_item": "ssul-family-card-2026",
-   "baseline_score": 57.5,
-   "best_score": 71.0,
+   "version": 2,
+   "graduated_at": "2026-12-30T21:27:28+09:00",
+   "source_item": "ssul-salary-50-2026",
+   "baseline_score": 53.0,
+   "best_score": 84.0,
    "turns": 6,
    "target_met": false
   }
