@@ -1,0 +1,13 @@
+{
+ "sector": "blog_post",
+ "id": "issue-extra-2026-12-28",
+ "source_path": "drafts/rejected/2026-12-28/issue-extra-2026-12-28.md",
+ "title": "대설 주의보 기준과 한파 주의보 발령 조건 및 전국 현황 확인",
+ "baseline_score": 70.0,
+ "best_score": 76.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-31T02:33:10+09:00",
+ "template": "golden_templates/blog_post.json",
+ "note": "자가 개선 루프가 다듬은 추가·대기 초안 — 발행 전 validate_post 재검증 필요"
+}
