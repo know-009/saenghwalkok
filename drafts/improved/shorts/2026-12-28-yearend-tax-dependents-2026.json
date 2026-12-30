@@ -1,0 +1,136 @@
+{
+ "youtube_title": "연말정산 부양가족 공제 150만 원 조건과 중복 공제 가산세 피하는 법",
+ "description_lines": [
+  "부양가족 기본공제 150만 원 조건과 소득 기준",
+  "소득 100만 원 초과 및 중복 공제 가산세 주의"
+ ],
+ "hashtags": [
+  "#부양가족공제",
+  "#연말정산",
+  "#소득기준",
+  "#가산세"
+ ],
+ "topic": "부양가족공제",
+ "comment_options": [
+  "부모님 공제 받기",
+  "중복 공제 피하기"
+ ],
+ "top_pill": "부양가족 공제 · 핵심 3분 정리",
+ "banner": "소득 초과·중복 공제 시 가산세 주의!",
+ "cuts": [
+  {
+   "tts_text": "부양가족 공제 신청할 때 소득 기준을 넘기면 가산세가 붙는 거 아셨나요?",
+   "steps": [
+    {
+     "lines": [
+      "부양가족 공제 신청 시",
+      "가산세 주의할 점"
+     ],
+     "cue": "부양가족 공제",
+     "hl": [
+      "가산세"
+     ]
+    }
+   ],
+   "chip": "필수 확인",
+   "chip_color": "red",
+   "image": "cover",
+   "highlight_rows": []
+  },
+  {
+   "tts_text": "연말정산 기본공제는 대상자 1명당 150만 원입니다.",
+   "steps": [
+    {
+     "lines": [
+      "1명당 150만 원",
+      "기본공제 혜택"
+     ],
+     "cue": "1명당 150만 원",
+     "hl": [
+      "150만 원"
+     ]
+    }
+   ],
+   "chip": "기본공제",
+   "chip_color": "blue",
+   "image": "photo-1",
+   "highlight_rows": []
+  },
+  {
+   "tts_text": "직계존속은 60세 이상이어야 하고 직계비속은 20세 이하 기준을 채워야 합니다.",
+   "steps": [
+    {
+     "lines": [
+      "부모님 60세 이상",
+      "자녀 20세 이하"
+     ],
+     "cue": "60세 이상",
+     "hl": [
+      "60세 이상",
+      "20세 이하"
+     ]
+    }
+   ],
+   "chip": "나이 요건",
+   "chip_color": "amber",
+   "image": "diagram",
+   "highlight_rows": [
+    2,
+    3
+   ]
+  },
+  {
+   "tts_text": "배우자와 부양가족은 연간 소득금액이 100만 원 이하여야 합니다.",
+   "steps": [
+    {
+     "lines": [
+      "연간 소득금액",
+      "100만 원 이하"
+     ],
+     "cue": "100만 원 이하",
+     "hl": [
+      "100만 원 이하"
+     ]
+    }
+   ],
+   "chip": "소득 요건",
+   "chip_color": "green",
+   "image": "photo-2",
+   "highlight_rows": [
+    1
+   ]
+  },
+  {
+   "tts_text": "근로소득만 있는 경우에는 총급여액 500만 원 이하여야 공제받을 수 있습니다.",
+   "steps": [
+    {
+     "lines": [
+      "근로소득만 있다면",
+      "총급여 500만 원"
+     ],
+     "cue": "총급여액 500만 원",
+     "hl": [
+      "500만 원"
+     ]
+    }
+   ],
+   "chip": "근로소득 기준",
+   "chip_color": "purple",
+   "image": "diagram",
+   "highlight_rows": [
+    0
+   ]
+  }
+ ],
+ "locked_tokens": [
+  "홈택스"
+ ],
+ "pron_map": {},
+ "_meta": {
+  "provider": "autoimprover",
+  "model": "golden-template-v1",
+  "autoimprove_score": 65.0,
+  "autoimprove_turns": 6,
+  "graduated_at": "2026-12-30T22:40:59+09:00"
+ }
+}
