@@ -1,0 +1,79 @@
+{
+ "youtube_title": "연말정산 12월 31일 전 챙길 절세 꿀팁 — 연금저축·IRP 900만원",
+ "description_lines": [
+  "대상: 2026년 귀속 연말정산을 하는 근로소득자입니다.",
+  "핵심: 연금저축·IRP 900만원과 월세 최대 170만원을 공제합니다."
+ ],
+ "hashtags": [],
+ "top_pill": "생활콕 · 핵심 3분 정리",
+ "banner": "대상: 2026년 귀속 연말정산을 하는 근로소득",
+ "topic": "",
+ "comment_options": [],
+ "hook_check": null,
+ "cuts": [
+  {
+   "id": "s1_hook",
+   "role": "hook",
+   "tts_text": "대상: 2026년 귀속 연말정산을 하는 근로소득자입니다.",
+   "tts_hint": "대상: 2026년 귀속 연말정산을 하는 근로소득자입니다.",
+   "steps": [
+    {
+     "lines": [
+      "대상: 2026년 귀속 연말정"
+     ],
+     "cue": "대상: ",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "cover",
+   "highlight_rows": []
+  },
+  {
+   "id": "s2",
+   "role": "body",
+   "tts_text": "핵심: 연금저축·IRP 900만원과 월세 최대 170만원을 공제합니다.",
+   "tts_hint": "핵심: 연금저축·IRP 900만원과 월세 최대 170만원을 공제합니다.",
+   "steps": [
+    {
+     "lines": [
+      "핵심: 연금저축·IRP 900"
+     ],
+     "cue": "핵심: ",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  },
+  {
+   "id": "s3",
+   "role": "body",
+   "tts_text": "다음: 12월 31일까지 납입·결제를 마치고 2027년 2월에 제출하십시오.",
+   "tts_hint": "다음: 12월 31일까지 납입·결제를 마치고 2027년 2월에 제출하십시오.",
+   "steps": [
+    {
+     "lines": [
+      "다음: 12월 31일까지 납입"
+     ],
+     "cue": "다음: ",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  }
+ ],
+ "_meta": {
+  "provider": "autoimprover",
+  "model": "golden-template-v1",
+  "autoimprove_score": 14.5,
+  "autoimprove_turns": 6,
+  "graduated_at": "2026-12-30T20:21:19+09:00"
+ }
+}

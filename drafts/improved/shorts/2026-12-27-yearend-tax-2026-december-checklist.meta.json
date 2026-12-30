@@ -1,0 +1,16 @@
+{
+ "sector": "shorts",
+ "id": "2026-12-27-yearend-tax-2026-december-checklist",
+ "slug": "yearend-tax-2026-december-checklist",
+ "date": "2026-12-27",
+ "youtube_title": "연말정산 12월 31일 전 챙길 절세 꿀팁 — 연금저축·IRP 900만원",
+ "banner": "대상: 2026년 귀속 연말정산을 하는 근로소득",
+ "hook_score": null,
+ "baseline_score": 14.5,
+ "best_score": 14.5,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-30T20:21:19+09:00",
+ "template": "golden_templates/shorts.json",
+ "note": "자가 개선 루프가 다듬은 쇼츠 대본 — shorts/pipeline.py가 대본 생성 전에 자동 재사용"
+}
