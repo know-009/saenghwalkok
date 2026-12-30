@@ -1,0 +1,66 @@
+{
+  "status": "rejected",
+  "slug": "housing-welfare-brief-2026-12-31",
+  "section": "trend",
+  "bucket": "trend",
+  "topic_key": "housing-welfare-brief:84f3cf869c51437a",
+  "date": "2026-12-31",
+  "rejected_at": "2026-12-31T06:59:28+09:00",
+  "attempt": 10,
+  "fallback": true,
+  "title": "태릉CC부터 쪽방촌 사업까지 속도 낸다…도심 사업… — 부동산·복지 소식 6건",
+  "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check you",
+  "errors": [
+    "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-li"
+  ],
+  "error": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com",
+  "has_draft": false,
+  "draft_file": "",
+  "usage": "미발행 반려 초안 — 애드센스 승인 후 재검토·보강해 추가 발행용. content/로 옮기기 전 validate_post 재검증 필수.",
+  "plan": {
+    "slug": "housing-welfare-brief-2026-12-31",
+    "section": "trend",
+    "title": "태릉CC부터 쪽방촌 사업까지 속도 낸다…도심 사업… — 부동산·복지 소식 6건",
+    "description": "2026년 12월 31일 국토교통부·통계청·국민연금공단·건강보험공단·울산광역시 공식 소식 가운데 생활에 닿는 최신 6건을 골라 핵심 내용과 확인처를 정리했어요.",
+    "date": "2026-12-31",
+    "updated": "2026-12-31",
+    "year": 2026,
+    "source_org": "국토교통부·통계청·국민연금공단·건강보험공단·울산광역시",
+    "source_url": "https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?id=95092824&src=text&kw=000004",
+    "retrieved_at": "2026-12-31",
+    "review_date": "2027-01-07",
+    "facts": [
+      "2026-12-31 국토교통부·통계청·국민연금공단·건강보험공단·울산광역시 공식 RSS·게시판 목록에서 고른 최신 6건이다.",
+      "2026-12-30 울산광역시: 통합돌봄 현장 중심 소통 강화. 링크: https://www.ulsan.go.kr/u/rep/bbs/view.do?mId=001004003001000000&bbsId=BBS_0000000000000027&dataId=186074",
+      "2026-12-30 국토교통부: 태릉CC부터 쪽방촌 사업까지 속도 낸다…도심 사업 곳곳 본궤도. 링크: https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?id=95092824&src=text&kw=000004",
+      "2026-12-30 울산광역시: 울산의 겨울밤 수놓은 크리스마스 마켓 성료. 링크: https://www.ulsan.go.kr/u/rep/bbs/view.do?mId=001004003001000000&bbsId=BBS_0000000000000027&dataId=186072",
+      "2026-12-30 울산광역시: 울산소방본부, 소방공무원 승진 임용식 개최. 링크: https://www.ulsan.go.kr/u/rep/bbs/view.do?mId=001004003001000000&bbsId=BBS_0000000000000027&dataId=186070",
+      "2026-12-30 울산광역시: 울산 중부소방서, 전통시장 야간순찰 실시. 링크: https://www.ulsan.go.kr/u/rep/bbs/view.do?mId=001004003001000000&bbsId=BBS_0000000000000027&dataId=186076",
+      "2026-12-30 국토교통부: 새벽 4시부터 모두의카드 추가 환급, 내년부터 교통비 혜택 더 넓어진다. 링크: https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?id=95092828&src=text&kw=000004",
+      "위 내용은 2026-12-31 각 기관 공식 공개 목록의 제목·날짜·요약만 정리한 것이다. 세부 조건·금액·기한은 원문 공고를 확인해야 한다. 공식 출처: https://www.molit.go.kr/"
+    ],
+    "outline": [
+      "① 한눈에 결론: 오늘 공식 소식에서 생활에 닿는 변화를 먼저 짚습니다.",
+      "② 본문: 항목별 핵심 표(기관·날짜·제목·확인처) → 항목별 해설 → 내게 해당되는지 확인 방법",
+      "③ 주의사항: 발표 시점과 시행 시점의 차이, 세부 기준은 공고 확인",
+      "④ FAQ 4개"
+    ],
+    "faq": [
+      "오늘 눈여겨볼 소식은 무엇인가요?",
+      "내게 해당되는 제도는 어떻게 확인하나요?",
+      "신청이나 확인은 어디에서 하나요?",
+      "발표 내용과 실제 시행 기준이 다를 수 있나요?"
+    ],
+    "notes": "팩트 카드의 제목·날짜·요약만 근거로 쓰고, 없는 수치·기간·제도를 지어내지 마세요. 항목마다 날짜와 기관명을 밝히고, 각 항목의 공식 출처 링크를 본문에 넣으세요. 해요체로 쓰세요.",
+    "constraints": [
+      "팩트 카드에 없는 숫자·날짜·기관명·제도는 새로 만들지 마세요.",
+      "확정되지 않은 2027년 상수(건강보험료율·장기요양보험료율·국민연금 보험료율·기준중위소득·근로장려금·자녀장려금 등)는 숫자 없이 '확인 필요'로만 표기하세요.",
+      "AI 상투어와 번역투를 쓰지 마세요.",
+      "본문에 이미지 줄(![설명](경로))과 · 태그를 직접 쓰지 마세요 — 사진·도표는 파이프라인이 자동 삽입하며, 임의 이미지 경로는 반려됩니다.",
+      "summary 3줄(각 60자 이내)·표(|) 또는 체크리스트·FAQ 3~5개·공식 출처 https 링크 1개 이상을 빠뜨리지 마세요.",
+      "이 글은 해요체로 통일하세요. 인용·법령 표시 없이 평서형(~다.) 종결을 쓰지 마세요.",
+      "본문에 공식 출처 https 링크를 1개 이상 넣으세요.",
+      "제목은 날짜 나열형('2026년 12월 27일 … 이슈/소식 … 핵심 정보 정리')을 피하고, 검색 질의형 롱테일 키워드를 앞부분에 두어 25~42자 안팎으로 쓰세요. 과장·낚시 표현('충격', '무조건', '역대급')과 AI 상투어는 금지합니다."
+    ]
+  }
+}

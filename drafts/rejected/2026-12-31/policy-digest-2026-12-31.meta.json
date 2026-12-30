@@ -1,0 +1,65 @@
+{
+  "status": "rejected",
+  "slug": "policy-digest-2026-12-31",
+  "section": "trend",
+  "bucket": "trend",
+  "topic_key": "policy:9d2c4de9568c91cd",
+  "date": "2026-12-31",
+  "rejected_at": "2026-12-31T06:53:24+09:00",
+  "attempt": 5,
+  "fallback": true,
+  "title": "새 수술·골절 환자 도수치료 연 최대 48회… — 정책브리핑 6건",
+  "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check you",
+  "errors": [
+    "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-li"
+  ],
+  "error": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com",
+  "has_draft": false,
+  "draft_file": "",
+  "usage": "미발행 반려 초안 — 애드센스 승인 후 재검토·보강해 추가 발행용. content/로 옮기기 전 validate_post 재검증 필수.",
+  "plan": {
+    "slug": "policy-digest-2026-12-31",
+    "section": "trend",
+    "title": "새 수술·골절 환자 도수치료 연 최대 48회… — 정책브리핑 6건",
+    "description": "대한민국 정책브리핑에 올라온 정책뉴스·보도자료 중 생활에 닿는 6건을 골라 시행 시점과 확인처를 정리했어요.",
+    "date": "2026-12-31",
+    "updated": "2026-12-31",
+    "year": 2026,
+    "source_org": "대한민국 정책브리핑(korea.kr)",
+    "source_url": "https://www.korea.kr/news/policyNewsView.do?newsId=148979054",
+    "retrieved_at": "2026-12-31",
+    "review_date": "2027-01-07",
+    "facts": [
+      "대한민국 정책브리핑(korea.kr) 정책뉴스·보도자료를 2026-12-31에 확인해 고른 6건이다.",
+      "2026.12.30 보건복지부: 새 수술·골절 환자 도수치료 연 최대 48회 인정…내년 1월부터. 내년부터 새로 수술을 받거나 골절이 발생한 환자는 연 1회에 한해 도수치료 횟수를 재산정해 연간 최대 48회까지 치료를 받을 수 있다. 또한 6세 미만 사경 환자의 도수치료 인정횟수도 연간 최대 24회에서 48회로 확대한다. 보건복지부는 도수치료를 관리급여로 전환한… 링크: https://www.korea.kr/news/policyNewsView.do?newsId=148979054",
+      "2026.12.30 보건복지부: 66세 이상 의료급여 수급권자 건강검진 확대…건보 가입자와 동일. 보건복지부는 새해 1월 1일부터 66세 이상 의료급여 수급권자에 대한 건강검진 항목을 5개 늘려 건강보험 가입자와 동일한 검진 혜택을 제공한다고 30일 밝혔다. 기존 66세 이상 의료급여 수급권자는 문진 및 진찰, 골밀도검사, 폐기능검사, 인지기능장애검사, 생활습관평… 링크: https://www.korea.kr/news/policyNewsView.do?newsId=148979041",
+      "2026.12.30 과학기술정보통신부: 정부, 내년 GPU 3만 3000장 배분…산·학·연·정부 AI 사업 지원. 정부가 내년에 총 3만 3000장 규모의 첨단 그래픽 처리장치(GPU, B200 기준)를 프론티어 AI와 독자 AI 모델 개발, 정부 AI 사업, 산·학·연 등에 배분한다. 또한 중소·스타트업의 월 자부담금을 H200 장당 40만 원에서 25만 원으로, B200 장당… 링크: https://www.korea.kr/news/policyNewsView.do?newsId=148979053",
+      "2026.12.21 국토교통부: 시세 90%에 최대 8년 거주…'든든전세주택' 900가구 입주자 모집. 무주택 가구는 30일부터 서울·경기·인천·부산에서 전세보증금이 주변 시세의 90% 수준인 든든전세주택 900가구에 입주 신청을 할 수 있다. 국토교통부와 주택도시보증공사는 세대구성원 모두가 무주택이면 나이·소득·자산에 관계없이 신청할 수 있다고 30일 밝혔다. 신청은… 링크: https://www.korea.kr/news/policyNewsView.do?newsId=148979033",
+      "2026.12.30 성평등가족부: 내년 6~12세 돌봄 정부지원 비율 최대 10%p 상향…양육 부담 완화. 내년 6~12세 아동에 대한 아이돌봄 정부지원 비율이 5~10%p 높아진다. 또한, 돌봄수당은 시간당 1만 2790원에서 1만 3430원으로 전년보다 5% 높아진다. 성평등가족부는 자녀 양육에 따른 가정의 부담을 완화하고 돌봄이 필요한 가정에 더욱 안정적으로 서비스를… 링크: https://www.korea.kr/news/policyNewsView.do?newsId=148979027",
+      "2026.12.31 과학기술정보통신부: 외국 투자가를 위한 「한국 데이터센터 투자 가이드북」 발간. 외국 투자가를 위한 「한국 데이터센터 투자 가이드북」 발간 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.※ 대용량 첨부파일은 바로보기가 지원되지 않으니, 첨부파일명을 클릭하여 확인하시기 바랍니다. 링크: https://www.korea.kr/briefing/pressReleaseView.do?newsId=156796146"
+    ],
+    "outline": [
+      "① 한눈에 결론: 오늘 정책브리핑에서 생활에 닿는 변화를 먼저 짚습니다.",
+      "② 본문: 항목별 핵심 내용 표(발표 기관·제목·시행 시점·확인처) → 항목별 해설 → 확인 방법",
+      "③ 주의사항: 발표 시점과 시행 시점의 차이, 세부 기준은 공고 확인",
+      "④ FAQ 4개"
+    ],
+    "faq": [
+      "오늘 발표된 정책 중 생활에 바로 닿는 것은 무엇인가요?",
+      "시행 시점은 언제인가요?",
+      "혜택을 받으려면 어디에서 확인해야 하나요?",
+      "발표 내용과 실제 시행 기준이 다를 수 있나요?"
+    ],
+    "notes": "보도자료 제목과 요약만 근거로 쓰고, 없는 수치·정책 내용을 지어내지 마세요. 항목마다 발표 부처와 시행 시점을 함께 적고, 각 항목의 출처 링크를 본문에 넣으세요. 요약에 없으면 '공고 확인이 필요하다'고 안내하세요.",
+    "constraints": [
+      "팩트 카드에 없는 숫자·날짜·기관명·제도는 새로 만들지 마세요.",
+      "확정되지 않은 2027년 상수(건강보험료율·장기요양보험료율·국민연금 보험료율·기준중위소득·근로장려금·자녀장려금 등)는 숫자 없이 '확인 필요'로만 표기하세요.",
+      "AI 상투어와 번역투를 쓰지 마세요.",
+      "본문에 이미지 줄(![설명](경로))과 · 태그를 직접 쓰지 마세요 — 사진·도표는 파이프라인이 자동 삽입하며, 임의 이미지 경로는 반려됩니다.",
+      "summary 3줄(각 60자 이내)·표(|) 또는 체크리스트·FAQ 3~5개·공식 출처 https 링크 1개 이상을 빠뜨리지 마세요.",
+      "이 글은 해요체로 통일하세요. 인용·법령 표시 없이 평서형(~다.) 종결을 쓰지 마세요.",
+      "본문에 공식 출처 https 링크를 1개 이상 넣으세요.",
+      "제목은 날짜 나열형('2026년 12월 27일 … 이슈/소식 … 핵심 정보 정리')을 피하고, 검색 질의형 롱테일 키워드를 앞부분에 두어 25~42자 안팎으로 쓰세요. 과장·낚시 표현('충격', '무조건', '역대급')과 AI 상투어는 금지합니다."
+    ]
+  }
+}

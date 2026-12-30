@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-30T06:55:39+09:00",
+  "updated_at": "2026-12-31T06:59:28+09:00",
   "published": {
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
@@ -297,6 +297,66 @@
       "section": "trend",
       "reason": "본문 분량이 1468자로 trend 최소 기준 1800자에 332자 모자랍니다(FAQ 제외·공백 포함, 링크 URL·마크다운 기호 제외). 같은 말을 반복하거나 긴 링크를 넣지 말고, 기준 조건을 항목별로 풀어쓰기·지역별 수치 사례·확인 절차·체크리스트·주의사항 같은 새 문장으로 채우세요.",
       "at": "2026-12-28T07:34:56+09:00"
+    },
+    "issue-brief-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "trend",
+      "reason": "평균 문장 길이가 57.2자로 55자 기준을 넘습니다. 문장을 나눠 주세요.",
+      "at": "2026-12-31T06:59:28+09:00"
+    },
+    "daily-fortune-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "fortune",
+      "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"",
+      "at": "2026-12-31T06:59:28+09:00"
+    },
+    "issue-extra-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "trend",
+      "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"",
+      "at": "2026-12-31T06:59:28+09:00"
+    },
+    "dart-disclosures-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "trend",
+      "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"",
+      "at": "2026-12-31T06:59:28+09:00"
+    },
+    "policy-digest-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "trend",
+      "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"",
+      "at": "2026-12-31T06:59:28+09:00"
+    },
+    "finance-brief-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "trend",
+      "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"",
+      "at": "2026-12-31T06:59:28+09:00"
+    },
+    "mohw-briefing-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "trend",
+      "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"",
+      "at": "2026-12-31T06:59:28+09:00"
+    },
+    "work-biz-brief-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "trend",
+      "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"HTTP 429: {\\\"error\\\":{\\\"message\\\":\\\"service is busy, please retry later\\\",\\\"type\\\":\\\"rate_limit_error\\\",\\\"param\\\":null,\\\"code\\\":\\\"rate_limit_exceeded\\\"}}",
+      "at": "2026-12-31T06:59:28+09:00"
+    },
+    "consumer-brief-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "trend",
+      "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"",
+      "at": "2026-12-31T06:59:28+09:00"
+    },
+    "housing-welfare-brief-2026-12-31": {
+      "date": "2026-12-31",
+      "section": "trend",
+      "reason": "1차 초안 생성 실패: [{\"provider\": \"exaone\", \"error\": \"TimeoutError: The read operation timed out\"}, {\"provider\": \"local\", \"error\": \"LOCAL_LLM_URL missing\"}, {\"provider\": \"gemini\", \"error\": \"HTTP 429: {\\n  \\\"",
+      "at": "2026-12-31T06:59:28+09:00"
     }
   }
 }
