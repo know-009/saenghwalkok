@@ -2,9 +2,322 @@
  "date": "2026-12-31",
  "slug": "issue-extra-2026-12-31",
  "section": "trend",
- "status": "failed",
- "started_at": "2026-12-31T19:10:41+09:00",
+ "status": "uploaded",
+ "started_at": "2026-12-31T19:22:34+09:00",
  "title": "국민 연금 추가 납부와 2027 년 수령액 인상률 확인법",
  "post_url": "https://koktip.com/trend/issue-extra-2026-12-31/",
- "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 에 숫자·금액이 없음: '납부예외' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(896px): '핵심 3가지를 확인하세요!' — 더 짧게 쓰세요"
+ "script": {
+  "template": "result_first",
+  "cuts": 5,
+  "title": "국민연금 추가납부와 2027년 수령액 인상률 확인하는 방법 3가지",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "attempts": 2,
+   "errors_seen": [
+    "cards.points[1].val 이(가) 한 줄 폭(640px)을 넘어 잘림(684px): '연간 소득금액 100만 원 이하' — 더 짧게 쓰세요"
+   ]
+  },
+  "hook": {
+   "text": "국민연금 추가납부로 기간 늘리고 수령액 높이는 방법 아셨나요?",
+   "properties": {
+    "specificity": 34,
+    "address": 96,
+    "stakes": 22,
+    "curiosity": 59,
+    "brevity": 100
+   },
+   "verdict": 46,
+   "band": "WORKABLE",
+   "weakest": "stakes",
+   "formula": "질문",
+   "formula_hits": 2
+  },
+  "cards": {
+   "topic_lines": [
+    "국민연금",
+    "추가납부"
+   ],
+   "result_label": "가입 기간 늘리기",
+   "result_value": "추가납부",
+   "headline": "딱 3가지만 기억하세요!",
+   "title": "이 3가지만 알면 든든해요",
+   "chips": [
+    "추가납부",
+    "수령액",
+    "연말정산"
+   ]
+  }
+ },
+ "comment": {
+  "style": "experience",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n여러분은 국민연금 어떻게 하고 계세요? 실제 경험을 댓글로 알려 주세요!",
+  "status": "posted",
+  "comment_id": "UgyMoDC1WiAhb2UeiZR4AaABAg"
+ },
+ "video": {
+  "mp4": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-extra-2026-12-31/issue-extra-2026-12-31_shorts.mp4",
+  "duration": 26.256,
+  "bytes": 2247246,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-extra-2026-12-31/frames/verify_hook.jpg",
+   "verify_summary": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-extra-2026-12-31/frames/verify_summary.jpg",
+   "verify_outro": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-extra-2026-12-31/frames/verify_outro.jpg"
+  },
+  "av_diff": 0.0107
+ },
+ "verify": {
+  "template": "result_first",
+  "alignment": {
+   "similarity": 0.9881,
+   "similarity_min": 0.97,
+   "coverage": 0.9881,
+   "precision": 0.9881,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 2,
+   "extra_count": 0,
+   "substituted_count": 2,
+   "pass_omission_zero": false,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 168,
+   "got_chars": 168,
+   "whisper_raw": "국민연금추가납부로기간늘리고수령액높이는방법아셨나요국민연금추가납부는과거납부예외기간에보험료를채워가입기간을늘리는방식입니다2027년수령액인상률은전년도물가변동률을반영해1월중에공식발표됩니다부모님을연말정상공제에올리려면연금소득요건과나이요건을동시에충족해야합니다2027년국민연금제도개편더자세한조건은프로필생활콕에서확인하세요",
+   "min_cut_sim": 0.973,
+   "cut_sims": [
+    1.0,
+    0.973,
+    1.0,
+    0.973,
+    1.0
+   ],
+   "nums_ok": true,
+   "polarity_ok": true,
+   "locked_ok": true,
+   "locked_missing": [],
+   "sec_per_char": 0.1914,
+   "dur_ok": true,
+   "tag_leak": false,
+   "warnings": [],
+   "fail_reasons": [],
+   "expected_numbers": [
+    "2027",
+    "1",
+    "2027"
+   ],
+   "got_numbers": [
+    "2027",
+    "1",
+    "2027"
+   ],
+   "expected_polarity": [],
+   "got_polarity": [],
+   "cuts_found": 3,
+   "cuts_total": 5
+  },
+  "spans": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 4.16,
+    "whisper_start": 0.0,
+    "whisper_end": 4.2,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 1,
+    "start": 5.32,
+    "end": 11.3,
+    "whisper_start": 5.26,
+    "whisper_end": 11.48,
+    "matched_ratio": 0.973
+   },
+   {
+    "index": 2,
+    "start": 12.65,
+    "end": 18.16,
+    "whisper_start": 12.6,
+    "whisper_end": 18.1,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 19.4,
+    "end": 24.96,
+    "whisper_start": 19.34,
+    "whisper_end": 24.96,
+    "matched_ratio": 0.973
+   },
+   {
+    "index": 4,
+    "start": 26.33,
+    "end": 31.84,
+    "whisper_start": 26.34,
+    "whisper_end": 31.84,
+    "matched_ratio": 1.0
+   }
+  ],
+  "spans_whisper": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 4.2,
+    "w0": 0,
+    "w1": 8,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 1,
+    "start": 5.26,
+    "end": 11.48,
+    "w0": 9,
+    "w1": 21,
+    "matched_ratio": 0.973
+   },
+   {
+    "index": 2,
+    "start": 12.6,
+    "end": 18.1,
+    "w0": 22,
+    "w1": 31,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 19.34,
+    "end": 24.96,
+    "w0": 32,
+    "w1": 42,
+    "matched_ratio": 0.973
+   },
+   {
+    "index": 4,
+    "start": 26.34,
+    "end": 31.84,
+    "w0": 43,
+    "w1": 52,
+    "matched_ratio": 1.0
+   }
+  ],
+  "timeline": {
+   "fps": 30,
+   "lead": 0.3,
+   "tail": 1.6,
+   "total": 26.256,
+   "speed": 1.32,
+   "duration_1.0x": 32.15,
+   "duration_1.32x": 24.356,
+   "turns": [
+    {
+     "index": 0,
+     "speech_start": 0.3,
+     "speech_end": 3.452,
+     "appear": 0.2
+    },
+    {
+     "index": 1,
+     "speech_start": 4.33,
+     "speech_end": 8.861,
+     "appear": 4.23
+    },
+    {
+     "index": 2,
+     "speech_start": 9.883,
+     "speech_end": 14.058,
+     "appear": 9.783
+    },
+    {
+     "index": 3,
+     "speech_start": 14.997,
+     "speech_end": 19.209,
+     "appear": 14.897
+    },
+    {
+     "index": 4,
+     "speech_start": 20.247,
+     "speech_end": 24.421,
+     "appear": 20.147
+    }
+   ],
+   "scene_switch": 3.802,
+   "cards_active": [
+    [
+     4.23,
+     9.011
+    ],
+    [
+     9.783,
+     14.208
+    ],
+    [
+     14.897,
+     19.359
+    ]
+   ],
+   "outro_appear": 20.147,
+   "sfx": {
+    "pop": 0.046,
+    "ding": 0.052,
+    "chime": 0.05
+   },
+   "nframes": 788
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3-turbo"
+  },
+  "final": {
+   "ok": true,
+   "similarity": 0.9881,
+   "coverage": 0.9881,
+   "min_cut_sim": 0.973,
+   "fail_reasons": [],
+   "whisper_model": "whisper-large-v3-turbo",
+   "onset_deltas": [
+    -0.06,
+    -0.09,
+    -0.02,
+    -0.08,
+    -0.07
+   ],
+   "onset_within": true
+  },
+  "warnings": [],
+  "whisper_compare": {
+   "models": [
+    "whisper-large-v3-turbo"
+   ],
+   "selected": "whisper-large-v3-turbo",
+   "warn": false,
+   "sim_delta": 0.0,
+   "core_token_mismatch": false,
+   "reasons": []
+  },
+  "hints": [
+   "국민연금 추가납부로 기간 늘리고 수령액 높이는 방법 아셨나요?",
+   "국민연금 추가납부는 과거 납부 예외 기간의 보험료를 채워 가입 기간을 늘리는 방식입니다.",
+   "2027년 수령액 인상률은 전년도 물가변동률을 반영해 1월 중에 공식 발표됩니다.",
+   "부모님을 연말정산 공제에 올리려면 연금소득 요건과 나이 요건을 동시에 충족해야 합니다.",
+   "2027년 국민연금 제도 개편! 더 자세한 조건은 프로필 생활콕에서 확인하세요."
+  ]
+ },
+ "youtube": {
+  "title": "국민연금 추가납부와 2027년 수령액 인상률 확인하는 방법 3가지 #Shorts",
+  "tags": [
+   "국민연금",
+   "추가납부",
+   "연말정산공제",
+   "기초연금",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "ATBAg1YtuwQ",
+ "video_url": "https://youtube.com/shorts/ATBAg1YtuwQ",
+ "upload_status": "processed"
 }

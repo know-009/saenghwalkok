@@ -56,11 +56,6 @@
    "at": "2026-12-31T19:10:41+09:00",
    "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(448px): '비상1단계' — 더 짧게 쓰세요; cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(829px) — 둘 다 더 짧게 쓰세요; cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(1148px): '안전을 위해 3가지만 체크하세요!' — 더 짧게 쓰세요; cards.title 이(가) 한 줄 폭(850px)을 넘어 잘림(1070px): '이 3가지만 확인하면 안전해요' — 더 짧게 쓰세요",
    "reason": "script_failed"
-  },
-  "2026-12-31:issue-extra-2026-12-31": {
-   "at": "2026-12-31T19:11:15+09:00",
-   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 에 숫자·금액이 없음: '납부예외' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(896px): '핵심 3가지를 확인하세요!' — 더 짧게 쓰세요",
-   "reason": "script_failed"
   }
  },
  "tts_calls": {
@@ -77,6 +72,9 @@
   },
   "2026-12-30": {
    "gemini-3.8-flash-tts": 8
+  },
+  "2026-12-31": {
+   "gemini-3.8-flash-tts": 1
   }
  },
  "tts_exhausted": {
@@ -327,6 +325,26 @@
    "uploaded_at": "2026-12-30T20:18:51+09:00",
    "url": "https://youtube.com/shorts/1LuG-0bzo6U",
    "video_id": "1LuG-0bzo6U",
+   "whisper_model": "whisper-large-v3-turbo"
+  },
+  "2026-12-31:issue-extra-2026-12-31": {
+   "bytes": 2247246,
+   "comment_id": "UgyMoDC1WiAhb2UeiZR4AaABAg",
+   "comment_status": "posted",
+   "comment_style": "experience",
+   "comment_text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n여러분은 국민연금 어떻게 하고 계세요? 실제 경험을 댓글로 알려 주세요!",
+   "date": "2026-12-31",
+   "duration": "PT27S",
+   "post_url": "https://koktip.com/trend/issue-extra-2026-12-31/",
+   "privacy": "public",
+   "slug": "issue-extra-2026-12-31",
+   "template": "result_first",
+   "title": "국민연금 추가납부와 2027년 수령액 인상률 확인하는 방법 3가지 #Shorts",
+   "tts_model": "gemini-3.8-flash-tts",
+   "upload_status": "processed",
+   "uploaded_at": "2026-12-31T19:24:15+09:00",
+   "url": "https://youtube.com/shorts/ATBAg1YtuwQ",
+   "video_id": "ATBAg1YtuwQ",
    "whisper_model": "whisper-large-v3-turbo"
   }
  },
