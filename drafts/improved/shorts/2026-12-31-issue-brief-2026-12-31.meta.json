@@ -1,0 +1,16 @@
+{
+ "sector": "shorts",
+ "id": "2026-12-31-issue-brief-2026-12-31",
+ "slug": "issue-brief-2026-12-31",
+ "date": "2026-12-31",
+ "youtube_title": "새해 첫날 한파 예보에 따른 지역 행사 취소와 폭설 대비 요령",
+ "banner": "새해 첫날 전국이 영하권에 들고 한파와 폭설이",
+ "hook_score": null,
+ "baseline_score": 38.0,
+ "best_score": 38.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-31T22:04:19+09:00",
+ "template": "golden_templates/shorts.json",
+ "note": "자가 개선 루프가 다듬은 쇼츠 대본 — shorts/pipeline.py가 대본 생성 전에 자동 재사용"
+}

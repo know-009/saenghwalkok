@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-31T18:44:45+09:00",
+ "updated_at": "2026-12-31T22:04:19+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
@@ -16,11 +16,11 @@
   "shorts": {
    "template": "golden_templates/shorts.json",
    "markdown": "golden_templates/shorts.md",
-   "version": 9,
-   "graduated_at": "2026-12-30T22:40:59+09:00",
-   "source_item": "2026-12-28-yearend-tax-dependents-2026",
-   "baseline_score": 27.0,
-   "best_score": 65.0,
+   "version": 10,
+   "graduated_at": "2026-12-31T22:04:19+09:00",
+   "source_item": "2026-12-31-issue-brief-2026-12-31",
+   "baseline_score": 38.0,
+   "best_score": 38.0,
    "turns": 6,
    "target_met": false
   },
