@@ -46,6 +46,21 @@
    "at": "2026-12-29T19:11:26+09:00",
    "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): youtube_title 과 banner 가 같은 말을 반복함('1월', '중순', '간소화', '개통') — 공유 단어 3개 이상 또는 숫자 2개 이상 반복이면 반려됩니다. 제목은 검색·정보 요약, 노란 배너는 감정·이득·기한 훅으로 서로 다른 말로 보완하세요",
    "reason": "script_failed"
+  },
+  "2026-12-31:daily-fortune-2026-12-31": {
+   "at": "2026-12-31T19:11:25+09:00",
+   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 너무 김(6자 > 5자, 공백 제외): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(468px): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 에 숫자·금액이 없음: '양·개·돼지' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(808px) — 둘 다 더 짧게 쓰세요",
+   "reason": "script_failed"
+  },
+  "2026-12-31:issue-brief-2026-12-31": {
+   "at": "2026-12-31T19:10:41+09:00",
+   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(448px): '비상1단계' — 더 짧게 쓰세요; cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(829px) — 둘 다 더 짧게 쓰세요; cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(1148px): '안전을 위해 3가지만 체크하세요!' — 더 짧게 쓰세요; cards.title 이(가) 한 줄 폭(850px)을 넘어 잘림(1070px): '이 3가지만 확인하면 안전해요' — 더 짧게 쓰세요",
+   "reason": "script_failed"
+  },
+  "2026-12-31:issue-extra-2026-12-31": {
+   "at": "2026-12-31T19:11:15+09:00",
+   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 에 숫자·금액이 없음: '납부예외' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(896px): '핵심 3가지를 확인하세요!' — 더 짧게 쓰세요",
+   "reason": "script_failed"
   }
  },
  "tts_calls": {

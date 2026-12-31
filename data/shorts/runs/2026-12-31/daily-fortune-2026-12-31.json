@@ -1,0 +1,10 @@
+{
+ "date": "2026-12-31",
+ "slug": "daily-fortune-2026-12-31",
+ "section": "fortune",
+ "status": "failed",
+ "started_at": "2026-12-31T19:11:15+09:00",
+ "title": "2026년 12월 31일 일진 己卯일 띠별 운세와 기운 풀이",
+ "post_url": "https://koktip.com/fortune/daily-fortune-2026-12-31/",
+ "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 너무 김(6자 > 5자, 공백 제외): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(468px): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 에 숫자·금액이 없음: '양·개·돼지' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(808px) — 둘 다 더 짧게 쓰세요"
+}

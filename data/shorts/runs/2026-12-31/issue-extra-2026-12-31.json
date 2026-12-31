@@ -1,0 +1,10 @@
+{
+ "date": "2026-12-31",
+ "slug": "issue-extra-2026-12-31",
+ "section": "trend",
+ "status": "failed",
+ "started_at": "2026-12-31T19:10:41+09:00",
+ "title": "국민 연금 추가 납부와 2027 년 수령액 인상률 확인법",
+ "post_url": "https://koktip.com/trend/issue-extra-2026-12-31/",
+ "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 에 숫자·금액이 없음: '납부예외' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(896px): '핵심 3가지를 확인하세요!' — 더 짧게 쓰세요"
+}

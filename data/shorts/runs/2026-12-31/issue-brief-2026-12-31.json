@@ -1,0 +1,10 @@
+{
+ "date": "2026-12-31",
+ "slug": "issue-brief-2026-12-31",
+ "section": "trend",
+ "status": "failed",
+ "started_at": "2026-12-31T19:02:15+09:00",
+ "title": "새해 첫날 한파 예보에 따른 지역 행사 취소와 폭설 대비 요령",
+ "post_url": "https://koktip.com/trend/issue-brief-2026-12-31/",
+ "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(448px): '비상1단계' — 더 짧게 쓰세요; cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(829px) — 둘 다 더 짧게 쓰세요; cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(1148px): '안전을 위해 3가지만 체크하세요!' — 더 짧게 쓰세요; cards.title 이(가) 한 줄 폭(850px)을 넘어 잘림(1070px): '이 3가지만 확인하면 안전해요' — 더 짧게 쓰세요"
+}

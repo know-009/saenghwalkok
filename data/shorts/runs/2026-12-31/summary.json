@@ -1,0 +1,47 @@
+{
+ "date": "2026-12-31",
+ "dates": [
+  "2026-12-31"
+ ],
+ "started_at": "2026-12-31T19:02:15+09:00",
+ "count_requested": 3,
+ "selected": [
+  "issue-brief-2026-12-31",
+  "issue-extra-2026-12-31",
+  "daily-fortune-2026-12-31"
+ ],
+ "results": [
+  {
+   "date": "2026-12-31",
+   "slug": "issue-brief-2026-12-31",
+   "section": "trend",
+   "status": "failed",
+   "started_at": "2026-12-31T19:02:15+09:00",
+   "title": "새해 첫날 한파 예보에 따른 지역 행사 취소와 폭설 대비 요령",
+   "post_url": "https://koktip.com/trend/issue-brief-2026-12-31/",
+   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(448px): '비상1단계' — 더 짧게 쓰세요; cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(829px) — 둘 다 더 짧게 쓰세요; cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(1148px): '안전을 위해 3가지만 체크하세요!' — 더 짧게 쓰세요; cards.title 이(가) 한 줄 폭(850px)을 넘어 잘림(1070px): '이 3가지만 확인하면 안전해요' — 더 짧게 쓰세요"
+  },
+  {
+   "date": "2026-12-31",
+   "slug": "issue-extra-2026-12-31",
+   "section": "trend",
+   "status": "failed",
+   "started_at": "2026-12-31T19:10:41+09:00",
+   "title": "국민 연금 추가 납부와 2027 년 수령액 인상률 확인법",
+   "post_url": "https://koktip.com/trend/issue-extra-2026-12-31/",
+   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 에 숫자·금액이 없음: '납부예외' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(896px): '핵심 3가지를 확인하세요!' — 더 짧게 쓰세요"
+  },
+  {
+   "date": "2026-12-31",
+   "slug": "daily-fortune-2026-12-31",
+   "section": "fortune",
+   "status": "failed",
+   "started_at": "2026-12-31T19:11:15+09:00",
+   "title": "2026년 12월 31일 일진 己卯일 띠별 운세와 기운 풀이",
+   "post_url": "https://koktip.com/fortune/daily-fortune-2026-12-31/",
+   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 너무 김(6자 > 5자, 공백 제외): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(468px): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 에 숫자·금액이 없음: '양·개·돼지' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(808px) — 둘 다 더 짧게 쓰세요"
+  }
+ ],
+ "status": "failed",
+ "finished_at": "2026-12-31T19:11:25+09:00"
+}
