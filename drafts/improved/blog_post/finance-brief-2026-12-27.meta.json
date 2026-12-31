@@ -1,0 +1,13 @@
+{
+ "sector": "blog_post",
+ "id": "finance-brief-2026-12-27",
+ "source_path": "drafts/rejected/2026-12-27/finance-brief-2026-12-27.md",
+ "title": "2026년 12월 27일 금융·세금 소식 — 금융위人상 시상과 재난 피해 세정 지원",
+ "baseline_score": 68.0,
+ "best_score": 68.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-31T18:14:14+09:00",
+ "template": "golden_templates/blog_post.json",
+ "note": "자가 개선 루프가 다듬은 추가·대기 초안 — 발행 전 validate_post 재검증 필요"
+}
