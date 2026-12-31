@@ -1,15 +1,15 @@
 {
  "version": 1,
- "updated_at": "2026-12-31T18:14:14+09:00",
+ "updated_at": "2026-12-31T18:44:45+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
    "markdown": "golden_templates/blog_post.md",
-   "version": 10,
-   "graduated_at": "2026-12-31T18:14:14+09:00",
-   "source_item": "finance-brief-2026-12-27",
-   "baseline_score": 68.0,
-   "best_score": 68.0,
+   "version": 11,
+   "graduated_at": "2026-12-31T18:44:45+09:00",
+   "source_item": "issue-brief-2026-12-31",
+   "baseline_score": 60.0,
+   "best_score": 60.0,
    "turns": 6,
    "target_met": false
   },

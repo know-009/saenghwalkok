@@ -1,0 +1,13 @@
+{
+ "sector": "blog_post",
+ "id": "issue-brief-2026-12-31",
+ "source_path": "drafts/rejected/2026-12-31/issue-brief-2026-12-31.md",
+ "title": "모두의카드 추가 환급 시간과 새벽 4시 혜택 및 신청 방법",
+ "baseline_score": 60.0,
+ "best_score": 60.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-31T18:44:45+09:00",
+ "template": "golden_templates/blog_post.json",
+ "note": "자가 개선 루프가 다듬은 추가·대기 초안 — 발행 전 validate_post 재검증 필요"
+}
