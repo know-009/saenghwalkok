@@ -51,11 +51,6 @@
    "at": "2026-12-31T19:11:25+09:00",
    "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 너무 김(6자 > 5자, 공백 제외): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(468px): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 에 숫자·금액이 없음: '양·개·돼지' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(808px) — 둘 다 더 짧게 쓰세요",
    "reason": "script_failed"
-  },
-  "2026-12-31:issue-brief-2026-12-31": {
-   "at": "2026-12-31T19:10:41+09:00",
-   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(448px): '비상1단계' — 더 짧게 쓰세요; cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(829px) — 둘 다 더 짧게 쓰세요; cards.headline 이(가) 한 줄 폭(840px)을 넘어 잘림(1148px): '안전을 위해 3가지만 체크하세요!' — 더 짧게 쓰세요; cards.title 이(가) 한 줄 폭(850px)을 넘어 잘림(1070px): '이 3가지만 확인하면 안전해요' — 더 짧게 쓰세요",
-   "reason": "script_failed"
   }
  },
  "tts_calls": {
@@ -74,7 +69,7 @@
    "gemini-3.8-flash-tts": 8
   },
   "2026-12-31": {
-   "gemini-3.8-flash-tts": 1
+   "gemini-3.8-flash-tts": 2
   }
  },
  "tts_exhausted": {
@@ -325,6 +320,26 @@
    "uploaded_at": "2026-12-30T20:18:51+09:00",
    "url": "https://youtube.com/shorts/1LuG-0bzo6U",
    "video_id": "1LuG-0bzo6U",
+   "whisper_model": "whisper-large-v3-turbo"
+  },
+  "2026-12-31:issue-brief-2026-12-31": {
+   "bytes": 1971523,
+   "comment_id": "Ugzd2lFsBmdEWFOCDsF4AaABAg",
+   "comment_status": "posted",
+   "comment_style": "experience",
+   "comment_text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n혹시 새해 한파 폭설, 직접 경험해 보셨나요? 꿀팁이나 주의할 점을 댓글로 나눠 주세요!",
+   "date": "2026-12-31",
+   "duration": "PT24S",
+   "post_url": "https://koktip.com/trend/issue-brief-2026-12-31/",
+   "privacy": "public",
+   "slug": "issue-brief-2026-12-31",
+   "template": "result_first",
+   "title": "새해 첫날 강력한 한파 폭설! 경기도 비상 1단계 발령과 행사 취소 소식 #Shorts",
+   "tts_model": "gemini-3.8-flash-tts",
+   "upload_status": "processed",
+   "uploaded_at": "2026-12-31T22:26:39+09:00",
+   "url": "https://youtube.com/shorts/S-5yJoQKpF0",
+   "video_id": "S-5yJoQKpF0",
    "whisper_model": "whisper-large-v3-turbo"
   },
   "2026-12-31:issue-extra-2026-12-31": {

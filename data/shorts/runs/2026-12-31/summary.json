@@ -3,42 +3,40 @@
  "dates": [
   "2026-12-31"
  ],
- "started_at": "2026-12-31T19:22:34+09:00",
+ "started_at": "2026-12-31T22:25:14+09:00",
  "count_requested": 1,
  "selected": [
-  "issue-extra-2026-12-31"
+  "issue-brief-2026-12-31"
  ],
  "results": [
   {
    "date": "2026-12-31",
-   "slug": "issue-extra-2026-12-31",
+   "slug": "issue-brief-2026-12-31",
    "section": "trend",
    "status": "uploaded",
-   "started_at": "2026-12-31T19:22:34+09:00",
-   "title": "국민 연금 추가 납부와 2027 년 수령액 인상률 확인법",
-   "post_url": "https://koktip.com/trend/issue-extra-2026-12-31/",
+   "started_at": "2026-12-31T22:25:14+09:00",
+   "title": "새해 첫날 한파 예보에 따른 지역 행사 취소와 폭설 대비 요령",
+   "post_url": "https://koktip.com/trend/issue-brief-2026-12-31/",
    "script": {
     "template": "result_first",
     "cuts": 5,
-    "title": "국민연금 추가납부와 2027년 수령액 인상률 확인하는 방법 3가지",
+    "title": "새해 첫날 강력한 한파 폭설! 경기도 비상 1단계 발령과 행사 취소 소식",
     "llm": {
      "provider": "gemini",
      "model": "gemini-3.5-flash-lite",
-     "attempts": 2,
-     "errors_seen": [
-      "cards.points[1].val 이(가) 한 줄 폭(640px)을 넘어 잘림(684px): '연간 소득금액 100만 원 이하' — 더 짧게 쓰세요"
-     ]
+     "attempts": 1,
+     "errors_seen": []
     },
     "hook": {
-     "text": "국민연금 추가납부로 기간 늘리고 수령액 높이는 방법 아셨나요?",
+     "text": "새해 첫날 강력한 한파와 폭설, 경기도 비상 1단계 발령된 거 아셨나요?",
      "properties": {
-      "specificity": 34,
+      "specificity": 56,
       "address": 96,
-      "stakes": 22,
-      "curiosity": 59,
-      "brevity": 100
+      "stakes": 36,
+      "curiosity": 42,
+      "brevity": 88
      },
-     "verdict": 46,
+     "verdict": 53,
      "band": "WORKABLE",
      "weakest": "stakes",
      "formula": "질문",
@@ -46,129 +44,121 @@
     },
     "cards": {
      "topic_lines": [
-      "국민연금",
-      "추가납부"
+      "새해 첫날",
+      "한파 폭설"
      ],
-     "result_label": "가입 기간 늘리기",
-     "result_value": "추가납부",
-     "headline": "딱 3가지만 기억하세요!",
-     "title": "이 3가지만 알면 든든해요",
+     "result_label": "경기도 비상 단계",
+     "result_value": "비상 1단계",
+     "headline": "외출 전 반드시 확인하세요!",
+     "title": "이 3가지만 꼭 확인하세요",
      "chips": [
-      "추가납부",
-      "수령액",
-      "연말정산"
+      "날씨",
+      "행사",
+      "대비"
      ]
     }
    },
    "comment": {
     "style": "experience",
-    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n여러분은 국민연금 어떻게 하고 계세요? 실제 경험을 댓글로 알려 주세요!",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n혹시 새해 한파 폭설, 직접 경험해 보셨나요? 꿀팁이나 주의할 점을 댓글로 나눠 주세요!",
     "status": "posted",
-    "comment_id": "UgyMoDC1WiAhb2UeiZR4AaABAg"
+    "comment_id": "Ugzd2lFsBmdEWFOCDsF4AaABAg"
    },
    "video": {
-    "mp4": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-extra-2026-12-31/issue-extra-2026-12-31_shorts.mp4",
-    "duration": 26.256,
-    "bytes": 2247246,
+    "mp4": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-brief-2026-12-31/issue-brief-2026-12-31_shorts.mp4",
+    "duration": 23.536,
+    "bytes": 1971523,
     "width": 1080,
     "height": 1920,
     "frames": {
-     "verify_hook": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-extra-2026-12-31/frames/verify_hook.jpg",
-     "verify_summary": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-extra-2026-12-31/frames/verify_summary.jpg",
-     "verify_outro": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-extra-2026-12-31/frames/verify_outro.jpg"
+     "verify_hook": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-brief-2026-12-31/frames/verify_hook.jpg",
+     "verify_summary": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-brief-2026-12-31/frames/verify_summary.jpg",
+     "verify_outro": "/workspace/work/saenghwalkok/shorts_work/2026-12-31/issue-brief-2026-12-31/frames/verify_outro.jpg"
     },
-    "av_diff": 0.0107
+    "av_diff": 0.0027
    },
    "verify": {
     "template": "result_first",
     "alignment": {
-     "similarity": 0.9881,
+     "similarity": 1.0,
      "similarity_min": 0.97,
-     "coverage": 0.9881,
-     "precision": 0.9881,
+     "coverage": 1.0,
+     "precision": 1.0,
      "omitted_count": 0,
      "omitted_chars": 0,
      "omitted_rate": 0.0,
-     "substituted_expected_chars": 2,
+     "substituted_expected_chars": 0,
      "extra_count": 0,
-     "substituted_count": 2,
-     "pass_omission_zero": false,
+     "substituted_count": 0,
+     "pass_omission_zero": true,
      "pass_similarity": true,
      "pass": true,
-     "expected_chars": 168,
-     "got_chars": 168,
-     "whisper_raw": "국민연금추가납부로기간늘리고수령액높이는방법아셨나요국민연금추가납부는과거납부예외기간에보험료를채워가입기간을늘리는방식입니다2027년수령액인상률은전년도물가변동률을반영해1월중에공식발표됩니다부모님을연말정상공제에올리려면연금소득요건과나이요건을동시에충족해야합니다2027년국민연금제도개편더자세한조건은프로필생활콕에서확인하세요",
-     "min_cut_sim": 0.973,
+     "expected_chars": 151,
+     "got_chars": 151,
+     "whisper_raw": "새해첫날강력한한파와폭설경기도비상일단계발령된거아셨나요새해첫날전국적으로기온이영하권으로떨어지며강력한한파가찾아옵니다서울강서구는안전을위해개화산해맞이행사를전격취소했습니다외출전에기상청특보와지자체안내문자를반드시확인하세요새해첫날한파와폭설대비철저히하세요더자세한정보는프로필생활콕에서확인하세요",
+     "min_cut_sim": 1.0,
      "cut_sims": [
       1.0,
-      0.973,
       1.0,
-      0.973,
+      1.0,
+      1.0,
       1.0
      ],
      "nums_ok": true,
      "polarity_ok": true,
      "locked_ok": true,
      "locked_missing": [],
-     "sec_per_char": 0.1914,
+     "sec_per_char": 0.1891,
      "dur_ok": true,
      "tag_leak": false,
      "warnings": [],
      "fail_reasons": [],
-     "expected_numbers": [
-      "2027",
-      "1",
-      "2027"
-     ],
-     "got_numbers": [
-      "2027",
-      "1",
-      "2027"
-     ],
+     "expected_numbers": [],
+     "got_numbers": [],
      "expected_polarity": [],
      "got_polarity": [],
-     "cuts_found": 3,
+     "cuts_found": 5,
      "cuts_total": 5
     },
     "spans": [
      {
       "index": 0,
       "start": 0.0,
-      "end": 4.16,
+      "end": 5.67,
       "whisper_start": 0.0,
-      "whisper_end": 4.2,
+      "whisper_end": 5.68,
       "matched_ratio": 1.0
      },
      {
       "index": 1,
-      "start": 5.32,
-      "end": 11.3,
-      "whisper_start": 5.26,
-      "whisper_end": 11.48,
-      "matched_ratio": 0.973
+      "start": 6.31,
+      "end": 11.66,
+      "whisper_start": 6.28,
+      "whisper_end": 11.74,
+      "matched_ratio": 1.0
      },
      {
       "index": 2,
-      "start": 12.65,
-      "end": 18.16,
-      "whisper_start": 12.6,
-      "whisper_end": 18.1,
+      "start": 12.13,
+      "end": 16.8,
+      "whisper_start": 12.1,
+      "whisper_end": 16.62,
       "matched_ratio": 1.0
      },
      {
       "index": 3,
-      "start": 19.4,
-      "end": 24.96,
-      "whisper_start": 19.34,
-      "whisper_end": 24.96,
-      "matched_ratio": 0.973
+      "start": 17.21,
+      "end": 21.48,
+      "whisper_start": 17.16,
+      "whisper_end": 21.44,
+      "matched_ratio": 1.0
      },
      {
       "index": 4,
-      "start": 26.33,
-      "end": 31.84,
-      "whisper_start": 26.34,
-      "whisper_end": 31.84,
+      "start": 21.9,
+      "end": 28.56,
+      "whisper_start": 21.86,
+      "whisper_end": 29.04,
       "matched_ratio": 1.0
      }
     ],
@@ -176,41 +166,41 @@
      {
       "index": 0,
       "start": 0.0,
-      "end": 4.2,
+      "end": 5.68,
       "w0": 0,
-      "w1": 8,
+      "w1": 10,
       "matched_ratio": 1.0
      },
      {
       "index": 1,
-      "start": 5.26,
-      "end": 11.48,
-      "w0": 9,
-      "w1": 21,
-      "matched_ratio": 0.973
+      "start": 6.28,
+      "end": 11.74,
+      "w0": 11,
+      "w1": 19,
+      "matched_ratio": 1.0
      },
      {
       "index": 2,
-      "start": 12.6,
-      "end": 18.1,
-      "w0": 22,
-      "w1": 31,
+      "start": 12.1,
+      "end": 16.62,
+      "w0": 20,
+      "w1": 28,
       "matched_ratio": 1.0
      },
      {
       "index": 3,
-      "start": 19.34,
-      "end": 24.96,
-      "w0": 32,
-      "w1": 42,
-      "matched_ratio": 0.973
+      "start": 17.16,
+      "end": 21.44,
+      "w0": 29,
+      "w1": 37,
+      "matched_ratio": 1.0
      },
      {
       "index": 4,
-      "start": 26.34,
-      "end": 31.84,
-      "w0": 43,
-      "w1": 52,
+      "start": 21.86,
+      "end": 29.04,
+      "w0": 38,
+      "w1": 50,
       "matched_ratio": 1.0
      }
     ],
@@ -218,64 +208,64 @@
      "fps": 30,
      "lead": 0.3,
      "tail": 1.6,
-     "total": 26.256,
+     "total": 23.536,
      "speed": 1.32,
-     "duration_1.0x": 32.15,
-     "duration_1.32x": 24.356,
+     "duration_1.0x": 28.56,
+     "duration_1.32x": 21.636,
      "turns": [
       {
        "index": 0,
        "speech_start": 0.3,
-       "speech_end": 3.452,
+       "speech_end": 4.595,
        "appear": 0.2
       },
       {
        "index": 1,
-       "speech_start": 4.33,
-       "speech_end": 8.861,
-       "appear": 4.23
+       "speech_start": 5.08,
+       "speech_end": 9.133,
+       "appear": 4.98
       },
       {
        "index": 2,
-       "speech_start": 9.883,
-       "speech_end": 14.058,
-       "appear": 9.783
+       "speech_start": 9.489,
+       "speech_end": 13.027,
+       "appear": 9.389
       },
       {
        "index": 3,
-       "speech_start": 14.997,
-       "speech_end": 19.209,
-       "appear": 14.897
+       "speech_start": 13.338,
+       "speech_end": 16.573,
+       "appear": 13.238
       },
       {
        "index": 4,
-       "speech_start": 20.247,
-       "speech_end": 24.421,
-       "appear": 20.147
+       "speech_start": 16.891,
+       "speech_end": 21.936,
+       "appear": 16.791
       }
      ],
-     "scene_switch": 3.802,
+     "scene_switch": 4.945,
      "cards_active": [
       [
-       4.23,
-       9.011
+       5.145,
+       9.283
       ],
       [
-       9.783,
-       14.208
+       9.389,
+       13.177
       ],
       [
-       14.897,
-       19.359
+       13.238,
+       16.723
       ]
      ],
-     "outro_appear": 20.147,
+     "outro_appear": 16.791,
      "sfx": {
       "pop": 0.046,
       "ding": 0.052,
       "chime": 0.05
      },
-     "nframes": 788
+     "nframes": 706
     },
     "audio_models": {
      "tts": "gemini-3.8-flash-tts",
@@ -283,17 +273,17 @@
     },
     "final": {
      "ok": true,
-     "similarity": 0.9881,
-     "coverage": 0.9881,
-     "min_cut_sim": 0.973,
+     "similarity": 1.0,
+     "coverage": 1.0,
+     "min_cut_sim": 1.0,
      "fail_reasons": [],
      "whisper_model": "whisper-large-v3-turbo",
      "onset_deltas": [
-      -0.06,
-      -0.09,
       -0.02,
+      -0.04,
+      -0.05,
       -0.08,
-      -0.07
+      -0.05
      ],
      "onset_within": true
     },
@@ -309,30 +299,31 @@
      "reasons": []
     },
     "hints": [
-     "국민연금 추가납부로 기간 늘리고 수령액 높이는 방법 아셨나요?",
-     "국민연금 추가납부는 과거 납부 예외 기간의 보험료를 채워 가입 기간을 늘리는 방식입니다.",
-     "2027년 수령액 인상률은 전년도 물가변동률을 반영해 1월 중에 공식 발표됩니다.",
-     "부모님을 연말정산 공제에 올리려면 연금소득 요건과 나이 요건을 동시에 충족해야 합니다.",
-     "2027년 국민연금 제도 개편! 더 자세한 조건은 프로필 생활콕에서 확인하세요."
+     "새해 첫날 강력한 한파와 폭설, 경기도 비상 1단계 발령된 거 아셨나요?",
+     "새해 첫날 전국적으로 기온이 영하권으로 떨어지며 강력한 한파가 찾아옵니다.",
+     "서울 강서구는 안전을 위해 개화산 해맞이 행사를 전격 취소했습니다.",
+     "외출 전에 기상청 특보와 지자체 안내 문자를 반드시 확인하세요.",
+     "새해 첫날 한파와 폭설 대비 철저히 하세요! 더 자세한 정보는 프로필 생활콕에서 확인하세요."
     ]
    },
    "youtube": {
-    "title": "국민연금 추가납부와 2027년 수령액 인상률 확인하는 방법 3가지 #Shorts",
+    "title": "새해 첫날 강력한 한파 폭설! 경기도 비상 1단계 발령과 행사 취소 소식 #Shorts",
     "tags": [
-     "국민연금",
-     "추가납부",
-     "연말정산공제",
-     "기초연금",
+     "새해 한파 폭설",
+     "한파특보",
+     "대설대비",
+     "새해날씨",
+     "경기도비상1단계",
      "생활콕",
      "생콕",
      "Shorts"
     ]
    },
-   "video_id": "ATBAg1YtuwQ",
-   "video_url": "https://youtube.com/shorts/ATBAg1YtuwQ",
+   "video_id": "S-5yJoQKpF0",
+   "video_url": "https://youtube.com/shorts/S-5yJoQKpF0",
    "upload_status": "processed"
   }
  ],
  "status": "ok",
- "finished_at": "2026-12-31T19:24:15+09:00"
+ "finished_at": "2026-12-31T22:26:39+09:00"
 }
