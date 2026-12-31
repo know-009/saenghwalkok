@@ -1,0 +1,127 @@
+{
+ "date": "2027-01-01",
+ "slug": "daily-fortune-2027-01-01",
+ "section": "fortune",
+ "status": "failed",
+ "started_at": "2027-01-01T06:50:02+09:00",
+ "title": "2027년 1월 1일 오늘의 일진·띠별 운세와 庚辰일 기운 분석",
+ "post_url": "https://koktip.com/fortune/daily-fortune-2027-01-01/",
+ "script": {
+  "template": "result_first",
+  "cuts": 5,
+  "title": "2027년 1월 1일 띠별 운세! 쥐띠 원숭이띠 닭띠 행운 확인",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "attempts": 3,
+   "errors_seen": [
+    "cards.note 이(가) 너무 김(32자 > 30자, 공백 제외): '운세는 어디까지나 재미와 참고용이며 의학이나 법률 결정의 근거가 될 수 없음' — 더 짧게 쓰세요; cards.note 이(가) 한 줄 폭(860px)을 넘어 잘림(974px): '운세는 어디까지나 재미와 참고용이며 의학이나 법률 결정의 근거가 될 수 없음' — 더 짧게 쓰세요; hook: 숫자 토큰 4개(>3) — 컷당 2개 이하 권장, 3개 초과 금지",
+    "cards.chips[1]('흐름') 는 cards.points[1].kw('길운') 와 글자 그대로 같아야 함; cards.chips[2]('참고') 는 cards.points[2].kw('주의') 와 글자 그대로 같아야 함"
+   ]
+  },
+  "hook": {
+   "text": "2027년 1월 1일 庚辰일, 행운의 띠와 주의할 띠 아셨나요?",
+   "properties": {
+    "specificity": 100,
+    "address": 96,
+    "stakes": 62,
+    "curiosity": 42,
+    "brevity": 100
+   },
+   "verdict": 65,
+   "band": "WORKABLE",
+   "weakest": "curiosity",
+   "formula": "질문",
+   "formula_hits": 2
+  },
+  "cards": {
+   "topic_lines": [
+    "2027년",
+    "띠별운세"
+   ],
+   "result_label": "행운의 띠",
+   "result_value": "쥐띠",
+   "headline": "딱 3가지만 기억하세요!",
+   "title": "이 3가지만 확인하세요",
+   "chips": [
+    "길운",
+    "주의",
+    "신중"
+   ]
+  }
+ },
+ "comment": {
+  "style": "next_topic",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n다음엔 어떤 주제를 정리해 드릴까요? 띠별 운세 관련 궁금한 점을 댓글로 남겨 주세요!"
+ },
+ "error": "audio_verify_failed",
+ "verify": {
+  "alignment": {
+   "similarity": 0.9542,
+   "similarity_min": 0.97,
+   "coverage": 0.9542,
+   "precision": 0.9542,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 7,
+   "extra_count": 0,
+   "substituted_count": 3,
+   "pass_omission_zero": false,
+   "pass_similarity": false,
+   "pass": false,
+   "expected_chars": 153,
+   "got_chars": 153,
+   "whisper_raw": "2027년1월1일경진일행운의띠와주의할띠아셨나요쥐띠와원숭이띠그리고닭띠는삼합과육합의기온으로좋은흐름을보여줍니다소띠와토끼띠는작은마찰이나오해가생기지않도록확인을거듭해야합니다개띠는변동이크니큰계약과지출은하루미루는것이안전합니다2027년1월1일경진일띠별운세더자세한내용은프로필생활콕에서확인하세요",
+   "min_cut_sim": 0.88,
+   "cut_sims": [
+    0.88,
+    0.9697,
+    1.0,
+    1.0,
+    0.9167
+   ],
+   "nums_ok": false,
+   "polarity_ok": true,
+   "locked_ok": true,
+   "locked_missing": [],
+   "sec_per_char": 0.2139,
+   "dur_ok": true,
+   "tag_leak": false,
+   "warnings": [
+    "cut 4 유사도 0.917 (0.90~0.93 비핵심 1자 치환 가능 — 통과·확인 권장)"
+   ],
+   "fail_reasons": [
+    "coverage",
+    "cut_sim",
+    "numbers"
+   ],
+   "expected_numbers": [
+    "2027",
+    "1",
+    "1",
+    "1",
+    "2027",
+    "1",
+    "1",
+    "1"
+   ],
+   "got_numbers": [
+    "2027",
+    "1",
+    "1",
+    "2027",
+    "1",
+    "1"
+   ],
+   "expected_polarity": [
+    "않"
+   ],
+   "got_polarity": [
+    "않"
+   ],
+   "cuts_found": 2,
+   "cuts_total": 5
+  }
+ }
+}

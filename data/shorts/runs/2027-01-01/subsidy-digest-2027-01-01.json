@@ -1,0 +1,10 @@
+{
+ "date": "2027-01-01",
+ "slug": "subsidy-digest-2027-01-01",
+ "section": "subsidy",
+ "status": "failed",
+ "started_at": "2027-01-01T06:49:50+09:00",
+ "title": "2027년 1월 보조금24 정부지원금 모음 신청 기한 임박 혜택 6선",
+ "post_url": "https://koktip.com/subsidy/subsidy-digest-2027-01-01/",
+ "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.headline 이(가) 한 줄 폭(1080px)을 넘어 잘림(1095px): '꼭 챙겨야 할 지원금 6선입니다!' — 더 짧게 쓰세요; hook: 숫자 토큰 4개(>3) — 컷당 2개 이하 권장, 3개 초과 금지"
+}

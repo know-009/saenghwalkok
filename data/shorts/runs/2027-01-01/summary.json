@@ -1,0 +1,482 @@
+{
+ "date": "2027-01-01",
+ "dates": [
+  "2027-01-01"
+ ],
+ "started_at": "2027-01-01T06:48:09+09:00",
+ "count_requested": 3,
+ "selected": [
+  "issue-brief-2027-01-01",
+  "subsidy-digest-2027-01-01",
+  "daily-fortune-2027-01-01"
+ ],
+ "results": [
+  {
+   "date": "2027-01-01",
+   "slug": "issue-brief-2027-01-01",
+   "section": "trend",
+   "status": "uploaded",
+   "started_at": "2027-01-01T06:48:09+09:00",
+   "title": "기부 세액 공제율 44%와 세액공제확인서 발급 기준",
+   "post_url": "https://koktip.com/trend/issue-brief-2027-01-01/",
+   "script": {
+    "template": "result_first",
+    "cuts": 5,
+    "title": "고향사랑기부제 세액 공제율 44%와 취득세 5% 감면 혜택",
+    "llm": {
+     "provider": "gemini",
+     "model": "gemini-3.5-flash-lite",
+     "attempts": 1,
+     "errors_seen": []
+    },
+    "hook": {
+     "text": "고향사랑기부제 세액 공제율 44%로 개편된 거 아셨나요?",
+     "properties": {
+      "specificity": 56,
+      "address": 96,
+      "stakes": 36,
+      "curiosity": 42,
+      "brevity": 100
+     },
+     "verdict": 54,
+     "band": "WORKABLE",
+     "weakest": "stakes",
+     "formula": "질문",
+     "formula_hits": 2
+    },
+    "cards": {
+     "topic_lines": [
+      "고향사랑",
+      "기부제"
+     ],
+     "result_label": "기부 세액 공제율",
+     "result_value": "44%",
+     "headline": "핵심 혜택 3가지를 확인하세요!",
+     "title": "이 3가지만 맞으면 44%",
+     "chips": [
+      "기부제",
+      "취득세",
+      "월세"
+     ]
+    }
+   },
+   "comment": {
+    "style": "hidden_tip",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n세액 공제 혜택 관련 아는 꿀팁 하나씩만 댓글로 공유해 주세요. 다음 영상에 소개할게요!",
+    "status": "posted",
+    "comment_id": "UgxqFKxhVoXHJDxmiF94AaABAg"
+   },
+   "video": {
+    "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-01/issue-brief-2027-01-01/issue-brief-2027-01-01_shorts.mp4",
+    "duration": 23.074,
+    "bytes": 1967207,
+    "width": 1080,
+    "height": 1920,
+    "frames": {
+     "verify_hook": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-01/issue-brief-2027-01-01/frames/verify_hook.jpg",
+     "verify_summary": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-01/issue-brief-2027-01-01/frames/verify_summary.jpg",
+     "verify_outro": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-01/issue-brief-2027-01-01/frames/verify_outro.jpg"
+    },
+    "av_diff": 0.008
+   },
+   "verify": {
+    "template": "result_first",
+    "alignment": {
+     "similarity": 1.0,
+     "similarity_min": 0.97,
+     "coverage": 1.0,
+     "precision": 1.0,
+     "omitted_count": 0,
+     "omitted_chars": 0,
+     "omitted_rate": 0.0,
+     "substituted_expected_chars": 0,
+     "extra_count": 0,
+     "substituted_count": 0,
+     "pass_omission_zero": true,
+     "pass_similarity": true,
+     "pass": true,
+     "expected_chars": 155,
+     "got_chars": 155,
+     "whisper_raw": "고향사랑기부제세액공제율44퍼센트로개편된거아셨나요고향사랑기부제세액공제율은44퍼센트수준으로개편되었습니다취득세신고시확인서를제출하면5퍼센트의세액공제가적용됩니다청년월세세액공제1도는연간최대14000000원으로상향되었습니다2027년고향사랑기부제세액공제개편더자세한조건은프로필생활콕에서확인하세요",
+     "min_cut_sim": 1.0,
+     "cut_sims": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "nums_ok": true,
+     "polarity_ok": true,
+     "locked_ok": true,
+     "locked_missing": [],
+     "sec_per_char": 0.1803,
+     "dur_ok": true,
+     "tag_leak": false,
+     "warnings": [],
+     "fail_reasons": [],
+     "expected_numbers": [
+      "44",
+      "44",
+      "5",
+      "1",
+      "14000000",
+      "2027"
+     ],
+     "got_numbers": [
+      "44",
+      "44",
+      "5",
+      "1",
+      "14000000",
+      "2027"
+     ],
+     "expected_polarity": [],
+     "got_polarity": [],
+     "cuts_found": 5,
+     "cuts_total": 5
+    },
+    "spans": [
+     {
+      "index": 0,
+      "start": 0.0,
+      "end": 4.29,
+      "whisper_start": 0.0,
+      "whisper_end": 4.36,
+      "matched_ratio": 1.0
+     },
+     {
+      "index": 1,
+      "start": 5.14,
+      "end": 9.78,
+      "whisper_start": 5.1,
+      "whisper_end": 10.12,
+      "matched_ratio": 1.0
+     },
+     {
+      "index": 2,
+      "start": 10.64,
+      "end": 14.92,
+      "whisper_start": 10.58,
+      "whisper_end": 14.96,
+      "matched_ratio": 1.0
+     },
+     {
+      "index": 3,
+      "start": 15.67,
+      "end": 20.59,
+      "whisper_start": 15.6,
+      "whisper_end": 20.44,
+      "matched_ratio": 1.0
+     },
+     {
+      "index": 4,
+      "start": 21.37,
+      "end": 27.9,
+      "whisper_start": 21.32,
+      "whisper_end": 27.9,
+      "matched_ratio": 1.0
+     }
+    ],
+    "spans_whisper": [
+     {
+      "index": 0,
+      "start": 0.0,
+      "end": 4.36,
+      "w0": 0,
+      "w1": 6,
+      "matched_ratio": 1.0
+     },
+     {
+      "index": 1,
+      "start": 5.1,
+      "end": 10.12,
+      "w0": 7,
+      "w1": 12,
+      "matched_ratio": 1.0
+     },
+     {
+      "index": 2,
+      "start": 10.58,
+      "end": 14.96,
+      "w0": 13,
+      "w1": 20,
+      "matched_ratio": 1.0
+     },
+     {
+      "index": 3,
+      "start": 15.6,
+      "end": 20.44,
+      "w0": 21,
+      "w1": 29,
+      "matched_ratio": 1.0
+     },
+     {
+      "index": 4,
+      "start": 21.32,
+      "end": 27.9,
+      "w0": 30,
+      "w1": 40,
+      "matched_ratio": 1.0
+     }
+    ],
+    "timeline": {
+     "fps": 30,
+     "lead": 0.3,
+     "tail": 1.6,
+     "total": 23.074,
+     "speed": 1.32,
+     "duration_1.0x": 27.95,
+     "duration_1.32x": 21.174,
+     "turns": [
+      {
+       "index": 0,
+       "speech_start": 0.3,
+       "speech_end": 3.55,
+       "appear": 0.2
+      },
+      {
+       "index": 1,
+       "speech_start": 4.194,
+       "speech_end": 7.709,
+       "appear": 4.094
+      },
+      {
+       "index": 2,
+       "speech_start": 8.361,
+       "speech_end": 11.603,
+       "appear": 8.261
+      },
+      {
+       "index": 3,
+       "speech_start": 12.171,
+       "speech_end": 15.898,
+       "appear": 12.071
+      },
+      {
+       "index": 4,
+       "speech_start": 16.489,
+       "speech_end": 21.436,
+       "appear": 16.389
+      }
+     ],
+     "scene_switch": 3.9,
+     "cards_active": [
+      [
+       4.1,
+       7.859
+      ],
+      [
+       8.261,
+       11.753
+      ],
+      [
+       12.071,
+       16.048
+      ]
+     ],
+     "outro_appear": 16.389,
+     "sfx": {
+      "pop": 0.046,
+      "ding": 0.052,
+      "chime": 0.05
+     },
+     "nframes": 692
+    },
+    "audio_models": {
+     "tts": "gemini-3.8-flash-tts",
+     "whisper": "whisper-large-v3-turbo"
+    },
+    "final": {
+     "ok": true,
+     "similarity": 0.9935,
+     "coverage": 0.9935,
+     "min_cut_sim": 0.9825,
+     "fail_reasons": [],
+     "whisper_model": "whisper-large-v3-turbo",
+     "onset_deltas": [
+      -0.04,
+      -0.03,
+      -0.04,
+      -0.07,
+      -0.07
+     ],
+     "onset_within": true
+    },
+    "warnings": [],
+    "whisper_compare": {
+     "models": [
+      "whisper-large-v3-turbo"
+     ],
+     "selected": "whisper-large-v3-turbo",
+     "warn": false,
+     "sim_delta": 0.0,
+     "core_token_mismatch": false,
+     "reasons": []
+    },
+    "hints": [
+     "고향사랑기부제 세액 공제율 44%로 개편된 거 아셨나요?",
+     "고향사랑기부제 세액 공제율은 44% 수준으로 개편되었습니다.",
+     "취득세 신고 시 확인서를 제출하면 5%의 세액 공제가 적용됩니다.",
+     "청년 월세 세액 공제 1도는 연간 최대 1,400만 원으로 상향되었습니다.",
+     "2027년 고향사랑기부제 세액 공제 개편! 더 자세한 조건은 프로필 생활콕에서 확인하세요."
+    ]
+   },
+   "youtube": {
+    "title": "고향사랑기부제 세액 공제율 44%와 취득세 5% 감면 혜택 #Shorts",
+    "tags": [
+     "세액 공제 혜택",
+     "고향사랑기부제",
+     "세액공제",
+     "월세세액공제",
+     "근로장려금",
+     "생활콕",
+     "생콕",
+     "Shorts"
+    ]
+   },
+   "video_id": "J8XxeiXsduA",
+   "video_url": "https://youtube.com/shorts/J8XxeiXsduA",
+   "upload_status": "processed"
+  },
+  {
+   "date": "2027-01-01",
+   "slug": "subsidy-digest-2027-01-01",
+   "section": "subsidy",
+   "status": "failed",
+   "started_at": "2027-01-01T06:49:50+09:00",
+   "title": "2027년 1월 보조금24 정부지원금 모음 신청 기한 임박 혜택 6선",
+   "post_url": "https://koktip.com/subsidy/subsidy-digest-2027-01-01/",
+   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.headline 이(가) 한 줄 폭(1080px)을 넘어 잘림(1095px): '꼭 챙겨야 할 지원금 6선입니다!' — 더 짧게 쓰세요; hook: 숫자 토큰 4개(>3) — 컷당 2개 이하 권장, 3개 초과 금지"
+  },
+  {
+   "date": "2027-01-01",
+   "slug": "daily-fortune-2027-01-01",
+   "section": "fortune",
+   "status": "failed",
+   "started_at": "2027-01-01T06:50:02+09:00",
+   "title": "2027년 1월 1일 오늘의 일진·띠별 운세와 庚辰일 기운 분석",
+   "post_url": "https://koktip.com/fortune/daily-fortune-2027-01-01/",
+   "script": {
+    "template": "result_first",
+    "cuts": 5,
+    "title": "2027년 1월 1일 띠별 운세! 쥐띠 원숭이띠 닭띠 행운 확인",
+    "llm": {
+     "provider": "gemini",
+     "model": "gemini-3.5-flash-lite",
+     "attempts": 3,
+     "errors_seen": [
+      "cards.note 이(가) 너무 김(32자 > 30자, 공백 제외): '운세는 어디까지나 재미와 참고용이며 의학이나 법률 결정의 근거가 될 수 없음' — 더 짧게 쓰세요; cards.note 이(가) 한 줄 폭(860px)을 넘어 잘림(974px): '운세는 어디까지나 재미와 참고용이며 의학이나 법률 결정의 근거가 될 수 없음' — 더 짧게 쓰세요; hook: 숫자 토큰 4개(>3) — 컷당 2개 이하 권장, 3개 초과 금지",
+      "cards.chips[1]('흐름') 는 cards.points[1].kw('길운') 와 글자 그대로 같아야 함; cards.chips[2]('참고') 는 cards.points[2].kw('주의') 와 글자 그대로 같아야 함"
+     ]
+    },
+    "hook": {
+     "text": "2027년 1월 1일 庚辰일, 행운의 띠와 주의할 띠 아셨나요?",
+     "properties": {
+      "specificity": 100,
+      "address": 96,
+      "stakes": 62,
+      "curiosity": 42,
+      "brevity": 100
+     },
+     "verdict": 65,
+     "band": "WORKABLE",
+     "weakest": "curiosity",
+     "formula": "질문",
+     "formula_hits": 2
+    },
+    "cards": {
+     "topic_lines": [
+      "2027년",
+      "띠별운세"
+     ],
+     "result_label": "행운의 띠",
+     "result_value": "쥐띠",
+     "headline": "딱 3가지만 기억하세요!",
+     "title": "이 3가지만 확인하세요",
+     "chips": [
+      "길운",
+      "주의",
+      "신중"
+     ]
+    }
+   },
+   "comment": {
+    "style": "next_topic",
+    "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n다음엔 어떤 주제를 정리해 드릴까요? 띠별 운세 관련 궁금한 점을 댓글로 남겨 주세요!"
+   },
+   "error": "audio_verify_failed",
+   "verify": {
+    "alignment": {
+     "similarity": 0.9542,
+     "similarity_min": 0.97,
+     "coverage": 0.9542,
+     "precision": 0.9542,
+     "omitted_count": 0,
+     "omitted_chars": 0,
+     "omitted_rate": 0.0,
+     "substituted_expected_chars": 7,
+     "extra_count": 0,
+     "substituted_count": 3,
+     "pass_omission_zero": false,
+     "pass_similarity": false,
+     "pass": false,
+     "expected_chars": 153,
+     "got_chars": 153,
+     "whisper_raw": "2027년1월1일경진일행운의띠와주의할띠아셨나요쥐띠와원숭이띠그리고닭띠는삼합과육합의기온으로좋은흐름을보여줍니다소띠와토끼띠는작은마찰이나오해가생기지않도록확인을거듭해야합니다개띠는변동이크니큰계약과지출은하루미루는것이안전합니다2027년1월1일경진일띠별운세더자세한내용은프로필생활콕에서확인하세요",
+     "min_cut_sim": 0.88,
+     "cut_sims": [
+      0.88,
+      0.9697,
+      1.0,
+      1.0,
+      0.9167
+     ],
+     "nums_ok": false,
+     "polarity_ok": true,
+     "locked_ok": true,
+     "locked_missing": [],
+     "sec_per_char": 0.2139,
+     "dur_ok": true,
+     "tag_leak": false,
+     "warnings": [
+      "cut 4 유사도 0.917 (0.90~0.93 비핵심 1자 치환 가능 — 통과·확인 권장)"
+     ],
+     "fail_reasons": [
+      "coverage",
+      "cut_sim",
+      "numbers"
+     ],
+     "expected_numbers": [
+      "2027",
+      "1",
+      "1",
+      "1",
+      "2027",
+      "1",
+      "1",
+      "1"
+     ],
+     "got_numbers": [
+      "2027",
+      "1",
+      "1",
+      "2027",
+      "1",
+      "1"
+     ],
+     "expected_polarity": [
+      "않"
+     ],
+     "got_polarity": [
+      "않"
+     ],
+     "cuts_found": 2,
+     "cuts_total": 5
+    }
+   }
+  }
+ ],
+ "status": "partial",
+ "finished_at": "2027-01-01T06:50:18+09:00"
+}

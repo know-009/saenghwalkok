@@ -51,6 +51,22 @@
    "at": "2026-12-31T19:11:25+09:00",
    "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.result_value 이(가) 너무 김(6자 > 5자, 공백 제외): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 이(가) 한 줄 폭(400px)을 넘어 잘림(468px): '양·개·돼지' — 더 짧게 쓰세요; cards.result_value 에 숫자·금액이 없음: '양·개·돼지' — 결과를 대표하는 숫자를 넣으세요(예: 0원); cards.result_label + result_value 가 골드 카드 폭(780px)을 넘음(808px) — 둘 다 더 짧게 쓰세요",
    "reason": "script_failed"
+  },
+  "2027-01-01:daily-fortune-2027-01-01": {
+   "at": "2027-01-01T06:50:18+09:00",
+   "coverage": 0.9542,
+   "fail_reasons": [
+    "coverage",
+    "cut_sim",
+    "numbers"
+   ],
+   "min_cut_sim": 0.88,
+   "reason": "audio_verify_failed"
+  },
+  "2027-01-01:subsidy-digest-2027-01-01": {
+   "at": "2027-01-01T06:50:02+09:00",
+   "error": "script: ScriptGenerationError: 대본 생성 실패(5회 시도 후 중단): cards.headline 이(가) 한 줄 폭(1080px)을 넘어 잘림(1095px): '꼭 챙겨야 할 지원금 6선입니다!' — 더 짧게 쓰세요; hook: 숫자 토큰 4개(>3) — 컷당 2개 이하 권장, 3개 초과 금지",
+   "reason": "script_failed"
   }
  },
  "tts_calls": {
@@ -69,7 +85,7 @@
    "gemini-3.8-flash-tts": 8
   },
   "2026-12-31": {
-   "gemini-3.8-flash-tts": 2
+   "gemini-3.8-flash-tts": 4
   }
  },
  "tts_exhausted": {
@@ -360,6 +376,26 @@
    "uploaded_at": "2026-12-31T19:24:15+09:00",
    "url": "https://youtube.com/shorts/ATBAg1YtuwQ",
    "video_id": "ATBAg1YtuwQ",
+   "whisper_model": "whisper-large-v3-turbo"
+  },
+  "2027-01-01:issue-brief-2027-01-01": {
+   "bytes": 1967207,
+   "comment_id": "UgxqFKxhVoXHJDxmiF94AaABAg",
+   "comment_status": "posted",
+   "comment_style": "hidden_tip",
+   "comment_text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n세액 공제 혜택 관련 아는 꿀팁 하나씩만 댓글로 공유해 주세요. 다음 영상에 소개할게요!",
+   "date": "2027-01-01",
+   "duration": "PT24S",
+   "post_url": "https://koktip.com/trend/issue-brief-2027-01-01/",
+   "privacy": "public",
+   "slug": "issue-brief-2027-01-01",
+   "template": "result_first",
+   "title": "고향사랑기부제 세액 공제율 44%와 취득세 5% 감면 혜택 #Shorts",
+   "tts_model": "gemini-3.8-flash-tts",
+   "upload_status": "processed",
+   "uploaded_at": "2027-01-01T06:49:50+09:00",
+   "url": "https://youtube.com/shorts/J8XxeiXsduA",
+   "video_id": "J8XxeiXsduA",
    "whisper_model": "whisper-large-v3-turbo"
   }
  },
