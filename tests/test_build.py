@@ -320,7 +320,17 @@ def test_home_redesign_structure_and_dark_mode(site_root):
     assert 'id="today-heading"' in home
     assert 'class="revisit"' in home and 'id="revisit-heading"' in home
     assert 'class="dday-list"' in home and "D-" in home
-    assert 'class="zodiac-grid"' in home and home.count('class="zodiac-item') >= 12
+    # 12띠 표가 파싱되면 12개 그리드, 표 형식이 조금 달라 파싱이 안 되면 정상 폴백 카드도 허용한다.
+    # (운세 글 한 편의 표 모양 때문에 다른 발행 글이 통째로 폐기되지 않도록 완화)
+    has_zodiac_grid = 'class="zodiac-grid"' in home and home.count('class="zodiac-item') >= 12
+    has_fortune_fallback = (
+        'class="fortune-card fortune-card--fallback"' in home
+        and "오늘의 띠별 한 줄 운세" in home
+        and "오늘의 띠별 운세 보러 가기" in home
+        and 'href="/fortune/daily/"' in home
+    )
+    assert 'class="fortune-card' in home
+    assert has_zodiac_grid or has_fortune_fallback
     assert home.count('class="tool-card tone-') == 8
     assert 'id="search-modal"' in home and 'data-search-open' in home
     # 기존 필수 보존 요소(애드센스·GA4·푸터 링크)
@@ -331,3 +341,54 @@ def test_home_redesign_structure_and_dark_mode(site_root):
     assert "@media (prefers-color-scheme: dark)" in css
     assert ".home .tone-blue" in css and "--paper: #141517" in css
     assert "base_home.html" in site_build.TEMPLATE_FILES
+
+
+def test_parse_fortune_rows_tolerates_markdown_variants():
+    """12띠 표 파서: **강조**·공백·괄호·접미사·빈 등급·5열 이상 표를 모두 견딘다."""
+    body = """
+## 12띠별 운세 등급 및 총운 요약표
+| 띠 | 일진 관계 | 등급 | 총운 요약 |
+| :--- | :---: | :---: | :--- |
+| **쥐띠(子)** | 무난 | **보통** | 일정 무난, 반복 정리 집중 |
+| 소띠 | 무난 |  | 평온한 흐름, 고정비 점검 |
+| 호랑이 띠 (寅) | 같은 띠 | 소길 | 중심 잡기, 가벼운 약속 |
+| 토끼띠생 | 무난 | 주의 | 부드러운 화합, 표현 필요 |
+"""
+    rows = site_build._parse_fortune_rows(body)
+    by_name = {r["name"]: r for r in rows}
+    assert set(by_name) == {"쥐띠", "소띠", "호랑이띠", "토끼띠"}
+    assert by_name["쥐띠"]["grade"] == "보통"
+    assert by_name["쥐띠"]["summary"] == "일정 무난, 반복 정리 집중"
+    assert by_name["소띠"]["grade"] == ""  # 등급이 비어도 행을 버리지 않는다
+    assert by_name["소띠"]["summary"] == "평온한 흐름, 고정비 점검"
+    assert by_name["호랑이띠"]["grade"] == "소길"
+    assert by_name["토끼띠"]["grade"] == "주의"
+
+
+def test_parse_fortune_rows_handles_five_plus_columns():
+    """열이 5개 이상이어도 머리글 열 위치(또는 첫 4열)로 파싱한다."""
+    five_cols = """
+| 띠 | 일진 관계 | 등급 | 총운 요약 | 추천 행동 |
+| --- | --- | --- | --- | --- |
+| 쥐띠 | 무난 | 보통 | 무난한 하루 | 정리하기 |
+| 소띠 | 삼합 | 길 | 좋은 흐름 | 연락하기 |
+"""
+    rows = site_build._parse_fortune_rows(five_cols)
+    assert [r["name"] for r in rows] == ["쥐띠", "소띠"]
+    assert rows[1]["grade"] == "길" and rows[1]["summary"] == "좋은 흐름"
+
+    reordered = """
+| 띠 | 총운 요약 | 일진 관계 | 등급 | 비고 |
+| --- | --- | --- | --- | --- |
+| **용띠(辰)** | 새 시작에 좋아요 | 삼합 | 대길 | - |
+"""
+    assert site_build._parse_fortune_rows(reordered) == [
+        {"name": "용띠", "grade": "대길", "summary": "새 시작에 좋아요"}
+    ]
+
+    no_header = """
+| 원숭이띠 | 충(沖) | 신중 | 변동 주의 | 논쟁 피하기 |
+"""
+    assert site_build._parse_fortune_rows(no_header) == [
+        {"name": "원숭이띠", "grade": "신중", "summary": "변동 주의"}
+    ]

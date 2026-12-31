@@ -1345,23 +1345,105 @@ FORTUNE_GRADE_CLASS = {"길": "is-good", "대길": "is-good", "소길": "is-mild
                        "주의": "is-warn", "신중": "is-warn", "흉": "is-warn"}
 
 
+_ZODIAC_ANIMALS = ("쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지")
+_FORTUNE_PAREN_RE = re.compile(r"[\(（\[][^\)）\]]*[\)）\]]")
+
+
+def _fortune_clean_cell(text: str) -> str:
+    """표 셀의 마크다운 강조·HTML 태그를 걷어 낸다."""
+    t = re.sub(r"<[^>]+>", "", text or "")
+    t = t.replace("**", "").replace("__", "").replace("`", "").replace("*", "")
+    return t.strip()
+
+
+def _fortune_zodiac_name(cell: str) -> str:
+    """'**쥐띠(子)**'·'쥐 띠'·'쥐띠생' 같은 표기를 '쥐띠'로 정규화한다."""
+    t = _fortune_clean_cell(cell)
+    if not t:
+        return ""
+    t = _FORTUNE_PAREN_RE.sub("", t)
+    t = re.sub(r"\s+", "", t).strip("·-–—:.,")
+    if t.endswith("띠생"):
+        t = t[:-1]
+    elif t.endswith("생") and t[:-1].endswith("띠"):
+        t = t[:-1]
+    if t.endswith("띠"):
+        return t if t[:-1] in _ZODIAC_ANIMALS else ""
+    if t in _ZODIAC_ANIMALS:
+        return t + "띠"
+    return ""
+
+
+def _fortune_col_map(cells: list[str]) -> dict[str, int] | None:
+    """머리글 행이면 '띠·관계·등급·총운' 열 위치를 찾아 돌려준다."""
+    cleaned = [_fortune_clean_cell(c).replace(" ", "") for c in cells]
+    if not any(("등급" in c) or ("총운" in c) or ("요약" in c) for c in cleaned):
+        return None
+    cmap: dict[str, int] = {}
+    for i, c in enumerate(cleaned):
+        if "name" not in cmap and ("띠" in c or "동물" in c or "십이지" in c):
+            cmap["name"] = i
+        elif "grade" not in cmap and "등급" in c:
+            cmap["grade"] = i
+        elif "summary" not in cmap and ("총운" in c or "요약" in c or "한줄" in c or "조언" in c):
+            cmap["summary"] = i
+        elif "rel" not in cmap and ("관계" in c or "일진" in c):
+            cmap["rel"] = i
+    return cmap if "name" in cmap else None
+
+
 def _parse_fortune_rows(body: str) -> list[dict]:
-    """daily-fortune 글의 '| 띠 | 일진 관계 | 등급 | 총운 요약 |' 표를 12띠 목록으로 파싱."""
+    """daily-fortune 글의 '| 띠 | 일진 관계 | 등급 | 총운 요약 |' 표를 12띠 목록으로 파싱.
+
+    - 띠 이름의 **강조**·공백·괄호(한자)·'띠생' 접미사를 허용한다('**쥐띠(子)**' → '쥐띠').
+    - 5열 이상 표는 머리글의 '띠·등급·총운' 열을 따르고, 머리글이 없으면 첫 4열을 쓴다.
+    - 등급이 비어 있어도 행을 버리지 않는다.
+    """
     rows: list[dict] = []
     seen: set[str] = set()
+    col_map: dict[str, int] | None = None
     for raw in (body or "").splitlines():
-        line = raw.strip()
+        line = raw.strip().replace("｜", "|")
         if not line.startswith("|"):
             continue
         cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) < 4:
+        if len(cells) < 2:
             continue
-        name, _rel, grade, summary = cells[0], cells[1], cells[2], cells[3]
-        if name == "띠" or not name.endswith("띠") or not grade or not summary:
+        if all(not c or set(c) <= set("-: ") for c in cells):
             continue
-        if set(name) <= set("-: "):
+        maybe_map = _fortune_col_map(cells)
+        if maybe_map is not None and not any(_fortune_zodiac_name(c) for c in cells):
+            col_map = maybe_map
             continue
-        if name in seen:
+        name = grade = summary = ""
+        if col_map is not None and col_map.get("name", 0) < len(cells):
+            idx = col_map["name"]
+            name = _fortune_zodiac_name(cells[idx])
+            if name:
+                gi = col_map.get("grade")
+                if gi is not None and gi < len(cells):
+                    grade = _fortune_clean_cell(cells[gi])
+                elif not grade and idx + 2 < len(cells):
+                    grade = _fortune_clean_cell(cells[idx + 2])
+                si = col_map.get("summary")
+                if si is not None and si < len(cells):
+                    summary = _fortune_clean_cell(cells[si])
+                elif not summary and idx + 3 < len(cells):
+                    summary = _fortune_clean_cell(cells[idx + 3])
+        if not name:
+            name = _fortune_zodiac_name(cells[0])
+            if name:
+                grade = _fortune_clean_cell(cells[2]) if len(cells) > 2 else ""
+                summary = _fortune_clean_cell(cells[3]) if len(cells) > 3 else ""
+            else:
+                for i, c in enumerate(cells[:5]):
+                    cand = _fortune_zodiac_name(c)
+                    if cand:
+                        name = cand
+                        grade = _fortune_clean_cell(cells[i + 2]) if i + 2 < len(cells) else ""
+                        summary = _fortune_clean_cell(cells[i + 3]) if i + 3 < len(cells) else ""
+                        break
+        if not name or name in seen:
             continue
         seen.add(name)
         rows.append({"name": name, "grade": grade, "summary": summary})
