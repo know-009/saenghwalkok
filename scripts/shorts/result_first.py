@@ -174,11 +174,13 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
     else:
         _field_limit(errors, "cards.result_label", r_label, "result_label")
     if not r_value:
-        errors.append("cards.result_value 없음 — 골드 카드의 핵심 결과·숫자(예: 0원, 36개월)")
+        errors.append("cards.result_value 없음 — 골드 카드의 핵심 결과·숫자(예: 0원, 36개월, 납부예외)")
     else:
         _field_limit(errors, "cards.result_value", r_value, "result_value")
-        if not re.search(r"\d", r_value):
-            errors.append(f"cards.result_value 에 숫자·금액이 없음: {r_value!r} — 결과를 대표하는 숫자를 넣으세요(예: 0원)")
+        # 2026-12-31 v2 게이트 완화: 숫자·금액 강제 해제 — 숫자가 있으면 우선 쓰되, 없으면 2~5자 핵심 결론어
+        # (예: 납부예외 · 3가지 · 비상1단계)를 허용한다. 한 글자짜리 값만 반려한다.
+        if not re.search(r"\d", r_value) and _nospace(r_value) < 2:
+            errors.append(f"cards.result_value 가 너무 짧음: {r_value!r} — 숫자·금액 또는 2~5자 핵심 결론어를 쓰세요(예: 0원, 납부예외)")
     if r_label and r_value:
         total_w = _approx_px(r_label, 46, -1) + _approx_px(r_value, 112, -5) + 34 * 2 + 3
         if total_w > config.RESULT_FIRST_RESULT_CARD_TOTAL:
@@ -471,16 +473,16 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
         ' "cards": {\n'
         '   "topic_lines": ["훅 화면 1순위 주제 1줄(공백 제외 7자 이내, 예: 퇴직 후)", "주제 2줄(공백 제외 7자 이내, 예: 건강보험료)"],\n'
         '   "result_label": "골드 카드 왼쪽 라벨(8자 이내, 예: 매달 내는 건보료)",\n'
-        '   "result_value": "골드 카드의 핵심 결과·숫자(공백 제외 5자 이내, 숫자 반드시 포함, 예: 0원 · 36개월)",\n'
+        '   "result_value": "골드 카드의 핵심 결과(공백 제외 4~5자 이내 — 숫자·금액이 있으면 숫자 우선, 없으면 2~5자 핵심 결론어. 예: 0원 · 36개월 · 납부예외 · 3가지)",\n'
         '   "result_tag": "골드 카드 위 배지(8자 이내, 예: 2027 기준)",\n'
-        '   "headline": "결론 다음 한 줄(공백 제외 16자 이내, 예: 딱 3가지만 기억하세요!)",\n'
+        '   "headline": "결론 다음 한 줄(공백 제외 14자 이내, 예: 딱 3가지만 기억하세요!)",\n'
         '   "headline_hl": "headline 안에서 골드로 강조할 조각 그대로(예: 3가지), 없으면 \\"\\"",\n'
         '   "chips": ["01 카드 키워드(3자 이내, points[0].kw 와 같은 말)", "02 카드 키워드", "03 카드 키워드"],\n'
         '   "source": "훅 맨 아래 출처 한 줄(30자 이내, 예: 2027년 기준 · 출처 국민건강보험공단 피부양자 안내)",\n'
         '   "summary_title": "요약 상단바 제목 한 줄(20자 이내, 어느 글인지, 예: 퇴직 후 건강보험료 0원 조건 3가지)",\n'
         '   "summary_title_hl": "summary_title 안에서 골드로 강조할 조각(예: 0원)",\n'
         '   "kicker": "요약 헤더 위 작은 라벨(20자 이내, 예: 2027년 기준 · 피부양자 인정기준)",\n'
-        '   "title": "요약 헤더 한 줄(공백 제외 18자 이내, 예: 이 3가지만 맞으면 0원)",\n'
+        '   "title": "요약 헤더 한 줄(공백 제외 14자 이내, 예: 이 3가지만 맞으면 0원)",\n'
         '   "title_hl": "title 안에서 골드로 강조할 조각(예: 0원)",\n'
         '   "points": [\n'
         '     {"kw": "키워드 3자 이내", "val": "핵심 수치·조건 한 줄(공백 제외 16자 이내)", "val_hl": "val 안에서 골드로 강조할 숫자 조각 그대로(없으면 \\"\\")",\n'
@@ -498,19 +500,20 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     )
     card_rules = f"""- [화면 1 · 훅(0~2초에 다 보여야 함)]
   · topic_lines: 초대형 화이트 주제 2줄. 각 줄 공백 제외 7자 이내(예: "퇴직 후", "건강보험료"). 2줄을 합쳐 무슨 주제인지 0.5초에 보이게.
-  · result_label + result_value: 골드 필 카드 안의 결과. result_label 은 8자 이내(예: "매달 내는 건보료"), result_value 는 공백 제외 5자 이내의 핵심 결과·숫자(예: "0원", "36개월", "13만 원") — 둘을 합쳐 카드 폭을 넘지 않게 짧게.
+  · result_label + result_value: 골드 필 카드 안의 결과. result_label 은 8자 이내(예: "매달 내는 건보료"), result_value 는 공백 제외 4~5자 이내의 핵심 결과 — 숫자·금액이 있으면 숫자를 먼저 쓰고(예: "0원", "36개월", "13만 원"), 없으면 2~5자 핵심 결론어(예: "납부예외", "3가지", "비상1단계")를 쓴다. 둘을 합쳐 카드 폭을 넘지 않게 짧게.
   · result_tag: 골드 카드 위 배지(8자 이내, 기준 연도·대상, 예: "2027 기준").
-  · headline: 결론 다음 한 줄(공백 제외 16자 이내, 예: "딱 3가지만 기억하세요!"). headline_hl 은 headline 안에서 골드로 강조할 조각 그대로(예: "3가지").
+  · headline: 결론 다음 한 줄(공백 제외 14자 이내, 예: "딱 3가지만 기억하세요!"). headline_hl 은 headline 안에서 골드로 강조할 조각 그대로(예: "3가지").
   · chips: 3개(예: "소득", "재산", "가족"). 각 3자 이내이고 points[0..2].kw 와 글자 그대로 같아야 함.
   · source: 훅 맨 아래 출처 한 줄(30자 이내, 예: "2027년 기준 · 출처 국민건강보험공단 피부양자 안내").
 - [화면 2 · 3줄 요약]
   · summary_title: 상단바 제목 한 줄(20자 이내, 어느 글인지 한눈에). summary_title_hl 은 그 안의 골드 강조 조각(예: "0원").
   · kicker: 헤더 위 작은 골드 라벨(20자 이내, 예: "2027년 기준 · 피부양자 인정기준").
-  · title: 헤더 한 줄(공백 제외 18자 이내, 예: "이 3가지만 맞으면 0원"). title_hl 은 그 안의 골드 강조 조각(예: "0원").
+  · title: 헤더 한 줄(공백 제외 14자 이내, 예: "이 3가지만 맞으면 0원"). title_hl 은 그 안의 골드 강조 조각(예: "0원").
   · points: 정확히 3개(01·02·03). 각 항목: kw(키워드 3자 이내) · val(핵심 수치·조건 한 줄, 공백 제외 16자 이내, 예: "연 2,000만 원 이하") · val_hl(val 안의 골드 강조 숫자 조각, 예: "2,000만 원") · sub(보조 설명 한 줄, 공백 제외 26자 이내) · sub_hl(sub 안의 골드 강조 숫자 조각, 없으면 "").
   · note: 각주 한 줄(공백 제외 28자 이내, 예: "국민연금 같은 공적연금도 받은 금액 전부 소득에 합산").
 - 글자 수를 넘기면 화면에서 잘린다 — 위 글자 수를 절대 넘기지 말 것. 금액 표기는 글에 있는 그대로(예: "5억 4,000만 원").
-- 카드의 숫자(result_value·val·sub)는 반드시 글에 실제로 있는 숫자만 쓴다. 없는 숫자를 만들면 반려된다."""
+- 카드의 숫자(result_value·val·sub)는 반드시 글에 실제로 있는 숫자만 쓴다. 없는 숫자를 만들면 반려된다.
+- 글자 수 한도는 절대 넘기지 말 것 — 특히 result_value 4~5자 · headline 14자 · title 14자."""
     tts_rules = f"""[나레이션 5컷 — 단일 목소리 낭독]
 1) 컷 구성은 정확히 5컷: hook 1 + point_tts 3(01→02→03 카드 순서대로) + outro_tts 1. 화면은 훅 → 3줄 요약 2장뿐이다.
 2) 1컷 1문장: 모든 컷은 문장 부호(. ? !)가 맨 끝에 딱 1개여야 한다. 중간에 . ? ! 를 또 쓰면 반려된다. 컷 길이 25~45자(하드 50자), outro_tts 는 1~2문장 62자 이내.
@@ -555,7 +558,7 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
         err_block = "\n[이전 응답의 오류 — 반드시 고쳐 다시 출력]\n" + "\n".join(f"- {e}" for e in prev_errors[:14]) + "\n"
     return f"""당신은 생활밀착 정보 블로그 '생활콕(koktip.com)'의 유튜브 쇼츠 채널 '생콕(@saengkok)'의 카드형 정보 쇼츠 작가입니다.
 아래 블로그 글 하나를 "결과 우선 카드형" 쇼츠(화면 2장: 훅 화면 → 3줄 요약 화면, 나레이션 5컷: hook 1 + point_tts 3 + outro_tts 1, 약 25~35초, 전체 발화 {config.MAX_SCRIPT_TTS_CHARS}자 이내) 대본으로 압축하세요.
-첫 화면 0.5초에 주제와 결과(숫자)가 한눈에 보여야 하고, 두 번째 화면은 핵심 포인트 3줄이 한눈에 들어와야 합니다.
+첫 화면 0.5초에 주제와 결과(숫자·금액 또는 핵심 결론어)가 한눈에 보여야 하고, 두 번째 화면은 핵심 포인트 3줄이 한눈에 들어와야 합니다.
 출력은 반드시 아래 키만 가진 JSON 객체 하나만, 코드 펜스·설명 없이.
 
 {schema}

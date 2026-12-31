@@ -2422,9 +2422,34 @@ def test_result_first_validate_rejects_card_and_narration_violations():
     assert _s is None and any("topic_lines[0]" in e for e in errs)
 
     raw = _result_first_raw()
-    raw["cards"]["result_value"] = "무료"                        # 숫자 없는 결과
+    raw["cards"]["result_value"] = "납부예외"                    # v2 완화: 숫자 없이도 2~5자 핵심 결론어 허용
     _s, errs = result_first.validate_script(raw, _result_first_post())
-    assert _s is None and any("숫자·금액" in e for e in errs)
+    assert errs == [] and _s is not None and _s["cards"]["result_value"] == "납부예외"
+
+    raw = _result_first_raw()
+    raw["cards"]["result_value"] = "비상1단계"                    # 5자 · 448px ≤ 520px, 라벨+결과 829px ≤ 900px
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert errs == [] and _s is not None and _s["cards"]["result_value"] == "비상1단계"
+
+    raw = _result_first_raw()
+    raw["cards"]["result_value"] = "무"                          # 한 글자짜리 결과는 반려
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("너무 짧음" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["cards"]["result_value"] = "납부예외신청"                # 공백 제외 6자 > 5자
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("cards.result_value" in e and "너무 김" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["cards"]["headline"] = "안전을 위해 3가지만 체크하세요!"     # 공백 제외 15자 > 14자
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("cards.headline" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["cards"]["title"] = "이 3가지만 확인하면 안전해요"            # 14자 이내 · 1080px 이내 → 통과
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert errs == [] and _s is not None and _s["cards"]["title"] == "이 3가지만 확인하면 안전해요"
 
     raw = _result_first_raw()
     raw["cards"]["chips"] = ["소득", "재산", "집"]                # points[2].kw 와 불일치
@@ -2613,6 +2638,60 @@ def test_result_first_browser_frames_render_png_without_overflow(tmp_path):
             im = Image.open(out)
             assert im.size == (1080, 1920) and im.mode in ("RGB", "RGBA")
             im.close()
+        browser.close()
+        pw.stop()
+    finally:
+        try:
+            browser.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def test_result_first_prompt_states_relaxed_limits_and_keyword_option():
+    prompt = result_first.build_prompt(_result_first_post())
+    assert "result_value" in prompt and "4~5자" in prompt and "핵심 결론어" in prompt
+    assert "headline" in prompt and "14자 이내" in prompt
+    assert "title" in prompt and "14자 이내" in prompt
+    assert "숫자 반드시 포함" not in prompt                      # 숫자 강제 해제
+    assert config.RESULT_FIRST_LIMITS["result_value"]["px"] == 520
+    assert config.RESULT_FIRST_LIMITS["headline"]["px"] == 1080
+    assert config.RESULT_FIRST_LIMITS["title"]["px"] == 1080
+    assert config.RESULT_FIRST_RESULT_CARD_TOTAL == 900
+
+
+def test_result_first_browser_auto_shrinks_wide_but_gate_allowed_text(tmp_path):
+    """게이트 완화로 허용한 넓은 문구(1080px 이내)가 실제 렌더에서 자동 축소돼 넘침 0으로 나오는지."""
+    raw = _result_first_raw()
+    raw["cards"]["result_label"] = "매달 내는 건강보험"                  # 실측 카드 합 828px > 카드 안쪽 794px → 자동 축소 대상
+    raw["cards"]["result_value"] = "비상1단계"
+    raw["cards"]["headline"] = "핵심 3가지를 확인하세요!"             # 896px (컬럼 900 근접)
+    raw["cards"]["title"] = "이 3가지만 확인하면 안전해요"            # 1070px > 컬럼 900 → 자동 축소 대상
+    script, errors = result_first.validate_script(raw, _result_first_post())
+    assert errors == [] and script is not None
+    spans = [{"index": i, "start": i * 5.0, "end": i * 5.0 + 4.4} for i in range(5)]
+    tl = result_first.build_timeline(spans, 27.0)
+    html_path = tmp_path / "video_wide.html"
+    html_path.write_text(result_first.build_html(script, tl, _result_first_post()), encoding="utf-8")
+    tl_js = result_first.build_tl_js(script, tl)
+    kakao._ensure_syslibs_path()
+    try:
+        from playwright.sync_api import sync_playwright
+        pw = sync_playwright().start()
+        browser = pw.chromium.launch(args=["--font-render-hinting=none"])
+    except Exception as e:  # noqa: BLE001
+        pytest.skip(f"Playwright Chromium 없음: {type(e).__name__}: {str(e)[:80]}")
+    try:
+        pg = browser.new_page(viewport={"width": config.W, "height": config.H})
+        pg.goto(html_path.resolve().as_uri())
+        pg.evaluate("document.fonts.ready")
+        pg.wait_for_timeout(200)
+        info = pg.evaluate("(tl) => window.initTimeline(tl)", tl_js)
+        assert "sTitle" in (info.get("shrunk") or []) and "hCard" in (info.get("shrunk") or [])
+        for name, sec in (("hook", 1.6), ("summary", tl["scene_switch"] + 1.2)):
+            pg.evaluate("(t) => window.setTime(t)", sec)
+            pg.wait_for_timeout(100)
+            qa = pg.evaluate(_BROWSER_QA_JS, [config.RESULT_FIRST_SAFE_RIGHT, config.RESULT_FIRST_SAFE_BOTTOM])
+            assert qa["fonts"] == [] and qa["overflow"] == [] and qa["safe"] == [], (name, qa)
         browser.close()
         pw.stop()
     finally:

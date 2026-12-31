@@ -152,23 +152,28 @@ RESULT_FIRST_TEMPLATE_HTML = Path(__file__).resolve().parent / "result_first_tem
 RESULT_FIRST_FONT_DIR = ASSETS_DIR / "fonts" / "shorts"
 # 화면 글자 한도 — 시안 실측(Chromium) 기준의 보수적 어림값(_approx_px: 한글 0.90em·숫자/영문 0.58em·공백 0.30em)
 # 으로 "한 줄 안에 잘리지 않고 들어가는가"를 LLM 응답 검증 단계에서 미리 막는다.
+# 2026-12-31 v2 게이트 완화(근 님 승인): 글자수는 프롬프트에 명시한 현실 한도(result_value 4~5자·
+# headline 14자·title 14자)에 맞추고, px 한도는 "잘리지 않는 현실선"까지 넓혔다. 컬럼(900px)을
+# 살짝 넘는 값(예: headline·title 1080px)은 렌더 순간 템플릿 JS(`fitText`)가 폰트를 자동 축소해
+# 클립·안전영역 이탈을 막는다(축소율 최소 72%). 그래서 px 한도는 "자동 축소로 감당 가능한 상한"이다.
 RESULT_FIRST_LIMITS = {
-    "topic_line": {"px": 870, "nospace": 7, "size": 134, "ls": -4},      # 히어로 주제 2줄(134px)
-    "result_label": {"px": 380, "nospace": 10, "size": 46, "ls": -1},    # 골드 카드 왼쪽 라벨
-    "result_value": {"px": 400, "nospace": 5, "size": 112, "ls": -5},   # 골드 카드 결과·숫자
-    "result_tag": {"px": 220, "nospace": 9, "size": 34, "ls": -1},      # 골드 카드 위 배지
-    "headline": {"px": 840, "nospace": 16, "size": 88, "ls": -3},       # 결론 다음 한 줄
+    "topic_line": {"px": 900, "nospace": 7, "size": 134, "ls": -4},      # 히어로 주제 2줄(134px) — 7자 실측 820px
+    "result_label": {"px": 420, "nospace": 10, "size": 46, "ls": -1},   # 골드 카드 왼쪽 라벨 — 10자 실측 405px
+    "result_value": {"px": 520, "nospace": 5, "size": 112, "ls": -5},  # 골드 카드 결과·숫자 — 5자 실측 484px
+    "result_tag": {"px": 280, "nospace": 9, "size": 34, "ls": -1},      # 골드 카드 위 배지 — 9자 실측 267px
+    "headline": {"px": 1080, "nospace": 14, "size": 88, "ls": -3},      # 결론 다음 한 줄 — 14자 실측 1070px
     "chip": {"px": 210, "nospace": 4, "size": 58, "ls": -1},           # 미리보기 칩 3개(실측 4글자 196px + 원 60 + 간격 16 ≤ 286)
-    "source": {"px": 860, "nospace": 34, "size": 30, "ls": 0.2},       # 훅 하단 출처
+    "source": {"px": 880, "nospace": 34, "size": 30, "ls": 0.2},       # 훅 하단 출처
     "summary_title": {"px": 640, "nospace": 24, "size": 34, "ls": -0.8},  # 요약 상단바 제목
     "kicker": {"px": 800, "nospace": 24, "size": 34, "ls": 1},         # 요약 헤더 위 라벨
-    "title": {"px": 850, "nospace": 18, "size": 92, "ls": -4},         # 요약 헤더 한 줄
+    "title": {"px": 1080, "nospace": 14, "size": 92, "ls": -4},        # 요약 헤더 한 줄 — 14자(숫자 포함) 실측 ~1070px
     "kw": {"px": 200, "nospace": 5, "size": 31, "ls": 0},              # 번호 카드 키워드
     "val": {"px": 640, "nospace": 18, "size": 60, "ls": -2},           # 번호 카드 핵심 값
     "sub": {"px": 640, "nospace": 30, "size": 30, "ls": -0.3},         # 번호 카드 보조 설명
-    "note": {"px": 800, "nospace": 30, "size": 31, "ls": -0.3},        # 각주
+    "note": {"px": 860, "nospace": 30, "size": 31, "ls": -0.3},        # 각주
 }
-RESULT_FIRST_RESULT_CARD_TOTAL = 780   # 라벨+구분선(3)+간격(34×2)+결과값 합이 골드 카드 안쪽(820px)에 들어가야 함
+# 라벨+구분선(3)+간격(34×2)+결과값 합의 완화 상한 — 골드 카드(820px)를 넘는 값은 템플릿 JS 가 폰트를 자동 축소한다
+RESULT_FIRST_RESULT_CARD_TOTAL = 900
 
 # ---------------------------------------------------------------- 무료 TTS (Gemini)
 # 일일 무료 한도: 모델별 10회. API 호출 1회(컷을 공식 쉼 태그로 이은 발화문 1개)가 기준이고 재시도까지 합쳐 하루 총 8회로 스스로 제한한다.

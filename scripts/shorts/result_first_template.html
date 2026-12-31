@@ -82,7 +82,7 @@ body { font-family: 'Pretendard', 'Noto Sans CJK KR', sans-serif; -webkit-font-s
   border-radius: 36px; background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03));
   border: 2px solid rgba(255,255,255,.10); box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.09);
   will-change: transform, opacity; }
-.chip .no { width: 60px; height: 60px; border-radius: 50%; border: 2.5px solid rgba(250,204,21,.8); background: rgba(250,204,21,.13);
+.chip .no { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 2.5px solid rgba(250,204,21,.8); background: rgba(250,204,21,.13);
   display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; color: #facc15; }
 .chip .nm { font-size: 58px; font-weight: 800; color: #f5f7fa; letter-spacing: -1px; white-space: nowrap; }
 
@@ -278,7 +278,100 @@ function pop(id, t, start, dur, y) {
   e.style.transform = `translateY(${(1 - easeOutCubic(p)) * (y || 0)}px) scale(${0.86 + 0.14 * k})`;
 }
 
-window.initTimeline = function (tl) { TL = tl; return { offsets: [] }; };
+/* ---------- 한 줄 자동 폰트 축소 -------------------------------------------
+   대본 게이트(RESULT_FIRST_LIMITS)는 글자 수·폭 한도를 "잘리지 않는 현실선"까지 넓혀 두었다
+   (예: headline·title 1080px > 컬럼 900px). 실제 렌더에서 클립·Shorts 안전영역 이탈이 없도록,
+   컬럼(900px)이나 카드 안쪽을 넘는 한 줄 텍스트만 비율대로 폰트를 줄인다.
+   최소 72%까지만 줄인다(그보다 긴 값은 대본 게이트가 먼저 반려한다). */
+const FIT_MIN = 0.72;
+
+function fitShrink(node, base, width, target) {
+  if (!node || !base || width <= target + 0.5) return 0;
+  const k = Math.max(FIT_MIN, target / width);
+  node.style.fontSize = (base * k).toFixed(2) + 'px';
+  return k;
+}
+
+/* 실제 글자 폭 — scrollWidth 는 블록 폭(900px)을 최소값으로 돌려주므로 Range 로 잰다 */
+function textWidth(node) {
+  const r = document.createRange();
+  r.selectNodeContents(node);
+  return r.getBoundingClientRect().width;
+}
+
+function fitLine(node, base, target) {
+  if (!node) return 0;
+  node.style.fontSize = '';
+  return fitShrink(node, base, textWidth(node), target);
+}
+
+function fitText() {
+  const shrunk = [];
+  const line = (id, base, target) => { if (fitLine(el(id), base, target) > 0) shrunk.push(id); };
+  /* 훅 화면 */
+  line('hL1', 134, 892); line('hL2', 134, 892);
+  line('hHeadline', 88, 892);
+  line('hSrc', 30, 880);
+  /* 3줄 요약 화면 */
+  line('sTitle', 92, 892);
+  line('sKicker', 34, 884);
+  line('sNote', 31, 880);
+  /* 골드 카드: 라벨 + 구분선 + 결과값 합이 카드 안쪽에 들어오게 함께 축소 */
+  const card = el('hCard');
+  if (card) {
+    const lbl = card.querySelector('.zlbl'), val = card.querySelector('.zero'), bar = card.querySelector('.bar');
+    if (lbl && val) {
+      lbl.style.fontSize = ''; val.style.fontSize = '';
+      const inner = card.clientWidth - 20, gap = 34 * 2, barW = bar ? 3 : 0;
+      let total = textWidth(lbl) + textWidth(val) + barW + gap;
+      if (total > inner) {
+        let k = Math.max(FIT_MIN, inner / total);
+        lbl.style.fontSize = (46 * k).toFixed(2) + 'px';
+        val.style.fontSize = (112 * k).toFixed(2) + 'px';
+        total = textWidth(lbl) + textWidth(val) + barW + gap;   /* 자간(px) 때문에 한 번 더 보정 */
+        if (total > inner) {
+          k = Math.max(FIT_MIN * 0.9, k * inner / total);
+          lbl.style.fontSize = (46 * k).toFixed(2) + 'px';
+          val.style.fontSize = (112 * k).toFixed(2) + 'px';
+        }
+        shrunk.push('hCard');
+      }
+    }
+  }
+  /* 미리보기 칩: 번호 원(60) + 간격(16)을 뺀 폭에 맞춘다 */
+  document.querySelectorAll('.chip').forEach((ch, i) => {
+    const nm = ch.querySelector('.nm'); if (!nm) return;
+    nm.style.fontSize = '';
+    const avail = ch.clientWidth - 60 - 16 - 6;
+    if (fitShrink(nm, 58, textWidth(nm), avail) > 0) shrunk.push('chip' + i);
+  });
+  /* 번호 카드: body 안의 val·sub */
+  document.querySelectorAll('.card').forEach((c, i) => {
+    const body = c.querySelector('.body');
+    if (!body) return;
+    const avail = body.clientWidth - 4;
+    c.querySelectorAll('.val').forEach(v => { if (fitLine(v, 60, avail) > 0) shrunk.push('val' + i); });
+    c.querySelectorAll('.sub').forEach(v => { if (fitLine(v, 30, avail) > 0) shrunk.push('sub' + i); });
+  });
+  /* 상단바 제목: 생콕·구분선·아이콘 뒤 남는 폭에 맞춘다 */
+  const tb = el('sTopbar');
+  if (tb) {
+    const tt = tb.querySelector('.tbtitle');
+    if (tt) {
+      tt.style.fontSize = '';
+      const over = tb.scrollWidth - tb.clientWidth;
+      if (over > 0.5) {
+        const w = tt.offsetWidth;
+        const k = Math.max(FIT_MIN, (w - over - 4) / w);
+        tt.style.fontSize = (34 * k).toFixed(2) + 'px';
+        shrunk.push('sTopbarTitle');
+      }
+    }
+  }
+  return shrunk;
+}
+
+window.initTimeline = function (tl) { TL = tl; return { offsets: [], shrunk: fitText() }; };
 
 window.setTime = function (t) {
   const sw = TL.scene_switch;
