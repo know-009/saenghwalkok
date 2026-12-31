@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-31T06:59:28+09:00",
+  "updated_at": "2026-12-31T19:01:08+09:00",
   "published": {
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
@@ -208,6 +208,33 @@
       "date": "2026-12-30",
       "topic_key": "issue:e3f11a5d508833e0",
       "published_at": "2026-12-30T06:55:39+09:00"
+    },
+    "issue-brief-2026-12-31": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "새해 첫날 한파 예보에 따른 지역 행사 취소와 폭설 대비 요령",
+      "url": "/trend/issue-brief-2026-12-31/",
+      "date": "2026-12-31",
+      "topic_key": "issue:f600f3b8d10af7c2",
+      "published_at": "2026-12-31T19:01:08+09:00"
+    },
+    "daily-fortune-2026-12-31": {
+      "section": "fortune",
+      "bucket": "fortune",
+      "title": "2026년 12월 31일 일진 己卯일 띠별 운세와 기운 풀이",
+      "url": "/fortune/daily-fortune-2026-12-31/",
+      "date": "2026-12-31",
+      "topic_key": "fortune:2026-12-31",
+      "published_at": "2026-12-31T19:01:08+09:00"
+    },
+    "issue-extra-2026-12-31": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "국민 연금 추가 납부와 2027 년 수령액 인상률 확인법",
+      "url": "/trend/issue-extra-2026-12-31/",
+      "date": "2026-12-31",
+      "topic_key": "issue:1e7fdd0449654320",
+      "published_at": "2026-12-31T19:01:08+09:00"
     }
   },
   "topic_keys": {
@@ -241,7 +268,10 @@
     "issue:285002272b85e27c": "issue-extra-2026-12-29",
     "issue:aaf36d5b6d34ff93": "issue-brief-2026-12-30",
     "fortune:2026-12-30": "daily-fortune-2026-12-30",
-    "issue:e3f11a5d508833e0": "issue-extra-2026-12-30"
+    "issue:e3f11a5d508833e0": "issue-extra-2026-12-30",
+    "issue:f600f3b8d10af7c2": "issue-brief-2026-12-31",
+    "fortune:2026-12-31": "daily-fortune-2026-12-31",
+    "issue:1e7fdd0449654320": "issue-extra-2026-12-31"
   },
   "failures": {
     "policy-digest-2026-12-26": {

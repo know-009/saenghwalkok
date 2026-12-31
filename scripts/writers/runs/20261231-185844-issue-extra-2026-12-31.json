@@ -1,0 +1,70 @@
+{
+  "slug": "issue-extra-2026-12-31",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-31/03-issue-extra-2026-12-31.json",
+  "started_at": "2026-12-31T18:46:46+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-flash-latest",
+      "sec": 58.08,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-extra-2026-12-31/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 7.88,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft_warnings": [],
+  "draft": {
+    "title": "국민 연금 추가 납부와 2027 년 국민 연금 수령액 인상률 핵심 안내",
+    "description": "국민 연금 추가 납부 요령과 2027 년 국민 연금 수령액 인상률 확인법을 정리해요. 부모님 연말정산 공제 여부와 18세 청년 지원 혜택도 함께 담았어요.",
+    "chars": 4339
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 4432,
+    "paragraphs": 25,
+    "sentences": 67,
+    "avg_sentence_len": 64.6,
+    "long_sentences_over_80": 7,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "국민 연금 추가 납부와 2027 년 수령액 인상률 확인법",
+    "description": "국민 연금 추가 납부 요령과 2027 년 국민 연금 수령액 인상률 확인법을 정리해요. 부모님 연말정산 공제 여부와 18세 청년 지원 혜택도 함께 담았어요.",
+    "chars": 4432
+  },
+  "written": "content/trend/issue-extra-2026-12-31.md",
+  "cover_image": "/assets/images/posts/issue-extra-2026-12-31/cover.jpg",
+  "finished_at": "2026-12-31T18:58:44+09:00"
+}

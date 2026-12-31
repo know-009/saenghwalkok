@@ -1,0 +1,75 @@
+{
+  "slug": "issue-brief-2026-12-31",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2026-12-31/01-issue-brief-2026-12-31.json",
+  "started_at": "2026-12-31T18:34:50+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 29.73,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-brief-2026-12-31/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 18.8,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "날짜로 시작하는 문장이 5개입니다(최대 2개) — 날짜·매체는 첫 등장이나 표에서만 밝히고 같은 날짜로 시작하는 문장을 반복하지 마세요.",
+    "'○○ 보도에 따르면' 문장이 3개입니다(최대 2개) — 기사 요약은 한두 문장에 묶고, 나머지는 기준·사실·확인 방법 중심으로 쓰세요."
+  ],
+  "draft_warnings": [
+    "AI 상투 문구 권장 정리: '따라서'"
+  ],
+  "draft": {
+    "title": "새해 첫날 한파 예보와 지역별 행사 취소 소식 대응 방법",
+    "description": "2026년 12월 31일 발표된 새해 첫날 한파와 폭설 예보를 정리했어요. 경기도 비상 1단계 발령과 서울 행사 취소 소식 등 지역별 상황과 대비 요령을 알려드려요.",
+    "chars": 4553
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 4309,
+    "paragraphs": 23,
+    "sentences": 67,
+    "avg_sentence_len": 62.8,
+    "long_sentences_over_80": 8,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "새해 첫날 한파 예보에 따른 지역 행사 취소와 폭설 대비 요령",
+    "description": "2026년 새해 첫날 강력한 한파와 폭설이 예고됐어요. 경기도 비상 1단계 발령 소식과 서울 강서구 행사 취소 등 지역별 상황과 안전 수칙을 정리했어요.",
+    "chars": 4309
+  },
+  "written": "content/trend/issue-brief-2026-12-31.md",
+  "cover_image": "/assets/images/posts/issue-brief-2026-12-31/cover.jpg",
+  "finished_at": "2026-12-31T18:38:21+09:00"
+}
