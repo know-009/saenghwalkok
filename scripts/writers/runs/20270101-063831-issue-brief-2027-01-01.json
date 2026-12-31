@@ -1,0 +1,79 @@
+{
+  "slug": "issue-brief-2027-01-01",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2027-01-01/01-issue-brief-2027-01-01.json",
+  "started_at": "2027-01-01T06:34:23+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 27.99,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-brief-2027-01-01/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 6.08,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "평균 문장 길이가 58.8자로 55자 기준을 넘습니다. 문장을 나눠 주세요.",
+    "어미 톤 혼용: trend 글은 해요체 기준인데 다른 존댓말이 21/54건(39%)입니다.",
+    "미확정 상수 '근로장려금'(earned_income_tax_credit_2027) 주변에 숫자가 있습니다: “## 근로장려금 최대 360만원 지급 기준과 2027년 달라지는 조세 지원 제도” — '확인 필요'로 표기하거나 숫자를 빼세요.",
+    "미확정 상수 '근로장려금'(earned_income_tax_credit_2027) 주변에 숫자가 있습니다: “저소득 근로자를 위한 근로장려금의 지급 규모가 최대 360만 원까지 확대되며 수혜 대상이 넓어집니다. 경향신문에 따르면 2027년부터는 신청 문” — '확인 필요'로 표기하거나 숫자를 빼세요.",
+    "미확정 상수 '근로장려금'(earned_income_tax_credit_2027) 주변에 숫자가 있습니다: “| 근로장려금 | 최대 360만 원 지급 확대 | 국세청 홈택스 |” — '확인 필요'로 표기하거나 숫자를 빼세요.",
+    "'○○ 보도에 따르면' 문장이 3개입니다(최대 2개) — 기사 요약은 한두 문장에 묶고, 나머지는 기준·사실·확인 방법 중심으로 쓰세요."
+  ],
+  "draft_warnings": [
+    "AI 상투 문구 권장 정리: '이처럼'"
+  ],
+  "draft": {
+    "title": "기부 세액 공제 혜택과 세액공제확인서 발급 및 고향 사랑 기부 제 이용 방법",
+    "description": "2027년 달라지는 기부 세액 공제율 44% 상향 소식과 세액공제확인서 제출을 통한 취득세 5% 감면 혜택, 월세 공제 1,400만 원 한도 등 핵심 정보를 정리해 드려요.",
+    "chars": 5109
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 3939,
+    "paragraphs": 4,
+    "sentences": 51,
+    "avg_sentence_len": 75.9,
+    "long_sentences_over_80": 9,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "기부 세액 공제율 44%와 세액공제확인서 발급 기준",
+    "description": "2027년 고향사랑기부제 세액 공제율 44% 상향과 취득세 5% 감면을 위한 세액공제확인서 발급 기준을 정리해 드려요.",
+    "chars": 3939
+  },
+  "written": "content/trend/issue-brief-2027-01-01.md",
+  "cover_image": "/assets/images/posts/issue-brief-2027-01-01/cover.jpg",
+  "finished_at": "2027-01-01T06:38:31+09:00"
+}

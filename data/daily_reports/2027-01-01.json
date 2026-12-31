@@ -1,0 +1,471 @@
+{
+  "date": "2027-01-01",
+  "started_at": "2027-01-01T06:30:52+09:00",
+  "status": "published",
+  "count_requested": 3,
+  "collect": {
+    "finlife": {
+      "status": "ok",
+      "deposit_status": "ok",
+      "deposit_count": 158,
+      "saving_status": "ok",
+      "saving_count": 182
+    },
+    "gov24": {
+      "status": "ok",
+      "http": 200,
+      "count": 1848,
+      "total_count": 10857,
+      "fetched_count": 10857,
+      "matched_count": 6844
+    },
+    "opendart": {
+      "status": "ok",
+      "http": 200,
+      "major_total": 178,
+      "offering_total": 454,
+      "ipo_matched": 8
+    },
+    "mohw_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "mohw_notice": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "korea_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "korea_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ipo38": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "google_trends": {
+      "status": "ok",
+      "http": 200,
+      "count": 2,
+      "raw_count": 10
+    },
+    "daum_trend": {
+      "status": "ok",
+      "http": 200,
+      "count": 2,
+      "raw_count": 15
+    },
+    "bok_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 99
+    },
+    "bok_monetary": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_econ": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_meeting": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "moel_notice": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "moel_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 8
+    },
+    "moel_lawinfo": {
+      "status": "ok",
+      "http": 200,
+      "count": 9
+    },
+    "mss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "mss_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "mois_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 40
+    },
+    "mofe_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 39
+    },
+    "mfds_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 28
+    },
+    "consumer24_compare": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "consumer24_general": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "consumer24_food": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "molit_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fsc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_alert": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nts_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ftc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "motie_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kca_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "nhis_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nps_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kostat_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ulsan_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "bizinfo_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 15
+    },
+    "kstartup_biz": {
+      "status": "empty",
+      "http": 200
+    },
+    "gnews_topics": {
+      "status": "ok",
+      "count": 96,
+      "raw_count": 237,
+      "kept_by_topic": {
+        "business": 37,
+        "technology": 37,
+        "health": 1,
+        "science": 21
+      }
+    },
+    "issue_trends": {
+      "status": "ok",
+      "count": 16,
+      "issue_keywords": [
+        "세액공제",
+        "상품권"
+      ],
+      "issue_articles": [
+        8,
+        8
+      ],
+      "issue_longtails": [
+        "난방비 절약",
+        "난방비 지원금 신청",
+        "한파 경보",
+        "한파 주의",
+        "한국 보훈 복지 의료 공단"
+      ],
+      "anchor_kept": 46
+    }
+  },
+  "candidates": {
+    "total": 14,
+    "available": 11,
+    "skipped": [
+      {
+        "slug": "deposit-rates-top-2027-01-01",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "deposit-rates:76564d1ad21b1118"
+      },
+      {
+        "slug": "saving-rates-top-2027-01-01",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "saving-rates:0f8c42611e43624f"
+      },
+      {
+        "slug": "ipo-upcoming-2027-01-01",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "ipo:5a9026628670b81d"
+      }
+    ],
+    "selected": [
+      {
+        "slug": "issue-brief-2027-01-01",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "issue:e1eb1a545066b655"
+      },
+      {
+        "slug": "daily-fortune-2027-01-01",
+        "section": "fortune",
+        "bucket": "fortune",
+        "topic_key": "fortune:2027-01-01"
+      },
+      {
+        "slug": "subsidy-digest-2027-01-01",
+        "section": "subsidy",
+        "bucket": "subsidy",
+        "topic_key": "subsidy:27c2b0ad61d40910"
+      }
+    ],
+    "errors": [],
+    "reserve": [
+      {
+        "slug": "issue-extra-2027-01-01",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "issue:ff4258f05f99a14e"
+      },
+      {
+        "slug": "dart-disclosures-2027-01-01",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "dart:f20db217d36b77cc"
+      },
+      {
+        "slug": "policy-digest-2027-01-01",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "policy:749de052bf8362b6"
+      },
+      {
+        "slug": "finance-brief-2027-01-01",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "finance-brief:a50030ffc209a84d"
+      },
+      {
+        "slug": "mohw-briefing-2027-01-01",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "mohw:73fabd04ce048127"
+      },
+      {
+        "slug": "work-biz-brief-2027-01-01",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "work-biz-brief:465664cb3a509680"
+      },
+      {
+        "slug": "consumer-brief-2027-01-01",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "consumer-brief:786c6b765d8cc018"
+      },
+      {
+        "slug": "housing-welfare-brief-2027-01-01",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "housing-welfare-brief:0e034c7a8233460d"
+      }
+    ],
+    "max_attempts": 11
+  },
+  "articles": [
+    {
+      "slug": "issue-brief-2027-01-01",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": true,
+      "status": "published",
+      "title": "기부 세액 공제율 44%와 세액공제확인서 발급 기준",
+      "chars": 3939,
+      "cover_image": "/assets/images/posts/issue-brief-2027-01-01/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "studio_object"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-brief-2027-01-01/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          },
+          {
+            "url": "/assets/images/posts/issue-brief-2027-01-01/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "issue:e1eb1a545066b655"
+    },
+    {
+      "slug": "daily-fortune-2027-01-01",
+      "section": "fortune",
+      "bucket": "fortune",
+      "ok": true,
+      "status": "published",
+      "title": "2027년 1월 1일 오늘의 일진·띠별 운세와 庚辰일 기운 분석",
+      "chars": 2837,
+      "cover_image": "/assets/images/posts/daily-fortune-2027-01-01/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "watercolor"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/daily-fortune-2027-01-01/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/daily-fortune-2027-01-01/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "fortune:2027-01-01"
+    },
+    {
+      "slug": "subsidy-digest-2027-01-01",
+      "section": "subsidy",
+      "bucket": "subsidy",
+      "ok": true,
+      "status": "published",
+      "title": "2027년 1월 보조금24 정부지원금 모음 신청 기한 임박 혜택 6선",
+      "chars": 3114,
+      "cover_image": "/assets/images/posts/subsidy-digest-2027-01-01/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "editorial_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/subsidy-digest-2027-01-01/photo-1.jpg",
+            "kind": "photo-stock",
+            "style": "real_photo"
+          },
+          {
+            "url": "/assets/images/posts/subsidy-digest-2027-01-01/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "subsidy:27c2b0ad61d40910"
+    }
+  ],
+  "checks": {
+    "build": {
+      "rc": 0,
+      "tail": "[build] 완료: 전체 77페이지 · 생성 77 · 증분 스킵 0 · 삭제 0 · 정적파일 갱신 311 → /home/runner/work/saenghwalkok/saenghwalkok/public"
+    },
+    "pytest": {
+      "rc": 0,
+      "tail": "........................................................................ [ 13%]\n........................................................................ [ 26%]\n........................................................................ [ 39%]\n........................................................................ [ 53%]\n........................................................................ [ 66%]\n......ss.s...........................................s.....ss.......ss.. [ 79%]\n..........s.............s............................................... [ 92%]\n......................................                                   [100%]\n532 passed, 10 skipped in 104.93s (0:01:44)"
+    },
+    "layout": {
+      "rc": 0,
+      "tail": "{\n \"pages\": 77,\n \"stress_fixture\": true,\n \"viewports\": [\n  \"320x640\",\n  \"375x812\",\n  \"1280x900\"\n ],\n \"zoom200\": false,\n \"checks\": 234,\n \"table_checks\": {\n  \"tables\": 267,\n  \"cells\": 5694,\n  \"card_tables\": 111,\n  \"scroll_tables\": 156,\n  \"images\": 603\n },\n \"tool_checks\": 67,\n \"keyboard_tab_steps\": 8,\n \"keyboard_focus_path\": [\n  \"a.skip-link\",\n  \"a.logo\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\"\n ],\n \"failures\": 0,\n \"details\": []\n}"
+    }
+  },
+  "published_count": 3,
+  "published_slugs": [
+    "issue-brief-2027-01-01",
+    "daily-fortune-2027-01-01",
+    "subsidy-digest-2027-01-01"
+  ],
+  "has_changes": true,
+  "attempts": 3,
+  "fallback_used": 0,
+  "drafts_rejected": [],
+  "indexnow": {
+    "ok": null,
+    "deferred": true,
+    "status": null,
+    "sent": 0,
+    "urls": [
+      "https://koktip.com/",
+      "https://koktip.com/trend/",
+      "https://koktip.com/trend/issue-brief-2027-01-01/",
+      "https://koktip.com/fortune/",
+      "https://koktip.com/fortune/daily-fortune-2027-01-01/",
+      "https://koktip.com/subsidy/",
+      "https://koktip.com/subsidy/subsidy-digest-2027-01-01/"
+    ],
+    "error": ""
+  },
+  "finished_at": "2027-01-01T06:46:33+09:00"
+}

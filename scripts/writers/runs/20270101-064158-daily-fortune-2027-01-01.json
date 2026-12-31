@@ -1,0 +1,72 @@
+{
+  "slug": "daily-fortune-2027-01-01",
+  "section": "fortune",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2027-01-01/02-daily-fortune-2027-01-01.json",
+  "started_at": "2027-01-01T06:38:31+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 5.61,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/daily-fortune-2027-01-01/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "sec": 3.29,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "소제목에 날짜가 들어 있습니다('2027년 1월 1일 庚辰일의 전체 일진 흐름') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "2027년 1월 1일 오늘의 일진·띠별 운세와 庚辰일 기운 분석",
+    "description": "2027년 1월 1일 금요일 庚辰일의 일진 기운과 12띠별 운세, 행운의 요소를 재미와 참고용으로 자세히 정리해 드려요.",
+    "chars": 2865
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 2837,
+    "paragraphs": 9,
+    "sentences": 55,
+    "avg_sentence_len": 50.2,
+    "long_sentences_over_80": 3,
+    "paragraphs_over_4_sentences": 4
+  },
+  "final": {
+    "title": "2027년 1월 1일 오늘의 일진·띠별 운세와 庚辰일 기운 분석",
+    "description": "2027년 1월 1일 금요일 庚辰일의 일진 기운과 12띠별 운세, 행운의 요소를 재미와 참고용으로 자세히 정리해 드려요.",
+    "chars": 2837
+  },
+  "written": "content/fortune/daily-fortune-2027-01-01.md",
+  "cover_image": "/assets/images/posts/daily-fortune-2027-01-01/cover.jpg",
+  "finished_at": "2027-01-01T06:41:58+09:00"
+}
