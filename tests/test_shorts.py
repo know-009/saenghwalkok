@@ -14,6 +14,7 @@ from PIL import Image
 
 from shorts import caption_lines, comments, config, hooks, pending as shorts_pending, posts, render, script_gen, silence, speech, state as shorts_state, svg_raster, tts, verify, whisper, youtube
 from shorts import kakao
+from shorts import result_first
 from shorts import pipeline
 
 ROOT = config.ROOT
@@ -1964,11 +1965,12 @@ def _kakao_post(**over) -> dict:
     return _fake_post(slug="health-insurance-after-retirement-2027", date="2026-12-30", **over)
 
 
-def test_kakao_is_default_template_with_sample_rules():
-    assert config.SHORTS_TEMPLATE == "kakao"                     # 카톡 대화형 2인 = 기본 템플릿
+def test_kakao_template_files_and_rules_preserved_for_rollback():
+    # 2026-12-31 result_first 가 기본이 되었지만 카톡 템플릿은 롤백용으로 그대로 보존한다.
     assert config.KAKAO_SPEED == 1.32 and config.ATEMPO == 1.20   # 1.32배속(카톡) / 레거시 1.20 유지
     assert config.KAKAO_SPEAKER_VOICES == {"other": "Zephyr", "me": "Puck"}
     assert config.KAKAO_TEMPLATE_HTML.is_file()
+    assert (ROOT / "scripts" / "shorts" / "kakao.py").is_file()
     for f in ("Pretendard-Regular.ttf", "Pretendard-Bold.ttf", "Pretendard-ExtraBold.ttf", "Pretendard-Black.ttf",
               "BlackHanSans-Regular.ttf"):
         assert (config.KAKAO_FONT_DIR / f).is_file(), f           # 저장소 번들 폰트(외부 다운로드 0)
@@ -2226,6 +2228,7 @@ def test_alignment_pron_map_unifies_hangul_and_latin_acronym_transcripts():
 
 def test_pipeline_kakao_dry_run_with_fakes(tmp_path, monkeypatch):
     _make_site(tmp_path)
+    monkeypatch.setattr(config, "SHORTS_TEMPLATE", "kakao")   # 카톡 템플릿은 롤백용 — SHORTS_TEMPLATE 로 고른다
     script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
     script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
     monkeypatch.setattr(pipeline.kakao, "generate_dialogue",
@@ -2272,6 +2275,7 @@ def test_pipeline_kakao_dry_run_with_fakes(tmp_path, monkeypatch):
 
 def test_pipeline_kakao_alignment_failure_never_recalls_tts(tmp_path, monkeypatch):
     _make_site(tmp_path)
+    monkeypatch.setattr(config, "SHORTS_TEMPLATE", "kakao")   # 카톡 템플릿은 롤백용 — SHORTS_TEMPLATE 로 고른다
     script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
     monkeypatch.setattr(pipeline.kakao, "generate_dialogue",
                         lambda post, comment_style_index=0, log=print: (script, {"attempts": 1}))
@@ -2303,6 +2307,7 @@ def test_pipeline_kakao_alignment_failure_never_recalls_tts(tmp_path, monkeypatc
 
 def test_pipeline_kakao_tts_quota_stops_cleanly(tmp_path, monkeypatch):
     _make_site(tmp_path)
+    monkeypatch.setattr(config, "SHORTS_TEMPLATE", "kakao")   # 카톡 템플릿은 롤백용 — SHORTS_TEMPLATE 로 고른다
     script, _ = kakao.validate_dialogue(_kakao_raw(), _kakao_post())
     monkeypatch.setattr(pipeline.kakao, "generate_dialogue",
                         lambda post, comment_style_index=0, log=print: (script, {"attempts": 1}))
@@ -2326,3 +2331,398 @@ def test_requirements_and_runtime_bootstrap_playwright_for_kakao_render():
     src = (ROOT / "scripts" / "shorts" / "kakao.py").read_text(encoding="utf-8")
     assert "playwright" in src and "install" in src and "def _launch_chromium" in src
     assert "--with-deps" in src
+
+
+# ---------------------------------------------------------------- 결과 우선 카드형(result_first, 2026-12-31 기본 템플릿)
+def _result_first_raw() -> dict:
+    return {
+        "youtube_title": "퇴직 후 건강보험료 0원으로 줄이는 조건 3가지! 2027년 기준 정리",
+        "description_lines": ["퇴직 후 건강보험료 0원으로 줄이는 방법", "임의계속가입 36개월 반값 조건"],
+        "hashtags": ["#건강보험료", "#퇴직후건강보험", "#피부양자"],
+        "topic": "퇴직 후 건강보험료",
+        "comment_options": ["피부양자 등록", "임의계속가입"],
+        "hook": "퇴직 후 건강보험료, 0원으로 줄이는 조건 3가지 아셨나요?",
+        "cards": {
+            "topic_lines": ["퇴직 후", "건강보험료"],
+            "result_label": "매달 내는 건보료", "result_value": "0원", "result_tag": "2027 기준",
+            "headline": "딱 3가지만 기억하세요!", "headline_hl": "3가지",
+            "chips": ["소득", "재산", "가족"],
+            "source": "2027년 기준 · 출처 국민건강보험공단 피부양자 안내",
+            "summary_title": "퇴직 후 건강보험료 0원 조건 3가지", "summary_title_hl": "0원",
+            "kicker": "2027년 기준 · 피부양자 인정기준",
+            "title": "이 3가지만 맞으면 0원", "title_hl": "0원",
+            "points": [
+                {"kw": "소득", "val": "연 2,000만 원 이하", "val_hl": "2,000만 원",
+                 "sub": "사업·금융·연금·근로·기타소득 합산", "sub_hl": ""},
+                {"kw": "재산", "val": "과표 5억 4,000만 원 이하", "val_hl": "5억 4,000만 원",
+                 "sub": "시가 아닌 재산세 과표 기준", "sub_hl": ""},
+                {"kw": "가족", "val": "직장가입자의 가족", "val_hl": "",
+                 "sub": "배우자·직계존비속 · 90일 내 신고 시 소급", "sub_hl": "90일"},
+            ],
+            "note": "국민연금 같은 공적연금도 받은 금액 전부 소득에 합산",
+        },
+        "point_tts": ["피부양자 소득 요건은 합계 연 2,000만 원 이하이면 됩니다.",
+                      "재산은 시가가 아니라 재산세 과표 5억 4,000만 원 이하가 기준입니다.",
+                      "가족은 직장가입자의 배우자와 직계존비속이고 90일 안에 신고하면 소급됩니다."],
+        "outro_tts": "2027년 건강보험료율은 7.19% 동결! 더 자세한 조건은 프로필 생활콕에서 확인하세요.",
+        "locked_tokens": [], "pron_map": {},
+    }
+
+
+def _result_first_post(**over) -> dict:
+    return _fake_post(
+        slug="health-insurance-after-retirement-2027", date="2026-12-30",
+        title="퇴직 후 건강보험 임의계속가입 vs 피부양자, 2027년 보험료 비교",
+        body_text=("퇴직 후 건강보험료는 피부양자 0원, 소득 연 2,000만 원 이하, 재산세 과표 5억 4,000만 원 이하, "
+                   "90일 내 신고, 2027년 7.19% 동결, 임의계속가입 36개월."),
+        **over)
+
+
+def test_result_first_is_default_template_and_kakao_preserved():
+    assert config.SHORTS_TEMPLATE == "result_first"              # 결과 우선 카드형 = 기본 템플릿(2026-12-31 근 님 승인)
+    assert config._DEFAULT_SHORTS_TEMPLATE == "result_first"
+    assert config.RESULT_FIRST_SPEED == 1.32
+    assert config.RESULT_FIRST_TOTAL_CUTS == 5 and config.RESULT_FIRST_POINT_COUNT == 3
+    assert config.RESULT_FIRST_TEMPLATE_HTML.is_file()
+    for f in ("Pretendard-Regular.ttf", "Pretendard-Bold.ttf", "Pretendard-ExtraBold.ttf", "Pretendard-Black.ttf"):
+        assert (config.RESULT_FIRST_FONT_DIR / f).is_file(), f
+    assert pipeline._is_result_first() and not pipeline._is_kakao()
+    # 롤백용 카톡 템플릿 파일은 삭제하지 않고 그대로 보존한다
+    assert (ROOT / "scripts" / "shorts" / "kakao.py").is_file() and config.KAKAO_TEMPLATE_HTML.is_file()
+
+
+def test_result_first_validate_accepts_sample_and_normalizes():
+    script, errors = result_first.validate_script(_result_first_raw(), _result_first_post())
+    assert errors == [] and script is not None
+    assert script["template"] == "result_first" and len(script["cuts"]) == 5
+    assert [c["role"] for c in script["cuts"]] == ["hook", "point", "point", "point", "outro"]
+    assert [c["id"] for c in script["cuts"]] == ["hook", "point1", "point2", "point3", "outro"]
+    # 화면 글자는 아라비아 숫자 그대로, TTS 발화만 한글 수사로 띄어 읽기
+    assert "0원" in script["cards"]["result_value"]
+    assert script["cuts"][0]["tts_text"].startswith("퇴직 후 건강보험료, 영 원으로")
+    assert script["cuts"][0]["tts_hint"].startswith("퇴직 후 건강보험료, 0원으로")
+    assert script["cuts"][1]["tts_text"].startswith("피부양자 소득 요건은 합계 연 이천만 원")
+    assert script["cuts"][-1]["tts_text"].endswith("프로필 생활콕에서 확인하세요.")
+    assert script["cards"]["points"][0]["val_hl"] == "2,000만 원"
+    assert script["hook_check"]["verdict"] >= config.HOOK_MIN_VERDICT
+    assert script["comment_text"].startswith(comments.GUIDE_LINE)
+    assert result_first.preflight_lint(script) == []
+    assert sum(len(t) for t in result_first.tts_hints(script)) <= config.MAX_SCRIPT_TTS_CHARS
+
+
+def test_result_first_validate_rejects_card_and_narration_violations():
+    raw = _result_first_raw()
+    raw["cards"]["points"] = raw["cards"]["points"][:2]
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("정확히 3개" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["cards"]["topic_lines"] = ["퇴직 후 건강보험료", "건강보험료"]
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("topic_lines[0]" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["cards"]["result_value"] = "무료"                        # 숫자 없는 결과
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("숫자·금액" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["cards"]["chips"] = ["소득", "재산", "집"]                # points[2].kw 와 불일치
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("chips[2]" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["cards"]["points"][0]["val"] = "연 3,000만 원 이하"        # 글에 없는 숫자
+    raw["cards"]["points"][0]["val_hl"] = "3,000만 원"
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("3,000" in e and "글(원문)에 없음" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["cards"]["headline"] = "딱 세 가지만 기억하세요 정말 중요합니다!"   # 16자 초과
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("cards.headline" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["outro_tts"] = "2027년 건강보험료율은 7.19% 동결! 더 자세한 조건은 프로필에서 확인하세요."
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("생활콕" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["point_tts"][0] = "피부양자 소득 요건은 이렇습니다. 합계 연 2,000만 원 이하이면 됩니다."
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("point_tts[0]" in e and "1컷 1문장" in e for e in errs)
+
+    raw = _result_first_raw()
+    raw["hook"] = "퇴직 후 건강보험료 0원 조건 3가지"
+    _s, errs = result_first.validate_script(raw, _result_first_post())
+    assert _s is None and any("hook" in e for e in errs)         # 문장 끝 부호 없음
+
+
+def test_result_first_generate_script_retries_with_feedback_until_gate_passes():
+    calls = []
+
+    def fake_llm(prompt):
+        calls.append(prompt)
+        raw = _result_first_raw()
+        if len(calls) == 1:
+            raw["cards"]["points"] = raw["cards"]["points"][:1]
+        return {"ok": True, "provider": "fake", "model": "fake", "text": json.dumps(raw, ensure_ascii=False)}
+
+    script, trace = result_first.generate_script(_result_first_post(), llm_call=fake_llm, log=lambda *a, **k: None)
+    assert len(calls) == 2 and trace["attempts"] == 2 and trace["errors_seen"]
+    assert "이전 응답의 오류" not in calls[0] and "이전 응답의 오류" in calls[1]
+    assert "결과 우선 카드형" in calls[0] and "topic_lines" in calls[0]
+    assert script["template"] == "result_first" and len(script["cuts"]) == 5
+
+
+def test_result_first_resume_script_is_reused_without_llm(tmp_path):
+    work = tmp_path / "2026-12-30" / "a"
+    work.mkdir(parents=True)
+    script, _ = result_first.validate_script(_result_first_raw(), _result_first_post())
+    (work / "script.json").write_text(json.dumps(script, ensure_ascii=False), encoding="utf-8")
+    loaded = pipeline._load_resumed_script(work)
+    assert loaded is not None and loaded["template"] == "result_first" and len(loaded["cuts"]) == 5
+    (work / "script.json").write_text(json.dumps({"template": "result_first"}), encoding="utf-8")
+    assert pipeline._load_resumed_script(work) is None           # cuts 없으면 재사용 안 함
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg 필요(CI 기본 러너에는 없음)")
+def test_result_first_timeline_and_final_audio(tmp_path):
+    spans = [{"index": i, "start": i * 5.2, "end": i * 5.2 + 4.4} for i in range(5)]
+    tl = result_first.build_timeline(spans, 27.0)
+    assert tl["speed"] == 1.32 and tl["lead"] == 0.30 and tl["tail"] == 1.60
+    assert tl["turns"][0]["speech_start"] == 0.30
+    assert tl["scene_switch"] == round(tl["turns"][0]["speech_end"] + config.RESULT_FIRST_SCENE_SWITCH_PAD, 3)
+    assert len(tl["cards_active"]) == 3
+    assert tl["cards_active"][0][0] == round(max(tl["scene_switch"] + 0.20, tl["turns"][1]["appear"]), 3)
+    assert abs(tl["cards_active"][0][1] - (tl["turns"][1]["speech_end"] + 0.15)) < 1e-6
+    assert tl["cards_active"][2][1] < tl["outro_appear"]          # 03 카드 강조가 아웃트로 앞에서 끝난다
+    assert tl["outro_appear"] == tl["turns"][4]["appear"]
+    assert tl["total"] == round(0.30 + 27.0 / 1.32 + 1.60, 3)
+
+    sr = config.RESULT_FIRST_AUDIO_SR
+    tone = 0.6 * np.sin(2 * np.pi * 440 * np.arange(int((27.0 / 1.32) * sr)) / sr).astype(np.float32)
+    voice_wav = tmp_path / "voice.wav"
+    kakao.write_wav_stereo(voice_wav, tone, sr)
+    final = tmp_path / "final.wav"
+    info = result_first.build_final_audio(voice_wav, tl, final, sr=sr)
+    assert abs(info["seconds"] - tl["total"]) <= 0.01
+    with wave.open(str(final), "rb") as w:
+        assert w.getnchannels() == 2 and w.getframerate() == sr
+        assert abs(w.getnframes() / sr - tl["total"]) <= 0.01
+    for name in ("pop", "ding", "chime"):
+        assert 0.02 < config.RESULT_FIRST_SFX_PEAKS[name] < 0.08   # 효과음은 -26dBFS 안팎으로 작게
+
+
+def test_result_first_build_html_binds_cards_and_stays_safe_and_colorless():
+    script, errors = result_first.validate_script(_result_first_raw(), _result_first_post())
+    assert errors == []
+    tl = result_first.build_timeline([{"index": i, "start": i * 5.0, "end": i * 5.0 + 4.2} for i in range(5)], 26.0)
+    html_text = result_first.build_html(script, tl, _result_first_post())
+    for tok in ("__FONT_DIR__", "__TOPIC_L1__", "__TOPIC_L2__", "__RESULT_LABEL__", "__RESULT_VALUE__",
+                "__RESULT_TAG_HTML__", "__HEADLINE_HTML__", "__CHIPS_HTML__", "__SOURCE__",
+                "__TOPBAR_TITLE_HTML__", "__KICKER__", "__TITLE_HTML__", "__CARDS_HTML__", "__NOTE__",
+                "__FOOTER_HINT__"):
+        assert tok not in html_text
+    # 기사 데이터 자동 바인딩: 주제 2줄 · 결과 숫자 골드 카드 · 칩 3개 · 01·02·03 번호 카드 · 각주
+    assert '<span class="l1" id="hL1">퇴직 후</span>' in html_text
+    assert '<span class="l2" id="hL2">건강보험료</span>' in html_text
+    assert '<div class="zlbl">매달 내는 건보료</div>' in html_text
+    assert '<div class="zero">0원</div>' in html_text
+    assert '<div class="tag">2027 기준</div>' in html_text
+    assert '딱 <span class="g">3가지</span>만 기억하세요!' in html_text
+    assert html_text.count('class="chip"') == 3 and html_text.count('class="card c') == 3
+    assert '<div class="num">01</div>' in html_text and '<div class="num">02</div>' in html_text and '<div class="num">03</div>' in html_text
+    assert '연 <span class="n">2,000만 원</span> 이하' in html_text
+    assert '과표 <span class="n">5억 4,000만 원</span> 이하' in html_text
+    assert '배우자·직계존비속 · <span class="n">90일</span> 내 신고 시 소급' in html_text
+    assert '<span class="b">0원</span>' in html_text              # 상단바 제목 골드 강조
+    assert '이 3가지만 맞으면 <span class="g">0원</span>' in html_text
+    assert "koktip.com" in html_text and "국민연금 같은 공적연금도 받은 금액 전부 소득에 합산" in html_text
+    assert "2027년 기준 · 출처 국민건강보험공단 피부양자 안내" in html_text
+    # 빨강·파랑 정치색 0% · 카톡 말풍선 0개
+    for bad in ("#d61f2b", "#1b54c9", 'class="red', 'class="blue', 'class="bub', "fee500", "b2c7d9"):
+        assert bad not in html_text
+    # YouTube Shorts 안전영역(우측 120px·하단 240px): 콘텐츠 컬럼 x 60~960, 하단 바 bottom 1640 ≤ 1680
+    assert ".col { position: absolute; left: 60px; top: 0; width: 900px;" in html_text
+    assert config.RESULT_FIRST_SAFE_RIGHT == 960 and config.RESULT_FIRST_SAFE_BOTTOM == 1680
+    assert "top: 1492px" in html_text and "height: 148px" in html_text
+    tl_js = result_first.build_tl_js(script, tl)
+    assert tl_js["scene_switch"] == tl["scene_switch"] and len(tl_js["cards_active"]) == 3
+    assert tl_js["fps"] == config.FPS and tl_js["total"] == tl["total"]
+    assert tl_js["outro_appear"] == tl["outro_appear"]
+
+
+_BROWSER_QA_JS = """([safeRight, safeBottom]) => {
+  const res = {fonts: [], overflow: [], safe: []};
+  for (const f of document.fonts) if (f.status === 'error') res.fonts.push(f.family + ':' + f.weight);
+  const range = document.createRange();
+  const walker = document.createTreeWalker(document.querySelector('.stage'), NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode())) {
+    const t = n.textContent.trim(); if (!t) continue;
+    const el = n.parentElement;
+    if (el.closest('.bg')) continue;
+    const scene = el.closest('.scene');
+    if (scene && getComputedStyle(scene).visibility === 'hidden') continue;
+    range.selectNodeContents(n);
+    for (const q of range.getClientRects()) {
+      if (q.width < 1) continue;
+      if (q.right > safeRight + 0.5 || q.bottom > safeBottom + 0.5 || q.left < -0.5 || q.top < -0.5) {
+        res.safe.push(t.slice(0, 24) + ' r=' + Math.round(q.right) + ' b=' + Math.round(q.bottom));
+      }
+    }
+    if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) {
+      res.overflow.push(t.slice(0, 24) + ' sw=' + el.scrollWidth + ' cw=' + el.clientWidth);
+    }
+  }
+  return res;
+}"""
+
+
+def test_result_first_browser_frames_render_png_without_overflow(tmp_path):
+    """HTML→PNG 2장(훅·3줄 요약): 폰트 로딩·가로 넘침 0·Shorts 안전영역 이탈 0 (Chromium 없으면 건너뜀)."""
+    script, errors = result_first.validate_script(_result_first_raw(), _result_first_post())
+    assert errors == []
+    spans = [{"index": i, "start": i * 5.0, "end": i * 5.0 + 4.4} for i in range(5)]
+    tl = result_first.build_timeline(spans, 27.0)
+    html_text = result_first.build_html(script, tl, _result_first_post())
+    html_path = tmp_path / "video.html"
+    html_path.write_text(html_text, encoding="utf-8")
+    tl_js = result_first.build_tl_js(script, tl)
+    kakao._ensure_syslibs_path()
+    try:
+        from playwright.sync_api import sync_playwright
+        pw = sync_playwright().start()
+        browser = pw.chromium.launch(args=["--font-render-hinting=none"])
+    except Exception as e:  # noqa: BLE001
+        pytest.skip(f"Playwright Chromium 없음: {type(e).__name__}: {str(e)[:80]}")
+    try:
+        pg = browser.new_page(viewport={"width": config.W, "height": config.H})
+        pg.goto(html_path.resolve().as_uri())
+        pg.evaluate("document.fonts.ready")
+        pg.wait_for_timeout(200)
+        pg.evaluate("(tl) => window.initTimeline(tl)", tl_js)
+        for name, sec in (("hook", 1.6), ("summary", tl["scene_switch"] + 1.2)):
+            pg.evaluate("(t) => window.setTime(t)", sec)
+            pg.wait_for_timeout(100)
+            qa = pg.evaluate(_BROWSER_QA_JS, [config.RESULT_FIRST_SAFE_RIGHT, config.RESULT_FIRST_SAFE_BOTTOM])
+            assert qa["fonts"] == [] and qa["overflow"] == [] and qa["safe"] == [], (name, qa)
+            out = tmp_path / f"rf_{name}.png"
+            pg.screenshot(path=str(out), clip={"x": 0, "y": 0, "width": config.W, "height": config.H})
+            im = Image.open(out)
+            assert im.size == (1080, 1920) and im.mode in ("RGB", "RGBA")
+            im.close()
+        browser.close()
+        pw.stop()
+    finally:
+        try:
+            browser.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def test_pipeline_result_first_dry_run_with_fakes(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    script, _ = result_first.validate_script(_result_first_raw(), _result_first_post())
+    script["_meta"] = {"provider": "fake", "model": "fake", "attempts": 1}
+    monkeypatch.setattr(pipeline.result_first, "generate_script",
+                        lambda post, comment_style_index=0, log=print: (script, script["_meta"]))
+    synth_calls = []
+
+    def fake_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+        synth_calls.append(text)
+        shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
+        Path(out_wav).write_bytes(b"RIFF")
+        return {"model": config.TTS_MODELS[0], "duration": 27.0, "elapsed": 1.0}
+
+    monkeypatch.setattr(pipeline.tts, "synthesize", fake_synth)
+    monkeypatch.setattr(pipeline.tts, "probe_duration", lambda p: 27.0)
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best", _fake_transcribe_best())
+    monkeypatch.setattr(pipeline.verify, "cut_spans",
+                        lambda texts, words, log=print: [{"index": i, "start": i * 5.1, "end": i * 5.1 + 4.4}
+                                                         for i in range(len(texts))])
+    monkeypatch.setattr(pipeline.kakao, "refine_turn_spans", lambda wav, spans, dur=None, log=print: None)
+
+    def fake_render(script, audio_info, post, out_mp4, work_dir, log=print):
+        Path(out_mp4).write_bytes(b"mp4")
+        tl = result_first.build_timeline(audio_info["spans"], audio_info["duration"])
+        return {"mp4": str(out_mp4), "duration": tl["total"], "bytes": 3, "width": 1080, "height": 1920,
+                "frames": {}, "timeline": tl, "av_diff": 0.0}
+
+    monkeypatch.setattr(pipeline.result_first, "render_video", fake_render)
+    monkeypatch.setattr(pipeline.result_first, "verify_final_audio",
+                        lambda mp4, texts, tl, work, log=print, **kw: {"ok": True, "similarity": 1.0})
+
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
+                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+    assert report["status"] == "ok" and report["selected"] == ["a"]
+    res = report["results"][0]
+    assert res["status"] == "rendered" and res["script"]["template"] == "result_first"
+    assert res["script"]["cuts"] == 5 and res["video"]["width"] == 1080
+    assert res["script"]["cards"]["result_value"] == "0원"
+    assert res["youtube"]["title"].endswith("#Shorts")
+    assert len(synth_calls) == 1                                 # 단일 목소리 TTS 정확히 1회 호출
+    assert synth_calls[0].count(config.TTS_PART_PAUSE) == 4     # 5컷 사이 공식 쉼 태그 4번
+    assert "퇴직 후 건강보험료, 영 원으로" in synth_calls[0]
+    st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
+    assert shorts_state.tts_total(st, posts.quota_day_kst()) >= 1
+    assert not shorts_state.is_uploaded(st, "2026-12-27", "a")
+    work = tmp_path / "work" / "2026-12-27" / "a"
+    assert (work / "script.json").is_file() and (work / "tts_source.json").is_file()
+
+
+def test_pipeline_result_first_alignment_failure_never_recalls_tts(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    script, _ = result_first.validate_script(_result_first_raw(), _result_first_post())
+    monkeypatch.setattr(pipeline.result_first, "generate_script",
+                        lambda post, comment_style_index=0, log=print: (script, {"attempts": 1}))
+    synth_calls = []
+
+    def fake_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+        synth_calls.append(1)
+        shorts_state.bump_tts_call(state, date, config.TTS_MODELS[0])
+        Path(out_wav).write_bytes(b"RIFF")
+        return {"model": config.TTS_MODELS[0], "duration": 27.0, "elapsed": 1.0}
+
+    monkeypatch.setattr(pipeline.tts, "synthesize", fake_synth)
+
+    def bad_align(texts):
+        al = _pass_align(texts)
+        al.update({"pass": False, "coverage": 0.72, "min_cut_sim": 0.70, "fail_reasons": ["coverage", "cut_sim"]})
+        return al
+
+    monkeypatch.setattr(pipeline.whisper, "transcribe_best", _fake_transcribe_best(bad_align))
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
+                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+    assert report["status"] == "failed" and len(synth_calls) == 1    # TTS 재호출 없음(무료 한도 보호)
+    res = report["results"][0]
+    assert res["error"] == "audio_verify_failed"
+    st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
+    assert shorts_state.failure_reason(st, "2026-12-27", "a") == "audio_verify_failed"
+    assert shorts_state.tts_count(st, posts.quota_day_kst(), config.TTS_MODELS[0]) == 1
+
+
+def test_pipeline_result_first_tts_quota_stops_cleanly(tmp_path, monkeypatch):
+    _make_site(tmp_path)
+    script, _ = result_first.validate_script(_result_first_raw(), _result_first_post())
+    monkeypatch.setattr(pipeline.result_first, "generate_script",
+                        lambda post, comment_style_index=0, log=print: (script, {"attempts": 1}))
+
+    def quota_synth(text, *, work_dir, out_wav, state=None, date=None, log=print, **kw):
+        raise tts.TTSQuotaError("HTTP 429: quota")
+
+    monkeypatch.setattr(pipeline.tts, "synthesize", quota_synth)
+    report = pipeline.run(root=tmp_path, date="2026-12-27", count=1, dry_run=True,
+                          work_root=tmp_path / "work", log=lambda *a, **k: None)
+    assert report["status"] == "quota" and report["results"][0]["status"] == "quota"
+    st = shorts_state.load_state(tmp_path / "data" / "shorts" / "state.json")
+    assert shorts_state.failure_reason(st, "2026-12-27", "a") == "tts_quota"
+
+
+def test_result_first_default_needs_no_workflow_edit():
+    # GitHub App 에 workflows 파일 쓰기 권한이 없어 워크플로는 못 고친다 — 코드 기본값(config)이 result_first 라서
+    # 다음 자동 실행(06:30 KST)은 워크플로 수정 없이도 새 템플릿으로 돈다(env SHORTS_TEMPLATE 로만 덮어쓴다).
+    assert config.SHORTS_TEMPLATE == "result_first"
+    assert 'os.environ.get("SHORTS_TEMPLATE")' in (ROOT / "scripts" / "shorts" / "config.py").read_text(encoding="utf-8")
+    assert pipeline._is_result_first() and not pipeline._is_kakao()

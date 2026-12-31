@@ -27,11 +27,16 @@ BRAND_NAME = "생활콕"
 BRAND_DOMAIN = "koktip.com"
 
 # ---------------------------------------------------------------- 쇼츠 템플릿
-# 2026-12-30 근 님 승인: 카톡 대화형 2인 쇼츠(샘플 2탄 검증판)를 기본 템플릿으로 쓴다.
-#   "kakao"   — 카톡 대화형: Zephyr(상대 흰 말풍선) + Puck(나 노랑 말풍선) 2인 다중화자, 1.32배속,
-#               상단 고정 헤더·알림 오버레이·팝/딩/차임 효과음·하단 아웃트로 배너 (scripts/shorts/kakao.py)
-#   "classic" — 기존 검은 배경 자막형(참고용 레거시 경로 — scripts/shorts/render.py)
-SHORTS_TEMPLATE = "kakao"
+# 2026-12-31 근 님 승인(#78095): "v2 결론 우선(주제 1순위 → 결과 2순위) + 3줄 요약" 템플릿을 기본으로 쓴다.
+#   "result_first" — 결과 우선 카드형(기본): 훅 화면(초대형 주제 → 골드 필 결과 카드 → 칩 3개) → 요약 화면
+#                    (01·02·03 번호 카드 3줄 + 각주 + koktip.com). 단일 Zephyr 나레이션 5컷·1.32배속
+#                    (scripts/shorts/result_first.py · result_first_template.html)
+#   "kakao"        — 카톡 대화형: Zephyr(상대 흰 말풍선) + Puck(나 노랑 말풍선) 2인 다중화자, 1.32배속,
+#                    상단 고정 헤더·알림 오버레이·팝/딩/차임 효과음·하단 아웃트로 배너 (scripts/shorts/kakao.py — 롤백용 보존)
+#   "classic"      — 기존 검은 배경 자막형(참고용 레거시 경로 — scripts/shorts/render.py)
+# 환경변수 SHORTS_TEMPLATE 로 잠시 되돌릴 수 있다(예: SHORTS_TEMPLATE=kakao).
+_DEFAULT_SHORTS_TEMPLATE = "result_first"
+SHORTS_TEMPLATE = (os.environ.get("SHORTS_TEMPLATE") or _DEFAULT_SHORTS_TEMPLATE).strip().lower()
 
 # ---------------------------------------------------------------- 영상 규격
 W, H, FPS = 1080, 1920, 30
@@ -116,6 +121,54 @@ KAKAO_FINAL_DELTA_SEC = 0.25       # 최종 MP4 무힌트 Whisper 턴 onset 델�
 KAKAO_VERIFY_FRAMES = ((0.9, "verify_hook"), (None, "verify_body"), (None, "verify_outro"))
 KAKAO_TEMPLATE_HTML = Path(__file__).resolve().parent / "kakao_template.html"
 KAKAO_FONT_DIR = ASSETS_DIR / "fonts" / "shorts"
+
+# ---------------------------------------------------------------- 결과 우선 카드형(result_first, 기본 템플릿) 규격
+# 2026-12-31 근 님 확정 시안(work/saengkok_result_first/templates/01_hook.html·02_summary.html)을 운영 모듈로 옮긴 것.
+# 화면 2장(훅 → 3줄 요약), 단일 Zephyr 나레이션 5컷(hook + 포인트 3 + outro), 1.32배속.
+# 빨강·파랑 정치색 0% · 카톡 말풍선 0개 · YouTube Shorts 안전영역(우측 120px·하단 240px: 콘텐츠 x 60~960, y ≤ 1680) 준수.
+RESULT_FIRST_SPEED = 1.32           # 1.0x 원본 → atempo 1.32 (카톡과 같은 속도)
+RESULT_FIRST_LEAD = 0.30            # 영상 앞 무음 여유(1.32x 기준 초)
+RESULT_FIRST_TAIL = 1.60            # 요약 화면 마지막 카드·각주를 읽을 뒤 여유
+RESULT_FIRST_ANTICIPATE = 0.10      # 요약 카드 강조는 말 시작 살짝 전에 켠다
+RESULT_FIRST_SCENE_SWITCH_PAD = 0.35   # 훅 컷 발화가 끝난 뒤 요약 화면으로 넘어가기까지
+RESULT_FIRST_POINT_COUNT = 3        # 01·02·03 번호 카드 3장 고정
+RESULT_FIRST_TOTAL_CUTS = 5         # hook 1 + 포인트 3 + outro 1
+RESULT_FIRST_HOOK_MIN_CHARS = 20    # 훅 컷 최소 길이(기존 KAKAO_TURN_MIN_CHARS 와 동일)
+RESULT_FIRST_CUT_MAX_CHARS = 50     # 컷 하드 상한(기존 MAX_TTS_TEXT_CHARS 와 동일)
+RESULT_FIRST_OUTRO_MAX_CHARS = 62   # 아웃트로 컷 발화 상한
+RESULT_FIRST_OUTRO_MUST_CONTAIN = "생활콕"
+RESULT_FIRST_PILL = "생콕 · 핵심 10초 요약"          # 훅 상단 브랜드 필(고정)
+RESULT_FIRST_CTA = "30초 안에 바로 정리"            # 훅 하단 안내(고정)
+RESULT_FIRST_FOOTER_HINT = "저장해 두고 필요할 때 바로 확인하세요"   # 요약 하단 바(고정)
+RESULT_FIRST_SAFE_RIGHT = 960      # YouTube Shorts 우측 120px 회피(콘텐츠 컬럼 x 60~960)
+RESULT_FIRST_SAFE_BOTTOM = 1680    # YouTube Shorts 하단 240px 회피
+RESULT_FIRST_AUDIO_SR = 48000
+RESULT_FIRST_VOICE_PEAK_DB = -1.5
+RESULT_FIRST_SFX_PEAKS = {"pop": 0.046, "ding": 0.052, "chime": 0.050}   # 모두 -26dBFS 안팎
+RESULT_FIRST_RENDER_CRF = 19
+RESULT_FIRST_RENDER_QUALITY = 93   # 프레임 JPEG 품질
+RESULT_FIRST_FINAL_DELTA_SEC = 0.25
+RESULT_FIRST_TEMPLATE_HTML = Path(__file__).resolve().parent / "result_first_template.html"
+RESULT_FIRST_FONT_DIR = ASSETS_DIR / "fonts" / "shorts"
+# 화면 글자 한도 — 시안 실측(Chromium) 기준의 보수적 어림값(_approx_px: 한글 0.90em·숫자/영문 0.58em·공백 0.30em)
+# 으로 "한 줄 안에 잘리지 않고 들어가는가"를 LLM 응답 검증 단계에서 미리 막는다.
+RESULT_FIRST_LIMITS = {
+    "topic_line": {"px": 870, "nospace": 7, "size": 134, "ls": -4},      # 히어로 주제 2줄(134px)
+    "result_label": {"px": 380, "nospace": 10, "size": 46, "ls": -1},    # 골드 카드 왼쪽 라벨
+    "result_value": {"px": 400, "nospace": 5, "size": 112, "ls": -5},   # 골드 카드 결과·숫자
+    "result_tag": {"px": 220, "nospace": 9, "size": 34, "ls": -1},      # 골드 카드 위 배지
+    "headline": {"px": 840, "nospace": 16, "size": 88, "ls": -3},       # 결론 다음 한 줄
+    "chip": {"px": 190, "nospace": 4, "size": 58, "ls": -1},           # 미리보기 칩 3개
+    "source": {"px": 860, "nospace": 34, "size": 30, "ls": 0.2},       # 훅 하단 출처
+    "summary_title": {"px": 640, "nospace": 24, "size": 34, "ls": -0.8},  # 요약 상단바 제목
+    "kicker": {"px": 800, "nospace": 24, "size": 34, "ls": 1},         # 요약 헤더 위 라벨
+    "title": {"px": 850, "nospace": 18, "size": 92, "ls": -4},         # 요약 헤더 한 줄
+    "kw": {"px": 200, "nospace": 5, "size": 31, "ls": 0},              # 번호 카드 키워드
+    "val": {"px": 640, "nospace": 18, "size": 60, "ls": -2},           # 번호 카드 핵심 값
+    "sub": {"px": 640, "nospace": 30, "size": 30, "ls": -0.3},         # 번호 카드 보조 설명
+    "note": {"px": 800, "nospace": 30, "size": 31, "ls": -0.3},        # 각주
+}
+RESULT_FIRST_RESULT_CARD_TOTAL = 780   # 라벨+구분선(3)+간격(34×2)+결과값 합이 골드 카드 안쪽(820px)에 들어가야 함
 
 # ---------------------------------------------------------------- 무료 TTS (Gemini)
 # 일일 무료 한도: 모델별 10회. API 호출 1회(컷을 공식 쉼 태그로 이은 발화문 1개)가 기준이고 재시도까지 합쳐 하루 총 8회로 스스로 제한한다.
