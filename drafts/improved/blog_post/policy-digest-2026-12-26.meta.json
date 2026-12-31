@@ -1,0 +1,13 @@
+{
+ "sector": "blog_post",
+ "id": "policy-digest-2026-12-26",
+ "source_path": "drafts/rejected/2026-12-26/policy-digest-2026-12-26.md",
+ "title": "2026년 12월 26일 정책 뉴스 총정리 — 서귀포 우박 피해 국세 신고·납부기한 최대 2년 연장",
+ "baseline_score": 72.0,
+ "best_score": 76.5,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2026-12-31T16:09:18+09:00",
+ "template": "golden_templates/blog_post.json",
+ "note": "자가 개선 루프가 다듬은 추가·대기 초안 — 발행 전 validate_post 재검증 필요"
+}
