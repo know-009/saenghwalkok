@@ -14,6 +14,11 @@ on:
         required: false
         type: boolean
         default: false
+      force:
+        description: "오늘 실패 기록을 무시하고 강제 재시도 (수동 재실행용, 기본 true)"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -59,12 +64,14 @@ jobs:
           PYTHONUNBUFFERED: "1"
           INPUT_COUNT: ${{ github.event.inputs.count }}
           INPUT_SKIP_COLLECT: ${{ github.event.inputs.skip_collect }}
+          INPUT_FORCE: ${{ github.event.inputs.force }}
           # IndexNow 실제 핑은 배포 직후 별도 스텝에서 보낸다(URL이 라이브가 된 뒤).
           INDEXNOW_DEFER: "1"
         run: |
           COUNT="${INPUT_COUNT:-3}"
           EXTRA=""
-          if [ "$INPUT_SKIP_COLLECT" = "true" ]; then EXTRA="--skip-collect"; fi
+          if [ "$INPUT_SKIP_COLLECT" = "true" ]; then EXTRA="$EXTRA --skip-collect"; fi
+          if [ "$INPUT_FORCE" = "true" ]; then EXTRA="$EXTRA --force"; fi
           python scripts/daily_pipeline.py --count "$COUNT" $EXTRA
 
       - name: Upload daily report
