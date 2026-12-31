@@ -1,0 +1,79 @@
+{
+ "youtube_title": "2026년 12월 31일 일진 己卯일 띠별 운세와 기운 풀이",
+ "description_lines": [
+  "2026년 12월 31일 목요일 기묘일의 일진 흐름을 확인해요",
+  "지지가 천간을 누르는 기운이니 새로운 계약보다 일정 점검이 좋아요"
+ ],
+ "hashtags": [],
+ "top_pill": "생활콕 · 핵심 3분 정리",
+ "banner": "2026년 12월 31일 목요일 기묘일의 일진",
+ "topic": "",
+ "comment_options": [],
+ "hook_check": null,
+ "cuts": [
+  {
+   "id": "s1_hook",
+   "role": "hook",
+   "tts_text": "2026년 12월 31일 목요일 기묘일의 일진 흐름을 확인해요",
+   "tts_hint": "2026년 12월 31일 목요일 기묘일의 일진 흐름을 확인해요",
+   "steps": [
+    {
+     "lines": [
+      "2026년 12월 31일 목요"
+     ],
+     "cue": "2026",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "cover",
+   "highlight_rows": []
+  },
+  {
+   "id": "s2",
+   "role": "body",
+   "tts_text": "지지가 천간을 누르는 기운이니 새로운 계약보다 일정 점검이 좋아요",
+   "tts_hint": "지지가 천간을 누르는 기운이니 새로운 계약보다 일정 점검이 좋아요",
+   "steps": [
+    {
+     "lines": [
+      "지지가 천간을 누르는 기운이니"
+     ],
+     "cue": "지지가 ",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  },
+  {
+   "id": "s3",
+   "role": "body",
+   "tts_text": "양띠와 개띠, 돼지띠는 길하며 닭띠는 변동과 갈등을 주의해야 해요",
+   "tts_hint": "양띠와 개띠, 돼지띠는 길하며 닭띠는 변동과 갈등을 주의해야 해요",
+   "steps": [
+    {
+     "lines": [
+      "양띠와 개띠, 돼지띠는 길하며"
+     ],
+     "cue": "양띠와 ",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  }
+ ],
+ "_meta": {
+  "provider": "autoimprover",
+  "model": "golden-template-v1",
+  "autoimprove_score": 27.0,
+  "autoimprove_turns": 6,
+  "graduated_at": "2026-12-31T22:35:09+09:00"
+ }
+}
