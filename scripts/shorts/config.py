@@ -158,7 +158,7 @@ RESULT_FIRST_LIMITS = {
     "result_value": {"px": 400, "nospace": 5, "size": 112, "ls": -5},   # 골드 카드 결과·숫자
     "result_tag": {"px": 220, "nospace": 9, "size": 34, "ls": -1},      # 골드 카드 위 배지
     "headline": {"px": 840, "nospace": 16, "size": 88, "ls": -3},       # 결론 다음 한 줄
-    "chip": {"px": 190, "nospace": 4, "size": 58, "ls": -1},           # 미리보기 칩 3개
+    "chip": {"px": 210, "nospace": 4, "size": 58, "ls": -1},           # 미리보기 칩 3개(실측 4글자 196px + 원 60 + 간격 16 ≤ 286)
     "source": {"px": 860, "nospace": 34, "size": 30, "ls": 0.2},       # 훅 하단 출처
     "summary_title": {"px": 640, "nospace": 24, "size": 34, "ls": -0.8},  # 요약 상단바 제목
     "kicker": {"px": 800, "nospace": 24, "size": 34, "ls": 1},         # 요약 헤더 위 라벨

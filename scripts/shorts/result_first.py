@@ -291,7 +291,7 @@ def validate_script(raw: dict, post: dict, comment_style_index: int = 0) -> tupl
             grounded.append((f"cards.points[{i}].sub", p["sub"]))
         for label, text in grounded:
             for tok in _num_tokens(text):
-                d = tok.replace(",", "")
+                d = tok.replace(",", "").replace(".", "")     # '5.4억' → 54 (원문 '5억 4,000만 원' 숫자열 54000 안에 있음)
                 if d and d not in article_digits:
                     errors.append(f"{label} 의 숫자 {tok!r} 가 글(원문)에 없음 — 글에 있는 숫자만 쓰세요: {text!r}")
 
