@@ -324,6 +324,47 @@ def test_parse_llm_json_tolerates_smart_quotes_and_control_chars():
     assert ctrl not in obj["body"] and "## 1. 본문" in obj["body"]
 
 
+def test_parse_llm_json_recovers_unescaped_quotes_with_json_repair():
+    """2027-01-01 json-repair 폴백: 한글 본문 속 이스케이프 없는 큰따옴표를 문법 복구한다."""
+    art = _article()
+    art["body"] = art["body"].replace(
+        "오늘 오전부터", '기상청은 "한파주의보"라고 밝혔습니다. 오늘 오전부터', 1)
+    raw = json.dumps(art, ensure_ascii=False).replace('\\"', '"')
+    assert '"한파주의보"' in raw  # LLM이 \" 대신 날따옴표를 그대로 출력한 상황
+    obj = generate.parse_llm_json(raw)  # ARTICLE_SCHEMA 검증까지 통과해야 한다
+    assert obj["title"] == art["title"]
+    assert '"한파주의보"' in obj["body"] and obj["summary"] == art["summary"]
+
+
+def test_json_repair_fallback_still_blocks_schema_violations_and_nonjson():
+    """복구는 문법만: 의미 결함(스키마 위반)·비JSON 텍스트는 기존처럼 실패한다."""
+    art = _article(summary=["한 줄만 남긴 요약입니다."])
+    raw = json.dumps(art, ensure_ascii=False)
+    raw = raw.rstrip()[:-1] + ",}"  # 끝 쉼표로 표준 파싱을 깨뜨림 → json_repair가 복구
+    with pytest.raises(generate.ArticleSchemaError):
+        generate.parse_llm_json(raw)
+    with pytest.raises(ValueError):
+        generate.parse_llm_json("이건 그냥 일반 텍스트 응답이에요 JSON이 전혀 없습니다.")
+
+
+def test_json_repair_missing_degrades_gracefully(monkeypatch):
+    """json_repair 미설치 환경(ImportError)에서도 기존 동작만 유지하고 죽지 않는다."""
+    import builtins
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "json_repair":
+            raise ImportError("simulated missing json_repair")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    art = _article()
+    raw = json.dumps(art, ensure_ascii=False).replace('\\"', '"').replace("오늘 오전부터", '"인용" 오늘 오전부터', 1)
+    with pytest.raises(ValueError):
+        generate.parse_llm_json(raw, validate_schema=False)
+    assert generate.parse_llm_json(json.dumps(art, ensure_ascii=False))["title"] == art["title"]
+
+
 def test_call_gemini_uses_json_mime_and_enough_output_tokens(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "dummy")
     monkeypatch.delenv("GEMINI_MODEL", raising=False)

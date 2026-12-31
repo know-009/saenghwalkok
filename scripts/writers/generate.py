@@ -354,6 +354,28 @@ def _normalize_smart_quotes(raw: str) -> str:
     return raw.replace("\u201c", '"').replace("\u201d", '"')
 
 
+def _loads_json_with_repair(raw: str) -> dict | None:
+    """기존 파서가 모두 실패한 LLM JSON 조각을 json_repair로 문법만 복구한다(2027-01-01).
+
+    - json_repair 기본(skip_json_loads=False)이라 내부에서 표준 json.loads()를 먼저 시도하고
+      실패할 때만 복구를 수행한다.
+    - 완전히 깨진 비JSON 텍스트(json_repair가 "" 반환)·비객체·미설치 환경은 None(거짓 통과 금지).
+    - 의미 검증(필수 필드·ARTICLE_SCHEMA)은 호출부 parse_llm_json이 그대로 수행한다.
+    """
+    s = (raw or "").strip()
+    if not s:
+        return None
+    try:
+        import json_repair
+    except ImportError:
+        return None
+    try:
+        obj = json_repair.loads(s, skip_json_loads=False)
+    except Exception:
+        return None
+    return obj if isinstance(obj, dict) and obj else None
+
+
 def _scan_json_tail(s: str) -> tuple[bool, bool, list[str]]:
     """문자열·이스케이프·열린 괄호 스택 상태를 센다."""
     in_str = esc = False
@@ -472,6 +494,21 @@ def parse_llm_json(text: str, *, validate_schema: bool = True) -> dict:
             if fallback is None:
                 fallback = cand
         idx = t.find("{", idx + 1)
+    if obj is None:
+        # 기존 단계별 복구(_decode_candidate·_repair_truncated_json)가 모두 실패했을 때만
+        # json_repair로 문법 복구를 한 번 더 시도한다(유료 재시도 API 호출 절감).
+        candidates = [t]
+        if not t.lstrip().startswith("{"):
+            candidates += [t[i:] for i, ch in enumerate(t) if ch == "{"][:40]
+        for cand in candidates:
+            repaired = _loads_json_with_repair(cand)
+            if repaired is None:
+                continue
+            if _has_article_fields(repaired):
+                obj = repaired
+                break
+            if fallback is None:
+                fallback = repaired
     obj = obj or fallback
     if obj is None:
         raise ValueError("JSON 객체를 찾지 못했습니다")

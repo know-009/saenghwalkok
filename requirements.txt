@@ -8,6 +8,8 @@ Pillow==13.0.0
 rapidfuzz==4.0.1
 # LLM 글 JSON 응답 계약 선검증(scripts/writers/generate.py, 이미지 생성 전) — 2026-12-27
 jsonschema==4.26.0
+# LLM 깨진 JSON 문법 즉석 복구 폴백(scripts/writers/generate.py parse_llm_json, 0.1ms·로컬·의존성 0) — 2027-01-01
+json-repair>=0.64.0
 # 생콕 쇼츠 파이프라인 오디오/프레임 처리(scripts/shorts/render.py·verify.py) — 2026-12-27
 numpy==2.5.4
 # 생콕 쇼츠 자막 줄바꿈 품사 기반 분할(scripts/shorts/caption_lines.py, 오프라인·0토큰) — 2026-12-29
