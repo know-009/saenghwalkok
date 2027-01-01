@@ -1,0 +1,79 @@
+{
+ "youtube_title": "2027년 1월 보조금24 정부지원금 모음 신청 기한 임박 혜택 6선",
+ "description_lines": [
+  "전세보증금 보증료와 긴급복지 연료비 등을 지원받는 무주택 임차인과 위기 가구를 대상으로 해요.",
+  "보증료 최대 40만원과 연료비 월 15만원 및 전기요금 50만원 지원 혜택을 확인합니다."
+ ],
+ "hashtags": [],
+ "top_pill": "생활콕 · 핵심 3분 정리",
+ "banner": "전세보증금 보증료와 긴급복지 연료비 등을 지원받",
+ "topic": "",
+ "comment_options": [],
+ "hook_check": null,
+ "cuts": [
+  {
+   "id": "s1_hook",
+   "role": "hook",
+   "tts_text": "전세보증금 보증료와 긴급복지 연료비 등을 지원받는 무주택 임차인과 위기 가구를 대상으로 해요.",
+   "tts_hint": "전세보증금 보증료와 긴급복지 연료비 등을 지원받는 무주택 임차인과 위기 가구를 대상으로 해요.",
+   "steps": [
+    {
+     "lines": [
+      "전세보증금 보증료와 긴급복지 "
+     ],
+     "cue": "전세보증",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "cover",
+   "highlight_rows": []
+  },
+  {
+   "id": "s2",
+   "role": "body",
+   "tts_text": "보증료 최대 40만원과 연료비 월 15만원 및 전기요금 50만원 지원 혜택을 확인합니다.",
+   "tts_hint": "보증료 최대 40만원과 연료비 월 15만원 및 전기요금 50만원 지원 혜택을 확인합니다.",
+   "steps": [
+    {
+     "lines": [
+      "보증료 최대 40만원과 연료비"
+     ],
+     "cue": "보증료 ",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  },
+  {
+   "id": "s3",
+   "role": "body",
+   "tts_text": "정부24 및 보조금24 포털과 주민센터 방문을 통해 상시 신청을 진행해요.",
+   "tts_hint": "정부24 및 보조금24 포털과 주민센터 방문을 통해 상시 신청을 진행해요.",
+   "steps": [
+    {
+     "lines": [
+      "정부24 및 보조금24 포털과"
+     ],
+     "cue": "정부24",
+     "hl": []
+    }
+   ],
+   "chip": null,
+   "chip_color": null,
+   "image": "photo-1",
+   "highlight_rows": []
+  }
+ ],
+ "_meta": {
+  "provider": "autoimprover",
+  "model": "golden-template-v1",
+  "autoimprove_score": 29.0,
+  "autoimprove_turns": 6,
+  "graduated_at": "2027-01-01T09:38:47+09:00"
+ }
+}

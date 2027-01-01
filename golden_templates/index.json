@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-31T22:35:09+09:00",
+ "updated_at": "2027-01-01T09:38:47+09:00",
  "sectors": {
   "blog_post": {
    "template": "golden_templates/blog_post.json",
@@ -16,11 +16,11 @@
   "shorts": {
    "template": "golden_templates/shorts.json",
    "markdown": "golden_templates/shorts.md",
-   "version": 11,
-   "graduated_at": "2026-12-31T22:35:09+09:00",
-   "source_item": "2026-12-31-daily-fortune-2026-12-31",
-   "baseline_score": 27.0,
-   "best_score": 27.0,
+   "version": 12,
+   "graduated_at": "2027-01-01T09:38:47+09:00",
+   "source_item": "2027-01-01-subsidy-digest-2027-01-01",
+   "baseline_score": 29.0,
+   "best_score": 29.0,
    "turns": 6,
    "target_met": false
   },
