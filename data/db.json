@@ -2,7 +2,7 @@
   "schema": 1,
   "engine_version": "m3-1",
   "global_hash": "01a8d6102d57a91eff6669a7047d77e8",
-  "updated_at": "2027-01-01T06:44:13+09:00",
+  "updated_at": "2027-01-02T07:01:54+09:00",
   "pages": {
     "404.html": {
       "url": "/404.html",
@@ -10,7 +10,7 @@
       "indexable": false,
       "lastmod": "2026-12-24",
       "title": "페이지를 찾을 수 없습니다",
-      "fingerprint": "b45988ac0fd3f67b94f524e204393f4c"
+      "fingerprint": "0b622e929460f1d150c82d39a50d9d45"
     },
     "about/index.html": {
       "url": "/about/",
@@ -66,7 +66,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027 정미년 띠별 운세 — 12띠 흐름과 삼재 띠 총정리",
-      "fingerprint": "8e70e0bc6f68e0d0148cc221ab545ac2"
+      "fingerprint": "228415639d494f25e76e8d7b5927ea4b"
     },
     "fortune/2027-samjae-zodiac-guide/index.html": {
       "url": "/fortune/2027-samjae-zodiac-guide/",
@@ -74,7 +74,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2027년 삼재 띠와 계산법 — 들삼재·울삼재·날삼재 3년 흐름",
-      "fingerprint": "c5789a7d9784c0f9b8adf2864aa93e26"
+      "fingerprint": "031c5560ab3970348cb5a37442bc6cff"
     },
     "fortune/daily-fortune-2026-12-25/index.html": {
       "url": "/fortune/daily-fortune-2026-12-25/",
@@ -82,7 +82,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 오늘의 일진·띠별 운세 — 癸酉일",
-      "fingerprint": "d80385cb11eb95e5abc154b0b72ae738"
+      "fingerprint": "33eebd454838430233cf5ba089fea6ac"
     },
     "fortune/daily-fortune-2026-12-26/index.html": {
       "url": "/fortune/daily-fortune-2026-12-26/",
@@ -90,7 +90,7 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 오늘의 일진·띠별 운세 — 甲戌일",
-      "fingerprint": "c33e3bfc159dbab9f087f1689ce5b64a"
+      "fingerprint": "61f82575ccc4197ec30d77babd76ae94"
     },
     "fortune/daily-fortune-2026-12-27/index.html": {
       "url": "/fortune/daily-fortune-2026-12-27/",
@@ -98,7 +98,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 오늘의 일진·띠별 운세 — 乙亥일 행운 요소",
-      "fingerprint": "294f688bb81bd9ac162fabf64c36cdd0"
+      "fingerprint": "927bc73b665ed04eaf039019263a8d81"
     },
     "fortune/daily-fortune-2026-12-28/index.html": {
       "url": "/fortune/daily-fortune-2026-12-28/",
@@ -106,7 +106,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "2026년 12월 28일 丙子일 일진 기운과 12띠별 운세 완벽 가이드",
-      "fingerprint": "13fba70a3706d515eec35d513a7a9ae1"
+      "fingerprint": "d9b66b74122ec476267e69a22e77f45d"
     },
     "fortune/daily-fortune-2026-12-29/index.html": {
       "url": "/fortune/daily-fortune-2026-12-29/",
@@ -114,7 +114,7 @@
       "indexable": true,
       "lastmod": "2026-12-29",
       "title": "2026년 12월 29일 오늘의 일진 띠별 운세와 丁丑일 기운 정리",
-      "fingerprint": "22c6953a2f17db0dd5ee8e55003c3d83"
+      "fingerprint": "051023ad2acfe27eb5af6f81e5caa37a"
     },
     "fortune/daily-fortune-2026-12-30/index.html": {
       "url": "/fortune/daily-fortune-2026-12-30/",
@@ -122,7 +122,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "2026년 12월 30일 무인일 띠별 운세와 오늘의 일진 해설",
-      "fingerprint": "407575940a10c9429de7916fc8ae3302"
+      "fingerprint": "19cbf58c053db118f50609ea04d17689"
     },
     "fortune/daily-fortune-2026-12-31/index.html": {
       "url": "/fortune/daily-fortune-2026-12-31/",
@@ -130,7 +130,7 @@
       "indexable": true,
       "lastmod": "2026-12-31",
       "title": "2026년 12월 31일 일진 己卯일 띠별 운세와 기운 풀이",
-      "fingerprint": "5b538e66dce642ae7b09dc9e4fd3932d"
+      "fingerprint": "e13e4308c661ed4989c99eaf9653d624"
     },
     "fortune/daily-fortune-2027-01-01/index.html": {
       "url": "/fortune/daily-fortune-2027-01-01/",
@@ -138,7 +138,15 @@
       "indexable": true,
       "lastmod": "2027-01-01",
       "title": "2027년 1월 1일 오늘의 일진·띠별 운세와 庚辰일 기운 분석",
-      "fingerprint": "dc7d09e359da1d65e2d8af10d3a2225b"
+      "fingerprint": "31e6b7ed61881e49457c1880ee6c1aec"
+    },
+    "fortune/daily-fortune-2027-01-02/index.html": {
+      "url": "/fortune/daily-fortune-2027-01-02/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2027-01-02",
+      "title": "2027년 1월 2일 오늘의 띠별 운세와 신사일 행운 색상 및 소띠 닭띠 길운 안내",
+      "fingerprint": "cb21a4b7c1f92056db96af555e780266"
     },
     "fortune/daily/index.html": {
       "url": "/fortune/daily/",
@@ -154,7 +162,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "꿈해몽 상징 24종, 돼지·뱀·이·물 꿈의 기본 의미",
-      "fingerprint": "7c43dcd5b82718a376f888f51775e3be"
+      "fingerprint": "2393f1a398afb34df969cc8ecd6d46ce"
     },
     "fortune/dream/index.html": {
       "url": "/fortune/dream/",
@@ -170,15 +178,15 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "일진·사주·만세력 보는 법 — 오늘의 운세와 간편 사주 활용 가이드",
-      "fingerprint": "1451ff91c46c59384c6177a3817e402a"
+      "fingerprint": "1636afd591179495aaaaf6eaa1aaafbd"
     },
     "fortune/index.html": {
       "url": "/fortune/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2027-01-01",
+      "lastmod": "2027-01-02",
       "title": "운세·꿈해몽",
-      "fingerprint": "73d8932d851afd109171b2e1e56fa456"
+      "fingerprint": "0e959ec247c9a4e3dba9e63d9784183f"
     },
     "fortune/saju/index.html": {
       "url": "/fortune/saju/",
@@ -192,9 +200,9 @@
       "url": "/",
       "type": "index",
       "indexable": true,
-      "lastmod": "2027-01-01",
+      "lastmod": "2027-01-02",
       "title": "생활콕",
-      "fingerprint": "39ded0fb3a1eed3132e927e0b62e3360"
+      "fingerprint": "5e2218ae76c544e193d66bacb0cc64c7"
     },
     "privacy/index.html": {
       "url": "/privacy/",
@@ -482,7 +490,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "2026년 연말 정책 변화 5가지: 부탄 부과금 면제부터 잊힐 권리까지",
-      "fingerprint": "268849df2ae0c0b4c26f39c60470396b"
+      "fingerprint": "7c0dbb60df78e3ab176c365b42081519"
     },
     "trend/cold-wave-warning-2026-12-27/index.html": {
       "url": "/trend/cold-wave-warning-2026-12-27/",
@@ -490,7 +498,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령",
-      "fingerprint": "0d3e96d5c5c928c0f2769d5674e857c4"
+      "fingerprint": "3be316dd893c51a9260d701ce43f5384"
     },
     "trend/dart-weekly-disclosures-2026-12-24/index.html": {
       "url": "/trend/dart-weekly-disclosures-2026-12-24/",
@@ -498,7 +506,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "DART 최근 7일 공시 — 주요사항보고 290건·발행공시 730건 한눈에",
-      "fingerprint": "4ff829efe800913d2ba15ac534985a25"
+      "fingerprint": "1228a80d77757c682a8c80e23c56b93c"
     },
     "trend/finance-brief-2026-12-28/index.html": {
       "url": "/trend/finance-brief-2026-12-28/",
@@ -506,15 +514,15 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "2027년 통화신용정책 운영방향 및 금융 세정 지원 확인",
-      "fingerprint": "369ead88e34372773106987c526e0099"
+      "fingerprint": "aaecacad64f52a75eea8f5cc1edd7b32"
     },
     "trend/index.html": {
       "url": "/trend/",
       "type": "hub",
       "indexable": true,
-      "lastmod": "2027-01-01",
+      "lastmod": "2027-01-02",
       "title": "트렌드 해결법",
-      "fingerprint": "4f98f2b0a8662969719e2c110118133c"
+      "fingerprint": "d350990e684868fb92591b3050143b91"
     },
     "trend/issue-brief-2026-12-25/index.html": {
       "url": "/trend/issue-brief-2026-12-25/",
@@ -522,7 +530,7 @@
       "indexable": true,
       "lastmod": "2026-12-25",
       "title": "2026년 12월 25일 국민연금 국내주식 투자 비중 축소와 출산 인정 기간 확대 소식이에요",
-      "fingerprint": "ece55c559c07f8d2b18fb72fab99fffd"
+      "fingerprint": "324b90be022003db6e70dc7280355af2"
     },
     "trend/issue-brief-2026-12-26/index.html": {
       "url": "/trend/issue-brief-2026-12-26/",
@@ -530,7 +538,7 @@
       "indexable": true,
       "lastmod": "2026-12-26",
       "title": "2026년 12월 26일 생활·경제 이슈 — 금리 핵심 정리",
-      "fingerprint": "6599dcc5e714976bdda930f834cd07bb"
+      "fingerprint": "0d80aa7bb63ac44bd55e0f314c19dc63"
     },
     "trend/issue-brief-2026-12-27/index.html": {
       "url": "/trend/issue-brief-2026-12-27/",
@@ -538,7 +546,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 물가 경제 이슈와 국민연금 핵심 정보 정리",
-      "fingerprint": "5ca88a57ca526d77f94628c61014cc03"
+      "fingerprint": "92eda6f80165f4b1ad4131f96b477ca1"
     },
     "trend/issue-brief-2026-12-28/index.html": {
       "url": "/trend/issue-brief-2026-12-28/",
@@ -546,7 +554,7 @@
       "indexable": true,
       "lastmod": "2026-12-28",
       "title": "배민 상품권 등록 방법과 신세계 현대 백화점 온라인 사용처",
-      "fingerprint": "0f5be0d9fb64dba23467b529653ece30"
+      "fingerprint": "4caf4c0267c5596326a2c566a4f4e6db"
     },
     "trend/issue-brief-2026-12-29/index.html": {
       "url": "/trend/issue-brief-2026-12-29/",
@@ -554,7 +562,7 @@
       "indexable": true,
       "lastmod": "2026-12-29",
       "title": "국민연금 보험료율 10% 인상 및 납부액 변화와 예상 수령액 조회",
-      "fingerprint": "581508c797e1dad119b6ef753a907934"
+      "fingerprint": "5b277d3655337934251fbb4f76951709"
     },
     "trend/issue-brief-2026-12-30/index.html": {
       "url": "/trend/issue-brief-2026-12-30/",
@@ -562,7 +570,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "군 적금 신용 카드 발급 혜택, 신용점수 자동 가점 추진 소식",
-      "fingerprint": "7d612cf4a8673a6087f5786ed40d9d24"
+      "fingerprint": "ba7b9f54a8d8e6175ee08319e00e7b9b"
     },
     "trend/issue-brief-2026-12-31/index.html": {
       "url": "/trend/issue-brief-2026-12-31/",
@@ -570,7 +578,7 @@
       "indexable": true,
       "lastmod": "2026-12-31",
       "title": "새해 첫날 한파 예보에 따른 지역 행사 취소와 폭설 대비 요령",
-      "fingerprint": "7e10249396cf6587445a9b816bd76ca9"
+      "fingerprint": "6a5bd9bd23d02d133ea926aa7e00fc09"
     },
     "trend/issue-brief-2027-01-01/index.html": {
       "url": "/trend/issue-brief-2027-01-01/",
@@ -578,7 +586,15 @@
       "indexable": true,
       "lastmod": "2027-01-01",
       "title": "기부 세액 공제율 44%와 세액공제확인서 발급 기준",
-      "fingerprint": "ddd6c2fe20bba872ffece55ddefef0d3"
+      "fingerprint": "2633bbed00862fb00815f709fc1f71b2"
+    },
+    "trend/issue-brief-2027-01-02/index.html": {
+      "url": "/trend/issue-brief-2027-01-02/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2027-01-02",
+      "title": "국민 관광 상품권 사용처 확인과 온누리 상품권 온라인 사용처 및 15% 혜택",
+      "fingerprint": "742ad728251a42b61752dca9ea8df887"
     },
     "trend/issue-extra-2026-12-29/index.html": {
       "url": "/trend/issue-extra-2026-12-29/",
@@ -586,7 +602,7 @@
       "indexable": true,
       "lastmod": "2026-12-29",
       "title": "연말 정산 기간과 개인 연말 정산 하는 법, 주요 변경점 정리",
-      "fingerprint": "59df0166267191b6e45e7294649bc1a3"
+      "fingerprint": "ac071dedc9f2e60a65183c310a6175cc"
     },
     "trend/issue-extra-2026-12-30/index.html": {
       "url": "/trend/issue-extra-2026-12-30/",
@@ -594,7 +610,7 @@
       "indexable": true,
       "lastmod": "2026-12-30",
       "title": "국민 연금 인상률 기준과 미납 걱정 없는 납부 확인법",
-      "fingerprint": "5fef4bc453b0c02ce27620c3eabef09e"
+      "fingerprint": "2ab957e4bd84ae8b8f5a6bef46c919cd"
     },
     "trend/issue-extra-2026-12-31/index.html": {
       "url": "/trend/issue-extra-2026-12-31/",
@@ -602,7 +618,15 @@
       "indexable": true,
       "lastmod": "2026-12-31",
       "title": "국민 연금 추가 납부와 2027 년 수령액 인상률 확인법",
-      "fingerprint": "8a01c3151c94ae5588acc89905343454"
+      "fingerprint": "fc043aed6b3b52d20be549b4e2a9c03b"
+    },
+    "trend/issue-extra-2027-01-02/index.html": {
+      "url": "/trend/issue-extra-2027-01-02/",
+      "type": "article",
+      "indexable": true,
+      "lastmod": "2027-01-02",
+      "title": "한파 언제까지 지속될까? 서울 영하 12도 특보 상황과 폭설 대처 방법",
+      "fingerprint": "c744fc585f4197fb94cc0763be030aa9"
     },
     "trend/mohw-weekly-briefing-2026-12-24/index.html": {
       "url": "/trend/mohw-weekly-briefing-2026-12-24/",
@@ -610,7 +634,7 @@
       "indexable": true,
       "lastmod": "2026-12-24",
       "title": "보건복지부 12월 넷째 주 소식: 상급종합병원 47개소 지정 및 의료혁신 녹서",
-      "fingerprint": "091f55cb9cbf4a0604b3c2387e1abe44"
+      "fingerprint": "f0b2c980231a2db4676652f46c0cac00"
     },
     "trend/policy-digest-2026-12-27/index.html": {
       "url": "/trend/policy-digest-2026-12-27/",
@@ -618,7 +642,7 @@
       "indexable": true,
       "lastmod": "2026-12-27",
       "title": "2026년 12월 27일 정부 정책 소식 — 서귀포 우박 피해 세금 연장 및 생활 혜택",
-      "fingerprint": "db6d1a9df78cce0408ec342afc0ae392"
+      "fingerprint": "5eb1be965e71f07b070d5d448d832e57"
     }
   }
 }

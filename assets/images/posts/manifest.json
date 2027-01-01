@@ -2280,6 +2280,148 @@
       "generated_at": "2027-01-01",
       "url": "/assets/images/posts/daily-fortune-2027-01-01/photo-2.jpg"
     },
+    "/assets/images/posts/daily-fortune-2027-01-02/cover.jpg": {
+      "slug": "daily-fortune-2027-01-02",
+      "section": "fortune",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1200,
+      "height": 630,
+      "alt": "분홍빛 벚꽃 나무 아래 다정하게 마주 보고 있는 하얀 닭 두 마리 일러스트",
+      "caption": "분홍빛 매화와 닭의 모습이 조화로운 일러스트입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "A warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration. A traditional Korean wooden folk art painting of a sturdy ox and a proud rooster standing together under a blooming early winter plum tree branch with delicate white and pink blossoms, symbolizing auspicious fortune. Beside them lies a traditional Korean fortune-telling book with colorful ribbon markers and a few ancient brass coins resting on a rustic wooden floor. Soft, gentle morning light illuminates the scene, creating a cozy and hopeful atmosphere. No text, no letters, no words, no numbers, no signage, no logos, no watermarks., simple still life with a few objects on an empty plain background, clean uncluttered scene, no typography, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, soft close-up vignette, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 506138664,
+      "quality": {
+        "ok": true,
+        "entropy": 6.92,
+        "stddev": 36.9,
+        "mean": 173.6,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "닭띠 운세를 다루는 글 제목에 분홍빛 벚꽃 배경의 닭 일러스트가 시각적으로 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2027-01-02T06:54:22+09:00",
+        "alt": "분홍빛 벚꽃 나무 아래 다정하게 마주 보고 있는 하얀 닭 두 마리 일러스트",
+        "caption": "분홍빛 매화와 닭의 모습이 조화로운 일러스트입니다."
+      },
+      "sha256": "55d25eee5c6fb17d7bfb29caadd3c037fcd6daf4269d9da288c9810874630ea9",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/daily-fortune-2027-01-02/cover.jpg"
+    },
+    "/assets/images/posts/daily-fortune-2027-01-02/diagram-1.svg": {
+      "slug": "daily-fortune-2027-01-02",
+      "section": "fortune",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "2027년 1월 2일 오늘의 띠별 운세와 신사일 행운 색상 및 소띠 닭띠 길운 안내 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/daily-fortune-2027-01-02/diagram-1.svg"
+    },
+    "/assets/images/posts/daily-fortune-2027-01-02/photo-1.jpg": {
+      "slug": "daily-fortune-2027-01-02",
+      "section": "fortune",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "flat_illustration",
+      "width": 1024,
+      "height": 576,
+      "alt": "달빛 아래 전통 가옥과 보름달이 보이는 밤 풍경",
+      "caption": "은은한 달빛 아래 전통 가옥과 보름달이 아늑한 풍경을 자아냅니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a full moon rising over a traditional Korean hanok tiled roof, calm night sky, deep blue tones, clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style, centered icon-like layout, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1684727345,
+      "quality": {
+        "ok": true,
+        "entropy": 6.83,
+        "stddev": 45.0,
+        "mean": 70.6,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "전통적인 가옥과 보름달이 어우러진 풍경으로 운세 글의 분위기와 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2027-01-02T06:55:27+09:00",
+        "alt": "달빛 아래 전통 가옥과 보름달이 보이는 밤 풍경",
+        "caption": "은은한 달빛 아래 전통 가옥과 보름달이 아늑한 풍경을 자아냅니다."
+      },
+      "sha256": "b1e66def10ccde0cf8aaf6bbb5c1c3b631c06211de71580fa6057070875fe667",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/daily-fortune-2027-01-02/photo-1.jpg"
+    },
+    "/assets/images/posts/daily-fortune-2027-01-02/photo-2.jpg": {
+      "slug": "daily-fortune-2027-01-02",
+      "section": "fortune",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1024,
+      "height": 576,
+      "alt": "안개가 자욱하게 낀 강과 산등성이의 해돋이 풍경",
+      "caption": "안개 핀 강마을 풍경이 고요한 아침의 분위기를 자아낸다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a serene Korean river valley at sunrise with soft mist and golden light, wide landscape, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, centered on a plain backdrop, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1691490792,
+      "quality": {
+        "ok": true,
+        "entropy": 7.3,
+        "stddev": 42.6,
+        "mean": 116.4,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "안개 낀 강마을과 해돋이 풍경을 묘사한 이미지로 운세 및 자연스러운 하루의 시작을 다루는 블로그 글의 감성에 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2027-01-02T06:56:18+09:00",
+        "alt": "안개가 자욱하게 낀 강과 산등성이의 해돋이 풍경",
+        "caption": "안개 핀 강마을 풍경이 고요한 아침의 분위기를 자아낸다."
+      },
+      "sha256": "103aa92a2bbd382cee3bfb52109a42f8d295dea7cf9e8fc8050a1dfcd72f69d3",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/daily-fortune-2027-01-02/photo-2.jpg"
+    },
     "/assets/images/posts/dart-weekly-disclosures-2026-12-24/cover.jpg": {
       "slug": "dart-weekly-disclosures-2026-12-24",
       "section": "trend",
@@ -4655,6 +4797,148 @@
       "generated_at": "2027-01-01",
       "url": "/assets/images/posts/issue-brief-2027-01-01/photo-2.jpg"
     },
+    "/assets/images/posts/issue-brief-2027-01-02/cover.jpg": {
+      "slug": "issue-brief-2027-01-02",
+      "section": "trend",
+      "kind": "cover-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1200,
+      "height": 630,
+      "alt": "따스한 햇살 아래 놓인 고급스러운 갈색 가죽 지갑",
+      "caption": "따뜻한 햇빛을 받은 갈색 가죽 지갑의 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a credit card sticking out of a brown leather wallet on a wooden table, close-up, soft daylight, photography, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, on a soft pedestal, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 714920604,
+      "quality": {
+        "ok": true,
+        "entropy": 7.36,
+        "stddev": 62.2,
+        "mean": 100.6,
+        "width": 1200,
+        "height": 630
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "지갑 속 신용카드라는 이미지 용도와 잘 어울리는 가죽 지갑의 모습이 자연스럽고 깔끔하게 표현되었습니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2027-01-02T06:47:48+09:00",
+        "alt": "따스한 햇살 아래 놓인 고급스러운 갈색 가죽 지갑",
+        "caption": "따뜻한 햇빛을 받은 갈색 가죽 지갑의 모습입니다."
+      },
+      "sha256": "9cdc47c222c8a3aa7e6d0d622ef9ce5b414925b11ecec28bf922a5b1f5be1134",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/issue-brief-2027-01-02/cover.jpg"
+    },
+    "/assets/images/posts/issue-brief-2027-01-02/diagram-1.svg": {
+      "slug": "issue-brief-2027-01-02",
+      "section": "trend",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "국민 관광 상품권 사용처 확인과 온누리 상품권 온라인 사용처 및 15% 혜택 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/issue-brief-2027-01-02/diagram-1.svg"
+    },
+    "/assets/images/posts/issue-brief-2027-01-02/photo-1.jpg": {
+      "slug": "issue-brief-2027-01-02",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "isometric_3d",
+      "width": 1024,
+      "height": 576,
+      "alt": "테이블 위에 놓인 회색빛의 카드 결제 단말기와 스탠드",
+      "caption": "테이블 위에 깔끔하게 거치된 카드 결제 단말기의 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a card payment terminal on a store counter, close-up, soft daylight, photography, clean 3D isometric render, soft clay and matte plastic materials, gentle studio lighting, pastel warm palette, octane render, minimal scene, stacked objects on a small platform, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1729447773,
+      "quality": {
+        "ok": true,
+        "entropy": 7.5,
+        "stddev": 51.7,
+        "mean": 107.1,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "카드 결제 단말기 장면이라는 이미지 용도에 부합하며 화풍이 깔끔함.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2027-01-02T06:48:36+09:00",
+        "alt": "테이블 위에 놓인 회색빛의 카드 결제 단말기와 스탠드",
+        "caption": "테이블 위에 깔끔하게 거치된 카드 결제 단말기의 모습입니다."
+      },
+      "sha256": "f3a99924ee026b87f7e6236903f74384b4e4bc10c70e6ed679aea9b902e167c6",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/issue-brief-2027-01-02/photo-1.jpg"
+    },
+    "/assets/images/posts/issue-brief-2027-01-02/photo-2.jpg": {
+      "slug": "issue-brief-2027-01-02",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "flat_illustration",
+      "width": 1024,
+      "height": 576,
+      "alt": "리본으로 포장된 선물 상자 두 개가 놓인 모습",
+      "caption": "정성스럽게 포장된 선물 상자의 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a credit card and a gift box on a wooden table, soft daylight, photography, clean flat vector illustration, warm muted colors, rounded shapes, subtle grain, minimal editorial style, stacked vertical composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 175674911,
+      "quality": {
+        "ok": true,
+        "entropy": 7.55,
+        "stddev": 57.4,
+        "mean": 122.3,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 8,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "선물 상자 장면으로 상품권 관련 주제와 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2027-01-02T06:49:25+09:00",
+        "alt": "리본으로 포장된 선물 상자 두 개가 놓인 모습",
+        "caption": "정성스럽게 포장된 선물 상자의 모습입니다."
+      },
+      "sha256": "e11e512f0ac00abc98133f95bd1cf876cc552ffa68d841980a8a06d750dcea79",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/issue-brief-2027-01-02/photo-2.jpg"
+    },
     "/assets/images/posts/issue-extra-2026-12-29/cover.jpg": {
       "slug": "issue-extra-2026-12-29",
       "section": "trend",
@@ -5080,6 +5364,151 @@
       "sha256": "4ac6828b419435793f21285105f4aa1e32cf2adecc972a53ea8bb11e7ac79350",
       "generated_at": "2026-12-31",
       "url": "/assets/images/posts/issue-extra-2026-12-31/photo-2.jpg"
+    },
+    "/assets/images/posts/issue-extra-2027-01-02/cover.jpg": {
+      "slug": "issue-extra-2027-01-02",
+      "section": "trend",
+      "kind": "cover-photo",
+      "requested_type": "stock",
+      "style": "real_photo",
+      "width": 1200,
+      "height": 630,
+      "alt": "눈이 쌓인 겨울 도로에 경찰차와 자동차가 서 있는 모습",
+      "caption": "폭설과 한파로 눈이 가득 쌓인 도로의 겨울 풍경입니다.",
+      "credit": "사진: Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons (CC0)",
+      "credit_url": "https://commons.wikimedia.org/wiki/File:Snowy_street_with_a_police_car_in_Saint-Sacrement,_Quebec_City.jpg",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "Wikimedia Commons",
+      "source_origin": "Wikimedia Commons",
+      "source_title": "File:Snowy street with a police car in Saint-Sacrement, Quebec City.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Snowy_street_with_a_police_car_in_Saint-Sacrement,_Quebec_City.jpg",
+      "artist": "Wilfredo Rodríguez (Wilfredor)",
+      "quality": {
+        "ok": true,
+        "entropy": 7.16,
+        "stddev": 41.3,
+        "mean": 114.2,
+        "width": 1200,
+        "height": 630
+      },
+      "topic_check": "pass",
+      "verified_by": "gemini-3.5-flash-lite",
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "폭설과 한파가 내린 도로의 풍경을 잘 보여주며 글 주제에 완벽히 부합합니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2027-01-02T06:59:01+09:00",
+        "alt": "눈이 쌓인 겨울 도로에 경찰차와 자동차가 서 있는 모습",
+        "caption": "폭설과 한파로 눈이 가득 쌓인 도로의 겨울 풍경입니다."
+      },
+      "fetched_at": "2027-01-02",
+      "sha256": "396cfa1d688bdb140eb22d04889f3ca32a6d179d16b2a76d76ca297c2a6a47c8",
+      "url": "/assets/images/posts/issue-extra-2027-01-02/cover.jpg"
+    },
+    "/assets/images/posts/issue-extra-2027-01-02/diagram-1.svg": {
+      "slug": "issue-extra-2027-01-02",
+      "section": "trend",
+      "kind": "diagram",
+      "diagram_type": "list",
+      "width": 400,
+      "height": 342,
+      "alt": "한파 언제까지 지속될까? 서울 영하 12도 특보 상황과 폭설 대처 방법 핵심 요약 도표",
+      "caption": "글의 핵심 내용을 도표로 정리했습니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "자체 생성(생활콕)",
+      "source": "generated",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/issue-extra-2027-01-02/diagram-1.svg"
+    },
+    "/assets/images/posts/issue-extra-2027-01-02/photo-1.jpg": {
+      "slug": "issue-extra-2027-01-02",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "studio_object",
+      "width": 1024,
+      "height": 576,
+      "alt": "파란색 원통형 수도관 보온재와 내부의 금속 열선",
+      "caption": "한파 대비를 위한 수도관 보온재와 열선 모습입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "minimal studio product photograph of a thick gray foam pipe insulation jacket wrapped securely around a frozen metal outdoor water spigot with icicles hanging from the nozzle, single subject on a plain soft light-blue backdrop, soft diffused light, subtle shadow, high detail, centered composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, simple still life with a few objects on an empty plain background, clean uncluttered scene, no typography, minimal studio product photograph, single subject on a plain soft-colored backdrop, soft diffused light, subtle shadow, high detail, centered composition, slightly off-center with a long soft shadow, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1503916849,
+      "quality": {
+        "ok": true,
+        "entropy": 6.89,
+        "stddev": 41.3,
+        "mean": 136.5,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 9,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "수도관 동파 방지를 위한 보온재와 열선(철사) 형태를 보여주는 적절한 이미지입니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2027-01-02T07:00:42+09:00",
+        "alt": "파란색 원통형 수도관 보온재와 내부의 금속 열선",
+        "caption": "한파 대비를 위한 수도관 보온재와 열선 모습입니다."
+      },
+      "sha256": "67f44ffcdd26d30e2e08d6d43c750d6aeea5c27141040f46de9d495cbee1d588",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/issue-extra-2027-01-02/photo-1.jpg"
+    },
+    "/assets/images/posts/issue-extra-2027-01-02/photo-2.jpg": {
+      "slug": "issue-extra-2027-01-02",
+      "section": "trend",
+      "kind": "photo-ai",
+      "requested_type": "ai",
+      "style": "watercolor",
+      "width": 1024,
+      "height": 576,
+      "alt": "눈이 하얗게 쌓인 겨울 거리와 나무들 풍경",
+      "caption": "눈이 가득 쌓인 겨울 거리의 풍경입니다.",
+      "credit": "",
+      "credit_url": "",
+      "license": "AI 생성(생활콕)",
+      "source": "ai-generated",
+      "provider": "pollinations",
+      "model": "flux (Pollinations)",
+      "prompt": "a frosty outdoor wall thermometer hanging on a wooden post beside a snowy winter street with bare trees, small snowflakes falling, pale blue morning light, warm watercolor illustration, soft hand-painted brush textures, paper grain, gentle pastel palette, storybook editorial illustration, framed rectangular composition, no text, no letters, no words, no numbers, no signage, no logos, no watermarks, no captions, no screens with writing",
+      "seed": 1888329861,
+      "quality": {
+        "ok": true,
+        "entropy": 7.6,
+        "stddev": 56.1,
+        "mean": 161.8,
+        "width": 1024,
+        "height": 576
+      },
+      "ai_review": {
+        "ok": true,
+        "relevant": true,
+        "score": 10,
+        "garbled_text": false,
+        "weird": false,
+        "reason": "눈이 쌓인 겨울 거리 풍경을 담아 한파와 폭설 주제에 매우 잘 어울립니다.",
+        "model": "gemini-3.5-flash-lite",
+        "checked_at": "2027-01-02T07:01:30+09:00",
+        "alt": "눈이 하얗게 쌓인 겨울 거리와 나무들 풍경",
+        "caption": "눈이 가득 쌓인 겨울 거리의 풍경입니다."
+      },
+      "sha256": "64391f6a849b74432137f69eb0ac64b5ce355874a8cb53132323bf39dee7f039",
+      "generated_at": "2027-01-02",
+      "url": "/assets/images/posts/issue-extra-2027-01-02/photo-2.jpg"
     },
     "/assets/images/posts/january-2027-calendar-minimum-wage/cover.jpg": {
       "slug": "january-2027-calendar-minimum-wage",
@@ -7821,6 +8250,97 @@
         ]
       }
     },
+    "daily-fortune-2027-01-02": {
+      "section": "fortune",
+      "cover": "/assets/images/posts/daily-fortune-2027-01-02/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "분홍빛 벚꽃 나무 아래 다정하게 마주 보고 있는 하얀 닭 두 마리 일러스트",
+      "photos": [
+        "/assets/images/posts/daily-fortune-2027-01-02/photo-1.jpg",
+        "/assets/images/posts/daily-fortune-2027-01-02/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "달빛 아래 전통 가옥과 보름달이 보이는 밤 풍경",
+        "안개가 자욱하게 낀 강과 산등성이의 해돋이 풍경"
+      ],
+      "diagram": "/assets/images/posts/daily-fortune-2027-01-02/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "2027년 1월 2일 오늘의 띠별 운세와 신사일 행운 색상 및 소띠 닭띠 길운 안내 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "watercolor"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/daily-fortune-2027-01-02/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          },
+          {
+            "url": "/assets/images/posts/daily-fortune-2027-01-02/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          }
+        ],
+        "diagram": "list"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a blooming plum branch in a small ceramic vase on a wooden table by a sunlit window, gentle morning light",
+          "alt": "창가의 매화 가지",
+          "caption": "창가의 매화 가지 장면을 담았습니다.",
+          "stock_query": "plum blossom vase",
+          "style": "watercolor",
+          "topic": "fortune",
+          "scene": 2,
+          "composition": 3
+        },
+        "photos": [
+          {
+            "prompt": "a full moon rising over a traditional Korean hanok tiled roof, calm night sky, deep blue tones",
+            "alt": "한옥 기와 위의 보름달 장면",
+            "caption": "한옥 기와 위의 보름달 장면을 담았습니다.",
+            "stock_query": "full moon hanok roof",
+            "style": "flat_illustration",
+            "topic": "fortune",
+            "scene": 0,
+            "composition": 0
+          },
+          {
+            "prompt": "a serene Korean river valley at sunrise with soft mist and golden light, wide landscape",
+            "alt": "안개 낀 강마을 해돋이 장면",
+            "caption": "안개 낀 강마을 해돋이 장면을 담았습니다.",
+            "stock_query": "sunrise mist river korea",
+            "style": "studio_object",
+            "topic": "fortune",
+            "scene": 1,
+            "composition": 0
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2027-01-02",
+        "topic": "fortune",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "watercolor",
+            "composition": 3
+          },
+          {
+            "role": "photo",
+            "style": "flat_illustration",
+            "composition": 0
+          },
+          {
+            "role": "photo",
+            "style": "studio_object",
+            "composition": 0
+          }
+        ]
+      }
+    },
     "dart-weekly-disclosures-2026-12-24": {
       "section": "trend",
       "cover": "/assets/images/posts/dart-weekly-disclosures-2026-12-24/cover.jpg",
@@ -9093,6 +9613,97 @@
         ]
       }
     },
+    "issue-brief-2027-01-02": {
+      "section": "trend",
+      "cover": "/assets/images/posts/issue-brief-2027-01-02/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "따스한 햇살 아래 놓인 고급스러운 갈색 가죽 지갑",
+      "photos": [
+        "/assets/images/posts/issue-brief-2027-01-02/photo-1.jpg",
+        "/assets/images/posts/issue-brief-2027-01-02/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "테이블 위에 놓인 회색빛의 카드 결제 단말기와 스탠드",
+        "리본으로 포장된 선물 상자 두 개가 놓인 모습"
+      ],
+      "diagram": "/assets/images/posts/issue-brief-2027-01-02/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "국민 관광 상품권 사용처 확인과 온누리 상품권 온라인 사용처 및 15% 혜택 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "studio_object"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-brief-2027-01-02/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          },
+          {
+            "url": "/assets/images/posts/issue-brief-2027-01-02/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          }
+        ],
+        "diagram": "list"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a credit card sticking out of a brown leather wallet on a wooden table, close-up, soft daylight, photography",
+          "alt": "지갑 속 신용카드",
+          "caption": "지갑 속 신용카드 장면을 담았습니다.",
+          "stock_query": "credit card wallet table",
+          "style": "studio_object",
+          "topic": "card-spending",
+          "scene": 0,
+          "composition": 2
+        },
+        "photos": [
+          {
+            "prompt": "a card payment terminal on a store counter, close-up, soft daylight, photography",
+            "alt": "카드 결제 단말기 장면",
+            "caption": "카드 결제 단말기 장면을 담았습니다.",
+            "stock_query": "card payment terminal counter",
+            "style": "isometric_3d",
+            "topic": "card-spending",
+            "scene": 1,
+            "composition": 3
+          },
+          {
+            "prompt": "a credit card and a gift box on a wooden table, soft daylight, photography",
+            "alt": "신용카드와 선물 상자 장면",
+            "caption": "신용카드와 선물 상자 장면을 담았습니다.",
+            "stock_query": "credit card gift box",
+            "style": "flat_illustration",
+            "topic": "card-spending",
+            "scene": 2,
+            "composition": 3
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2027-01-02",
+        "topic": "card-spending",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "studio_object",
+            "composition": 2
+          },
+          {
+            "role": "photo",
+            "style": "isometric_3d",
+            "composition": 3
+          },
+          {
+            "role": "photo",
+            "style": "flat_illustration",
+            "composition": 3
+          }
+        ]
+      }
+    },
     "issue-extra-2026-12-29": {
       "section": "trend",
       "cover": "/assets/images/posts/issue-extra-2026-12-29/cover.jpg",
@@ -9361,6 +9972,97 @@
           {
             "role": "photo",
             "style": "studio_object",
+            "composition": 2
+          }
+        ]
+      }
+    },
+    "issue-extra-2027-01-02": {
+      "section": "trend",
+      "cover": "/assets/images/posts/issue-extra-2027-01-02/cover.jpg",
+      "cover_type": "photo",
+      "cover_alt": "눈이 쌓인 겨울 도로에 경찰차와 자동차가 서 있는 모습",
+      "photos": [
+        "/assets/images/posts/issue-extra-2027-01-02/photo-1.jpg",
+        "/assets/images/posts/issue-extra-2027-01-02/photo-2.jpg"
+      ],
+      "photo_alts": [
+        "파란색 원통형 수도관 보온재와 내부의 금속 열선",
+        "눈이 하얗게 쌓인 겨울 거리와 나무들 풍경"
+      ],
+      "diagram": "/assets/images/posts/issue-extra-2027-01-02/diagram-1.svg",
+      "diagram_type": "list",
+      "diagram_alt": "한파 언제까지 지속될까? 서울 영하 12도 특보 상황과 폭설 대처 방법 핵심 요약 도표",
+      "mix": {
+        "cover": {
+          "kind": "cover-photo",
+          "style": "real_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-extra-2027-01-02/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/issue-extra-2027-01-02/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "list"
+      },
+      "image_plan": {
+        "cover": {
+          "prompt": "a snow-covered residential alley with thick snow piled on rooftops and parked cars, cold blue dusk light, quiet winter scene",
+          "alt": "눈 쌓인 주택가 골목",
+          "caption": "눈 쌓인 주택가 골목 장면을 담았습니다.",
+          "stock_query": "snow covered roofs alley",
+          "style": "editorial_photo",
+          "topic": "cold-wave",
+          "scene": 1,
+          "composition": 1
+        },
+        "photos": [
+          {
+            "prompt": "outdoor water pipes wrapped in white insulation foam with a dripping brass faucet in a snowy backyard, winter morning light",
+            "alt": "수도관 보온재와 얼어붙은 마당 장면",
+            "caption": "수도관 보온재와 얼어붙은 마당 장면을 담았습니다.",
+            "stock_query": "frozen pipe insulation",
+            "style": "studio_object",
+            "topic": "cold-wave",
+            "scene": 2,
+            "composition": 1
+          },
+          {
+            "prompt": "a frosty outdoor wall thermometer hanging on a wooden post beside a snowy winter street with bare trees, small snowflakes falling, pale blue morning light",
+            "alt": "눈 내리는 겨울 거리와 실외 온도계 장면",
+            "caption": "눈 내리는 겨울 거리와 실외 온도계 장면을 담았습니다.",
+            "stock_query": "snowy winter street",
+            "style": "watercolor",
+            "topic": "cold-wave",
+            "scene": 0,
+            "composition": 2
+          }
+        ],
+        "model": "topic-scenes",
+        "planned_at": "2027-01-02",
+        "topic": "cold-wave",
+        "topic_version": 2,
+        "slots": [
+          {
+            "role": "cover",
+            "style": "editorial_photo",
+            "composition": 1
+          },
+          {
+            "role": "photo",
+            "style": "studio_object",
+            "composition": 1
+          },
+          {
+            "role": "photo",
+            "style": "watercolor",
             "composition": 2
           }
         ]
@@ -10511,13 +11213,20 @@
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:GD_%E5%BB%A3%E6%9D%B1%E7%9C%81_Guangdong_DG_%E6%9D%B1%E8%8E%9E%E5%B8%82_DongGuan_%E5%AE%B6%E5%85%B7%E5%A4%A7%E9%81%93_Jiaju_Avenue_%E5%B1%95%E8%A6%BD%E4%B8%AD%E5%BF%83%E7%AB%99_Exhibition_Center_Station_service_counter_December_2025_N13P_02.jpg": "비전 검수 탈락(score=2): 중국 지하철역 고객센터 안내판 등 외국어 간판과 글자가 크게 노출되어 정부지원금 블로그 글에 부적합합니다.",
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Photograph_of_President_Truman_having_his_picture_taken_at_his_desk_in_the_%22Little_White_House,%22_while_dictating_to..._-_NARA_-_200523.jpg": "비전 검수 탈락(score=2): 주민센터나 행정 창구 장면이 아니라 옛날 기자들이 촬영하는 모습이므로 지원금 글에 어울리지 않습니다.",
     "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Photograph_of_President_Truman_dictating_to_Navy_Yeoman_Emil_Kesselman_at_his_desk_in_the_%22Little_White_House,%22_his..._-_NARA_-_200522.jpg": "비전 검수 탈락(score=2): 해당 이미지는 과거 미국의 대통령이 집무실에서 서류를 검토하는 장면으로, 2027년 지원금 혜택이나 주민센터",
-    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Photograph_of_President_Truman_having_his_picture_taken_while_dictating_to_Yeoman_Emil_Kesselman_at_his_desk_in_the..._-_NARA_-_200524.jpg": "비전 검수 탈락(score=2): 주민센터 창구 장면이 아니라 과거 미국 대통령실에서 기자들이 취재하는 흑백 역사 사진으로 글 주제와 무관함."
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Photograph_of_President_Truman_having_his_picture_taken_while_dictating_to_Yeoman_Emil_Kesselman_at_his_desk_in_the..._-_NARA_-_200524.jpg": "비전 검수 탈락(score=2): 주민센터 창구 장면이 아니라 과거 미국 대통령실에서 기자들이 취재하는 흑백 역사 사진으로 글 주제와 무관함.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Two_card_counters_in_box_with_cover_MET_DP-16452-047.jpg": "비전 검수 탈락(score=2): 국민 관광 상품권이나 온누리 상품권 관련 내용과 무관한 옛날 동전과 케이스 사진입니다.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Trade_Card_for_Ackerman%27s_Chromographic_Colour_Box_Met_DP885167.jpg": "비전 검수 탈락(score=0): 이미지 내에 'Ackermanns Chromographic Colour Box' 등 영어 텍스트와 도안이 포",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Boxed_Valentine%27s_Day_Card_MET_DP264087.jpg": "비전 검수 탈락(score=0): 상품권이나 지갑 속 신용카드와 전혀 무관한 장식품 이미지이며 상단에 깨진 영어 글자가 포함되어 있습니다.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Boxed_Valentine%27s_Day_Card_MET_DP264090.jpg": "비전 검수 탈락(score=0): 국민 관광 상품권 및 온누리 상품권 사용처를 다루는 금융/소비 관련 글의 주제와 완전히 무관한 빈티지 큐피드",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Two_card_counters_in_box_with_cover_MET_14814.jpg": "비전 검수 탈락(score=2): 박물관 소장품인 고대 화폐나 메달을 촬영한 흑백 사진으로, 국민 관광 상품권이나 온누리 상품권 관련 주제와 ",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Mechanical_box-shaped_greeting_card_Met_DP886061.jpg": "비전 검수 탈락(score=1): 상품권 사용처나 결제와 무관한 빈티지 일러스트 이미지입니다.",
+    "Wikimedia Commons:https://commons.wikimedia.org/wiki/File:Vase_meiping_Mus%C3%A9e_Guimet_2418.jpg": "비전 검수 탈락(score=2): 글의 주제인 창가의 매화 가지가 아니라 도자기 표면에 그려진 무늬 사진이므로 주제와 맞지 않습니다."
   },
   "stock_stats": {
-    "queries": 96,
-    "reviewed": 124,
-    "passed": 6,
-    "rejected": 137,
+    "queries": 101,
+    "reviewed": 132,
+    "passed": 7,
+    "rejected": 144,
     "download_failed": 28,
     "vision_unavailable": 0
   }

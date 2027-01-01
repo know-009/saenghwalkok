@@ -1,0 +1,98 @@
+{
+  "slug": "issue-brief-2027-01-02",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2027-01-02/01-issue-brief-2027-01-02.json",
+  "started_at": "2027-01-02T06:35:44+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 25.48,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 37.09,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "media_1",
+      "ok": false,
+      "error": "ImageGenError: 대표 이미지 생성 실패(4회 재시도): AI 검수 부적합(score=2, garbled=False, weird=False): 상품권 사용처나 온누리 상품권의 혜택이라는 글 주제와 무관한 쇼핑 카트 이미지입니다."
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "대표 이미지(cover_image)가 front matter에 없습니다.",
+        "본문 중간 이미지(실사·AI 사진, 도표 제외)가 최소 1장 필요합니다(대표 이미지와 합쳐 최소 2장).",
+        "글 실제 이미지(대표 포함, SVG 도표 제외)가 0장입니다. 최소 2장(2~3장)이 필요합니다.",
+        "본문 도표(SVG 인포그래픽)가 0장입니다. 정확히 1장이 필요합니다."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 23.15,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "media_error": "ImageGenError: 본문 사진 1 생성 실패(4회 재시도): AI 검수 부적합(score=1, garbled=False, weird=True): 국민 관광 상품권 및 온누리 상품권 관련 글인데, 뜬금없는 주방 미니어처 실내 3D 그래픽이 나와서 주제와 전혀 맞지 않습니다.",
+  "draft_errors": [
+    "평균 문장 길이가 64.8자로 55자 기준을 넘습니다. 문장을 나눠 주세요.",
+    "대표 이미지(cover_image)가 front matter에 없습니다.",
+    "본문 중간 이미지(실사·AI 사진, 도표 제외)가 최소 1장 필요합니다(대표 이미지와 합쳐 최소 2장).",
+    "글 실제 이미지(대표 포함, SVG 도표 제외)가 0장입니다. 최소 2장(2~3장)이 필요합니다.",
+    "본문 도표(SVG 인포그래픽)가 0장입니다. 정확히 1장이 필요합니다."
+  ],
+  "draft_warnings": [
+    "AI 상투 문구 권장 정리: '뿐만 아니라'"
+  ],
+  "draft": {
+    "title": "국민 관광 상품권 사용처와 온누리 상품권 온라인 사용처 및 2027년 혜택 정리",
+    "description": "2027년 온누리 상품권 15% 할인 혜택과 국민 관광 상품권 사용처 확인 방법, 지역사랑상품권 발행 규모와 주의사항을 전문가가 정리했어요.",
+    "chars": 5611
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 6197,
+    "paragraphs": 21,
+    "sentences": 118,
+    "avg_sentence_len": 51.2,
+    "long_sentences_over_80": 7,
+    "paragraphs_over_4_sentences": 12
+  },
+  "final": {
+    "title": "국민 관광 상품권 사용처 확인과 온누리 상품권 온라인 사용처 및 15% 혜택",
+    "description": "2027년 온누리 상품권 6조 원 발행 계획과 명절 15% 할인 혜택, 국민 관광 상품권 사용처와 교보 문고 문화 상품권 이용 법 및 안전 수칙을 정리했어요.",
+    "chars": 6197
+  },
+  "written": "content/trend/issue-brief-2027-01-02.md",
+  "cover_image": "/assets/images/posts/issue-brief-2027-01-02/cover.jpg",
+  "finished_at": "2027-01-02T06:49:25+09:00"
+}

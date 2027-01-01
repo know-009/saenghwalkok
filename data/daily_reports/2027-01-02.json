@@ -1,0 +1,468 @@
+{
+  "date": "2027-01-02",
+  "started_at": "2027-01-02T06:31:37+09:00",
+  "status": "published",
+  "count_requested": 3,
+  "collect": {
+    "finlife": {
+      "status": "ok",
+      "deposit_status": "ok",
+      "deposit_count": 158,
+      "saving_status": "ok",
+      "saving_count": 182
+    },
+    "gov24": {
+      "status": "ok",
+      "http": 200,
+      "count": 1848,
+      "total_count": 10865,
+      "fetched_count": 10865,
+      "matched_count": 6851
+    },
+    "opendart": {
+      "status": "ok",
+      "http": 200,
+      "major_total": 178,
+      "offering_total": 454,
+      "ipo_matched": 8
+    },
+    "mohw_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "mohw_notice": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "korea_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "korea_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ipo38": {
+      "status": "ok",
+      "http": 200,
+      "count": 30
+    },
+    "google_trends": {
+      "status": "ok",
+      "http": 200,
+      "raw_count": 10
+    },
+    "daum_trend": {
+      "status": "ok",
+      "http": 200,
+      "raw_count": 15
+    },
+    "bok_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 99
+    },
+    "bok_monetary": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_econ": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "bok_meeting": {
+      "status": "ok",
+      "http": 200,
+      "count": 100
+    },
+    "moel_notice": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "moel_policy": {
+      "status": "ok",
+      "http": 200,
+      "count": 8
+    },
+    "moel_lawinfo": {
+      "status": "ok",
+      "http": 200,
+      "count": 9
+    },
+    "mss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "mss_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "mois_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 38
+    },
+    "mofe_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 39
+    },
+    "mfds_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 28
+    },
+    "consumer24_compare": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "consumer24_general": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "consumer24_food": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "molit_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fsc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "fss_alert": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nts_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ftc_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "motie_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kca_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 20
+    },
+    "nhis_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "nps_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "kostat_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "ulsan_press": {
+      "status": "ok",
+      "http": 200,
+      "count": 10
+    },
+    "bizinfo_biz": {
+      "status": "ok",
+      "http": 200,
+      "count": 15
+    },
+    "kstartup_biz": {
+      "status": "empty",
+      "http": 200
+    },
+    "gnews_topics": {
+      "status": "ok",
+      "count": 94,
+      "raw_count": 247,
+      "kept_by_topic": {
+        "business": 41,
+        "technology": 37,
+        "health": 0,
+        "science": 16
+      }
+    },
+    "issue_trends": {
+      "status": "ok",
+      "count": 16,
+      "issue_keywords": [
+        "상품권",
+        "한파"
+      ],
+      "issue_articles": [
+        8,
+        8
+      ],
+      "issue_longtails": [
+        "대설 주의보 기준",
+        "국민 연금 인상률",
+        "한파 언제까지",
+        "한파 특보",
+        "대설 특보"
+      ],
+      "anchor_kept": 31
+    }
+  },
+  "candidates": {
+    "total": 14,
+    "available": 10,
+    "skipped": [
+      {
+        "slug": "subsidy-digest-2027-01-02",
+        "section": "subsidy",
+        "reason": "topic_duplicate",
+        "topic_key": "subsidy:27c2b0ad61d40910"
+      },
+      {
+        "slug": "deposit-rates-top-2027-01-02",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "deposit-rates:76564d1ad21b1118"
+      },
+      {
+        "slug": "saving-rates-top-2027-01-02",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "saving-rates:0f8c42611e43624f"
+      },
+      {
+        "slug": "ipo-upcoming-2027-01-02",
+        "section": "schedule",
+        "reason": "topic_duplicate",
+        "topic_key": "ipo:5a9026628670b81d"
+      }
+    ],
+    "selected": [
+      {
+        "slug": "issue-brief-2027-01-02",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "issue:d5f09e600122726a"
+      },
+      {
+        "slug": "daily-fortune-2027-01-02",
+        "section": "fortune",
+        "bucket": "fortune",
+        "topic_key": "fortune:2027-01-02"
+      },
+      {
+        "slug": "issue-extra-2027-01-02",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "issue:9f0c6cb1dfe7dbd2"
+      }
+    ],
+    "errors": [],
+    "reserve": [
+      {
+        "slug": "dart-disclosures-2027-01-02",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "dart:f20db217d36b77cc"
+      },
+      {
+        "slug": "policy-digest-2027-01-02",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "policy:1d28a6272a621661"
+      },
+      {
+        "slug": "finance-brief-2027-01-02",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "finance-brief:e338e29123171c3f"
+      },
+      {
+        "slug": "mohw-briefing-2027-01-02",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "mohw:73fabd04ce048127"
+      },
+      {
+        "slug": "work-biz-brief-2027-01-02",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "work-biz-brief:c5bc3a6c9aba1edf"
+      },
+      {
+        "slug": "consumer-brief-2027-01-02",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "consumer-brief:786c6b765d8cc018"
+      },
+      {
+        "slug": "housing-welfare-brief-2027-01-02",
+        "section": "trend",
+        "bucket": "trend",
+        "topic_key": "housing-welfare-brief:847dc72d01113d51"
+      }
+    ],
+    "max_attempts": 10
+  },
+  "articles": [
+    {
+      "slug": "issue-brief-2027-01-02",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": true,
+      "status": "published",
+      "title": "국민 관광 상품권 사용처 확인과 온누리 상품권 온라인 사용처 및 15% 혜택",
+      "chars": 6197,
+      "cover_image": "/assets/images/posts/issue-brief-2027-01-02/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "studio_object"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-brief-2027-01-02/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "isometric_3d"
+          },
+          {
+            "url": "/assets/images/posts/issue-brief-2027-01-02/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "issue:d5f09e600122726a"
+    },
+    {
+      "slug": "daily-fortune-2027-01-02",
+      "section": "fortune",
+      "bucket": "fortune",
+      "ok": true,
+      "status": "published",
+      "title": "2027년 1월 2일 오늘의 띠별 운세와 신사일 행운 색상 및 소띠 닭띠 길운 안내",
+      "chars": 5118,
+      "cover_image": "/assets/images/posts/daily-fortune-2027-01-02/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-ai",
+          "style": "watercolor"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/daily-fortune-2027-01-02/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "flat_illustration"
+          },
+          {
+            "url": "/assets/images/posts/daily-fortune-2027-01-02/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "fortune:2027-01-02"
+    },
+    {
+      "slug": "issue-extra-2027-01-02",
+      "section": "trend",
+      "bucket": "trend",
+      "ok": true,
+      "status": "published",
+      "title": "한파 언제까지 지속될까? 서울 영하 12도 특보 상황과 폭설 대처 방법",
+      "chars": 5356,
+      "cover_image": "/assets/images/posts/issue-extra-2027-01-02/cover.jpg",
+      "mix": {
+        "cover": {
+          "kind": "cover-photo",
+          "style": "real_photo"
+        },
+        "photos": [
+          {
+            "url": "/assets/images/posts/issue-extra-2027-01-02/photo-1.jpg",
+            "kind": "photo-ai",
+            "style": "studio_object"
+          },
+          {
+            "url": "/assets/images/posts/issue-extra-2027-01-02/photo-2.jpg",
+            "kind": "photo-ai",
+            "style": "watercolor"
+          }
+        ],
+        "diagram": "list"
+      },
+      "topic_key": "issue:9f0c6cb1dfe7dbd2"
+    }
+  ],
+  "checks": {
+    "build": {
+      "rc": 0,
+      "tail": "[build] 완료: 전체 80페이지 · 생성 80 · 증분 스킵 0 · 삭제 0 · 정적파일 갱신 323 → /home/runner/work/saenghwalkok/saenghwalkok/public"
+    },
+    "pytest": {
+      "rc": 0,
+      "tail": "........................................................................ [ 13%]\n........................................................................ [ 26%]\n........................................................................ [ 39%]\n........................................................................ [ 52%]\n........................................................................ [ 66%]\n......ss.s...........................................s.....ss.......ss.. [ 79%]\n..........s.............s............................................... [ 92%]\n.........................................                                [100%]\n535 passed, 10 skipped in 92.51s (0:01:32)"
+    },
+    "layout": {
+      "rc": 0,
+      "tail": "{\n \"pages\": 80,\n \"stress_fixture\": true,\n \"viewports\": [\n  \"320x640\",\n  \"375x812\",\n  \"1280x900\"\n ],\n \"zoom200\": false,\n \"checks\": 243,\n \"table_checks\": {\n  \"tables\": 276,\n  \"cells\": 5879,\n  \"card_tables\": 117,\n  \"scroll_tables\": 159,\n  \"images\": 639\n },\n \"tool_checks\": 67,\n \"keyboard_tab_steps\": 8,\n \"keyboard_focus_path\": [\n  \"a.skip-link\",\n  \"a.logo\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\",\n  \"a.nav-pill\"\n ],\n \"failures\": 0,\n \"details\": []\n}"
+    }
+  },
+  "published_count": 3,
+  "published_slugs": [
+    "issue-brief-2027-01-02",
+    "daily-fortune-2027-01-02",
+    "issue-extra-2027-01-02"
+  ],
+  "has_changes": true,
+  "attempts": 3,
+  "fallback_used": 0,
+  "drafts_rejected": [],
+  "indexnow": {
+    "ok": null,
+    "deferred": true,
+    "status": null,
+    "sent": 0,
+    "urls": [
+      "https://koktip.com/",
+      "https://koktip.com/trend/",
+      "https://koktip.com/trend/issue-brief-2027-01-02/",
+      "https://koktip.com/fortune/",
+      "https://koktip.com/fortune/daily-fortune-2027-01-02/",
+      "https://koktip.com/trend/issue-extra-2027-01-02/"
+    ],
+    "error": ""
+  },
+  "finished_at": "2027-01-02T07:04:03+09:00"
+}

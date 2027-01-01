@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2027-01-01T06:46:33+09:00",
+  "updated_at": "2027-01-02T07:04:03+09:00",
   "published": {
     "saving-rates-top-2026-12-25": {
       "section": "schedule",
@@ -262,6 +262,33 @@
       "date": "2027-01-01",
       "topic_key": "subsidy:27c2b0ad61d40910",
       "published_at": "2027-01-01T06:46:33+09:00"
+    },
+    "issue-brief-2027-01-02": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "국민 관광 상품권 사용처 확인과 온누리 상품권 온라인 사용처 및 15% 혜택",
+      "url": "/trend/issue-brief-2027-01-02/",
+      "date": "2027-01-02",
+      "topic_key": "issue:d5f09e600122726a",
+      "published_at": "2027-01-02T07:04:03+09:00"
+    },
+    "daily-fortune-2027-01-02": {
+      "section": "fortune",
+      "bucket": "fortune",
+      "title": "2027년 1월 2일 오늘의 띠별 운세와 신사일 행운 색상 및 소띠 닭띠 길운 안내",
+      "url": "/fortune/daily-fortune-2027-01-02/",
+      "date": "2027-01-02",
+      "topic_key": "fortune:2027-01-02",
+      "published_at": "2027-01-02T07:04:03+09:00"
+    },
+    "issue-extra-2027-01-02": {
+      "section": "trend",
+      "bucket": "trend",
+      "title": "한파 언제까지 지속될까? 서울 영하 12도 특보 상황과 폭설 대처 방법",
+      "url": "/trend/issue-extra-2027-01-02/",
+      "date": "2027-01-02",
+      "topic_key": "issue:9f0c6cb1dfe7dbd2",
+      "published_at": "2027-01-02T07:04:03+09:00"
     }
   },
   "topic_keys": {
@@ -301,7 +328,10 @@
     "issue:1e7fdd0449654320": "issue-extra-2026-12-31",
     "issue:e1eb1a545066b655": "issue-brief-2027-01-01",
     "fortune:2027-01-01": "daily-fortune-2027-01-01",
-    "subsidy:27c2b0ad61d40910": "subsidy-digest-2027-01-01"
+    "subsidy:27c2b0ad61d40910": "subsidy-digest-2027-01-01",
+    "issue:d5f09e600122726a": "issue-brief-2027-01-02",
+    "fortune:2027-01-02": "daily-fortune-2027-01-02",
+    "issue:9f0c6cb1dfe7dbd2": "issue-extra-2027-01-02"
   },
   "failures": {
     "policy-digest-2026-12-26": {

@@ -1,0 +1,88 @@
+{
+  "slug": "daily-fortune-2027-01-02",
+  "section": "fortune",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2027-01-02/02-daily-fortune-2027-01-02.json",
+  "started_at": "2027-01-02T06:49:25+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 17.65,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/daily-fortune-2027-01-02/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 22.11,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": false,
+      "errors": [
+        "H2 소제목이 11개입니다. 5~10개(FAQ 소제목 포함)로 맞춰 주세요."
+      ]
+    },
+    {
+      "step": "review_2",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 26.91,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_2",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [
+    "소제목에 날짜가 들어 있습니다('2027년 1월 2일 신사일 일진과 천간 지지의 기운') — 날짜는 본문 첫 언급이나 표에만 쓰고 소제목은 내용 중심으로 쓰세요."
+  ],
+  "draft_warnings": [],
+  "draft": {
+    "title": "2027년 1월 2일 토요일 신사일 띠별 운세와 소띠 닭띠 행운 요소",
+    "description": "2027년 1월 2일 토요일 일진인 辛巳(신사)일의 기운과 12띠별 운세를 분석했어요. 소띠, 원숭이띠, 닭띠에게 좋은 흐름이 예상되는 오늘 하루의 행운 요소를 확인하세요.",
+    "chars": 4384
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 5118,
+    "paragraphs": 19,
+    "sentences": 94,
+    "avg_sentence_len": 53.1,
+    "long_sentences_over_80": 6,
+    "paragraphs_over_4_sentences": 3
+  },
+  "final": {
+    "title": "2027년 1월 2일 오늘의 띠별 운세와 신사일 행운 색상 및 소띠 닭띠 길운 안내",
+    "description": "2027년 1월 2일 토요일 신사일(辛巳)을 맞아 12띠별 운세와 행운의 색상, 숫자를 정리했어요. 소띠와 닭띠 등 기운이 좋은 띠와 주의가 필요한 띠의 맞춤 조언을 확인하세요.",
+    "chars": 5118
+  },
+  "written": "content/fortune/daily-fortune-2027-01-02.md",
+  "cover_image": "/assets/images/posts/daily-fortune-2027-01-02/cover.jpg",
+  "finished_at": "2027-01-02T06:57:07+09:00"
+}

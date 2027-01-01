@@ -1,0 +1,72 @@
+{
+  "slug": "issue-extra-2027-01-02",
+  "section": "trend",
+  "plan": "/home/runner/work/saenghwalkok/saenghwalkok/scripts/writers/plans/2027-01-02/03-issue-extra-2027-01-02.json",
+  "started_at": "2027-01-02T06:57:08+09:00",
+  "steps": [
+    {
+      "step": "draft",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 29.52,
+      "error": null,
+      "attempts": [
+        {
+          "provider": "exaone",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "provider": "local",
+          "error": "LOCAL_LLM_URL missing"
+        }
+      ]
+    },
+    {
+      "step": "media",
+      "ok": true,
+      "cover": "/assets/images/posts/issue-extra-2027-01-02/cover.jpg"
+    },
+    {
+      "step": "review_1",
+      "ok": true,
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "sec": 21.96,
+      "error": null,
+      "attempts": []
+    },
+    {
+      "step": "validate_1",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "ok": true,
+  "draft_errors": [],
+  "draft_warnings": [
+    "AI 상투 문구 권장 정리: '뿐만 아니라'"
+  ],
+  "draft": {
+    "title": "한파 언제까지 이어질까? 한파 특보 상황과 최강 한파 대처 방법",
+    "description": "2027년 정미년 새해 첫날부터 시작된 서울 영하 12도의 최강 한파와 서해안 20cm 폭설 소식을 정리했어요. 한파 언제까지 지속되는지 기상 보도를 통해 확인하세요.",
+    "chars": 5355
+  },
+  "final_errors": [],
+  "metrics": {
+    "chars": 5356,
+    "paragraphs": 18,
+    "sentences": 83,
+    "avg_sentence_len": 63.1,
+    "long_sentences_over_80": 8,
+    "paragraphs_over_4_sentences": 0
+  },
+  "final": {
+    "title": "한파 언제까지 지속될까? 서울 영하 12도 특보 상황과 폭설 대처 방법",
+    "description": "2027년 정미년 새해 첫날부터 시작된 서울 영하 12도 최강 한파와 서해안 20cm 폭설 소식을 정리했어요. 한파 언제까지 이어지는지 기상 보도와 특보 기준을 확인하세요.",
+    "chars": 5356
+  },
+  "written": "content/trend/issue-extra-2027-01-02.md",
+  "cover_image": "/assets/images/posts/issue-extra-2027-01-02/cover.jpg",
+  "finished_at": "2027-01-02T07:01:52+09:00"
+}
