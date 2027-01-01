@@ -1,0 +1,138 @@
+{
+ "youtube_title": "2027년 1월 1일 금요일 庚辰일 일진과 띠별 운세, 행운의 방향은?",
+ "description_lines": [
+  "2027년 1월 1일 금요일 庚辰일 일진과 띠별 운세를 확인해요.",
+  "행운의 띠와 주의할 띠, 행운의 색상과 숫자를 알려드려요."
+ ],
+ "hashtags": [
+  "#2027년1월1일",
+  "#일진운세",
+  "#띠별운세",
+  "#경진일"
+ ],
+ "topic": "일진운세",
+ "comment_options": [
+  "좋은 띠에 해당해요",
+  "주의 띠에 해당해요"
+ ],
+ "top_pill": "2027년 1월 1일 · 庚辰일 운세",
+ "banner": "2027년 1월 1일 금요일 庚辰일 운세",
+ "cuts": [
+  {
+   "tts_text": "2027년 1월 1일 금요일 庚辰일의 일진 기운과 띠별 운세를 확인하세요.",
+   "steps": [
+    {
+     "lines": [
+      "2027년 1월 1일 금요일",
+      "庚辰일 운세 확인하기"
+     ],
+     "cue": "2027년",
+     "hl": [
+      "庚辰일"
+     ]
+    }
+   ],
+   "chip": "오늘의 일진",
+   "chip_color": "blue",
+   "image": "cover",
+   "highlight_rows": []
+  },
+  {
+   "tts_text": "오늘 庚辰일은 천간의 단단한 금 기운과 지지의 용 기운이 조화를 이룹니다.",
+   "steps": [
+    {
+     "lines": [
+      "단단한 금 기운과",
+      "용의 지지 조화"
+     ],
+     "cue": "오늘",
+     "hl": [
+      "금 기운"
+     ]
+    }
+   ],
+   "chip": "기운 분석",
+   "chip_color": "teal",
+   "image": "photo-1",
+   "highlight_rows": []
+  },
+  {
+   "tts_text": "쥐띠와 원숭이띠 및 닭띠는 삼합과 육합의 영향으로 좋은 흐름을 보여줍니다.",
+   "steps": [
+    {
+     "lines": [
+      "쥐띠 원숭이띠 닭띠",
+      "기운이 좋은 띠"
+     ],
+     "cue": "쥐띠와",
+     "hl": [
+      "좋은 흐름"
+     ]
+    }
+   ],
+   "chip": "길한 띠",
+   "chip_color": "green",
+   "image": "diagram",
+   "highlight_rows": [
+    0,
+    8,
+    9
+   ]
+  },
+  {
+   "tts_text": "소띠와 토끼띠 및 개띠는 작은 마찰이나 변동이 생기니 신중하게 확인하세요.",
+   "steps": [
+    {
+     "lines": [
+      "소띠 토끼띠 개띠",
+      "주의가 필요한 띠"
+     ],
+     "cue": "소띠와",
+     "hl": [
+      "신중하게"
+     ]
+    }
+   ],
+   "chip": "주의 띠",
+   "chip_color": "amber",
+   "image": "diagram",
+   "highlight_rows": [
+    1,
+    3,
+    10
+   ]
+  },
+  {
+   "tts_text": "행운의 숫자는 4와 9이며 흰색과 은회색 소품이 기운을 북돋아 줍니다.",
+   "steps": [
+    {
+     "lines": [
+      "행운의 숫자 4와 9",
+      "흰색과 은회색 소품"
+     ],
+     "cue": "행운의",
+     "hl": [
+      "숫자 4와 9"
+     ]
+    }
+   ],
+   "chip": "행운 팁",
+   "chip_color": "purple",
+   "image": "photo-2",
+   "highlight_rows": []
+  }
+ ],
+ "locked_tokens": [
+  "庚辰일"
+ ],
+ "pron_map": {
+  "庚辰일": "경진일"
+ },
+ "_meta": {
+  "provider": "autoimprover",
+  "model": "golden-template-v1",
+  "autoimprove_score": 66.0,
+  "autoimprove_turns": 6,
+  "graduated_at": "2027-01-01T09:54:09+09:00"
+ }
+}

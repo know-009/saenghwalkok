@@ -1,0 +1,16 @@
+{
+ "sector": "shorts",
+ "id": "2027-01-01-daily-fortune-2027-01-01",
+ "slug": "daily-fortune-2027-01-01",
+ "date": "2027-01-01",
+ "youtube_title": "2027년 1월 1일 금요일 庚辰일 일진과 띠별 운세, 행운의 방향은?",
+ "banner": "2027년 1월 1일 금요일 庚辰일 운세",
+ "hook_score": null,
+ "baseline_score": 19.0,
+ "best_score": 66.0,
+ "turns": 6,
+ "target_met": false,
+ "graduated_at": "2027-01-01T09:54:09+09:00",
+ "template": "golden_templates/shorts.json",
+ "note": "자가 개선 루프가 다듬은 쇼츠 대본 — shorts/pipeline.py가 대본 생성 전에 자동 재사용"
+}
