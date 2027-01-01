@@ -86,6 +86,9 @@
   },
   "2026-12-31": {
    "gemini-3.8-flash-tts": 4
+  },
+  "2027-01-01": {
+   "gemini-3.8-flash-tts": 3
   }
  },
  "tts_exhausted": {
@@ -397,6 +400,66 @@
    "url": "https://youtube.com/shorts/J8XxeiXsduA",
    "video_id": "J8XxeiXsduA",
    "whisper_model": "whisper-large-v3-turbo"
+  },
+  "2027-01-02:daily-fortune-2027-01-02": {
+   "bytes": 2153487,
+   "comment_id": "Ugz-4kf4UYrUdh3jh_J4AaABAg",
+   "comment_status": "posted",
+   "comment_style": "check",
+   "comment_text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n1월 2일 운세 챙기셨나요? 이미 알고 계셨다면 '알고 있었어요' 한 줄 부탁드려요!",
+   "date": "2027-01-02",
+   "duration": "PT26S",
+   "post_url": "https://koktip.com/fortune/daily-fortune-2027-01-02/",
+   "privacy": "public",
+   "slug": "daily-fortune-2027-01-02",
+   "template": "result_first",
+   "title": "2027년 1월 2일 오늘의 띠별 운세! 소띠 닭띠 대박 행운 색상 숫자 #Shorts",
+   "tts_model": "gemini-3.8-flash-tts",
+   "upload_status": "processed",
+   "uploaded_at": "2027-01-02T07:12:19+09:00",
+   "url": "https://youtube.com/shorts/LIzdmHIdTn4",
+   "video_id": "LIzdmHIdTn4",
+   "whisper_model": "whisper-large-v3-turbo"
+  },
+  "2027-01-02:issue-brief-2027-01-02": {
+   "bytes": 2291525,
+   "comment_id": "Ugzwv_kOqdNWIBDYfqp4AaABAg",
+   "comment_status": "posted",
+   "comment_style": "experience",
+   "comment_text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n여러분은 2027 상품권 혜택 어떻게 하고 계세요? 실제 경험을 댓글로 알려 주세요!",
+   "date": "2027-01-02",
+   "duration": "PT29S",
+   "post_url": "https://koktip.com/trend/issue-brief-2027-01-02/",
+   "privacy": "public",
+   "slug": "issue-brief-2027-01-02",
+   "template": "result_first",
+   "title": "2027년 온누리 상품권 15% 할인! 지역 상품권 14% 혜택 총정리 #Shorts",
+   "tts_model": "gemini-3.8-flash-tts",
+   "upload_status": "processed",
+   "uploaded_at": "2027-01-02T07:07:27+09:00",
+   "url": "https://youtube.com/shorts/_s7nC8tEb1I",
+   "video_id": "_s7nC8tEb1I",
+   "whisper_model": "whisper-large-v3-turbo"
+  },
+  "2027-01-02:issue-extra-2027-01-02": {
+   "bytes": 2199508,
+   "comment_id": "UgwpxR8fx9pph_qEQrZ4AaABAg",
+   "comment_status": "posted",
+   "comment_style": "next_topic",
+   "comment_text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n한파 폭설 대처 말고도 궁금한 생활 정보가 있으면 댓글로 요청해 주세요. 다음 편에 다뤄 드릴게요!",
+   "date": "2027-01-02",
+   "duration": "PT27S",
+   "post_url": "https://koktip.com/trend/issue-extra-2027-01-02/",
+   "privacy": "public",
+   "slug": "issue-extra-2027-01-02",
+   "template": "result_first",
+   "title": "서울 영하 12도! 새해 최강 한파와 20cm 폭설 대처법 3가지 #Shorts",
+   "tts_model": "gemini-3.8-flash-tts",
+   "upload_status": "processed",
+   "uploaded_at": "2027-01-02T07:10:21+09:00",
+   "url": "https://youtube.com/shorts/I_jRZpHuRys",
+   "video_id": "I_jRZpHuRys",
+   "whisper_model": "whisper-large-v3"
   }
  },
  "version": 1

@@ -1,0 +1,324 @@
+{
+ "date": "2027-01-02",
+ "slug": "issue-brief-2027-01-02",
+ "section": "trend",
+ "status": "uploaded",
+ "started_at": "2027-01-02T07:05:10+09:00",
+ "title": "국민 관광 상품권 사용처 확인과 온누리 상품권 온라인 사용처 및 15% 혜택",
+ "post_url": "https://koktip.com/trend/issue-brief-2027-01-02/",
+ "script": {
+  "template": "result_first",
+  "cuts": 5,
+  "title": "2027년 온누리 상품권 15% 할인! 지역 상품권 14% 혜택 총정리",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3-flash-preview",
+   "attempts": 1,
+   "errors_seen": []
+  },
+  "hook": {
+   "text": "2027년 명절에 온누리 상품권 15% 할인해 주는 거 아셨나요?",
+   "properties": {
+    "specificity": 78,
+    "address": 96,
+    "stakes": 62,
+    "curiosity": 42,
+    "brevity": 100
+   },
+   "verdict": 62,
+   "band": "WORKABLE",
+   "weakest": "curiosity",
+   "formula": "숫자·금액",
+   "formula_hits": 2
+  },
+  "cards": {
+   "topic_lines": [
+    "2027년",
+    "상품권 혜택"
+   ],
+   "result_label": "명절 최대 할인율",
+   "result_value": "15% 할인",
+   "headline": "딱 3가지만 기억하세요!",
+   "title": "이 3가지만 알면 돈 법니다",
+   "chips": [
+    "온누리",
+    "지역별",
+    "사용처"
+   ]
+  }
+ },
+ "comment": {
+  "style": "experience",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n여러분은 2027 상품권 혜택 어떻게 하고 계세요? 실제 경험을 댓글로 알려 주세요!",
+  "status": "posted",
+  "comment_id": "Ugzwv_kOqdNWIBDYfqp4AaABAg"
+ },
+ "video": {
+  "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-02/issue-brief-2027-01-02/issue-brief-2027-01-02_shorts.mp4",
+  "duration": 28.529,
+  "bytes": 2291525,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-02/issue-brief-2027-01-02/frames/verify_hook.jpg",
+   "verify_summary": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-02/issue-brief-2027-01-02/frames/verify_summary.jpg",
+   "verify_outro": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-02/issue-brief-2027-01-02/frames/verify_outro.jpg"
+  },
+  "av_diff": 0.004
+ },
+ "verify": {
+  "template": "result_first",
+  "alignment": {
+   "similarity": 0.9769,
+   "similarity_min": 0.97,
+   "coverage": 0.9769,
+   "precision": 0.9769,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 4,
+   "extra_count": 0,
+   "substituted_count": 2,
+   "pass_omission_zero": false,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 173,
+   "got_chars": 173,
+   "whisper_raw": "2027년명절에온놀이상품권15퍼센트할인해주는거아셨나요온놀이상품권은발행규모를육조원으로키우고명절에는15퍼센트까지할인합니다지역상품권은정읍14퍼센트순천13퍼센트등지자체마다파격적인혜택을제공합니다국민관광상품권은호텔과백화점에서쓸수있고앱으로가맹점을꼭확인하세요2027년상품권혜택놓치지마세요더자세한사용처는프로필생활콕에서확인하세요",
+   "min_cut_sim": 0.931,
+   "cut_sims": [
+    0.931,
+    0.9565,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nums_ok": true,
+   "polarity_ok": true,
+   "locked_ok": true,
+   "locked_missing": [],
+   "sec_per_char": 0.2032,
+   "dur_ok": true,
+   "tag_leak": false,
+   "warnings": [],
+   "fail_reasons": [],
+   "expected_numbers": [
+    "2027",
+    "15",
+    "15",
+    "14",
+    "13",
+    "2027"
+   ],
+   "got_numbers": [
+    "2027",
+    "15",
+    "15",
+    "14",
+    "13",
+    "2027"
+   ],
+   "expected_polarity": [],
+   "got_polarity": [],
+   "cuts_found": 3,
+   "cuts_total": 5
+  },
+  "spans": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 5.26,
+    "whisper_start": 0.0,
+    "whisper_end": 5.26,
+    "matched_ratio": 0.931
+   },
+   {
+    "index": 1,
+    "start": 6.21,
+    "end": 12.23,
+    "whisper_start": 6.56,
+    "whisper_end": 12.24,
+    "matched_ratio": 0.957
+   },
+   {
+    "index": 2,
+    "start": 13.2,
+    "end": 20.35,
+    "whisper_start": 13.14,
+    "whisper_end": 20.22,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 21.52,
+    "end": 27.53,
+    "whisper_start": 21.44,
+    "whisper_end": 27.5,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 28.54,
+    "end": 35.0,
+    "whisper_start": 28.5,
+    "whisper_end": 35.0,
+    "matched_ratio": 1.0
+   }
+  ],
+  "spans_whisper": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 5.26,
+    "w0": 0,
+    "w1": 7,
+    "matched_ratio": 0.931
+   },
+   {
+    "index": 1,
+    "start": 6.56,
+    "end": 12.24,
+    "w0": 9,
+    "w1": 16,
+    "matched_ratio": 0.957
+   },
+   {
+    "index": 2,
+    "start": 13.14,
+    "end": 20.22,
+    "w0": 17,
+    "w1": 27,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 21.44,
+    "end": 27.5,
+    "w0": 28,
+    "w1": 38,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 28.5,
+    "end": 35.0,
+    "w0": 39,
+    "w1": 49,
+    "matched_ratio": 1.0
+   }
+  ],
+  "timeline": {
+   "fps": 30,
+   "lead": 0.3,
+   "tail": 1.6,
+   "total": 28.529,
+   "speed": 1.32,
+   "duration_1.0x": 35.15,
+   "duration_1.32x": 26.629,
+   "turns": [
+    {
+     "index": 0,
+     "speech_start": 0.3,
+     "speech_end": 4.285,
+     "appear": 0.2
+    },
+    {
+     "index": 1,
+     "speech_start": 5.005,
+     "speech_end": 9.565,
+     "appear": 4.905
+    },
+    {
+     "index": 2,
+     "speech_start": 10.3,
+     "speech_end": 15.717,
+     "appear": 10.2
+    },
+    {
+     "index": 3,
+     "speech_start": 16.603,
+     "speech_end": 21.156,
+     "appear": 16.503
+    },
+    {
+     "index": 4,
+     "speech_start": 21.921,
+     "speech_end": 26.815,
+     "appear": 21.821
+    }
+   ],
+   "scene_switch": 4.635,
+   "cards_active": [
+    [
+     4.905,
+     9.715
+    ],
+    [
+     10.2,
+     15.867
+    ],
+    [
+     16.503,
+     21.306
+    ]
+   ],
+   "outro_appear": 21.821,
+   "sfx": {
+    "pop": 0.046,
+    "ding": 0.052,
+    "chime": 0.05
+   },
+   "nframes": 856
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3-turbo"
+  },
+  "final": {
+   "ok": false,
+   "similarity": 0.9356,
+   "coverage": 0.9653,
+   "min_cut_sim": 0.7105,
+   "fail_reasons": [
+    "coverage",
+    "cut_sim"
+   ],
+   "whisper_model": "whisper-large-v3-turbo",
+   "onset_error": "VerifyError: 컷 1 문장을 전사 단어열에서 찾지 못했습니다 (ratio=0.71)"
+  },
+  "warnings": [],
+  "whisper_compare": {
+   "models": [
+    "whisper-large-v3-turbo"
+   ],
+   "selected": "whisper-large-v3-turbo",
+   "warn": false,
+   "sim_delta": 0.0,
+   "core_token_mismatch": false,
+   "reasons": []
+  },
+  "hints": [
+   "2027년 명절에 온누리 상품권 15% 할인해 주는 거 아셨나요?",
+   "온누리 상품권은 발행 규모를 6조 원으로 키우고 명절에는 15%까지 할인합니다.",
+   "지역 상품권은 정읍 14% 순천 13% 등 지자체마다 파격적인 혜택을 제공합니다.",
+   "국민 관광 상품권은 호텔과 백화점에서 쓸 수 있고 앱으로 가맹점을 꼭 확인하세요.",
+   "2027년 상품권 혜택 놓치지 마세요! 더 자세한 사용처는 프로필 생활콕에서 확인하세요."
+  ]
+ },
+ "youtube": {
+  "title": "2027년 온누리 상품권 15% 할인! 지역 상품권 14% 혜택 총정리 #Shorts",
+  "tags": [
+   "2027 상품권 혜택",
+   "온누리상품권",
+   "지역사랑상품권",
+   "상품권사용처",
+   "2027정부지원",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "_s7nC8tEb1I",
+ "video_url": "https://youtube.com/shorts/_s7nC8tEb1I",
+ "upload_status": "processed"
+}

@@ -1,0 +1,330 @@
+{
+ "date": "2027-01-02",
+ "slug": "daily-fortune-2027-01-02",
+ "section": "fortune",
+ "status": "uploaded",
+ "started_at": "2027-01-02T07:10:21+09:00",
+ "title": "2027년 1월 2일 오늘의 띠별 운세와 신사일 행운 색상 및 소띠 닭띠 길운 안내",
+ "post_url": "https://koktip.com/fortune/daily-fortune-2027-01-02/",
+ "script": {
+  "template": "result_first",
+  "cuts": 5,
+  "title": "2027년 1월 2일 오늘의 띠별 운세! 소띠 닭띠 대박 행운 색상 숫자",
+  "llm": {
+   "provider": "gemini",
+   "model": "gemini-3-flash-preview",
+   "attempts": 2,
+   "errors_seen": [
+    "cards.chips[2]('원숭이') 는 cards.points[2].kw('색상') 와 글자 그대로 같아야 함"
+   ]
+  },
+  "hook": {
+   "text": "1월 2일 토요일, 소띠와 닭띠에게 대박 기운이 들어오는 거 아셨나요?",
+   "properties": {
+    "specificity": 62,
+    "address": 96,
+    "stakes": 36,
+    "curiosity": 42,
+    "brevity": 88
+   },
+   "verdict": 53,
+   "band": "WORKABLE",
+   "weakest": "stakes",
+   "formula": "질문",
+   "formula_hits": 2
+  },
+  "cards": {
+   "topic_lines": [
+    "1월 2일",
+    "띠별 운세"
+   ],
+   "result_label": "오늘의 길운 주인공",
+   "result_value": "소띠 닭띠",
+   "headline": "딱 3가지만 확인하세요!",
+   "title": "이 3가지만 알면 행운 가득",
+   "chips": [
+    "길운",
+    "행운색",
+    "숫자"
+   ]
+  }
+ },
+ "comment": {
+  "style": "check",
+  "text": "'생활콕' 검색 또는 채널 프로필 링크에서 더 자세히 확인하세요.\n1월 2일 운세 챙기셨나요? 이미 알고 계셨다면 '알고 있었어요' 한 줄 부탁드려요!",
+  "status": "posted",
+  "comment_id": "Ugz-4kf4UYrUdh3jh_J4AaABAg"
+ },
+ "video": {
+  "mp4": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-02/daily-fortune-2027-01-02/daily-fortune-2027-01-02_shorts.mp4",
+  "duration": 25.506,
+  "bytes": 2153487,
+  "width": 1080,
+  "height": 1920,
+  "frames": {
+   "verify_hook": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-02/daily-fortune-2027-01-02/frames/verify_hook.jpg",
+   "verify_summary": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-02/daily-fortune-2027-01-02/frames/verify_summary.jpg",
+   "verify_outro": "/home/runner/work/saenghwalkok/saenghwalkok/shorts_work/2027-01-02/daily-fortune-2027-01-02/frames/verify_outro.jpg"
+  },
+  "av_diff": 0.006
+ },
+ "verify": {
+  "template": "result_first",
+  "alignment": {
+   "similarity": 1.0,
+   "similarity_min": 0.97,
+   "coverage": 1.0,
+   "precision": 1.0,
+   "omitted_count": 0,
+   "omitted_chars": 0,
+   "omitted_rate": 0.0,
+   "substituted_expected_chars": 0,
+   "extra_count": 0,
+   "substituted_count": 0,
+   "pass_omission_zero": true,
+   "pass_similarity": true,
+   "pass": true,
+   "expected_chars": 157,
+   "got_chars": 157,
+   "whisper_raw": "1월2일토요일소띠와닭띠에게대박기운이들어오는거아셨나요소띠와닭띠는오늘미뤄둔계획을실행하면아주좋은성과를얻을수있습니다흰색이나은회색옷을입거나금속액세서리를활용하면행운이더살아납니다행운의숫자는4와9이며서쪽방향으로이동하거나주변을정리해보세요행운의숫자는4와9입니다더자세한띠별운세는프로필생활콕에서확인하세요",
+   "min_cut_sim": 1.0,
+   "cut_sims": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "nums_ok": true,
+   "polarity_ok": true,
+   "locked_ok": true,
+   "locked_missing": [],
+   "sec_per_char": 0.1985,
+   "dur_ok": true,
+   "tag_leak": false,
+   "warnings": [],
+   "fail_reasons": [],
+   "expected_numbers": [
+    "1",
+    "2",
+    "4",
+    "9",
+    "4",
+    "9"
+   ],
+   "got_numbers": [
+    "1",
+    "2",
+    "4",
+    "9",
+    "4",
+    "9"
+   ],
+   "expected_polarity": [],
+   "got_polarity": [],
+   "cuts_found": 5,
+   "cuts_total": 5
+  },
+  "spans": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 4.63,
+    "whisper_start": 0.0,
+    "whisper_end": 4.68,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 1,
+    "start": 5.45,
+    "end": 11.07,
+    "whisper_start": 5.4,
+    "whisper_end": 11.1,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 2,
+    "start": 12.16,
+    "end": 17.74,
+    "whisper_start": 12.08,
+    "whisper_end": 17.68,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 18.68,
+    "end": 23.89,
+    "whisper_start": 18.62,
+    "whisper_end": 23.7,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 24.97,
+    "end": 31.0,
+    "whisper_start": 24.88,
+    "whisper_end": 31.0,
+    "matched_ratio": 1.0
+   }
+  ],
+  "spans_whisper": [
+   {
+    "index": 0,
+    "start": 0.0,
+    "end": 4.68,
+    "w0": 0,
+    "w1": 9,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 1,
+    "start": 5.4,
+    "end": 11.1,
+    "w0": 10,
+    "w1": 21,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 2,
+    "start": 12.08,
+    "end": 17.68,
+    "w0": 22,
+    "w1": 31,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 3,
+    "start": 18.62,
+    "end": 23.7,
+    "w0": 32,
+    "w1": 40,
+    "matched_ratio": 1.0
+   },
+   {
+    "index": 4,
+    "start": 24.88,
+    "end": 31.0,
+    "w0": 41,
+    "w1": 51,
+    "matched_ratio": 1.0
+   }
+  ],
+  "timeline": {
+   "fps": 30,
+   "lead": 0.3,
+   "tail": 1.6,
+   "total": 25.506,
+   "speed": 1.32,
+   "duration_1.0x": 31.16,
+   "duration_1.32x": 23.606,
+   "turns": [
+    {
+     "index": 0,
+     "speech_start": 0.3,
+     "speech_end": 3.808,
+     "appear": 0.2
+    },
+    {
+     "index": 1,
+     "speech_start": 4.429,
+     "speech_end": 8.686,
+     "appear": 4.329
+    },
+    {
+     "index": 2,
+     "speech_start": 9.512,
+     "speech_end": 13.739,
+     "appear": 9.412
+    },
+    {
+     "index": 3,
+     "speech_start": 14.452,
+     "speech_end": 18.398,
+     "appear": 14.352
+    },
+    {
+     "index": 4,
+     "speech_start": 19.217,
+     "speech_end": 23.785,
+     "appear": 19.117
+    }
+   ],
+   "scene_switch": 4.158,
+   "cards_active": [
+    [
+     4.358,
+     8.836
+    ],
+    [
+     9.412,
+     13.889
+    ],
+    [
+     14.352,
+     18.548
+    ]
+   ],
+   "outro_appear": 19.117,
+   "sfx": {
+    "pop": 0.046,
+    "ding": 0.052,
+    "chime": 0.05
+   },
+   "nframes": 765
+  },
+  "audio_models": {
+   "tts": "gemini-3.8-flash-tts",
+   "whisper": "whisper-large-v3-turbo"
+  },
+  "final": {
+   "ok": true,
+   "similarity": 1.0,
+   "coverage": 1.0,
+   "min_cut_sim": 1.0,
+   "fail_reasons": [],
+   "whisper_model": "whisper-large-v3-turbo",
+   "onset_deltas": [
+    -0.06,
+    -0.07,
+    -0.11,
+    -0.13,
+    -0.24
+   ],
+   "onset_within": true
+  },
+  "warnings": [],
+  "whisper_compare": {
+   "models": [
+    "whisper-large-v3-turbo"
+   ],
+   "selected": "whisper-large-v3-turbo",
+   "warn": false,
+   "sim_delta": 0.0,
+   "core_token_mismatch": false,
+   "reasons": []
+  },
+  "hints": [
+   "1월 2일 토요일, 소띠와 닭띠에게 대박 기운이 들어오는 거 아셨나요?",
+   "소띠와 닭띠는 오늘 미뤄둔 계획을 실행하면 아주 좋은 성과를 얻을 수 있습니다.",
+   "흰색이나 은회색 옷을 입거나 금속 액세서리를 활용하면 행운이 더 살아납니다.",
+   "행운의 숫자는 4와 9이며 서쪽 방향으로 이동하거나 주변을 정리해 보세요.",
+   "행운의 숫자는 4와 9입니다! 더 자세한 띠별 운세는 프로필 생활콕에서 확인하세요."
+  ]
+ },
+ "youtube": {
+  "title": "2027년 1월 2일 오늘의 띠별 운세! 소띠 닭띠 대박 행운 색상 숫자 #Shorts",
+  "tags": [
+   "1월 2일 운세",
+   "오늘의운세",
+   "띠별운세",
+   "행운의색상",
+   "2027년운세",
+   "생활콕",
+   "생콕",
+   "Shorts"
+  ]
+ },
+ "video_id": "LIzdmHIdTn4",
+ "video_url": "https://youtube.com/shorts/LIzdmHIdTn4",
+ "upload_status": "processed"
+}
