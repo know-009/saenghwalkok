@@ -488,6 +488,60 @@ def test_title_issues_mobile_cutoff():
     assert script_gen.title_issues("서귀포 우박 피해 세금 2년 연장! 부탄가스 값 부담 덜어주는 정책 3가지") == []
 
 
+def test_title_issues_rejects_dry_noun_endings_and_exaggerated_clickbait():
+    # 2027-01-02 근 님 승인('적용') 생콕 제목 강화 규칙 — 건조한 명사형 끝맺음·과장 낚시는 반려
+    for bad in ("온누리 상품권 온라인 사용처 및 15% 혜택",
+                "한파 언제까지 지속될까? 서울 영하 12도 특보 상황"):
+        issues = script_gen.title_issues(bad)
+        assert any("건조한 명사형" in e for e in issues), (bad, issues)
+    for ending in config.TITLE_DRY_ENDINGS:
+        issues = script_gen.title_issues(f"2027년 연말정산 12월 31일 {ending}")
+        assert any("건조한 명사형" in e and ending in e for e in issues), (ending, issues)
+    # 숫자·기한 신호가 없어도 밋밋하면 반려 — '한파주의보'의 '주의'는 신호어로 치지 않는다
+    no_signal = "한파주의보 기준·한파경보 발령 조건과 해제 지역 대처 요령"
+    issues = script_gen.title_issues(no_signal)
+    assert any("신호어" in e for e in issues) and not any("건조한 명사형" in e for e in issues)
+    # 과장·자극적 낚시 금지(허위·과장·수익화·법적 위험 0%)
+    issues = script_gen.title_issues("충격! 2027년 국민연금 10% 인상 무조건 이득")
+    assert any("과장·낚시" in e and "충격" in e for e in issues)
+    assert any("과장·낚시" in e and "무조건" in e for e in issues)
+    for term in config.TITLE_CLICKBAIT_BANNED:
+        issues = script_gen.title_issues(f"2027년 {term} 연말정산 10% 꿀팁")
+        assert any("과장·낚시" in e for e in issues), (term, issues)
+
+
+def test_title_issues_accepts_loss_aversion_and_number_titles():
+    # 손실 회피 + 숫자 제목은 통과 — 오늘 1/2 실제 게시물 기반 Before/After
+    for bad, good in zip(config.TITLE_BEFORE_EXAMPLES, config.TITLE_AFTER_EXAMPLES):
+        assert any("건조한 명사형" in e for e in script_gen.title_issues(bad)), bad
+        assert script_gen.title_issues(good) == [], good
+    assert script_gen.title_issues("12월 31일 마감! 고향사랑기부제 10만 원 내면 13만 원 돌려받는 법 #Shorts") == []
+    assert script_gen.title_issues("영하 12도 한파, 보일러·수도 터지기 전에 이것만 하세요 #Shorts") == []
+    # 숫자 없이 손실 회피·경고·행동 촉구 신호어만 있어도 통과
+    assert script_gen.title_issues("모르고 그냥 내면 매달 손해 보는 건강보험료") == []
+    assert script_gen.title_issues("연말정산 놓치면 날아가는 13월의 월급") == []
+    # 질문형(?)은 건조한 명사형으로 보지 않는다
+    assert script_gen.title_issues("2027년 국민연금 10% 인상, 나는 얼마나 더 낼까?") == []
+    # 최근 실제 게시된 정상 제목은 오탐 0으로 통과한다
+    for real in ("12월 31일 마감! 연말정산 900만 원 챙겨서 148만 원 받는 법",
+                 "12월 30일 무인일 운세! 말띠와 개띠는 길하고 뱀띠는 주의할 점",
+                 "정년퇴직하고 실업급여 최대 1,800만 원 받는 법 알고 계신가요?",
+                 "퇴직금 IRP 연금으로 받으면 퇴직소득세 최대 50% 감면",
+                 "2027년 1월 보조금24 정부지원금 모음 신청 기한 임박 혜택 6선",
+                 "1월 중순 홈택스 간소화 개통! 건강보험 환급금 빼고 연말정산 챙기는 법"):
+        assert script_gen.title_issues(real) == [], real
+
+
+def test_prompts_include_strengthened_title_formula_and_before_after():
+    for prompt in (script_gen.build_prompt(_fake_post()), kakao.build_prompt(_fake_post()),
+                   result_first.build_prompt(_result_first_post())):
+        assert "건조한 명사형 끝맺음 금지" in prompt
+        assert "손실 회피" in prompt and "신호어" in prompt
+        for bad, good in zip(config.TITLE_BEFORE_EXAMPLES, config.TITLE_AFTER_EXAMPLES):
+            assert bad in prompt and good in prompt
+        assert "충격" in prompt and "역대급" in prompt and "무조건" in prompt
+
+
 def test_banner_issues_flags_mobile_overflow():
     wide = "가 나 다 라 마 바 사 아 자 차 카 타 파 하 가 나 다 라 마 바 사 아 자 차 파 하"
     assert script_gen._nospace_len(wide) == config.MAX_BANNER_CHARS
@@ -2336,7 +2390,7 @@ def test_requirements_and_runtime_bootstrap_playwright_for_kakao_render():
 # ---------------------------------------------------------------- 결과 우선 카드형(result_first, 2026-12-31 기본 템플릿)
 def _result_first_raw() -> dict:
     return {
-        "youtube_title": "퇴직 후 건강보험료 0원으로 줄이는 조건 3가지! 2027년 기준 정리",
+        "youtube_title": "퇴직 후 건강보험료 0원! 모르고 그냥 내면 손해 봅니다",
         "description_lines": ["퇴직 후 건강보험료 0원으로 줄이는 방법", "임의계속가입 36개월 반값 조건"],
         "hashtags": ["#건강보험료", "#퇴직후건강보험", "#피부양자"],
         "topic": "퇴직 후 건강보험료",

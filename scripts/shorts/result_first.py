@@ -462,6 +462,11 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     tlo, thi = config.TITLE_TARGET_CHARS
     hook_good = " / ".join(f'"{x}"' for x in config.HOOK_GOOD_EXAMPLES)
     hook_bad = " / ".join(f'"{x}"' for x in config.HOOK_BAD_EXAMPLES)
+    title_dry_endings = "·".join(f"~{x}" for x in config.TITLE_DRY_ENDINGS)
+    title_clickbait = ", ".join(config.TITLE_CLICKBAIT_BANNED)
+    title_pairs = " / ".join(
+        f'❌ "{b}" → ✅ "{a}"' for b, a in zip(config.TITLE_BEFORE_EXAMPLES, config.TITLE_AFTER_EXAMPLES)
+    )
     schema = (
         '{\n'
         ' "youtube_title": "유튜브 제목: 초등학생도 바로 이해하는 일상어 클릭형(25~40자, 핵심 숫자·대상·이득 포함, #Shorts 는 시스템이 붙임)",\n'
@@ -524,7 +529,7 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
 7) 금지 문자: 영문자, 괄호()[]{{}}, 따옴표, ~ · → / (문장 끝 제외), 이모지, 마크다운, <태그>. 영문 약어는 한글 발음으로(IRP→아이알피, ISA→아이에스에이), 범위는 ~ 대신 "30%에서 50%"처럼 쓴다.
 8) 글에 있는 숫자·기한·대상만 정확히 쓰고, 글에 없는 사실은 절대 만들지 마세요. 과장·낚시('충격', '무조건', '역대급') 금지. 빨강·파랑 같은 색 표현이나 정치 쪽 표현은 쓰지 마세요."""
     example = (
-        '{"youtube_title":"퇴직 후 건강보험료 0원으로 줄이는 조건 3가지! 2027년 기준 정리",'
+        '{"youtube_title":"퇴직 후 건강보험료 0원! 모르고 그냥 내면 손해 봅니다",'
         '"description_lines":["퇴직 후 건강보험료 0원으로 줄이는 방법","임의계속가입 36개월 반값 조건"],'
         '"hashtags":["#건강보험료","#퇴직후건강보험","#피부양자"],"topic":"퇴직 후 건강보험료",'
         '"comment_options":["피부양자 등록","임의계속가입"],'
@@ -547,6 +552,10 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     )
     rules = f"""규칙:
 1) youtube_title: 초등학생도 바로 이해하는 일상어 클릭형, 공백 포함 {tlo}~{thi}자(#Shorts 제외, {config.TITLE_MIN_CHARS}~{config.TITLE_MAX_CHARS}자), 모바일 잘림선 앞 {config.TITLE_MOBILE_CHARS}자 안에 핵심 숫자·대상이 다 보이게. 행정 용어 금지: {banned}. 축약 금지: {ambig}. 글에 없는 숫자·사실 금지.
+   · 건조한 명사형 끝맺음 금지({title_dry_endings}) — '~안내·~확인·~정리·~상황·~혜택'으로 밋밋하게 끝나면 반려·재생성됩니다.
+   · 제목에는 숫자·기한 또는 손실 회피·경고·행동 촉구 신호어(손해·놓치·못 받·날아·깎·터지·주의·마감·전·모르·그냥·안 하면·꼭·이것만·왜·?)가 최소 1개 있어야 합니다(없으면 반려).
+   · 과장·자극적 낚시 금지(허위·과장·수익화·법적 위험 0%): {title_clickbait}.
+   · 제목 Before/After(오늘 1/2 실제 게시물): {title_pairs}
 2) description_lines 는 딱 2줄(각 40자 이내). 검색창에 칠 핵심 검색어(제도 이름·대상·숫자·기한)를 넣어 '이 영상이 무엇을 주는지'를 두 줄 안에 보여 주세요.
 3) hashtags: 3~5개(# 포함, 실제 검색 단어).
 4) comment_options: 영상 주제에서 나오는 실제 갈림길 두 가지를 A, B 선택지로.

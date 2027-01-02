@@ -515,6 +515,11 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
     hook_good = " / ".join(f'"{x}"' for x in config.HOOK_GOOD_EXAMPLES)
     hook_bad = " / ".join(f'"{x}"' for x in config.HOOK_BAD_EXAMPLES)
     dry_endings = "·".join(f"~{x}" for x in config.BANNER_DRY_ENDINGS)
+    title_dry_endings = "·".join(f"~{x}" for x in config.TITLE_DRY_ENDINGS)
+    title_clickbait = ", ".join(config.TITLE_CLICKBAIT_BANNED)
+    title_pairs = " / ".join(
+        f'❌ "{b}" → ✅ "{a}"' for b, a in zip(config.TITLE_BEFORE_EXAMPLES, config.TITLE_AFTER_EXAMPLES)
+    )
     schema = (
         '{\n'
         ' "youtube_title": "유튜브 제목: 초등학생도 바로 이해하는 일상어 클릭형(25~40자, 핵심 숫자·대상·이득 포함, #Shorts 는 시스템이 붙임)",\n'
@@ -578,6 +583,9 @@ def build_prompt(post: dict, prev_errors: list[str] | None = None) -> str:
 
     rules = f"""규칙:
 1) youtube_title: 초등학생도 바로 이해하는 일상어 클릭형, 공백 포함 {tlo}~{thi}자(#Shorts 제외, {config.TITLE_MIN_CHARS}~{config.TITLE_MAX_CHARS}자), 모바일 잘림선 앞 {config.TITLE_MOBILE_CHARS}자 안에 핵심 숫자·대상이 다 보이게. 행정 용어 금지: {banned}. 축약 금지: {ambig}. 글에 없는 숫자·사실 금지.
+   · 건조한 명사형 끝맺음 금지({title_dry_endings}) — '~안내·~확인·~정리·~상황·~혜택'으로 밋밋하게 끝나면 반려·재생성됩니다.
+   · 제목에는 숫자·기한 또는 손실 회피·경고·행동 촉구 신호어(손해·놓치·못 받·날아·깎·터지·주의·마감·전·모르·그냥·안 하면·꼭·이것만·왜·?)가 최소 1개 있어야 합니다(없으면 반려). 과장·낚시 금지(허위·과장·수익화·법적 위험 0%): {title_clickbait}.
+   · 제목 Before/After: {title_pairs}
    좋은 예: "12월 31일 마감! 고향사랑기부제 10만 원 내면 13만 원 돌려받는 법"
 2) description_lines 는 딱 2줄(각 40자 이내). 검색창에 칠 핵심 검색어(제도 이름·대상·숫자·기한)를 넣어 '이 영상이 무엇을 주는지'를 두 줄 안에 보여 주세요.
 3) turns[0] 의 첫 문장은 0~3초 '훅'입니다. 인사·자기소개·"이번 영상에서는 ~알아보겠습니다" 같은 예고로 시작하지 말고 바로 본론 훅으로. 첫 문장에는 숫자·기한(구체성)과 '안 챙기면 손해·놓치면 못 받는·지나면 사라지는' 같은 손익 표현, '~시나요?·아셨나요?' 같은 질문을 함께 넣어 훅 점수 45점을 넘기세요. 좋은 예: {hook_good} / 나쁜 예(반려): {hook_bad}
